@@ -19,7 +19,7 @@ import YouTubeEmbed from "@/components/YouTubeEmbed";
 import { ObraElapsed } from "@/components/sections/ObraKoujiTimer";
 
 // 工事のようす(YouTube の番号)。新しい回ができたら ここを足していく
-const KOUJI = [{ id: "TDneeEJUDmM", no: "第1回", date: "2026.11" }];
+const KOUJI = [{ id: "TDneeEJUDmM", no: "第1回", date: "2026.11", poster: "/obra-eterna/kouji-01.jpg" }];   // poster = 縦長の表紙(YouTube のサムネイルは横長のため)
 
 const MINCHO = "'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif";
 const DIDOT = "Didot,'Bodoni 72','Bodoni MT','Playfair Display','Times New Roman',serif";
@@ -187,7 +187,7 @@ export default function ObraEternaCard() {
             <p className="mb-4 mt-3 text-sm tracking-[0.15em]" style={{ fontFamily: MINCHO, color: "#e6dbc2", paddingLeft: "0.15em" }}>
               島のいまを、空と地上から。
             </p>
-            <YouTubeEmbed id={KOUJI[0].id} vertical label={`工事のようす ${KOUJI[0].no}`} />
+            <YouTubeEmbed id={KOUJI[0].id} vertical poster={KOUJI[0].poster} label={`工事のようす ${KOUJI[0].no}`} />
           </div>
         </div>
       </div>
