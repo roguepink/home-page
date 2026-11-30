@@ -13,10 +13,10 @@
 
 // 2026-11-30 ノブさん「着工。工事の日数を今日から進める形で。リアルタイムの秒数まで」「開始は今現在(2026-11-30 18:17:40)」
 //   「カードには 工事のようすの動画を。テーマソング(序曲)の方は MV の方に回して」→ 序曲は /music にあるので、カードからは外した。
-//   左「11.30 / 着工」・真ん中「工事の日数」・その下に 着工からの時間(秒ごとに進む。動くのは ここだけ)。
+//   着工のマス(西暦・月日・英語の曜日・秒まで)と 完成予定 ∞ の2マス。その下に 着工からの時間(秒ごとに進む。動くのは ここだけ)。
 
 import YouTubeEmbed from "@/components/YouTubeEmbed";
-import { ObraDay, ObraElapsed } from "@/components/sections/ObraKoujiTimer";
+import { ObraElapsed } from "@/components/sections/ObraKoujiTimer";
 
 // 工事のようす(YouTube の番号)。新しい回ができたら ここを足していく
 const KOUJI = [{ id: "TDneeEJUDmM", no: "第1回", date: "2026.11" }];
@@ -105,28 +105,58 @@ export default function ObraEternaCard() {
             <span className="inline-block">ここで少しずつお見せします。</span>
           </p>
 
+          {/* 2026-11-30 ノブさん「着工と工事の日数を同じマスに。着工だけでいい。完成は無限のまま。
+              着工日として細かく。西暦から何月何日・英語で曜日・秒数まで。全部かっこよく」 */}
           <dl
-            className="mx-auto mt-6 grid max-w-[520px] grid-cols-3 overflow-hidden rounded-2xl"
-            style={{ border: "1px solid rgba(227,194,122,.35)" }}
+            className="mx-auto mt-6 grid max-w-[520px] overflow-hidden rounded-2xl"
+            style={{ border: "1px solid rgba(227,194,122,.35)", gridTemplateColumns: "2.2fr 1fr" }}
           >
-            {[
-              { v: "11.30", k: "着工" },
-              { v: <ObraDay />, k: "工事の日数" },
-              { v: "∞", k: "完成予定" },
-            ].map((s, i) => (
-              <div
-                key={s.k}
-                className="flex flex-col-reverse px-1 py-3"
-                style={{ borderLeft: i ? "1px solid rgba(227,194,122,.25)" : undefined }}
-              >
-                <dt className="mt-1 text-[11px] tracking-[0.15em]" style={{ color: SOFT }}>
-                  {s.k}
-                </dt>
-                <dd style={{ fontFamily: `Didot,'Bodoni 72','Times New Roman',${MINCHO}`, fontSize: "clamp(15px,4.4vw,20px)", color: "#fff3d0", letterSpacing: "0.04em" }}>
-                  {s.v}
-                </dd>
-              </div>
-            ))}
+            <div className="flex flex-col-reverse px-2 py-4">
+              <dt className="mt-2 text-[11px] tracking-[0.3em]" style={{ color: SOFT, paddingLeft: "0.3em" }}>
+                着工
+              </dt>
+              <dd style={{ color: "#fff3d0" }}>
+                <span className="block text-[11px] tracking-[0.5em]" style={{ fontFamily: DIDOT, color: GOLD, paddingLeft: "0.5em" }}>
+                  2026
+                </span>
+                <span
+                  className="mt-1 block"
+                  style={{
+                    fontFamily: DIDOT,
+                    fontSize: "clamp(30px,9vw,42px)",
+                    lineHeight: 1,
+                    letterSpacing: "0.06em",
+                    background: "linear-gradient(180deg,#fff3d0 0%,#e9c77a 55%,#a77d38 100%)",
+                    WebkitBackgroundClip: "text",
+                    backgroundClip: "text",
+                    color: "transparent",
+                  }}
+                >
+                  11.30
+                </span>
+                <span className="mt-2 flex items-center justify-center gap-2" style={{ color: GOLD }}>
+                  <i className="h-px w-5" style={{ background: `linear-gradient(90deg,transparent,${GOLD})` }} aria-hidden="true" />
+                  <span className="text-[11px] tracking-[0.45em]" style={{ fontFamily: DIDOT, paddingLeft: "0.45em" }}>
+                    MONDAY
+                  </span>
+                  <i className="h-px w-5" style={{ background: `linear-gradient(90deg,${GOLD},transparent)` }} aria-hidden="true" />
+                </span>
+                <span
+                  className="mt-2 block"
+                  style={{ fontFamily: DIDOT, fontSize: "clamp(17px,5vw,22px)", letterSpacing: "0.18em", paddingLeft: "0.18em", fontVariantNumeric: "tabular-nums" }}
+                >
+                  18:17<span style={{ fontSize: "0.7em", color: GOLD }}>:40</span>
+                </span>
+              </dd>
+            </div>
+            <div className="flex flex-col-reverse justify-center px-1 py-4" style={{ borderLeft: "1px solid rgba(227,194,122,.25)" }}>
+              <dt className="mt-2 text-[11px] tracking-[0.15em]" style={{ color: SOFT }}>
+                完成予定
+              </dt>
+              <dd style={{ fontFamily: `Didot,'Bodoni 72','Times New Roman',${MINCHO}`, fontSize: "clamp(26px,8vw,36px)", color: "#fff3d0", lineHeight: 1 }}>
+                ∞
+              </dd>
+            </div>
           </dl>
 
           <p className="mt-3 text-[11px] tracking-[0.15em]" style={{ color: SOFT }}>
