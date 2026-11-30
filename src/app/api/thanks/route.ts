@@ -53,13 +53,13 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
+  if (!sameSite(request)) {
+    return Response.json({ enabled: true, total: null, applied: 0, limited: true }, { status: 403 });
+  }
+
   const redis = getRedis();
   if (!redis) {
     return Response.json({ enabled: false, total: null });
-  }
-
-  if (!sameSite(request)) {
-    return Response.json({ enabled: true, total: null, applied: 0, limited: true }, { status: 403 });
   }
 
   const delta = await readDelta(request);
