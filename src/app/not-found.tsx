@@ -118,14 +118,14 @@ export default function NotFound() {
               <li key={place.href}>
                 <Link
                   href={place.href}
-                  className="group flex h-full items-center gap-3 rounded-2xl border border-border bg-background-elevated/60 px-4 py-4 text-left transition-colors hover:border-pink/60 hover:bg-background-elevated focus-visible:border-pink/60"
+                  className="group flex h-full items-center gap-2.5 rounded-2xl border border-border bg-background-elevated/60 px-3 py-3.5 text-left sm:gap-3 sm:px-4 sm:py-4 transition-colors hover:border-pink/60 hover:bg-background-elevated focus-visible:border-pink/60"
                 >
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-pink/10 text-pink-light">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-pink/10 text-pink-light sm:h-10 sm:w-10">
                     <BusinessIcon name={place.icon} className="h-6 w-6" />
                   </span>
                   <span className="min-w-0">
-                    <span className="block text-[10px] font-black tracking-[0.2em] text-pink">{place.en}</span>
-                    <span className="block text-sm font-bold text-foreground sm:text-base">{place.ja}</span>
+                    <span className="block text-[9px] font-black tracking-[0.14em] text-pink sm:text-[10px] sm:tracking-[0.2em]">{place.en}</span>
+                    <span className="block whitespace-nowrap text-sm font-bold text-foreground sm:text-base">{place.ja}</span>
                   </span>
                 </Link>
               </li>
