@@ -100,3 +100,23 @@ npm audit signatures                                    # npm 公式の署名を
 - GitHub の自動の見張り `.github/workflows/buhin-check.yml`(プルリクエスト・main への送信・毎週月曜の朝に走り、失敗したら GitHub からメール)は **まだ入っていない**。gh の鍵に workflow の許可がないため(2026-10-27)。ノブさんが許可したら `~/.claude/skills/buhin-check/buhin-check.yml` を写して送る
 - 2026-10-27: 10月14日の緊急修正のため Next.js 16.2.10 → 16.4.2、React 19.2.4 → 19.2.9、sharp 0.34.5 → 0.35.5 に上げた(16.4.3 は公開から3日だったので見送り)
 - 2026-11-25(ノブさん「あげて」): Next.js 16.4.2 → 16.4.6(中くらいの弱点7件の直し・PR #144)。部品チェック全部 ○・署名 ○
+
+# セキュリティの総点検(★ 2026-11-30 ノブさん「穴がないかチェックして」)
+
+- **守りの設定は `next.config.ts` の `SECURITY_HEADERS`**(全ページ・絵・public に付く)。nosniff / 枠に入れさせない / Referrer / Permissions(カメラ・マイク・位置情報は切ってある)。
+  カメラやマイクを使うページを足すときは、Permissions-Policy を直すこと。「読みこんでよい場所」の細かい設定(script-src)は まだ入れていない(public/games の写しが動かなくなるおそれ)
+- **ありがとうボタンの入口(`/api/thanks`)**: よそのサイトからの送信は 403。回数の上限は1つの回線で 60秒に200まで
+- `robots.txt`・`sitemap.xml` は `src/app/robots.ts`・`sitemap.ts`。**新しいページを足したら sitemap.ts にも足す**
+- 点検した結果(この日): 部品の弱点 0件・署名 ○・昔の記録に鍵なし・サブドメイン4つ(kinshu / sesshu / kinen / dangamble)は GitHub Pages につながっていて空き家なし・こわれたリンクなし
+- まだの宿題(ノブさんの OK・操作が要る): GitHub の「弱点のお知らせ(Dependabot alerts)」が切れている / main の守り(branch protection)なし / 自動の見張り buhin-check.yml は gh の鍵に workflow の許可がなく未導入
+
+# 手元で組み立てて確かめる(★ 2026-11-30 から できる)
+
+- Node.js は `~/.local/tools/node`(v26.13.0。箱 `node-v26.13.0-darwin-arm64.tar.gz` を公式の指紋と照合ずみ・本体も箱の中身と一致)
+```
+export PATH=$HOME/.local/tools/node/bin:$PATH
+npx --no-install tsc --noEmit && npx --no-install next build && npx --no-install next start -p <空いている番号>
+```
+- **Mac は大文字と小文字を区別しない**。`RMark.tsx` と `rMark.ts` のように 大小だけ違う名前を同じフォルダに置くと、手元の組み立てだけ失敗する(Vercel は通る)。同じ名前を作らない
+- 手元には Vercel のアクセス集計(`/_vercel/insights/script.js`)が無いので、そのエラーだけは出てよい
+
