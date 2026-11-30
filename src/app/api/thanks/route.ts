@@ -9,12 +9,28 @@ const MAX_DELTA_PER_REQUEST = 50;
 const BUDGET_PER_WINDOW = 200;
 const WINDOW_SECONDS = 60;
 
+// Only our own pages may add thanks. Browsers always send Origin on a cross-site POST,
+// so another website cannot make its visitors' browsers press the button for them.
+// (A script that fakes the header is still held by the per-IP budget below.)
+function sameSite(request: NextRequest): boolean {
+  const origin = request.headers.get("origin");
+  if (!origin) return true; // same-origin requests from older browsers / non-browser checks
+  try {
+    const host = new URL(origin).host;
+    return host === request.headers.get("host") || host === "www.roguepink.com" || host === "roguepink.com";
+  } catch {
+    return false;
+  }
+}
+
 function clientIp(request: NextRequest): string {
   const forwarded = request.headers.get("x-forwarded-for");
   return forwarded?.split(",")[0]?.trim() || "unknown";
 }
 
 async function readDelta(request: NextRequest): Promise<number> {
+  // The body is only {"delta": n}. Anything large is not ours — don't read it.
+  if (Number(request.headers.get("content-length") ?? 0) > 200) return 1;
   try {
     const body = await request.json();
     const delta = Number((body as { delta?: unknown })?.delta);
@@ -37,6 +53,10 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
+  if (!sameSite(request)) {
+    return Response.json({ enabled: true, total: null, applied: 0, limited: true }, { status: 403 });
+  }
+
   const redis = getRedis();
   if (!redis) {
     return Response.json({ enabled: false, total: null });
@@ -48,6 +68,9 @@ export async function POST(request: NextRequest) {
   const used = await redis.incrby(budgetKey, delta);
   if (used === delta) {
     // First increment of this window — start its countdown.
+    await redis.expire(budgetKey, WINDOW_SECONDS);
+  } else if (used > BUDGET_PER_WINDOW && (await redis.ttl(budgetKey)) < 0) {
+    // The countdown was lost (the expire call above failed once). Restart it so nobody stays blocked forever.
     await redis.expire(budgetKey, WINDOW_SECONDS);
   }
 
