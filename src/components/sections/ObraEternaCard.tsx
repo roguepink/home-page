@@ -11,7 +11,15 @@
 //   「居酒屋のカードと同じように、カードの中に入れこむ」→ いちばん下に OBERTURA(序曲・第一楽章)の縦長 MV。
 //   押すまで写真1枚だけ(YouTubeEmbed)。曲が増えたら「第二楽章」として足していく。
 
+// 2026-11-30 ノブさん「着工。工事の日数を今日から進める形で。リアルタイムの秒数まで」「開始は今現在(2026-11-30 18:17:40)」
+//   「カードには 工事のようすの動画を。テーマソング(序曲)の方は MV の方に回して」→ 序曲は /music にあるので、カードからは外した。
+//   左「11.30 / 着工」・真ん中「工事の日数」・その下に 着工からの時間(秒ごとに進む。動くのは ここだけ)。
+
 import YouTubeEmbed from "@/components/YouTubeEmbed";
+import { ObraDay, ObraElapsed } from "@/components/sections/ObraKoujiTimer";
+
+// 工事のようす(YouTube の番号)。新しい回ができたら ここを足していく
+const KOUJI = [{ id: "TDneeEJUDmM", no: "第1回", date: "2026.11" }];
 
 const MINCHO = "'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif";
 const DIDOT = "Didot,'Bodoni 72','Bodoni MT','Playfair Display','Times New Roman',serif";
@@ -84,11 +92,11 @@ export default function ObraEternaCard() {
               textShadow: "0 0 24px rgba(255,214,144,.35)",
             }}
           >
-            始まります。
+            始まりました。
           </p>
           <p className="mt-4 text-[15px] leading-loose" style={{ fontFamily: MINCHO, color: "#e6dbc2" }}>
             <span className="inline-block">完成しない建物を、</span>
-            <span className="inline-block">建てはじめます。</span>
+            <span className="inline-block">建てはじめました。</span>
             <br />
             <span className="inline-block">中に何が生まれるのかは、</span>
             <span className="inline-block">まだ秘密。</span>
@@ -102,8 +110,8 @@ export default function ObraEternaCard() {
             style={{ border: "1px solid rgba(227,194,122,.35)" }}
           >
             {[
-              { v: "年内", k: "着工予定" },
-              { v: "設計中", k: "いまの段階" },
+              { v: "11.30", k: "着工" },
+              { v: <ObraDay />, k: "工事の日数" },
               { v: "∞", k: "完成予定" },
             ].map((s, i) => (
               <div
@@ -121,6 +129,13 @@ export default function ObraEternaCard() {
             ))}
           </dl>
 
+          <p className="mt-3 text-[11px] tracking-[0.15em]" style={{ color: SOFT }}>
+            着工から
+          </p>
+          <p className="mt-1" style={{ fontFamily: MINCHO, fontSize: "clamp(17px,5vw,22px)", letterSpacing: "0.04em" }}>
+            <ObraElapsed numFont={`Didot,'Bodoni 72','Times New Roman',${MINCHO}`} color="#fff3d0" unitColor={SOFT} />
+          </p>
+
           <p className="mt-5 text-sm italic tracking-[0.12em]" style={{ fontFamily: DIDOT, color: GOLD }}>
             Siempre en obras{" "}
             <span className="inline-block text-xs not-italic tracking-[0.15em]" style={{ fontFamily: MINCHO, color: SOFT }}>
@@ -133,27 +148,16 @@ export default function ObraEternaCard() {
               <i className="h-px flex-1" style={{ background: `linear-gradient(90deg,transparent,${GOLD},transparent)` }} />✦
               <i className="h-px flex-1" style={{ background: `linear-gradient(90deg,transparent,${GOLD},transparent)` }} />
             </div>
-            {/* 2026-11-25 ノブさん「オベルトゥーラは読めないのでカタカナを。題名のところだけ、小さめでかっこよく」 */}
-            <p
-              className="mt-5"
-              style={{ fontFamily: DIDOT, fontStyle: "italic", fontSize: "clamp(30px,8vw,40px)", letterSpacing: "0.08em", color: GOLD, lineHeight: 1.1 }}
-            >
-              <ruby>
-                Obertura
-                <rt
-                  style={{ fontFamily: MINCHO, fontStyle: "normal", fontSize: "11px", letterSpacing: "0.45em", color: SOFT, paddingBottom: "6px" }}
-                >
-                  オベルトゥーラ
-                </rt>
-              </ruby>
+            <p className="mt-5" style={{ fontFamily: DIDOT, fontStyle: "italic", fontSize: "clamp(26px,7vw,34px)", letterSpacing: "0.08em", color: GOLD, lineHeight: 1.1 }}>
+              En obras
             </p>
             <p className="mt-2 text-xs tracking-[0.35em]" style={{ fontFamily: MINCHO, color: SOFT, paddingLeft: "0.35em" }}>
-              序曲 ・ 第一楽章
+              工事のようす ・ {KOUJI[0].no}
             </p>
-            <p className="mb-4 mt-3 text-lg tracking-[0.2em]" style={{ fontFamily: MINCHO, color: "#f4ecd8", paddingLeft: "0.2em" }}>
-              「終わらない工事」
+            <p className="mb-4 mt-3 text-sm tracking-[0.15em]" style={{ fontFamily: MINCHO, color: "#e6dbc2", paddingLeft: "0.15em" }}>
+              島のいまを、空と地上から。
             </p>
-            <YouTubeEmbed id="Y9v7P3XmJ_4" vertical label="OBERTURA 序曲" />
+            <YouTubeEmbed id={KOUJI[0].id} vertical label={`工事のようす ${KOUJI[0].no}`} />
           </div>
         </div>
       </div>
