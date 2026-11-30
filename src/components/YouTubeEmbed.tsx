@@ -9,6 +9,8 @@ type YouTubeEmbedProps = {
   label?: string;
   /** ショートなど、縦長の動画のときは true */
   vertical?: boolean;
+  /** 押す前に出す絵(書かなければ YouTube のサムネイル)。縦長の動画に 横長のサムネイルしかないときに使う */
+  poster?: string;
 };
 
 /**
@@ -19,6 +21,7 @@ export default function YouTubeEmbed({
   id,
   label,
   vertical = false,
+  poster,
 }: YouTubeEmbedProps) {
   const [playing, setPlaying] = useState(false);
 
@@ -46,7 +49,7 @@ export default function YouTubeEmbed({
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={`https://i.ytimg.com/vi/${id}/${vertical ? "hqdefault" : "maxresdefault"}.jpg`}
+              src={poster ?? `https://i.ytimg.com/vi/${id}/${vertical ? "hqdefault" : "maxresdefault"}.jpg`}
               onError={(e) => {
                 // 大きい画像が無い動画は、いつもの画像にもどす
                 const img = e.currentTarget;
