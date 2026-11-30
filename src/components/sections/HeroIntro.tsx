@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import Link from "next/link";
 import IntroCanvas, { type IntroScene } from "@/components/intro/IntroCanvas";
-import RMark from "@/components/intro/RMark";
+import IntroCanvas3D from "@/components/intro/IntroCanvas3D";
+import RMark3D from "@/components/intro/RMark3D";
 
 // 開いた瞬間の入り方(2026-10-21 B「ふたすじ」と C「一本の糸」を試し版で作り、
 // 2026-10-22 ノブさんが C を選んで公開した)。B の動きも IntroCanvas に残してある
@@ -18,9 +19,15 @@ import RMark from "@/components/intro/RMark";
 //   ・文字の「ぼかしからくっきり」をやめる(iPhone で重く、カクつきの原因)。左から幕を開けるように出す
 //   ・SCROLL の矢印は2回動いたら止める(読んでいる間は何も動かない)
 //   ・「ROGUE PINK」は画面の幅に合わせた大きさ(小さいスマホで切れない)
+//
+// ★ 2026-11-30 ノブさん「ロゴの形は今のままで、出方を3Dに。完全に3D・細かく」
+//   → 動きもロゴも 立体(WebGL)にした。IntroCanvas3D(動き)と RMark3D(止まった立体のロゴ)。中身は intro/logo3d.js。
+//     流れは C「一本の糸」のまま(糸が6つの形をなぞって一周 → まん中で R になる)。時間も同じ(文字の出る時刻はそのまま)。
+//     立体が出せない端末では、前の平面の動き(IntroCanvas)と 平らなロゴに 自動で切りかわる
 
 const EASE_GLIDE = [0.22, 1, 0.36, 1] as const;
-const TAGLINE = "ひとりから始まる、なんでもありのブランド。";
+// 小さいスマホで「ブラン/ド。」と折れないように、かたまりごとに分けておく(2026-11-30)
+const TAGLINE = ["ひとりから始まる、", "なんでもありのブランド。"];
 
 // 文字の出る時刻(秒)。ロゴが描き終わってから
 function timing(scene: IntroScene, short: boolean) {
@@ -43,7 +50,9 @@ const wipe = {
 
 export default function HeroIntro({ scene }: { scene: IntroScene }) {
   const sectionRef = useRef<HTMLElement>(null);
-  const logoRef = useRef<SVGSVGElement>(null);
+  const logoRef = useRef<HTMLDivElement>(null);
+  // 立体が出せなかったら 平面の動きに切りかえる
+  const [flat, setFlat] = useState(false);
   const reduced = useReducedMotion();
   const seenKey = `rp-intro-seen-${scene}`;
   const [short] = useState(() => {
@@ -78,16 +87,20 @@ export default function HeroIntro({ scene }: { scene: IntroScene }) {
       ref={sectionRef}
       className="relative flex min-h-screen flex-col items-center justify-center px-6 pt-24 text-center"
     >
-      {!showLogo && (
-        <IntroCanvas scene={scene} short={short} targetRef={logoRef as React.RefObject<HTMLElement | null>} onDone={() => setDone(true)} />
-      )}
+      {!showLogo &&
+        (flat || scene !== "thread" ? (
+          <IntroCanvas scene={scene} short={short} targetRef={logoRef as React.RefObject<HTMLElement | null>} onDone={() => setDone(true)} />
+        ) : (
+          <IntroCanvas3D
+            short={short}
+            targetRef={logoRef as React.RefObject<HTMLElement | null>}
+            onDone={() => setDone(true)}
+            onFail={() => setFlat(true)}
+          />
+        ))}
 
       <motion.div style={{ opacity: fade, y: lift }} className="flex flex-col items-center">
-        <RMark
-          ref={logoRef}
-          className="mb-7 h-32 w-auto sm:mb-9 sm:h-40"
-          style={{ opacity: showLogo ? 1 : 0 }}
-        />
+        <RMark3D ref={logoRef} className="mb-7 h-32 sm:mb-9 sm:h-40" visible={!!showLogo} />
 
         <motion.h1
           className="whitespace-nowrap text-[min(12vw,4.5rem)] font-black leading-tight tracking-tight text-foreground"
@@ -126,7 +139,11 @@ export default function HeroIntro({ scene }: { scene: IntroScene }) {
           animate={{ maskPosition: "0% 0%", y: 0 }}
           transition={{ duration: t.slow, delay: at(t.tagline), ease: EASE_GLIDE }}
         >
-          {TAGLINE}
+          {TAGLINE.map((part) => (
+            <span key={part} className="inline-block">
+              {part}
+            </span>
+          ))}
         </motion.p>
 
         <motion.div
