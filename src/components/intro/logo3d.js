@@ -120,7 +120,6 @@ function weld(pts) {
 function tipClean(pts) {
   const turn = (a, b, c) => {
     const ux = b[0] - a[0], uy = b[1] - a[1], vx = c[0] - b[0], vy = c[1] - b[1];
-    const l = Math.hypot(ux, uy) * Math.hypot(vx, vy) || 1;
     return Math.abs(Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy));
   };
   let changed = true, guard = 0;

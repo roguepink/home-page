@@ -26,7 +26,8 @@ import RMark3D from "@/components/intro/RMark3D";
 //     立体が出せない端末では、前の平面の動き(IntroCanvas)と 平らなロゴに 自動で切りかわる
 
 const EASE_GLIDE = [0.22, 1, 0.36, 1] as const;
-const TAGLINE = "ひとりから始まる、なんでもありのブランド。";
+// 小さいスマホで「ブラン/ド。」と折れないように、かたまりごとに分けておく(2026-11-30)
+const TAGLINE = ["ひとりから始まる、", "なんでもありのブランド。"];
 
 // 文字の出る時刻(秒)。ロゴが描き終わってから
 function timing(scene: IntroScene, short: boolean) {
@@ -138,7 +139,11 @@ export default function HeroIntro({ scene }: { scene: IntroScene }) {
           animate={{ maskPosition: "0% 0%", y: 0 }}
           transition={{ duration: t.slow, delay: at(t.tagline), ease: EASE_GLIDE }}
         >
-          {TAGLINE}
+          {TAGLINE.map((part) => (
+            <span key={part} className="inline-block">
+              {part}
+            </span>
+          ))}
         </motion.p>
 
         <motion.div
