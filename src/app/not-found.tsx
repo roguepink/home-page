@@ -96,7 +96,8 @@ export default function NotFound() {
           </h1>
           <p className="mx-auto mt-6 max-w-md text-sm leading-loose text-muted sm:text-base">
             <span className="inline-block">アドレスがまちがっているか、</span>
-            <span className="inline-block">ページが移動・終了したのかもしれません。</span>
+            <span className="inline-block">ページが移動・終了した</span>
+            <span className="inline-block">のかもしれません。</span>
           </p>
         </Reveal>
 
