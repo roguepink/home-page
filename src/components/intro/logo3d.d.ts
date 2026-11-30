@@ -3,7 +3,7 @@ export type LogoData = { OUTER: string; INNER: string; BOX: { x: number; y: numb
 export const STILL_PAD: { x: number; y: number };
 export const DURATION: { long: number; short: number };
 /** 止まった立体のロゴを target に描く。描けたら true */
-export function renderStill(target: HTMLCanvasElement, data: LogoData, cssW: number, cssH: number, dpr: number): boolean;
+export function renderStill(target: HTMLCanvasElement, data: LogoData, cssW: number, cssH: number, dpr: number, shadowTarget?: HTMLCanvasElement | null): boolean;
 /** 出てくる動きを流す。止める関数を返す */
 export function runIntro3D(
   canvas: HTMLCanvasElement,

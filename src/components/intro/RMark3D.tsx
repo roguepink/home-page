@@ -13,6 +13,7 @@ const RMark3D = forwardRef<HTMLDivElement, { className?: string; visible: boolea
   function RMark3D({ className, visible }, ref) {
     const boxRef = useRef<HTMLDivElement | null>(null);
     const canvasRef = useRef<HTMLCanvasElement>(null);
+    const shadowRef = useRef<HTMLCanvasElement>(null);
     const [ok, setOk] = useState(false);
 
     useEffect(() => {
@@ -26,7 +27,7 @@ const RMark3D = forwardRef<HTMLDivElement, { className?: string; visible: boolea
         const key = `${Math.round(r.width)}x${Math.round(r.height)}@${dpr}`;
         if (key === last || !r.width) return;
         last = key;
-        setOk(renderStill(canvas, { OUTER, INNER, BOX, TOP, BOTTOM }, r.width, r.height, dpr));
+        setOk(renderStill(canvas, { OUTER, INNER, BOX, TOP, BOTTOM }, r.width, r.height, dpr, shadowRef.current));
       };
       paint();
       // 画面の向きや大きさが変わったら、その大きさで描き直す
@@ -42,10 +43,23 @@ const RMark3D = forwardRef<HTMLDivElement, { className?: string; visible: boolea
           else if (ref) ref.current = el;
         }}
         className={`relative ${className ?? ""}`}
-        style={{ aspectRatio: `${BOX.w} / ${BOX.h}`, opacity: visible ? 1 : 0 }}
+        style={{ aspectRatio: `${BOX.w} / ${BOX.h}` }}
         role="img"
         aria-label="ROGUE PINK"
       >
+        {/* 影と にじむ光。動きが終わってから ふわっと出す(動きの最後のコマと 絵がずれないように) */}
+        <canvas
+          ref={shadowRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute max-w-none transition-opacity duration-700"
+          style={{
+            left: `${-STILL_PAD.x * 100}%`,
+            top: `${-STILL_PAD.y * 100}%`,
+            width: `${(1 + STILL_PAD.x * 2) * 100}%`,
+            height: `${(1 + STILL_PAD.y * 2) * 100}%`,
+            opacity: ok && visible ? 1 : 0,
+          }}
+        />
         <canvas
           ref={canvasRef}
           aria-hidden="true"
@@ -55,10 +69,10 @@ const RMark3D = forwardRef<HTMLDivElement, { className?: string; visible: boolea
             top: `${-STILL_PAD.y * 100}%`,
             width: `${(1 + STILL_PAD.x * 2) * 100}%`,
             height: `${(1 + STILL_PAD.y * 2) * 100}%`,
-            opacity: ok ? 1 : 0,
+            opacity: ok && visible ? 1 : 0,
           }}
         />
-        {!ok && (
+        {!ok && visible && (
           // 平らなロゴ(線の形。拡大してもぼやけない)
           <svg viewBox={`${BOX.x} ${BOX.y} ${BOX.w} ${BOX.h}`} className="h-full w-full" aria-hidden="true">
             <defs>

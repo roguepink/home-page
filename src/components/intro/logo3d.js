@@ -18,10 +18,10 @@ const easeOut = (t) => 1 - Math.pow(1 - t, 3);
 const easeOutBack = (t) => 1 + 2.2 * Math.pow(t - 1, 3) + 1.2 * Math.pow(t - 1, 2);
 
 export const DEPTH = 86; // 厚み(ロゴの座標で)
-const BEVEL = 9; // 面取りの幅
+const BEVEL = 13; // 面取りの幅(正面から見ても 光と影で 立体に見えるように 太め)
 export const FOCAL = 1500; // 目からロゴまでの距離(小さいほど 遠近がきつい)
-export const REST = { yaw: 0.34, pitch: 0.13 }; // 止まったときの向き(少し斜め = 厚みが見える)
-export const STILL_PAD = { x: 0.34, y: 0.2 }; // 止まったロゴの絵の、まわりの余白(ロゴの幅・高さに対して)
+export const REST = { yaw: 0, pitch: 0 }; // 止まったときの向き。2026-11-30 ノブさん「最後は正面から」→ 立体感は 面取り・光・影で出す
+export const STILL_PAD = { x: 0.24, y: 0.22 }; // 止まったロゴの絵の、まわりの余白(ロゴの幅・高さに対して。影とにじむ光のぶん)
 const RING = 430;
 const ICON = 64;
 const TUBE = 8; // 糸の太さ(半径)
@@ -57,6 +57,9 @@ function outlineOf(d, box) {
   }
   pts = simplify(pts, 0.16);
   pts = despike(pts);
+  pts = weld(pts);
+  pts = tipClean(pts);
+  pts = cornerFix(pts);
   pts = weld(pts);
   if (area(pts) < 0) pts.reverse(); // 左回りにそろえる
   return pts;
@@ -112,6 +115,48 @@ function weld(pts) {
   }
   return pts;
 }
+// とがった角の すぐとなりにある「まっすぐな線の途中の点」を取る。
+// 残っていると、面取りの線が その点で折り返して、先っぽの面がゆがむ(2026-11-30 正面にして見つけた)
+function tipClean(pts) {
+  const turn = (a, b, c) => {
+    const ux = b[0] - a[0], uy = b[1] - a[1], vx = c[0] - b[0], vy = c[1] - b[1];
+    const l = Math.hypot(ux, uy) * Math.hypot(vx, vy) || 1;
+    return Math.abs(Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy));
+  };
+  let changed = true, guard = 0;
+  while (changed && guard++ < 50) {
+    changed = false;
+    const n = pts.length;
+    for (let i = 0; i < n; i++) {
+      const a = pts[(i + n - 1) % n], b = pts[i], c = pts[(i + 1) % n];
+      if (turn(a, b, c) > 0.06) continue; // まっすぐ(3.4度より ゆるい)の点だけ
+      const sharpBefore = turn(pts[(i + n - 2) % n], a, b) > 0.6, sharpAfter = turn(b, c, pts[(i + 2) % n]) > 0.6;
+      if (sharpBefore || sharpAfter) { pts.splice(i, 1); changed = true; break; }
+    }
+  }
+  return pts;
+}
+// 角のまわりに 短い線(元の線のゆがみ)が 2〜3本 続いているときは、
+// 前後の長い線を のばして 交わる点 1つにまとめる(足の先・とがった先が くっきりする)
+function cornerFix(pts) {
+  const len = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+  const meet = (a, b, c, d) => {
+    const ux = b[0] - a[0], uy = b[1] - a[1], vx = d[0] - c[0], vy = d[1] - c[1], den = ux * vy - uy * vx;
+    if (Math.abs(den) < 1e-6) return null;
+    const t = ((c[0] - a[0]) * vy - (c[1] - a[1]) * vx) / den;
+    return [a[0] + ux * t, a[1] + uy * t];
+  };
+  // 1点ずつ見る: その点の前後が 短い線で、さらにその外が 長い線なら、長い線どうしの 交わる点に 置きかえる
+  const out = pts.slice();
+  for (let i = 0; i < out.length; i++) {
+    const n = out.length, A = out[(i + n - 2) % n], B = out[(i + n - 1) % n], P = out[i], C = out[(i + 1) % n], D = out[(i + 2) % n];
+    if (len(A, B) < 20 || len(C, D) < 14 || len(B, P) >= 14 || len(P, C) >= 14) continue;
+    const x = meet(A, B, C, D);
+    if (!x || len(x, P) > 12) continue;
+    out[i] = x;
+  }
+  return out;
+}
 // 多角形を三角に分ける(耳を1つずつ切る)
 function earclip(P) {
   const n = P.length, idx = [], out = [];
@@ -159,7 +204,7 @@ function buildBand(pts) {
     let x = a[0] + b[0], y = a[1] + b[1];
     const l = Math.hypot(x, y) || 1;
     x /= l; y /= l;
-    const miter = 1 / Math.max(0.55, x * a[0] + y * a[1]);
+    const miter = 1 / Math.max(0.3, x * a[0] + y * a[1]); // とがった角でも 面取りの線が まっすぐ通るように(上限 約3.3倍)
     vn.push([x, y]);
     sharp.push(a[0] * b[0] + a[1] * b[1] < 0.82); // 35度より きつい角は、なめらかにしない(切り口をくっきり)
     q.push([pts[i][0] - x * miter * BEVEL, pts[i][1] - y * miter * BEVEL]);
@@ -294,17 +339,24 @@ void main(){
   vec3 N = normalize(vN);
   vec3 V = normalize(vec3(0.0, 0.0, uD) - vP);
   if (dot(N, V) < 0.0) N = -N;
+  // 正面の平らな面は、ほんの少し丸みがあるように光らせる(平らだと 一色に見えて 立体に見えない)
+  float face = smoothstep(0.97, 0.995, abs(vN.z));
+  N = normalize(N + face * vec3(-vO.x / 1500.0, -vO.y / 1300.0, 0.0));
   float g = clamp((vO.y - uYR.x) / (uYR.y - uYR.x), 0.0, 1.0);
   vec3 base = mix(uBot, uTop, g);
   vec3 L1 = normalize(vec3(-0.5, 0.72, 0.62));
   vec3 L2 = normalize(vec3(0.72, 0.12, 0.6));
   float d1 = max(dot(N, L1), 0.0), d2 = max(dot(N, L2), 0.0);
-  vec3 col = base * (0.30 + 0.78 * d1 + 0.22 * d2);
+  // 下・右を向いた面取りは しっかり暗く(光が上の左から当たっている)
+  float under = clamp(-dot(N, normalize(vec3(-0.45, 0.8, 0.0))), 0.0, 1.0) * (1.0 - face);
+  vec3 col = base * (0.24 + 0.84 * d1 + 0.2 * d2) * (1.0 - 0.45 * under);
   vec3 R = reflect(-V, N);
   float fr = pow(1.0 - max(dot(N, V), 0.0), 3.0);
   vec3 e = env(R);
   col = mix(col, base * e * 1.35 + e * 0.10, 0.30 + 0.45 * fr);
   col += vec3(1.0, 0.92, 0.96) * pow(max(dot(N, normalize(L1 + V)), 0.0), 70.0) * 0.85;
+  // 上・左を向いた面取りの きわに 細い光(ふちが 立っているように見える)
+  col += vec3(1.0, 0.9, 0.96) * pow(max(dot(N, normalize(vec3(-0.55, 0.8, 0.25))), 0.0), 12.0) * 0.55 * (1.0 - face);
   float sw = 1.0 - smoothstep(0.0, 0.16, abs((vO.x * 0.72 - vO.y * 0.5) / 460.0 - uSweep));
   col += vec3(1.0, 0.96, 0.98) * sw * 0.55 * max(N.z, 0.15);
   float a = uAlpha;
@@ -312,7 +364,8 @@ void main(){
     col = mix(col, base * (0.86 + 0.34 * d1) + vec3(0.12) * fr, uFlat);
     a *= mix(0.3, 1.0, smoothstep(uHead - 620.0, uHead - 120.0, vT));
   }
-  gl_FragColor = vec4(col * a, a);
+  // 色は 0〜1 におさめてから 透明さをかける(はみ出したままだと iPhone で 水色の点になる)
+  gl_FragColor = vec4(clamp(col, 0.0, 1.0) * a, a);
 }`;
 const hex = (h) => [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255];
 
@@ -481,9 +534,10 @@ export function frameState(L, el, short, vw, vh, tg, mem) {
 /**
  * 止まった立体のロゴを、渡されたキャンバスに描く(ページに置いておく絵)。
  *   cssW, cssH = ロゴそのもの(余白なし)の 画面上の大きさ。キャンバスは 余白ぶん大きい
+ *   shadowTarget(なくてもよい)= 影と にじむ光を描くキャンバス。ロゴの うしろに 同じ大きさで重ねる
  * 描けたら true。立体が出せない端末では false(呼ぶ側が 平らなロゴを出す)
  */
-export function renderStill(target, data, cssW, cssH, dpr) {
+export function renderStill(target, data, cssW, cssH, dpr, shadowTarget) {
   if (!cssW || !cssH) return false;
   const gc = document.createElement("canvas");
   const W = Math.round(cssW * (1 + STILL_PAD.x * 2) * dpr), H = Math.round(cssH * (1 + STILL_PAD.y * 2) * dpr);
@@ -496,6 +550,17 @@ export function renderStill(target, data, cssW, cssH, dpr) {
   if (!ctx) { L.dispose(); return false; }
   ctx.clearRect(0, 0, W, H);
   ctx.drawImage(gc, 0, 0);
+  // 影(右下へ落ちる やわらかい影)と、うしろに にじむ ピンクの光。ロゴの絵の 形のまま
+  const sctx = shadowTarget && shadowTarget.getContext("2d");
+  if (sctx) {
+    shadowTarget.width = W; shadowTarget.height = H;
+    const lh = cssH * dpr, far = W * 4; // 絵は 画面の外に置き、影だけを 中に落とす
+    sctx.clearRect(0, 0, W, H);
+    sctx.shadowColor = "rgba(255, 46, 136, 0.42)"; sctx.shadowBlur = lh * 0.16; sctx.shadowOffsetX = far; sctx.shadowOffsetY = 0;
+    sctx.drawImage(gc, -far, 0);
+    sctx.shadowColor = "rgba(0, 0, 0, 0.62)"; sctx.shadowBlur = lh * 0.05; sctx.shadowOffsetX = far + lh * 0.022; sctx.shadowOffsetY = lh * 0.045;
+    sctx.drawImage(gc, -far, 0);
+  }
   L.dispose();
   return true;
 }
