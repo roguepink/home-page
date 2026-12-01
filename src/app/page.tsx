@@ -13,6 +13,7 @@ import IzakayaComingSoon from "@/components/sections/IzakayaComingSoon";
 import ObraEternaCard from "@/components/sections/ObraEternaCard";
 import ObraShisou from "@/components/sections/ObraShisou";
 import ChristmasSpotlight from "@/components/sections/ChristmasSpotlight";
+import SokaiMechaUpdate from "@/components/sections/SokaiMechaUpdate";
 
 export default function Home() {
   return (
@@ -45,6 +46,12 @@ export default function Home() {
           {/* 2026-11-25 ノブさん: カードの下に「いまの段階の思想」。執筆の読み上げと同じ形(文章で読める・ノブの声で聞ける・速さ3段) */}
           <Reveal>
             <ObraShisou />
+          </Reveal>
+        </section>
+        {/* 2026-12-02 ノブさん: ゾンビ無双のカードを オブラ・エテルナの下に。「またまたアップデート」(召喚ロボ)の 青と赤のカード */}
+        <section id="sokai-update" className="mx-auto max-w-3xl px-6 pt-12 sm:pt-16">
+          <Reveal>
+            <SokaiMechaUpdate />
           </Reveal>
         </section>
         <Concept />
