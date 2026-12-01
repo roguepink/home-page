@@ -19,7 +19,7 @@ import YouTubeEmbed from "@/components/YouTubeEmbed";
 import { ObraElapsed } from "@/components/sections/ObraKoujiTimer";
 
 // 工事のようす(YouTube の番号)。新しい回ができたら ここを足していく
-const KOUJI = [{ id: "TDneeEJUDmM", no: "第1回", date: "2026.11", poster: "/obra-eterna/kouji-01.jpg" }];   // poster = 縦長の表紙(YouTube のサムネイルは横長のため)
+const KOUJI = [{ id: "3j77-8xppxI", no: "第1回", date: "2026.11", poster: "/obra-eterna/kouji-01.jpg" }];   // poster = 縦長の表紙(YouTube のサムネイルは横長のため)
 
 const MINCHO = "'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif";
 const DIDOT = "Didot,'Bodoni 72','Bodoni MT','Playfair Display','Times New Roman',serif";
