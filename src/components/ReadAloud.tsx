@@ -52,7 +52,7 @@ type ReadAloudProps = {
   title: string;
   paragraphs: string[];
   // 2026-12-03 ノブさん: 読んでいる最中に、段落をタップすると そこから読み直せる(戻って聞き直したいとき)。
-  // まずはノブの声の2本だけ(writing/EntryCard.tsx で src/lib/nobu-voice.ts の記事に true を渡す)。録音があるときだけ効く
+  // 執筆・日誌の全部で true(2026-12-03 ノブさん「全部この声に・この方式で」)。録音があるときだけ効く
   jump?: boolean;
 };
 
@@ -70,7 +70,7 @@ export default function ReadAloud({ title, paragraphs, jump = false }: ReadAloud
 
   speedRef.current = speed;
 
-  // 録音した朗読(Gemini の声。src/lib/nobu-voice.ts の記事はノブの声)があるときは、それを流す。文章が変わっていたら見つからないので、
+  // 録音した朗読(2026-12-03 から全部ノブの声。src/lib/nobu-voice.ts)があるときは、それを流す。文章が変わっていたら見つからないので、
   // その場合はこれまでどおり端末の声で読む
   const key = voiceKey(title, paragraphs);
   const recorded = VOICE_DATA[key];

@@ -1,5 +1,4 @@
 import ReadAloud from "@/components/ReadAloud";
-import { NOBU_VOICE_SLUGS } from "@/lib/nobu-voice";
 import type { WritingEntry } from "./entries";
 
 function formatDate(date: string): string {
@@ -34,7 +33,7 @@ export default function EntryCard({ entry, badge }: EntryCardProps) {
       <h2 className="mt-3 text-xl font-black text-foreground sm:text-2xl">
         {entry.title}
       </h2>
-      <ReadAloud title={entry.title} paragraphs={entry.paragraphs} jump={NOBU_VOICE_SLUGS.includes(entry.slug)} />
+      <ReadAloud title={entry.title} paragraphs={entry.paragraphs} jump />
     </article>
   );
 }

@@ -5,7 +5,7 @@
 // 朗読がノブの声(src/lib/nobu-voice.ts)の記事には、「ノブの声で聞けます」の印をつける。
 
 import { WRITING_ENTRIES } from "@/app/writing/entries";
-import { NOBU_VOICE_SLUGS } from "@/lib/nobu-voice";
+import { isNobuVoice } from "@/lib/nobu-voice";
 
 const SHOW_DAYS = 30;
 const MAX_ITEMS = 3;
@@ -76,7 +76,7 @@ export default function NewWritingNote() {
       {/* 下: 1本ずつ、押すとその記事へ */}
       <ul className="relative mt-2.5 space-y-2">
         {items.map((e) => {
-          const nobu = NOBU_VOICE_SLUGS.includes(e.slug);
+          const nobu = isNobuVoice(e.slug);
           return (
             <li key={e.slug}>
               <a
