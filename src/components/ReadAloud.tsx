@@ -51,9 +51,12 @@ function toSentences(paragraph: string): string[] {
 type ReadAloudProps = {
   title: string;
   paragraphs: string[];
+  // 2026-12-03 ノブさん: 読んでいる最中に、段落をタップすると そこから読み直せる(戻って聞き直したいとき)。
+  // まずはノブの声の2本だけ(writing/EntryCard.tsx で src/lib/nobu-voice.ts の記事に true を渡す)。録音があるときだけ効く
+  jump?: boolean;
 };
 
-export default function ReadAloud({ title, paragraphs }: ReadAloudProps) {
+export default function ReadAloud({ title, paragraphs, jump = false }: ReadAloudProps) {
   const [supported, setSupported] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState<Speed>("normal");
@@ -107,6 +110,21 @@ export default function ReadAloud({ title, paragraphs }: ReadAloudProps) {
   const stop = useCallback(() => {
     cleanupRef.current?.();
   }, []);
+
+  // 段落をタップしたら、その段落の頭から読み直す(光っている段落をタップすると、その段落をもう一度)
+  const canJump = jump && Boolean(recorded) && playing;
+  const jumpTo = useCallback(
+    (index: number) => {
+      const audio = audioRef.current;
+      if (!audio || !recorded) return;
+      const start = recorded.s[index];
+      if (typeof start !== "number") return;
+      audio.currentTime = start;
+      setActive(index);
+      if (audio.paused) audio.play().catch(() => {});
+    },
+    [recorded],
+  );
 
   const playRecorded = useCallback(() => {
     if (!recorded) return;
@@ -269,6 +287,11 @@ export default function ReadAloud({ title, paragraphs }: ReadAloudProps) {
               </button>
             ))}
           </div>
+          {canJump ? (
+            <p className="w-full text-[11px] tracking-[0.08em] text-pink-light/80 sm:text-xs">
+              👆 段落をタップすると、そこから聞き直せます
+            </p>
+          ) : null}
         </div>
       ) : null}
 
@@ -276,10 +299,25 @@ export default function ReadAloud({ title, paragraphs }: ReadAloudProps) {
         {paragraphs.map((paragraph, index) => (
           <p
             key={paragraph}
+            {...(canJump
+              ? {
+                  role: "button",
+                  tabIndex: 0,
+                  "aria-label": `${index + 1}段落目から読み直す`,
+                  onClick: () => jumpTo(index),
+                  onKeyDown: (e: React.KeyboardEvent) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      jumpTo(index);
+                    }
+                  },
+                }
+              : {})}
             className={
-              active === index
+              (active === index
                 ? "-mx-4 rounded-lg bg-pink/10 px-4 py-2 text-foreground transition-colors"
-                : "-mx-4 px-4 py-2 text-muted transition-colors"
+                : "-mx-4 rounded-lg px-4 py-2 text-muted transition-colors") +
+              (canJump ? " cursor-pointer select-none hover:bg-pink/5 active:bg-pink/15" : "")
             }
           >
             {paragraph}
