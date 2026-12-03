@@ -25,7 +25,7 @@ export default function EntryCard({ entry }: { entry: JournalEntry }) {
       <h2 className="mt-3 text-xl font-black text-foreground sm:text-2xl">
         {entry.title}
       </h2>
-      <ReadAloud title={entry.title} paragraphs={entry.paragraphs} />
+      <ReadAloud title={entry.title} paragraphs={entry.paragraphs} jump />
     </article>
   );
 }

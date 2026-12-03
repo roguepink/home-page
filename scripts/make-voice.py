@@ -49,7 +49,10 @@ def load_nobu_slugs():
     p = ROOT / "src/lib/nobu-voice.ts"
     if not p.exists():
         return set()
-    return set(re.findall(r'^\s*"([^"]+)",', p.read_text(encoding="utf8"), re.M))
+    t = p.read_text(encoding="utf8")
+    if re.search(r"NOBU_VOICE_ALL\s*=\s*true", t):  # 全部ノブの声(2026-12-03〜)
+        return {e["slug"] for e in load_entries()}
+    return set(re.findall(r'^\s*"([^"]+)",', t, re.M))
 
 
 # ノブの声だけに使う読みかえ(イレブンラボが抑揚をまちがえやすい言葉。ページの文は変えない)
