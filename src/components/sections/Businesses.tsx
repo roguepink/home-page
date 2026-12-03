@@ -2,7 +2,6 @@ import Reveal from "@/components/Reveal";
 import SectionHeading from "@/components/SectionHeading";
 import NovelSpotlight from "@/components/sections/NovelSpotlight";
 import NewGameSpotlight from "@/components/sections/NewGameSpotlight";
-import NewWritingNote from "@/components/sections/NewWritingNote";
 import BusinessCard, {
   type BusinessLatest,
   type BusinessStat,
@@ -156,10 +155,8 @@ export default function Businesses() {
           <NewGameSpotlight />
         </Reveal>
 
-        {/* 2026-11-15 ノブさん: ニューゲームの下に、執筆の新しいのを小さく・可愛らしく(いちばん新しい執筆を自動で出す) */}
-        <Reveal className="sm:col-span-2 -mt-4 mb-6">
-          <NewWritingNote />
-        </Reveal>
+        {/* 2026-11-15〜12-03 ここに執筆の新しいのを知らせる小さな札(NewWritingNote)があった。
+            2026-12-03 ノブさん: ホームページのいちばん上(page.tsx の new-writing)へ引っ越し */}
 
         <Reveal className="h-full sm:col-span-2">
           <BusinessCard {...FEATURED} featured />

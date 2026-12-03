@@ -14,6 +14,7 @@ import ObraEternaCard from "@/components/sections/ObraEternaCard";
 import ObraShisou from "@/components/sections/ObraShisou";
 import ChristmasSpotlight from "@/components/sections/ChristmasSpotlight";
 import SokaiMechaUpdate from "@/components/sections/SokaiMechaUpdate";
+import NewWritingNote from "@/components/sections/NewWritingNote";
 
 export default function Home() {
   return (
@@ -24,9 +25,16 @@ export default function Home() {
       <main>
         {/* 開いた瞬間の入り方は C「一本の糸」(2026-10-22 ノブさんが選んだ) */}
         <HeroIntro scene="thread" />
+        {/* 2026-12-03 ノブさん: 新しい執筆2本を、ホームページのいちばん上に(小さく・可愛らしい札)。
+            いちばん新しい日付の執筆を自動で出すので、次に書いたらそれに入れ替わる。30日たつと自動で消える */}
+        <section id="new-writing" className="mx-auto max-w-3xl px-6 pt-16 sm:pt-24">
+          <Reveal>
+            <NewWritingNote />
+          </Reveal>
+        </section>
         {/* 2026-11-27 ノブさん: 季節もの。一番上にクリスマスのカード(MV「ベルがなったら」)。
             クリスマスが終わったら、この section を消すだけで下ろせる */}
-        <section id="christmas" className="mx-auto max-w-3xl px-6 pt-16 sm:pt-24">
+        <section id="christmas" className="mx-auto max-w-3xl px-6 pt-10 sm:pt-14">
           <Reveal>
             <ChristmasSpotlight />
           </Reveal>

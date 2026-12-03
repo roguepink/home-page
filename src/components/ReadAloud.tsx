@@ -67,7 +67,7 @@ export default function ReadAloud({ title, paragraphs }: ReadAloudProps) {
 
   speedRef.current = speed;
 
-  // 録音した朗読(Gemini の声)があるときは、それを流す。文章が変わっていたら見つからないので、
+  // 録音した朗読(Gemini の声。src/lib/nobu-voice.ts の記事はノブの声)があるときは、それを流す。文章が変わっていたら見つからないので、
   // その場合はこれまでどおり端末の声で読む
   const key = voiceKey(title, paragraphs);
   const recorded = VOICE_DATA[key];

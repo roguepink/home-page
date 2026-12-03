@@ -16,6 +16,10 @@
 その記事だけ、もう一度このスクリプトを走らせれば音声が作り直される。
 
 ⚠ API キーは ~/.config/gemini/api_key から読む。リポジトリには絶対に入れない。
+
+★ 2026-12-03 ノブの声: src/lib/nobu-voice.ts に載っている記事は、Gemini ではなく
+  イレブンラボの「大将ノブ」(Bの声。~/.claude/scripts/koe-b.py と同じ設定)で作る。
+  クレジットを使うので、作る前と後に残りを確かめ、~/.claude/credit-log.md に書くこと。
 """
 import base64
 import difflib
@@ -38,6 +42,27 @@ STYLE = "calm, steady, unhurried, like a thoughtful man reading his own essay al
 CACHE = Path(os.path.expanduser("~/claude-work/ryokoshi/trips/2026-ise/out/_tts/voice-cache"))
 CACHE.mkdir(parents=True, exist_ok=True)
 FFMPEG = "ffmpeg"
+
+
+# ---------------------------------------------------------------- ノブの声(イレブンラボ)にする記事
+def load_nobu_slugs():
+    p = ROOT / "src/lib/nobu-voice.ts"
+    if not p.exists():
+        return set()
+    return set(re.findall(r'^\s*"([^"]+)",', p.read_text(encoding="utf8"), re.M))
+
+
+# ノブの声だけに使う読みかえ(イレブンラボが抑揚をまちがえやすい言葉。ページの文は変えない)
+NOBU_READING = [("世の中", "よのなか")]
+
+
+def tts_nobu(text, out_mp3):
+    """~/.claude/scripts/koe-b.py(Bの声)で読ませる。設定の数字は koe-b.py の中にあるものを使う"""
+    tmp = out_mp3.with_suffix(".txt")
+    tmp.write_text(text, encoding="utf8")
+    subprocess.run([sys.executable, os.path.expanduser("~/.claude/scripts/koe-b.py"), str(out_mp3), "--file", str(tmp)],
+                   check=True)
+    tmp.unlink()
 
 
 # ---------------------------------------------------------------- 読みの辞書(reading.ts の toSpeech と同じ内容にしておく)
@@ -207,47 +232,56 @@ def main():
                 pass
     result, problems = {}, []
     entries = load_entries()
+    nobu_slugs = load_nobu_slugs()
     keys = {voice_key(e["title"], e["paragraphs"]) for e in entries}
     for n, e in enumerate(entries, 1):
         key = voice_key(e["title"], e["paragraphs"])
         m4a = outdir / f"{key}.m4a"
         label = f"[{n}/{len(entries)}] {e['kind']}/{e['slug']}"
-        if not force and m4a.exists() and key in old:
+        if not force and m4a.exists() and key in old and bool(old[key].get("v")) == (e["slug"] in nobu_slugs):
             result[key] = old[key]
             print(label, "既にある", flush=True)
             continue
         parts = [to_speech(e["title"], pairs)] + [to_speech(p, pairs) for p in e["paragraphs"]]
+        nobu = e["slug"] in nobu_slugs
+        if nobu:
+            for w, r in NOBU_READING:
+                parts = [x.replace(w, r) for x in parts]
         text = "\n\n".join(parts)
         # 下書きの音声は「読ませた文字」で区別する。辞書を直すと文章が同じでも読ませる文字が変わるので、
         # 前の(読み違えた)音声を使い回さずに作り直す
         said = hashlib.sha1(text.encode("utf8")).hexdigest()[:8]
-        wav = CACHE / f"{key}-{said}.wav"
+        wav = CACHE / (f"{key}-nobu-{said}.mp3" if nobu else f"{key}-{said}.wav")
         if not wav.exists():
-            print(label, f"作る({len(text)}文字)", flush=True)
-            tts(text, wav)
+            print(label, f"作る({len(text)}文字)" + ("・ノブの声" if nobu else ""), flush=True)
+            (tts_nobu if nobu else tts)(text, wav)
         else:
-            print(label, "キャッシュの音声を使う", flush=True)
+            print(label, "キャッシュの音声を使う" + ("・ノブの声" if nobu else ""), flush=True)
         heard, times = transcribe(wav)
         starts, ratio = align(parts, heard, times, 0)
-        subprocess.run([FFMPEG, "-v", "error", "-y", "-i", str(wav), "-ac", "1", "-ar", "24000",
-                        "-c:a", "aac", "-b:a", "56k", "-movflags", "+faststart", str(m4a)], check=True)
+        rate, kbps = ("44100", "96k") if nobu else ("24000", "56k")
+        subprocess.run([FFMPEG, "-v", "error", "-y", "-i", str(wav), "-ac", "1", "-ar", rate,
+                        "-c:a", "aac", "-b:a", kbps, "-movflags", "+faststart", str(m4a)], check=True)
         dur = round(duration_of(m4a), 2)
         flag = "" if ratio >= 0.93 else "  ← 要確認"
         print(f"   一致率 {ratio:.3f}  長さ {dur}s  段落 {len(e['paragraphs'])}{flag}", flush=True)
         if ratio < 0.93:
             problems.append((label, round(ratio, 3)))
         result[key] = {"d": dur, "s": starts[1:]}
+        if nobu:
+            result[key]["v"] = "nobu"
     # 使われなくなった音声を消す
     for f in outdir.glob("*.m4a"):
         if f.stem not in keys:
             f.unlink()
             print("古い音声を消した", f.name)
-    body = ",\n".join(f'  "{k}": {{ d: {v["d"]}, s: {json.dumps(v["s"])} }}' for k, v in sorted(result.items()))
+    body = ",\n".join(f'  "{k}": {{ d: {v["d"]}, s: {json.dumps(v["s"])}' + (f', v: "{v["v"]}"' if v.get("v") else "") + " }"
+                       for k, v in sorted(result.items()))
     data_path.write_text(
         "// scripts/make-voice.py が作るファイル。手で直さない。\n"
         "// キーは voiceKey(題名, 段落)。文章を直すと変わるので、古い音声は自動で使われなくなる。\n"
-        "// d = 音声の長さ(秒)、s = 各段落が始まる秒(題名は 0 秒から)。\n"
-        "export const VOICE_DATA: Record<string, { d: number; s: number[] }> = {\n" + body + ",\n};\n",
+        "// d = 音声の長さ(秒)、s = 各段落が始まる秒(題名は 0 秒から)。v: \"nobu\" = ノブの声(イレブンラボ)。\n"
+        "export const VOICE_DATA: Record<string, { d: number; s: number[]; v?: string }> = {\n" + body + ",\n};\n",
         encoding="utf8")
     print("\n書いた:", data_path.relative_to(ROOT), f"({len(result)} 本)")
     print("要確認:", problems or "なし")
