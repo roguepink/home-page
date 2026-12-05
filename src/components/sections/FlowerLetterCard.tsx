@@ -83,7 +83,7 @@ export default function FlowerLetterCard() {
                   playsInline
                   autoPlay={!still}
                   preload="metadata"
-                  aria-label="つぼみが咲いて、リボンの札から手紙が出てくる見本の動画"
+                  aria-label="クリスマスの大きな花束のつぼみが咲き、飾りが豪華に変わって、手紙が出てくる見本の動画"
                   className="absolute inset-0 h-full w-full object-cover"
                 />
               </div>
@@ -103,7 +103,7 @@ export default function FlowerLetterCard() {
               </p>
 
               <ul className="mt-4 flex flex-wrap justify-center gap-2 sm:justify-start">
-                {["お誕生日", "ご結婚", "お母さんへ", "いつもありがとう"].map((p) => (
+                {["クリスマス", "いつもありがとう", "ご結婚", "お母さんへ", "お誕生日"].map((p) => (
                   <li key={p} className="rounded-full border border-[#c4506b]/35 bg-white/70 px-3 py-1 text-xs text-[#8a3a4e]">
                     {p}
                   </li>
