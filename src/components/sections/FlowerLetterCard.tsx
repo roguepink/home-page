@@ -1,21 +1,56 @@
 "use client";
 
 // 2026-12-05 ノブさん:「フラワーレターを ホームページの一番上に出したい」
-// → 動く小さめのカード1枚。左に縦長の動画(つぼみが咲いて、札からレターが出てくるまで・音なしでくり返す)、
+// → 動く小さめのカード1枚。左に縦長の動画(つぼみが咲いて、手紙が出てくるまで・音なしでくり返す)、
 //   右に短い文とボタン。くわしいことは /flower-letter のページへ。
 // 決まったこと(ノブさん 2026-12-05): ただいま無料(「キャンペーン」とは書かない)/受付は LINE(公式アカウントは準備中)/ふだんは1〜2日でお届け。
 // LINE の受付ができたら src/lib/flower-letter.ts にアドレスを入れるだけで「LINE でたのむ」ボタンが押せるようになる。
+//
+// 2026-12-06 ノブさん:「ピンク一色ではなく、ギフトカードのような、おしゃれな見た目に。クリスマスの柄は使わない。
+//   目立ちすぎず、中身が大事」→ アイボリーの紙・金の二重のふち・上にサテンのリボンとちょう結び・「NEW」の小さな札。
+//   動画の中の手紙のカード(案1「リボン」)と同じ作りにそろえてある。
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Zen_Maru_Gothic } from "next/font/google";
+import { Shippori_Mincho, Great_Vibes, Zen_Maru_Gothic } from "next/font/google";
 import { FLOWER_LETTER_LINE_URL } from "@/lib/flower-letter";
 
+const mincho = Shippori_Mincho({ weight: ["600", "700"], subsets: ["latin"], display: "swap", preload: false });
+const script = Great_Vibes({ weight: "400", subsets: ["latin"], display: "swap", preload: false });
 const maru = Zen_Maru_Gothic({ weight: ["500", "700"], subsets: ["latin"], display: "swap", preload: false });
-
 
 const TEASER = "/flower-letter/teaser.mp4";
 const POSTER = "/flower-letter/teaser.jpg";
+
+// 色(贈り物の紙・金・ワインレッドのリボン)
+const WINE = "#8e2c48";
+
+function Bow({ className }: { className?: string }) {
+  // サテンのちょう結び(動画の中の手紙のカードと同じ形)
+  return (
+    <svg viewBox="0 0 120 86" className={className} aria-hidden>
+      <defs>
+        <linearGradient id="fl-rb" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#c86a83" />
+          <stop offset=".5" stopColor={WINE} />
+          <stop offset="1" stopColor="#5e1a2e" />
+        </linearGradient>
+      </defs>
+      <path d="M58 44 C40 18 8 14 10 34 C12 50 40 52 58 44Z" fill="url(#fl-rb)" />
+      <path d="M62 44 C80 18 112 14 110 34 C108 50 80 52 62 44Z" fill="url(#fl-rb)" />
+      <path d="M56 46 L38 82 L48 78 L52 86 L60 50Z" fill="url(#fl-rb)" />
+      <path d="M64 46 L82 82 L72 78 L68 86 L60 50Z" fill="url(#fl-rb)" />
+      <path d="M24 30 C34 30 46 36 54 42" stroke="rgba(255,255,255,.35)" strokeWidth="2" fill="none" />
+      <path d="M96 30 C86 30 74 36 66 42" stroke="rgba(255,255,255,.35)" strokeWidth="2" fill="none" />
+      <rect x="51" y="36" width="18" height="16" rx="5" fill={WINE} />
+      <rect x="53" y="38" width="14" height="5" rx="2.5" fill="rgba(255,255,255,.3)" />
+    </svg>
+  );
+}
+
+function Diamond({ className }: { className: string }) {
+  return <span aria-hidden className={`absolute h-2 w-2 rotate-45 bg-[#b08d4a] ${className}`} />;
+}
 
 export default function FlowerLetterCard() {
   const ref = useRef<HTMLVideoElement>(null);
@@ -40,59 +75,81 @@ export default function FlowerLetterCard() {
 
   return (
     <div className="relative">
-      {/* うしろの、やわらかいピンクの光 */}
+      {/* うしろの、やわらかい金の光 */}
       <div
         aria-hidden
-        className="pointer-events-none absolute -inset-3 -z-10 rounded-[30px] bg-[radial-gradient(60%_60%_at_25%_30%,rgba(255,170,190,0.38),transparent_70%),radial-gradient(55%_55%_at_80%_80%,rgba(255,220,170,0.3),transparent_70%)] blur-2xl"
+        className="pointer-events-none absolute -inset-3 -z-10 rounded-[30px] bg-[radial-gradient(60%_60%_at_30%_25%,rgba(230,200,140,0.28),transparent_70%),radial-gradient(55%_55%_at_80%_85%,rgba(200,110,140,0.22),transparent_70%)] blur-2xl"
       />
 
-      <article className="relative overflow-hidden rounded-[24px] bg-[#fbf4ec] text-[#3a2a26] shadow-[0_0_0_1px_rgba(196,80,107,0.35),0_30px_80px_-28px_rgba(255,150,180,0.55)]">
-        {/* 紙の小花の柄 */}
+      <article className="relative mt-6 rounded-[18px] bg-[linear-gradient(165deg,#fffdf8_0%,#fbf4e8_55%,#f4e9d6_100%)] text-[#3a2a26] shadow-[0_30px_70px_-30px_rgba(0,0,0,0.75),0_0_0_1px_rgba(176,141,74,0.35)]">
+        {/* 紙の細かい目 */}
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 opacity-[0.5]"
+          className="pointer-events-none absolute inset-0 rounded-[18px] opacity-40"
           style={{
             backgroundImage:
-              "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cg fill='%23f1c9d2'%3E%3Ccircle cx='12' cy='12' r='2.2'/%3E%3Ccircle cx='16' cy='12' r='2.2'/%3E%3Ccircle cx='14' cy='8.6' r='2.2'/%3E%3Ccircle cx='14' cy='15.4' r='2.2'/%3E%3C/g%3E%3Ccircle cx='14' cy='12' r='1.4' fill='%23f3d58f'/%3E%3Cg fill='%23d9e6cf'%3E%3Ccircle cx='46' cy='44' r='1.8'/%3E%3Ccircle cx='49.5' cy='44' r='1.8'/%3E%3Ccircle cx='47.7' cy='41' r='1.8'/%3E%3Ccircle cx='47.7' cy='47' r='1.8'/%3E%3C/g%3E%3C/svg%3E\")",
+              "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Cpath d='M0 3h6M3 0v6' stroke='%23e6d8bf' stroke-width='.4'/%3E%3C/svg%3E\")",
           }}
         />
+        {/* 金の二重のふち */}
+        <div aria-hidden className="pointer-events-none absolute inset-3 rounded-[8px] border-[1.5px] border-[#b08d4a]/80" />
+        <div aria-hidden className="pointer-events-none absolute inset-[18px] rounded-[5px] border border-[#b08d4a]/40" />
+        <Diamond className="left-[9px] top-[9px]" />
+        <Diamond className="right-[9px] top-[9px]" />
+        <Diamond className="bottom-[9px] left-[9px]" />
+        <Diamond className="bottom-[9px] right-[9px]" />
 
-        {/* 上の帯 */}
-        <div className="relative flex items-center justify-center gap-2 whitespace-nowrap bg-[#c4506b] px-3 py-2.5 text-center text-[11px] font-bold tracking-[0.1em] text-white min-[360px]:text-xs min-[360px]:tracking-[0.18em] sm:text-sm">
-          <span className="rounded-full bg-white px-2 py-0.5 text-[10px] tracking-[0.15em] text-[#c4506b] sm:text-xs">NEW</span>
-          はじめました ・ ただいま無料
+        {/* サテンのリボン(横に1本)+ まん中のちょう結び */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 top-11 h-4 bg-[linear-gradient(180deg,#5e1a2e,#8e2c48_28%,#c86a83_50%,#8e2c48_72%,#5e1a2e)] shadow-[0_2px_3px_rgba(0,0,0,0.18)] sm:top-12 sm:h-[18px]"
+        />
+        <Bow className="pointer-events-none absolute left-1/2 top-1 w-[118px] -translate-x-1/2 drop-shadow-[0_3px_3px_rgba(0,0,0,0.22)] sm:w-[132px]" />
+
+        {/* リボンに結んだ小さな札 */}
+        <div className="absolute right-5 top-[58px] origin-top rotate-[7deg] sm:right-10 sm:top-[66px]">
+          <div aria-hidden className="mx-auto h-4 w-px bg-[#b08d4a]" />
+          <div className="relative rounded-[3px] border border-[#b08d4a]/60 bg-[#fffaf0] px-2.5 pb-1.5 pt-2 text-center shadow-[0_4px_10px_-4px_rgba(0,0,0,0.35)]">
+            <span aria-hidden className="absolute left-1/2 top-1 h-1.5 w-1.5 -translate-x-1/2 rounded-full border border-[#b08d4a]" />
+            <p className={`${mincho.className} text-[10px] font-bold tracking-[0.2em] text-[#8e2c48] sm:text-[11px]`}>NEW</p>
+            <p className="text-[9px] tracking-[0.08em] text-[#7a6450] sm:text-[10px]">はじめました</p>
+          </div>
         </div>
 
-        <div className="relative px-5 pb-9 pt-7 sm:px-10 sm:pb-11 sm:pt-9">
+        <div className="relative px-6 pb-10 pt-[136px] min-[360px]:px-7 sm:px-12 sm:pb-12 sm:pt-[112px]">
           <div className="flex flex-col items-center gap-7 sm:flex-row sm:items-center sm:gap-10">
             {/* スマホでは、題名を動画より先に */}
             <div className="text-center sm:hidden">
-              <p className={`${maru.className} whitespace-nowrap text-[min(10vw,2.1rem)] font-bold leading-tight text-[#c4506b]`}>フラワーレター</p>
-              <p className={`${maru.className} mt-1 whitespace-nowrap text-[min(4.5vw,1rem)] font-medium`}>つぼみが咲いて、手紙がひらく。</p>
+              <p className={`${script.className} text-[28px] leading-none text-[#b08d4a]`}>Flower Letter</p>
+              <p className={`${mincho.className} mt-1 whitespace-nowrap text-[min(9vw,2rem)] font-bold leading-tight text-[#5e1a2e]`}>フラワーレター</p>
+              <p className={`${mincho.className} mt-1.5 whitespace-nowrap text-[min(4.2vw,0.95rem)] font-semibold text-[#6b5a4e]`}>つぼみが咲いて、手紙がひらく。</p>
             </div>
 
-            {/* 左: 動画(音なし・くり返し) */}
-            <div className="w-full max-w-[190px] shrink-0 sm:max-w-[250px]">
-              <div className="relative aspect-[9/16] overflow-hidden rounded-[18px] border-[5px] border-white bg-[#efe3d6] shadow-[0_14px_36px_-12px_rgba(120,60,60,0.45)]">
-                <video
-                  ref={ref}
-                  src={TEASER}
-                  poster={POSTER}
-                  muted
-                  loop
-                  playsInline
-                  autoPlay={!still}
-                  preload="metadata"
-                  aria-label="クリスマスの大きな花束のつぼみが咲き、飾りが豪華に変わって、手紙が出てくる見本の動画"
-                  className="absolute inset-0 h-full w-full object-cover"
-                />
+            {/* 左: 動画(音なし・くり返し)。白い台紙と金の細いふちの額 */}
+            <div className="w-full max-w-[184px] shrink-0 sm:max-w-[240px]">
+              <div className="rounded-[6px] bg-white p-2 shadow-[0_14px_30px_-14px_rgba(60,30,20,0.55)] ring-1 ring-[#b08d4a]/50">
+                <div className="relative aspect-[9/16] overflow-hidden rounded-[3px] bg-[#efe3d6]">
+                  <video
+                    ref={ref}
+                    src={TEASER}
+                    poster={POSTER}
+                    muted
+                    loop
+                    playsInline
+                    autoPlay={!still}
+                    preload="metadata"
+                    aria-label="大きな花束のつぼみが咲き、飾りが豪華に変わって、手紙が出てくる見本の動画"
+                    className="absolute inset-0 h-full w-full object-cover"
+                  />
+                </div>
               </div>
             </div>
 
             {/* 右: 文とボタン */}
             <div className="w-full min-w-0 text-center sm:text-left">
-              <p className={`${maru.className} hidden text-5xl font-bold leading-tight text-[#c4506b] sm:block`}>フラワーレター</p>
-              <p className={`${maru.className} mt-2 hidden text-lg font-medium sm:block`}>つぼみが咲いて、手紙がひらく。</p>
+              <p className={`${script.className} hidden text-[34px] leading-none text-[#b08d4a] sm:block`}>Flower Letter</p>
+              <p className={`${mincho.className} mt-1 hidden text-[2.6rem] font-bold leading-tight text-[#5e1a2e] sm:block`}>フラワーレター</p>
+              <p className={`${mincho.className} mt-2 hidden text-lg font-semibold text-[#6b5a4e] sm:block`}>つぼみが咲いて、手紙がひらく。</p>
 
               <p className="mt-0 text-[15px] leading-relaxed text-[#5a4640] sm:mt-4">
                 <span className="inline-block">LINE でとどく、</span>
@@ -104,20 +161,22 @@ export default function FlowerLetterCard() {
 
               <ul className="mt-4 flex flex-wrap justify-center gap-2 sm:justify-start">
                 {["クリスマス", "いつもありがとう", "ご結婚", "お母さんへ", "お誕生日"].map((p) => (
-                  <li key={p} className="rounded-full border border-[#c4506b]/35 bg-white/70 px-3 py-1 text-xs text-[#8a3a4e]">
+                  <li key={p} className="rounded-full border border-[#b08d4a]/55 bg-[#fffdf8]/80 px-3 py-1 text-xs text-[#6b2238]">
                     {p}
                   </li>
                 ))}
               </ul>
 
-              <p className="mt-5 inline-block whitespace-nowrap rounded-xl bg-white/80 px-4 py-2 text-[min(3.9vw,0.875rem)] font-bold text-[#8a3a4e] shadow-[0_0_0_1px_rgba(196,80,107,0.25)]">
+              <p className={`${maru.className} mt-5 flex items-center justify-center gap-3 whitespace-nowrap text-[min(3.9vw,0.875rem)] font-bold text-[#8e2c48] sm:justify-start`}>
+                <span aria-hidden className="h-px w-6 shrink-0 bg-[#b08d4a]/70" />
                 ただいま無料でお作りしています
+                <span aria-hidden className="h-px w-6 shrink-0 bg-[#b08d4a]/70" />
               </p>
 
               <div className="mt-6 flex flex-wrap justify-center gap-3 sm:justify-start">
                 <Link
                   href="/flower-letter"
-                  className="inline-flex items-center gap-2 rounded-full bg-[#c4506b] px-7 py-3.5 text-sm font-bold text-white shadow-[0_10px_26px_-10px_rgba(196,80,107,0.9)] transition-transform hover:scale-[1.04] focus-visible:scale-[1.04] active:scale-[0.98] motion-reduce:transition-none sm:text-base"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#8e2c48] px-7 py-3.5 text-sm font-bold text-white shadow-[0_10px_24px_-10px_rgba(94,26,46,0.9)] transition-transform hover:scale-[1.04] focus-visible:scale-[1.04] active:scale-[0.98] motion-reduce:transition-none sm:text-base"
                 >
                   見本を見る →
                 </Link>
@@ -131,7 +190,7 @@ export default function FlowerLetterCard() {
                     LINE でたのむ
                   </a>
                 ) : (
-                  <span className="inline-flex items-center gap-2 rounded-full border border-[#c4506b]/40 px-6 py-3.5 text-sm font-bold text-[#a07a80] sm:text-base">
+                  <span className="inline-flex items-center gap-2 rounded-full border border-[#b08d4a]/60 px-6 py-3.5 text-sm font-bold text-[#8a7560] sm:text-base">
                     LINE の受付は準備中
                   </span>
                 )}
