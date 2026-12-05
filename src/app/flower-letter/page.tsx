@@ -1,0 +1,229 @@
+// 2026-12-05 ノブさん:「フラワーレター」のくわしいページ。トップのカード(FlowerLetterCard)の「見本を見る」から来る。
+// 決まったこと(ノブさん 2026-12-05): ただいま無料(お金はいただかない。有料にするときは前もって知らせる)/
+//   受付は LINE(公式アカウントは準備中。ふえたら Gmail も)/ふだんは1〜2日でお届け。
+// 見本の動画は digital-bouquet(非公開)の tools/letter で作ったものを 540x960 にちぢめて public/flower-letter/ に置いた。
+// 見本の写真は AI で作ったアニメ風の絵(本物の人の写真ではない)。
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Zen_Maru_Gothic } from "next/font/google";
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
+import { FLOWER_LETTER_LINE_URL } from "@/lib/flower-letter";
+
+const maru = Zen_Maru_Gothic({ weight: ["500", "700"], subsets: ["latin"], display: "swap", preload: false });
+
+const TITLE = "フラワーレター | ROGUE PINK";
+const DESCRIPTION = "つぼみが咲いて、手紙がひらく。LINE でとどく、動く花束のお手紙です。ただいま無料でお作りしています。";
+
+export const metadata: Metadata = {
+  title: TITLE,
+  description: DESCRIPTION,
+  openGraph: { title: TITLE, description: DESCRIPTION, siteName: "ROGUE PINK", locale: "ja_JP", type: "website", url: "/flower-letter" },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
+};
+
+const V = "/flower-letter/";
+
+// 上に大きく出す4本(お誕生日・ご結婚・お母さん・いつもありがとう)
+const MAIN = [
+  { file: "01_tanjoubi_himawari", label: "お誕生日", note: "ひまわりの花束・札から出る手紙" },
+  { file: "03_kekkon_shiro", label: "ご結婚", note: "白とグリーンの花束・札から出る手紙" },
+  { file: "05_okaasan_carnation", label: "お母さんへ", note: "カーネーションの花束・札から出る手紙" },
+  { file: "07_itsumo_akabara", label: "いつもありがとう", note: "赤いバラの花束・札から出る手紙" },
+];
+// ほかの見本
+const MORE = [
+  { file: "02_tanjoubi_niji", label: "お誕生日", note: "虹色の花・紙の手紙" },
+  { file: "04_kekkon_jouhin", label: "ご結婚", note: "上品な花・紙の手紙" },
+  { file: "06_okaasan_heart", label: "お母さんへ", note: "ハートの花・紙の手紙" },
+  { file: "08_itsumo_wafuu", label: "おばあちゃんへ", note: "和の花束・札から出る手紙" },
+  { file: "09_itsumo_akiiro", label: "先輩へ", note: "秋色の花束・札から出る手紙" },
+  { file: "10_itsumo_lavender", label: "お友だちへ", note: "ラベンダー・紙の手紙" },
+  { file: "11_itsumo_jounetsu", label: "お父さんへ", note: "赤い花・紙の手紙" },
+];
+
+function Sample({ file, label, note }: { file: string; label: string; note: string }) {
+  return (
+    <figure className="overflow-hidden rounded-2xl bg-white shadow-[0_0_0_1px_rgba(196,80,107,0.2)]">
+      <video
+        src={`${V}${file}.mp4`}
+        poster={`${V}${file}.jpg`}
+        controls
+        playsInline
+        preload="none"
+        className="block aspect-[9/16] w-full bg-[#efe3d6] object-cover"
+      />
+      <figcaption className="px-3 pb-3 pt-2 text-sm leading-snug text-[#3a2a26]">
+        <b className="block text-[#c4506b]">{label}</b>
+        <span className="text-xs text-[#7a6660]">{note}</span>
+      </figcaption>
+    </figure>
+  );
+}
+
+function Box({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="mt-12">
+      <h2 className={`${maru.className} text-2xl font-bold text-[#c4506b] [text-wrap:balance]`}>{title}</h2>
+      <div className="mt-4 text-[15px] leading-relaxed text-[#4a3832]">{children}</div>
+    </section>
+  );
+}
+
+export default function FlowerLetterPage() {
+  const line = FLOWER_LETTER_LINE_URL;
+  return (
+    <>
+      <Header />
+      <main className="bg-[#fbf4ec] pb-24 pt-28 sm:pt-32">
+        <div className="mx-auto max-w-3xl px-6">
+          {/* はじめに */}
+          <p className="text-center text-xs font-bold tracking-[0.25em] text-[#c4506b]">FLOWER LETTER</p>
+          <h1 className={`${maru.className} mt-2 whitespace-nowrap text-center text-[min(11vw,2.6rem)] font-bold leading-tight text-[#c4506b] sm:text-6xl`}>
+            フラワーレター
+          </h1>
+          <p className={`${maru.className} mt-3 text-center text-lg font-medium text-[#3a2a26] sm:text-xl`}>
+            つぼみが咲いて、手紙がひらく。
+          </p>
+          <p className="mx-auto mt-5 max-w-xl text-center text-[15px] leading-relaxed text-[#4a3832]">
+            花束のつぼみが、ゆっくり咲いていきます。満開になると、リボンの札から手紙が出てきて、
+            あなたの言葉と写真がひらきます。できあがった動画は、LINE でお届けします。
+          </p>
+
+          <div className="mx-auto mt-7 max-w-xl rounded-2xl bg-white px-5 py-4 text-center shadow-[0_0_0_1px_rgba(196,80,107,0.3)]">
+            <p className={`${maru.className} whitespace-nowrap text-[min(5vw,1.25rem)] font-bold text-[#c4506b]`}>ただいま無料でお作りしています</p>
+            <p className="mt-2 text-xs leading-relaxed text-[#7a6660]">
+              はじめたばかりの記念です。料金をいただくことになった場合は、前もってこのページでお知らせします。
+              それまでのお申し込みは無料です。
+            </p>
+          </div>
+
+          {/* 見本 */}
+          <Box title="見本">
+            <p>音つきで流れます(押すと再生)。名前・写真は見本用です。</p>
+            <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-4">
+              {MAIN.map((s) => (
+                <Sample key={s.file} {...s} />
+              ))}
+            </div>
+            <p className="mt-8 font-bold text-[#8a3a4e]">ほかの見本</p>
+            <div className="mt-3 grid grid-cols-2 gap-4 sm:grid-cols-4">
+              {MORE.map((s) => (
+                <Sample key={s.file} {...s} />
+              ))}
+            </div>
+          </Box>
+
+          {/* たのみかた */}
+          <Box title="たのみかた">
+            <ol className="grid gap-3 sm:grid-cols-3">
+              {[
+                ["1", "花をえらぶ", "見本の中から、好きな花をえらびます。"],
+                ["2", "言葉と写真を送る", "LINE で、贈る相手・言葉・写真を送ります。何人ぶんでも、ひとりずつの手紙になります。"],
+                ["3", "LINE でとどく", "ふだんは 1〜2日でお届けします。そのまま相手に送れます。"],
+              ].map(([n, t, d]) => (
+                <li key={n} className="rounded-2xl bg-white p-4 shadow-[0_0_0_1px_rgba(196,80,107,0.2)]">
+                  <span className={`${maru.className} flex h-9 w-9 items-center justify-center rounded-full bg-[#c4506b] text-lg font-bold text-white`}>
+                    {n}
+                  </span>
+                  <b className="mt-2 block text-[#3a2a26]">{t}</b>
+                  <span className="mt-1 block text-sm text-[#5a4640]">{d}</span>
+                </li>
+              ))}
+            </ol>
+          </Box>
+
+          {/* えらべるもの */}
+          <Box title="えらべるもの">
+            <p>えらび方は3つ。迷ったら「おまかせ」で大丈夫です。</p>
+            <ul className="mt-3 grid gap-2 sm:grid-cols-3">
+              {[
+                ["おまかせ", "花と言葉に合わせて、こちらで整えます"],
+                ["見本のまま", "見本と同じ形・書体・色で"],
+                ["自分でえらぶ", "下の中から、ひとつずつ"],
+              ].map(([t, d]) => (
+                <li key={t} className="rounded-xl bg-white px-4 py-3 shadow-[0_0_0_1px_rgba(196,80,107,0.2)]">
+                  <b className="block text-[#c4506b]">{t}</b>
+                  <span className="text-sm text-[#5a4640]">{d}</span>
+                </li>
+              ))}
+            </ul>
+            <dl className="mt-5 grid gap-3 text-sm">
+              <div className="rounded-xl bg-white/70 px-4 py-3">
+                <dt className="font-bold text-[#8a3a4e]">手紙の形</dt>
+                <dd>花束は「札から出てくる手紙」、上から見た花は「かわいい柄の紙の手紙」</dd>
+              </div>
+              <div className="rounded-xl bg-white/70 px-4 py-3">
+                <dt className="font-bold text-[#8a3a4e]">書体 5種類</dt>
+                <dd>やさしい丸文字・手書き風・上品な明朝・かわいい丸文字・えんぴつ手書き</dd>
+              </div>
+              <div className="rounded-xl bg-white/70 px-4 py-3">
+                <dt className="font-bold text-[#8a3a4e]">色 6種類</dt>
+                <dd>さくら・きなり×金・みどり・そら・ふじ・くれない</dd>
+              </div>
+              <div className="rounded-xl bg-white/70 px-4 py-3">
+                <dt className="font-bold text-[#8a3a4e]">飾り 4種類</dt>
+                <dd>なし・キラキラ・立体のハート・光の粒</dd>
+              </div>
+            </dl>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={`${V}shotai_iro.jpg`}
+              alt="書体5種類と色6種類の見本"
+              loading="lazy"
+              className="mt-5 w-full rounded-2xl shadow-[0_0_0_1px_rgba(196,80,107,0.2)]"
+            />
+          </Box>
+
+          {/* 送るもの */}
+          <Box title="送っていただくもの">
+            <ul className="list-disc space-y-1 pl-5">
+              <li>贈る相手のお名前と、送り主のお名前</li>
+              <li>言葉(ひとりぶん 60字・4行くらいまでが、いちばん読みやすい長さです)</li>
+              <li>写真(ひとりぶんに1枚まで。なくても大丈夫です)</li>
+              <li>写真のかわりに、10秒までの動画も入れられます</li>
+            </ul>
+          </Box>
+
+          {/* おねがい */}
+          <Box title="おねがい">
+            <ul className="list-disc space-y-1 pl-5">
+              <li>送っていただいた写真は、お届けしたあとに消します。</li>
+              <li>できあがった動画を見本として使わせていただくときは、必ず先にお聞きします。</li>
+              <li>ほかの人が撮った写真・アニメのキャラクター・有名人の写真は、お受けできません。</li>
+              <li>申し込みが多いときは、受付をお休みすることがあります。お届けが少し遅れることもあります。</li>
+            </ul>
+          </Box>
+
+          {/* 受付 */}
+          <section className="mt-14 rounded-3xl bg-white px-6 py-8 text-center shadow-[0_0_0_1px_rgba(196,80,107,0.3)]">
+            <p className={`${maru.className} text-2xl font-bold text-[#c4506b]`}>受付</p>
+            {line ? (
+              <a
+                href={line}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#06c755] px-8 py-4 font-bold text-white"
+              >
+                LINE でたのむ
+              </a>
+            ) : (
+              <p className="mt-4 text-[15px] text-[#5a4640]">LINE の受付は、ただいま準備中です。もうしばらくお待ちください。</p>
+            )}
+            <p className="mt-4 text-xs text-[#8b7570]">ふだんは 1〜2日でお届けします</p>
+          </section>
+
+          <p className="mt-10 text-center text-xs leading-relaxed text-[#8b7570]">
+            見本の写真は AI で作った絵です。花の動画も AI で作っています。
+          </p>
+          <p className="mt-6 text-center text-sm">
+            <Link href="/" className="text-[#8b7570] underline underline-offset-4 hover:text-[#c4506b]">
+              ROGUE PINK のトップへ
+            </Link>
+          </p>
+        </div>
+      </main>
+      <Footer />
+    </>
+  );
+}
