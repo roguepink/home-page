@@ -1,7 +1,7 @@
 // 2026-12-05 ノブさん:「フラワーレター」のくわしいページ。トップのカード(FlowerLetterCard)の「見本を見る」から来る。
 // 決まったこと(ノブさん 2026-12-05): ただいま無料(お金はいただかない。有料にするときは前もって知らせる)/
 //   受付は LINE(公式アカウントは準備中。ふえたら Gmail も)/ふだんは1〜2日でお届け。
-// 見本の動画は digital-bouquet(非公開)の tools/letter で作ったものを 540x960 にちぢめて public/flower-letter/ に置いた。
+// 見本の動画は digital-bouquet(非公開)の tools/letter で作ったものを 1080x1920 のまま(ノブさん「画質が悪い」で 540 から戻した) public/flower-letter/ に置いた。
 // 見本の写真は AI で作ったアニメ風の絵(本物の人の写真ではない)。
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -24,15 +24,16 @@ export const metadata: Metadata = {
 
 const V = "/flower-letter/";
 
-// 上に大きく出す4本(お誕生日・ご結婚・お母さん・いつもありがとう)
+// 上に大きく出す4本(2026-12-05 ノブさん: クリスマスを一番上に・最初は「妻へ ふだんのありがとう」。子どもへの誕生日はやめる)
 const MAIN = [
-  { file: "01_tanjoubi_himawari", label: "お誕生日", note: "ひまわりの花束・札から出る手紙" },
+  { file: "00_xmas", label: "クリスマス", note: "つぼみと飾りが、豪華に変わる花束・紙の手紙" },
+  { file: "01_tsuma_himawari", label: "妻へ いつもありがとう", note: "ひまわりの花束・札から出る手紙" },
   { file: "03_kekkon_shiro", label: "ご結婚", note: "白とグリーンの花束・札から出る手紙" },
   { file: "05_okaasan_carnation", label: "お母さんへ", note: "カーネーションの花束・札から出る手紙" },
-  { file: "07_itsumo_akabara", label: "いつもありがとう", note: "赤いバラの花束・札から出る手紙" },
 ];
 // ほかの見本
 const MORE = [
+  { file: "07_kinenbi_akabara", label: "結婚記念日", note: "赤いバラの花束・札から出る手紙" },
   { file: "02_tanjoubi_niji", label: "お誕生日", note: "虹色の花・紙の手紙" },
   { file: "04_kekkon_jouhin", label: "ご結婚", note: "上品な花・紙の手紙" },
   { file: "06_okaasan_heart", label: "お母さんへ", note: "ハートの花・紙の手紙" },
@@ -162,8 +163,8 @@ export default function FlowerLetterPage() {
                 <dd>さくら・きなり×金・みどり・そら・ふじ・くれない</dd>
               </div>
               <div className="rounded-xl bg-white/70 px-4 py-3">
-                <dt className="font-bold text-[#8a3a4e]">飾り 4種類</dt>
-                <dd>なし・キラキラ・立体のハート・光の粒</dd>
+                <dt className="font-bold text-[#8a3a4e]">飾り 5種類</dt>
+                <dd>なし・キラキラ・立体のハート・光の粒・雪(クリスマス)</dd>
               </div>
             </dl>
             {/* eslint-disable-next-line @next/next/no-img-element */}
