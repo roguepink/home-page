@@ -1,5 +1,5 @@
 // 2026-12-05 ノブさん:「フラワーレター」のくわしいページ。トップのカード(FlowerLetterCard)の「見本を見る」から来る。
-// 決まったこと(ノブさん 2026-12-05): ただいま無料(お金はいただかない。有料にするときは前もって知らせる)/
+// 決まったこと(ノブさん 2026-12-05): 無料(12-06 ノブさん「ただいま」は外す・広く知られてから考える・入口として口コミで)。オーダーメイドも相談で受ける(値段は一切書かない)/
 //   受付は LINE(公式アカウントは準備中。ふえたら Gmail も)/ふだんは1〜2日でお届け。
 // 見本の動画は digital-bouquet(非公開)の tools/letter で作ったものを 1080x1920 のまま(ノブさん「画質が悪い」で 540 から戻した) public/flower-letter/ に置いた。
 // 見本の写真は AI で作ったアニメ風の絵(本物の人の写真ではない)。
@@ -13,7 +13,7 @@ import { FLOWER_LETTER_LINE_URL } from "@/lib/flower-letter";
 const maru = Zen_Maru_Gothic({ weight: ["500", "700"], subsets: ["latin"], display: "swap", preload: false });
 
 const TITLE = "フラワーレター | ROGUE PINK";
-const DESCRIPTION = "つぼみが咲いて、手紙がひらく。LINE でとどく、動く花束のお手紙です。ただいま無料でお作りしています。";
+const DESCRIPTION = "つぼみが咲いて、手紙がひらく。LINE でとどく、動く花束のお手紙です。無料でお作りしています。オーダーメイドのご相談も承ります。";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -92,10 +92,14 @@ export default function FlowerLetterPage() {
           </p>
 
           <div className="mx-auto mt-7 max-w-xl rounded-2xl bg-white px-5 py-4 text-center shadow-[0_0_0_1px_rgba(196,80,107,0.3)]">
-            <p className={`${maru.className} whitespace-nowrap text-[min(5vw,1.25rem)] font-bold text-[#c4506b]`}>ただいま無料でお作りしています</p>
-            <p className="mt-2 text-xs leading-relaxed text-[#7a6660]">
-              はじめたばかりの記念です。料金をいただくことになった場合は、前もってこのページでお知らせします。
-              それまでのお申し込みは無料です。
+            <p className={`${maru.className} whitespace-nowrap text-[min(5vw,1.25rem)] font-bold text-[#c4506b]`}>無料でお作りしています</p>
+            <p className="mt-3 border-t border-[#c4506b]/20 pt-3 text-sm leading-relaxed text-[#4a3832]">
+              <span className="inline-block">オーダーメイドも承っております。</span>
+              <br />
+              <span className="inline-block">お花・色・曲・演出など、</span>
+              <span className="inline-block">ご希望をうかがってお作りします。</span>
+              <br />
+              <span className="inline-block">どうぞお気軽にご相談ください。</span>
             </p>
           </div>
 
