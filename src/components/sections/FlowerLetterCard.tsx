@@ -3,7 +3,7 @@
 // 2026-12-05 ノブさん:「フラワーレターを ホームページの一番上に出したい」
 // → 動く小さめのカード1枚。左に縦長の動画(つぼみが咲いて、手紙が出てくるまで・音なしでくり返す)、
 //   右に短い文とボタン。くわしいことは /flower-letter のページへ。
-// 決まったこと(ノブさん 2026-12-05): ただいま無料(「キャンペーン」とは書かない)/受付は LINE(公式アカウントは準備中)/ふだんは1〜2日でお届け。
+// 決まったこと(ノブさん 2026-12-05): 無料(「ただいま」「キャンペーン」とは書かない・12-06)+オーダーメイドも相談で(値段は書かない)/受付は LINE(公式アカウントは準備中)/ふだんは1〜2日でお届け。
 // LINE の受付ができたら src/lib/flower-letter.ts にアドレスを入れるだけで「LINE でたのむ」ボタンが押せるようになる。
 //
 // 2026-12-06 ノブさん:「ピンク一色ではなく、ギフトカードのような、おしゃれな見た目に。クリスマスの柄は使わない。
@@ -169,9 +169,10 @@ export default function FlowerLetterCard() {
 
               <p className={`${maru.className} mt-5 flex items-center justify-center gap-3 whitespace-nowrap text-[min(3.9vw,0.875rem)] font-bold text-[#8e2c48] sm:justify-start`}>
                 <span aria-hidden className="h-px w-6 shrink-0 bg-[#b08d4a]/70" />
-                ただいま無料でお作りしています
+                無料でお作りしています
                 <span aria-hidden className="h-px w-6 shrink-0 bg-[#b08d4a]/70" />
               </p>
+              <p className="mt-1.5 text-center text-xs text-[#6b4a52] sm:text-left"><span className="inline-block">オーダーメイドも承ります。</span><span className="inline-block">お気軽にご相談ください。</span></p>
 
               <div className="mt-6 flex flex-wrap justify-center gap-3 sm:justify-start">
                 <Link
