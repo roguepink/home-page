@@ -16,6 +16,7 @@ import ChristmasSpotlight from "@/components/sections/ChristmasSpotlight";
 import SokaiMechaUpdate from "@/components/sections/SokaiMechaUpdate";
 import NewWritingNote from "@/components/sections/NewWritingNote";
 import FlowerLetterCard from "@/components/sections/FlowerLetterCard";
+import Anime30enCard from "@/components/sections/Anime30enCard";
 
 export default function Home() {
   return (
@@ -26,6 +27,12 @@ export default function Home() {
       <main>
         {/* 開いた瞬間の入り方は C「一本の糸」(2026-10-22 ノブさんが選んだ) */}
         <HeroIntro scene="thread" />
+        {/* 2026-12-07 ノブさん: アニメ「30円の先生」を ホームページの一番上に。連載アニメ はじまります・超短編アニメ・主題歌つきの表紙のカード */}
+        <section id="anime-30en" className="mx-auto max-w-xl px-6 pt-16 sm:pt-24">
+          <Reveal>
+            <Anime30enCard />
+          </Reveal>
+        </section>
         {/* 2026-12-05 ノブさん:「フラワーレター」を ホームページの一番上に。動く小さめのカード、くわしくは /flower-letter */}
         <section id="flower-letter" className="mx-auto max-w-3xl px-6 pt-16 sm:pt-24">
           <Reveal>
