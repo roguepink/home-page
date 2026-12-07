@@ -42,15 +42,18 @@ function mmss(s: number) {
   return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
 }
 
+// 歌詞を、歌いはじめの少し前(LEAD 秒)から出す。文字が ぽんぽんと出きるまでの時間をふくめて、耳に ちょうどよくなる
+const LEAD = 0.3;
+
 // いま出す歌詞の番号。-1 = つなぎ(出さない)、-3 = まえおき、-4 = おわり
 function lineAt(t: number) {
   let k = -1;
   for (let i = 0; i < LYRICS.length; i++) {
-    if (t >= LYRICS[i].t0 - 0.12) k = i;
+    if (t >= LYRICS[i].t0 - LEAD) k = i;
     else break;
   }
   if (k < 0) return -3; // まえおき(最初の歌詞の前)
-  const next = k + 1 < LYRICS.length ? LYRICS[k + 1].t0 - 0.12 : Infinity;
+  const next = k + 1 < LYRICS.length ? LYRICS[k + 1].t0 - LEAD : Infinity;
   if (t > LYRICS[k].t1 + 0.7 && t < next) return k === LYRICS.length - 1 ? -4 : -1; // -4 = おわり
   return k;
 }
@@ -402,8 +405,8 @@ export default function Anime30enCard() {
           display: inline-block;
           -webkit-text-stroke: 0.2em #e0207a;
           paint-order: stroke fill;
-          animation: a30-pop 0.5s cubic-bezier(0.2, 1.5, 0.4, 1) both;
-          animation-delay: calc(var(--i) * 26ms);
+          animation: a30-pop 0.4s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+          animation-delay: calc(var(--i) * 14ms);
         }
         .a30-hi { color: #ffe066; -webkit-text-stroke-color: #c2185b; }
         @keyframes a30-pop {
