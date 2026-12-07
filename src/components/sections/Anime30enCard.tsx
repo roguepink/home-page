@@ -2,14 +2,18 @@
 
 // 2026-12-07 ノブさん: アニメ「30円の先生」を ホームページの一番上のカードに。
 // 「連載アニメ はじまります」「超短編アニメ(1話 3分〜10分くらい)」「テーマソングも聴けるように」
-// 「4人とこはるちゃんとコロンの5人+1の表紙の絵で、ほかのカードと並べて いい感じに」
-// 絵は public/anime-30en/cover.jpg(AI で作ったアニメの表紙。人の手で文字は入れていない)。
-// 題名・帯・ひとことは文字として載せている(読み上げ・検索にも効く)。
+// 「4人とこはるちゃんとコロンの表紙の絵で、ほかのカードと並べて いい感じに」
+// 同じ日に「主題歌は、表紙の絵にテロップを入れて、アニメの主題歌(オープニング)らしく。動画ではないけど、少しアニメーションも足して作りこんで」
+// → 表紙を押す(または ▶)と、曲に合わせて 表紙がゆっくり寄っていき、歌詞が1行ずつ ぽんぽんと出る。
+//    歌詞の時刻は src/lib/anime30en-lyrics.ts(歌の文字起こしと歌詞を照らして出したもの。手で直さない)。
+// 絵は public/anime-30en/cover.jpg(AI で作ったアニメの表紙。人の手で文字は入れていない)。題名・帯・ひとことは文字として載せている。
 // ここは私(書記)が足した文: 「『なんで?』から はじまる…」の説明と「第1話は制作中」「絵・声・曲は AI といっしょに」。
-// 曲は押したときだけ鳴る(勝手には鳴らない)。動くのは 表紙のきらきらだけ(「動きを減らす」設定では止まる)。
+//   歌詞は 画面では漢字まじり(歌のことばは同じ。書き方だけ見やすく)。
+// 曲は押したときだけ鳴る(勝手には鳴らない)。「動きを減らす」設定のときは、寄る動き・きらきら・ぽんぽんは止まり、歌詞だけ出る。
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { Mochiy_Pop_One } from "next/font/google";
+import { ANIME30EN_LYRICS as LYRICS } from "@/lib/anime30en-lyrics";
 
 const pop = Mochiy_Pop_One({ weight: "400", subsets: ["latin"], display: "swap", preload: false });
 
@@ -24,27 +28,118 @@ const STARS = Array.from({ length: 9 }, (_, i) => ({
   size: 9 + ((i * 5) % 10),
   delay: -((i * 0.9) % 4),
 }));
+// 曲が流れているあいだ、下から ふわっと上がっていく光の粒
+const MOTES = Array.from({ length: 16 }, (_, i) => ({
+  left: (i * 37 + 5) % 96,
+  size: 4 + ((i * 3) % 7),
+  delay: -((i * 1.3) % 8),
+  dur: 7 + ((i * 5) % 6),
+  drift: ((i % 5) - 2) * 14,
+}));
 
 function mmss(s: number) {
   const t = Math.max(0, Math.floor(s));
   return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
 }
 
-function ThemeSong() {
-  const ref = useRef<HTMLAudioElement>(null);
+// いま出す歌詞の番号。-1 = つなぎ(出さない)、-3 = まえおき、-4 = おわり
+function lineAt(t: number) {
+  let k = -1;
+  for (let i = 0; i < LYRICS.length; i++) {
+    if (t >= LYRICS[i].t0 - 0.12) k = i;
+    else break;
+  }
+  if (k < 0) return -3; // まえおき(最初の歌詞の前)
+  const next = k + 1 < LYRICS.length ? LYRICS[k + 1].t0 - 0.12 : Infinity;
+  if (t > LYRICS[k].t1 + 0.7 && t < next) return k === LYRICS.length - 1 ? -4 : -1; // -4 = おわり
+  return k;
+}
+
+const HIGHLIGHT = ["30", "先生", "ひかり坂", "24"];
+
+function Telop({ text, id }: { text: string; id: number }) {
+  let n = 0;
+  return (
+    <p
+      key={id}
+      className={`${pop.className} a30-telop mx-auto max-w-[92%] text-center leading-[1.35] text-white`}
+      style={{
+        fontSize: "clamp(21px, 6.4vw, 38px)",
+        letterSpacing: "0.03em",
+        textWrap: "balance",
+      }}
+    >
+      {text.split(" ").map((w, wi) => {
+        const hi = HIGHLIGHT.some((h) => w.includes(h));
+        return (
+          <span key={wi} className="inline-block whitespace-nowrap">
+            {Array.from(w).map((c, ci) => (
+              <span
+                key={ci}
+                className={`a30-ch ${hi ? "a30-hi" : ""}`}
+                style={{ "--i": n++ } as CSSProperties}
+              >
+                {c}
+              </span>
+            ))}
+            {" "}
+          </span>
+        );
+      })}
+    </p>
+  );
+}
+
+export default function Anime30enCard() {
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const zoomRef = useRef<HTMLDivElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
+  const reduceRef = useRef(false);
   const [playing, setPlaying] = useState(false);
   const [now, setNow] = useState(0);
   const [total, setTotal] = useState(SONG_SECONDS);
+  const [line, setLine] = useState(-2); // -2 = まだ一度も流していない
+  const lineRef = useRef(-2);
 
   useEffect(() => {
-    const a = ref.current;
+    reduceRef.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const a = audioRef.current;
     return () => {
       a?.pause();
     };
   }, []);
 
+  // 流れているあいだ、表紙をゆっくり寄せ、歌詞を切りかえる(1秒に何十回も動く所は React を通さない)
+  const paint = useCallback(() => {
+    const a = audioRef.current;
+    if (!a) return;
+    const t = a.currentTime;
+    const dur = Number.isFinite(a.duration) && a.duration > 0 ? a.duration : SONG_SECONDS;
+    const p = Math.min(1, t / dur);
+    if (zoomRef.current && !reduceRef.current) {
+      zoomRef.current.style.transform = `scale(${1 + 0.13 * p}) translateY(${-2.5 * p}%)`;
+    }
+    if (barRef.current) barRef.current.style.width = `${p * 100}%`;
+    const k = lineAt(t);
+    if (k !== lineRef.current) {
+      lineRef.current = k;
+      setLine(k);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!playing) return;
+    let id = 0;
+    const loop = () => {
+      paint();
+      id = requestAnimationFrame(loop);
+    };
+    id = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(id);
+  }, [playing, paint]);
+
   function toggle() {
-    const a = ref.current;
+    const a = audioRef.current;
     if (!a) return;
     if (a.paused) {
       void a.play().catch(() => setPlaying(false));
@@ -53,69 +148,9 @@ function ThemeSong() {
     }
   }
 
-  return (
-    <div className="rounded-2xl border border-[#9fd0ff]/70 bg-white/80 p-4 shadow-[0_6px_24px_-12px_rgba(60,120,200,0.45)] backdrop-blur-sm">
-      <p className="text-[11px] font-bold tracking-[0.25em] text-[#4a8fe0]">THEME SONG ・ 主題歌</p>
-      <div className="mt-2 flex items-center gap-3">
-        <button
-          type="button"
-          onClick={toggle}
-          aria-label={playing ? "主題歌を止める" : "主題歌を再生する"}
-          className="flex h-14 w-14 shrink-0 cursor-pointer items-center justify-center rounded-full bg-gradient-to-b from-[#ff5aa5] to-[#e0207a] text-white shadow-[0_0_0_3px_#fff,0_8px_20px_-6px_rgba(224,32,122,0.7)] transition-transform hover:scale-105 focus-visible:scale-105 active:scale-95 motion-reduce:transition-none"
-        >
-          {playing ? (
-            <svg viewBox="0 0 24 24" className="h-6 w-6 fill-white" aria-hidden>
-              <path d="M6 5h4v14H6zM14 5h4v14h-4z" />
-            </svg>
-          ) : (
-            <svg viewBox="0 0 24 24" className="ml-0.5 h-6 w-6 fill-white" aria-hidden>
-              <path d="M8 5v14l11-7z" />
-            </svg>
-          )}
-        </button>
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-base font-black text-[#26304f]">30円の先生</p>
-          <input
-            type="range"
-            min={0}
-            max={Math.max(1, Math.floor(total))}
-            step={1}
-            value={Math.min(Math.floor(now), Math.floor(total))}
-            onChange={(e) => {
-              const a = ref.current;
-              if (a) a.currentTime = Number(e.target.value);
-              setNow(Number(e.target.value));
-            }}
-            aria-label="主題歌の再生位置"
-            className="mt-1 block h-5 w-full cursor-pointer accent-[#e0207a]"
-          />
-          <p className="flex justify-between text-[11px] tabular-nums text-[#5b6a8c]">
-            <span>{mmss(now)}</span>
-            <span>{mmss(total)}</span>
-          </p>
-        </div>
-      </div>
-      <audio
-        ref={ref}
-        src={SONG}
-        preload="none"
-        onPlay={() => setPlaying(true)}
-        onPause={() => setPlaying(false)}
-        onEnded={() => {
-          setPlaying(false);
-          setNow(0);
-        }}
-        onTimeUpdate={(e) => setNow(e.currentTarget.currentTime)}
-        onLoadedMetadata={(e) => {
-          const d = e.currentTarget.duration;
-          if (Number.isFinite(d) && d > 0) setTotal(d);
-        }}
-      />
-    </div>
-  );
-}
+  const started = line !== -2;
+  const phase = !started ? "none" : line >= 0 ? "line" : line === -3 ? "intro" : line === -4 ? "outro" : "gap";
 
-export default function Anime30enCard() {
   return (
     <div className="relative">
       {/* うしろで ほんのり光る 朝の空の色 */}
@@ -133,18 +168,21 @@ export default function Anime30enCard() {
           連載アニメ はじまります
         </div>
 
-        {/* 表紙 */}
-        <div className="relative">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={COVER}
-            alt="アニメ「30円の先生」の表紙。ひかり坂の港町で、嵐くん・颯太くん・陽菜ちゃん・鈴ちゃん・こはるちゃんが集まり、AI のコロンが光りながらそばに浮かんでいる"
-            width={1400}
-            height={2015}
-            className="block h-auto w-full"
-            loading="eager"
-            decoding="async"
-          />
+        {/* 表紙(押すと主題歌が流れて、オープニングのように動く) */}
+        <div className="relative overflow-hidden bg-[#9fd2f7]">
+          <div ref={zoomRef} className="a30-zoom origin-[50%_62%] will-change-transform">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={COVER}
+              alt="アニメ「30円の先生」の表紙。ひかり坂の港町で、嵐くん・颯太くん・陽菜ちゃん・鈴ちゃん・こはるちゃんが集まり、AI のコロンが光りながらそばに浮かんでいる"
+              width={1400}
+              height={2015}
+              className="block h-auto w-full"
+              loading="eager"
+              decoding="async"
+            />
+          </div>
+
           {/* 空の部分に題名 */}
           <div className="pointer-events-none absolute inset-x-0 top-[5%] px-4 text-center">
             <p className="text-[11px] font-black tracking-[0.3em] text-white [text-shadow:0_1px_6px_rgba(40,90,170,0.7)] sm:text-sm">
@@ -163,7 +201,8 @@ export default function Anime30enCard() {
               30円の先生
             </h3>
           </div>
-          {/* きらきら */}
+
+          {/* きらきらと、曲のあいだだけ上がっていく光の粒 */}
           <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
             {STARS.map((s, i) => (
               <svg
@@ -177,6 +216,65 @@ export default function Anime30enCard() {
                 <path d="M12 0c.6 5.4 2.6 9.2 12 12-9.4 2.8-11.4 6.6-12 12-.6-5.4-2.6-9.2-12-12 9.4-2.8 11.4-6.6 12-12z" />
               </svg>
             ))}
+            {playing &&
+              MOTES.map((m, i) => (
+                <span
+                  key={`m${i}`}
+                  className="a30-mote absolute bottom-[-12px] rounded-full bg-white"
+                  style={
+                    {
+                      left: `${m.left}%`,
+                      width: m.size,
+                      height: m.size,
+                      animationDelay: `${m.delay}s`,
+                      animationDuration: `${m.dur}s`,
+                      "--drift": `${m.drift}px`,
+                    } as CSSProperties
+                  }
+                />
+              ))}
+          </div>
+
+          {/* 下をすこし暗く(歌詞が読めるように) */}
+          <div
+            aria-hidden
+            className={`pointer-events-none absolute inset-x-0 bottom-0 h-[34%] bg-gradient-to-t from-[#1d2a63]/70 via-[#1d2a63]/25 to-transparent transition-opacity duration-500 ${started && playing ? "opacity-100" : "opacity-0"}`}
+          />
+
+          {/* 表紙をさわると 再生・一時停止 */}
+          <button
+            type="button"
+            onClick={toggle}
+            aria-label={playing ? "主題歌を止める" : "主題歌を再生する"}
+            className="absolute inset-0 h-full w-full cursor-pointer"
+          />
+
+          {/* 歌詞のテロップ(オープニングのように、1行ずつ ぽんぽんと) */}
+          <div className="pointer-events-none absolute inset-x-0 bottom-[5%] flex min-h-[4.5rem] flex-col items-center justify-end px-3 text-center">
+            {playing && phase === "line" && line >= 0 && <Telop id={line} text={LYRICS[line].text} />}
+            {playing && phase === "intro" && (
+              <p className={`${pop.className} a30-fade text-[clamp(14px,4vw,22px)] tracking-[0.18em] text-white [text-shadow:0_2px_8px_rgba(30,40,100,0.8)]`}>
+                ♪ 主題歌「30円の先生」
+              </p>
+            )}
+            {playing && phase === "outro" && (
+              <p className={`${pop.className} a30-fade text-[clamp(14px,4.2vw,24px)] tracking-[0.14em] text-white [text-shadow:0_2px_8px_rgba(30,40,100,0.8)]`}>
+                連載アニメ はじまります
+              </p>
+            )}
+            {!playing && (
+              <span className="pointer-events-none inline-flex items-center gap-2 rounded-full bg-gradient-to-b from-[#ff5aa5] to-[#e0207a] px-5 py-3 text-sm font-black text-white shadow-[0_0_0_3px_#fff,0_10px_26px_-8px_rgba(224,32,122,0.8)] sm:text-base">
+                <svg viewBox="0 0 24 24" className="ml-0.5 h-5 w-5 fill-white" aria-hidden>
+                  <path d="M8 5v14l11-7z" />
+                </svg>
+                {started ? "つづきを聴く" : "主題歌を聴く"}
+              </span>
+            )}
+          </div>
+
+          {/* 進み具合(表紙の いちばん下) */}
+          <div aria-hidden className="absolute inset-x-0 bottom-0 h-1.5 bg-white/30">
+            <div ref={barRef} className="h-full w-0 bg-gradient-to-r from-[#5db7ff] to-[#ff5aa5]" />
           </div>
         </div>
 
@@ -201,8 +299,79 @@ export default function Anime30enCard() {
             <span className="inline-block">決めるのは、いつも自分たち。</span>
           </p>
 
+          {/* 主題歌のプレーヤー(上の表紙と同じ曲・同じ再生) */}
           <div className="mx-auto mt-6 max-w-md">
-            <ThemeSong />
+            <div className="rounded-2xl border border-[#9fd0ff]/70 bg-white/80 p-4 shadow-[0_6px_24px_-12px_rgba(60,120,200,0.45)] backdrop-blur-sm">
+              <p className="text-[11px] font-bold tracking-[0.25em] text-[#4a8fe0]">THEME SONG ・ 主題歌</p>
+              <div className="mt-2 flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={toggle}
+                  aria-label={playing ? "主題歌を止める" : "主題歌を再生する"}
+                  className="flex h-14 w-14 shrink-0 cursor-pointer items-center justify-center rounded-full bg-gradient-to-b from-[#ff5aa5] to-[#e0207a] text-white shadow-[0_0_0_3px_#fff,0_8px_20px_-6px_rgba(224,32,122,0.7)] transition-transform hover:scale-105 focus-visible:scale-105 active:scale-95 motion-reduce:transition-none"
+                >
+                  {playing ? (
+                    <svg viewBox="0 0 24 24" className="h-6 w-6 fill-white" aria-hidden>
+                      <path d="M6 5h4v14H6zM14 5h4v14h-4z" />
+                    </svg>
+                  ) : (
+                    <svg viewBox="0 0 24 24" className="ml-0.5 h-6 w-6 fill-white" aria-hidden>
+                      <path d="M8 5v14l11-7z" />
+                    </svg>
+                  )}
+                </button>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-base font-black text-[#26304f]">30円の先生</p>
+                  <input
+                    type="range"
+                    min={0}
+                    max={Math.max(1, Math.floor(total))}
+                    step={1}
+                    value={Math.min(Math.floor(now), Math.floor(total))}
+                    onChange={(e) => {
+                      const a = audioRef.current;
+                      if (a) a.currentTime = Number(e.target.value);
+                      setNow(Number(e.target.value));
+                      paint();
+                    }}
+                    aria-label="主題歌の再生位置"
+                    className="mt-1 block h-5 w-full cursor-pointer accent-[#e0207a]"
+                  />
+                  <p className="flex justify-between text-[11px] tabular-nums text-[#5b6a8c]">
+                    <span>{mmss(now)}</span>
+                    <span>{mmss(total)}</span>
+                  </p>
+                </div>
+              </div>
+            </div>
+            <audio
+              ref={audioRef}
+              src={SONG}
+              preload="none"
+              onPlay={() => {
+                setPlaying(true);
+                const k = lineAt(audioRef.current?.currentTime ?? 0);
+                lineRef.current = k;
+                setLine(k);
+              }}
+              onPause={() => setPlaying(false)}
+              onEnded={() => {
+                setPlaying(false);
+                setNow(0);
+                lineRef.current = -2;
+                setLine(-2);
+                if (zoomRef.current) zoomRef.current.style.transform = "";
+                if (barRef.current) barRef.current.style.width = "0%";
+              }}
+              onTimeUpdate={(e) => {
+                setNow(e.currentTarget.currentTime);
+                if (!playing) paint();
+              }}
+              onLoadedMetadata={(e) => {
+                const d = e.currentTarget.duration;
+                if (Number.isFinite(d) && d > 0) setTotal(d);
+              }}
+            />
           </div>
 
           <p className="mt-5 text-center text-xs font-bold tracking-[0.12em] text-[#4a8fe0]">
@@ -222,8 +391,33 @@ export default function Anime30enCard() {
           0%, 100% { opacity: 0.1; transform: scale(0.6) rotate(0deg); }
           50% { opacity: 0.95; transform: scale(1.1) rotate(20deg); }
         }
+        .a30-mote { opacity: 0; animation-name: a30-up; animation-timing-function: ease-in; animation-iteration-count: infinite; }
+        @keyframes a30-up {
+          0% { opacity: 0; transform: translate3d(0, 0, 0); }
+          15% { opacity: 0.85; }
+          100% { opacity: 0; transform: translate3d(var(--drift), -760px, 0); }
+        }
+        .a30-telop { filter: drop-shadow(0 3px 0 rgba(20, 30, 100, 0.55)) drop-shadow(0 0 14px rgba(255, 255, 255, 0.35)); }
+        .a30-ch {
+          display: inline-block;
+          -webkit-text-stroke: 0.2em #e0207a;
+          paint-order: stroke fill;
+          animation: a30-pop 0.5s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+          animation-delay: calc(var(--i) * 26ms);
+        }
+        .a30-hi { color: #ffe066; -webkit-text-stroke-color: #c2185b; }
+        @keyframes a30-pop {
+          0% { opacity: 0; transform: translateY(18px) scale(0.5) rotate(-8deg); }
+          60% { opacity: 1; transform: translateY(-3px) scale(1.12) rotate(2deg); }
+          100% { opacity: 1; transform: none; }
+        }
+        .a30-fade { animation: a30-in 0.8s ease both; }
+        @keyframes a30-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
         @media (prefers-reduced-motion: reduce) {
           .a30-twinkle { animation: none; opacity: 0.55; }
+          .a30-mote { display: none; }
+          .a30-ch, .a30-fade { animation: none; }
+          .a30-zoom { transform: none !important; }
         }
       `}</style>
     </div>
