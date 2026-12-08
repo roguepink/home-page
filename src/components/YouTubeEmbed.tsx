@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import FullscreenFrame from "./FullscreenFrame";
 
 type YouTubeEmbedProps = {
   /** YouTube の動画ID（共有アドレスの、うしろの11桁） */
@@ -27,10 +28,11 @@ export default function YouTubeEmbed({
 
   return (
     <div className={vertical ? "mx-auto w-full max-w-[380px]" : "w-full"}>
-      <div
-        className={`relative overflow-hidden rounded-xl border border-border bg-black ${
-          vertical ? "aspect-[9/16]" : "aspect-video"
-        }`}
+      <FullscreenFrame
+        vertical={vertical}
+        className="rounded-xl border border-border"
+        onEnter={() => setPlaying(true)}
+        label={label}
       >
         {playing ? (
           <iframe
@@ -74,7 +76,7 @@ export default function YouTubeEmbed({
             </span>
           </button>
         )}
-      </div>
+      </FullscreenFrame>
       {label && (
         <p className="mt-2 text-center text-xs tracking-[0.2em] text-muted">
           {label}

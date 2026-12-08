@@ -5,6 +5,7 @@
 // ここは文字を読ませる場所ではないので、気持ちはひとことだけ。
 // 色は MV と同じ 赤・黒・金。暗いページの中で、小説の白い紙と並んで目立つように。
 
+import FullscreenFrame from "@/components/FullscreenFrame";
 import { useState } from "react";
 
 const YOUTUBE_ID = "WsvsmZkaC2Q";
@@ -50,7 +51,7 @@ export default function NewSingleSpotlight() {
 
           {/* 左: MV(押すとその場で再生) */}
           <div className="w-full max-w-[220px] shrink-0 sm:max-w-[280px]">
-            <div className="relative aspect-[9/16] overflow-hidden rounded-xl border border-[#ffb43c]/50 bg-black shadow-[0_0_50px_-12px_rgba(255,120,30,0.8)]">
+            <FullscreenFrame vertical className="rounded-xl border border-[#ffb43c]/50 shadow-[0_0_50px_-12px_rgba(255,120,30,0.8)]" onEnter={() => setPlaying(true)}>
               {playing ? (
                 <iframe
                   src={`https://www.youtube-nocookie.com/embed/${YOUTUBE_ID}?autoplay=1&rel=0&playsinline=1&modestbranding=1`}
@@ -84,7 +85,7 @@ export default function NewSingleSpotlight() {
                   </span>
                 </button>
               )}
-            </div>
+            </FullscreenFrame>
           </div>
 
           {/* 右: 題と気持ち */}

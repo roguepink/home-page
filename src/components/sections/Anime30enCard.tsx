@@ -7,14 +7,17 @@
 // → 表紙を押す(または ▶)と、曲に合わせて 表紙がゆっくり寄っていき、歌詞が1行ずつ ぽんぽんと出る。
 //    歌詞の時刻は src/lib/anime30en-lyrics.ts(歌の文字起こしと歌詞を照らして出したもの。手で直さない)。
 // 絵は public/anime-30en/cover.jpg(AI で作ったアニメの表紙。人の手で文字は入れていない)。題名・帯・ひとことは文字として載せている。
-// ここは私(書記)が足した文: 「『なんで?』から はじまる…」の説明と「第1話は制作中」「絵・声・曲は AI といっしょに」。
+// ここは私(書記)が足した文: 「『なんで?』から はじまる…」の説明と「第2話は制作中」(12-08 に第1話を公開して書きかえ)「絵・声・曲は AI といっしょに」。
 //   歌詞は 画面では漢字まじり(歌のことばは同じ。書き方だけ見やすく)。
 // 曲は押したときだけ鳴る(勝手には鳴らない)。「動きを減らす」設定のときは、寄る動き・きらきら・ぽんぽんは止まり、歌詞だけ出る。
 
+import YouTubeEmbed from "@/components/YouTubeEmbed";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { Mochiy_Pop_One } from "next/font/google";
 import { ANIME30EN_LYRICS as LYRICS } from "@/lib/anime30en-lyrics";
 
+const EP01_ID = "LkjTL06M8OE"; // 第1話(YouTube・ROGUE PINK・2026-12-08 公開)
+const EP01_POSTER = "/anime-30en/ep01_poster.jpg";
 const pop = Mochiy_Pop_One({ weight: "400", subsets: ["latin"], display: "swap", preload: false });
 
 const COVER = "/anime-30en/cover.jpg";
@@ -168,7 +171,7 @@ export default function Anime30enCard() {
           <span className="rounded-full bg-[#ffe066] px-2 py-0.5 text-[10px] tracking-[0.2em] text-[#7a4a00] sm:text-xs">
             NEW
           </span>
-          連載アニメ はじまります
+          第1話 スタートしました!
         </div>
 
         {/* 表紙(押すと主題歌が流れて、オープニングのように動く) */}
@@ -283,6 +286,22 @@ export default function Anime30enCard() {
 
         {/* 中身 */}
         <div className="bg-[linear-gradient(180deg,#fff9fc_0%,#eaf5ff_100%)] px-5 pb-8 pt-6 sm:px-10">
+          {/* 2026-12-08 ノブさん: 第1話を YouTube に公開。「1話目スタートしました」の形で。その場で全画面にできるように */}
+          <div className="mb-7">
+            <p className="text-center">
+              <span className="inline-block rounded-full bg-gradient-to-r from-[#ff5aa5] to-[#e0207a] px-3 py-1 text-[11px] font-black tracking-[0.2em] text-white shadow-[0_6px_16px_-6px_rgba(224,32,122,0.8)]">
+                ▶ 第1話 配信中
+              </span>
+            </p>
+            <h4 className={`${pop.className} mt-3 text-center text-[clamp(18px,5.2vw,26px)] leading-snug text-[#26304f]`}>
+              <span className="inline-block">第1話「お手伝いするから、</span>
+              <span className="inline-block">30円ちょうだい」</span>
+            </h4>
+            <div className="mx-auto mt-4 w-full max-w-[300px]">
+              <YouTubeEmbed id={EP01_ID} vertical poster={EP01_POSTER} label="第1話 お手伝いするから、30円ちょうだい" />
+            </div>
+          </div>
+
           <ul className="flex flex-wrap justify-center gap-2">
             {["連載アニメ", "1話 3分〜10分くらい", "主題歌つき"].map((p) => (
               <li
@@ -378,7 +397,7 @@ export default function Anime30enCard() {
           </div>
 
           <p className="mt-5 text-center text-xs font-bold tracking-[0.12em] text-[#4a8fe0]">
-            第1話は、ただいま制作中です。
+            第2話は、ただいま制作中です。
           </p>
           <p className="mt-3 text-center text-[11px] leading-relaxed tracking-[0.1em] text-[#6b7694]">
             ROGUE PINK

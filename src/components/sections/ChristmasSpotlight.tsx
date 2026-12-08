@@ -5,6 +5,7 @@
 // 一番上のおじさんがにっこり笑っているところ)を貼る。押すとその場で MV が流れる。
 // クリスマスが終わったら、page.tsx からこのカードの行を消すだけで下ろせる。
 
+import FullscreenFrame from "@/components/FullscreenFrame";
 import { useState, type CSSProperties } from "react";
 import { Mochiy_Pop_One } from "next/font/google";
 
@@ -127,7 +128,7 @@ export default function ChristmasSpotlight() {
             />
             {/* 左: みんなの絵(押すとその場で再生) */}
             <div className="w-full max-w-[230px] shrink-0 sm:max-w-[290px]">
-              <div className="relative aspect-[9/16] overflow-hidden rounded-2xl border-[3px] border-[#ffd66e] bg-black shadow-[0_0_0_4px_rgba(196,22,28,0.9),0_0_50px_-8px_rgba(255,214,110,0.9)]">
+              <FullscreenFrame vertical className="rounded-2xl border-[3px] border-[#ffd66e] shadow-[0_0_0_4px_rgba(196,22,28,0.9),0_0_50px_-8px_rgba(255,214,110,0.9)]" onEnter={() => canPlay && setPlaying(true)}>
                 {playing && canPlay ? (
                   <iframe
                     src={`https://www.youtube-nocookie.com/embed/${YOUTUBE_ID}?autoplay=1&rel=0&playsinline=1&modestbranding=1`}
@@ -161,7 +162,7 @@ export default function ChristmasSpotlight() {
                     </span>
                   </button>
                 )}
-              </div>
+              </FullscreenFrame>
             </div>
 
             {/* 右: 題名とボタン */}
