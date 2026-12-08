@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "framer-motion";
 import ParticleBurst, { createParticles, type Particle } from "@/components/ParticleBurst";
 import usePointerFine from "@/hooks/usePointerFine";
+import { IS_XMAS } from "@/lib/season";
 
 const MAX_TRAIL_PARTICLES = 16;
 const SPAWN_INTERVAL_MS = 50;
@@ -46,7 +47,7 @@ export default function SparkleTrail() {
 
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 z-40 overflow-hidden">
-      <ParticleBurst particles={particles} variant="spark" onDone={handleParticleDone} />
+      <ParticleBurst particles={particles} variant={IS_XMAS && !isFine ? "snow" : "spark"} onDone={handleParticleDone} />
     </div>
   );
 }

@@ -35,7 +35,7 @@ export function createParticles(x: number, y: number, count = 10, spread = 70): 
 
 type ParticleBurstProps = {
   particles: Particle[];
-  variant: "heart" | "spark";
+  variant: "heart" | "spark" | "snow";
   onDone: (id: number) => void;
 };
 
@@ -63,6 +63,9 @@ export default function ParticleBurst({ particles, variant, onDone }: ParticleBu
         >
           {variant === "heart" ? (
             <span className="text-lg">♥</span>
+          ) : variant === "snow" ? (
+            // クリスマス版: 雪の結晶と星をまぜる
+            <span className="text-base leading-none">{particle.id % 3 === 0 ? "★" : "❄"}</span>
           ) : (
             <span className="block h-1.5 w-1.5 rounded-full bg-current blur-[1px]" />
           )}

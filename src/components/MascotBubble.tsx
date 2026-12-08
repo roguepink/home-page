@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import type { ReactNode } from "react";
 import ParticleBurst, { createParticles, type Particle } from "@/components/ParticleBurst";
+import { IS_XMAS } from "@/lib/season";
 
 type MascotBubbleProps = {
   message: ReactNode;
@@ -19,10 +20,21 @@ const REACTIONS = [
   "くすぐったいよ〜",
 ];
 
+// クリスマス版のひとこと(2026-12-09 こちらで書いたもの)
+const XMAS_REACTIONS = [
+  "メリークリスマス!",
+  "シャンシャン♪ ベルの音、聞こえた?",
+  "プレゼント、なにがいいかな",
+  "サンタの服、似合ってる?",
+  "あったかくしてね",
+  "今年もありがとう!",
+];
+
 export default function MascotBubble({
   message,
   align = "left",
 }: MascotBubbleProps) {
+  const reactions = IS_XMAS ? XMAS_REACTIONS : REACTIONS;
   const [tapped, setTapped] = useState(false);
   const [particles, setParticles] = useState<Particle[]>([]);
   const [reaction, setReaction] = useState<string | null>(null);
@@ -40,11 +52,11 @@ export default function MascotBubble({
     const rect = event.currentTarget.getBoundingClientRect();
     const x = rect.width / 2;
     const y = rect.height / 2;
-    setParticles((prev) => [...prev, ...createParticles(x, y, 8, 60)]);
+    setParticles((prev) => [...prev, ...createParticles(x, y, IS_XMAS ? 10 : 8, IS_XMAS ? 80 : 60)]);
 
-    let next = REACTIONS[Math.floor(Math.random() * REACTIONS.length)];
-    if (next === lastReaction.current && REACTIONS.length > 1) {
-      next = REACTIONS[(REACTIONS.indexOf(next) + 1) % REACTIONS.length];
+    let next = reactions[Math.floor(Math.random() * reactions.length)];
+    if (next === lastReaction.current && reactions.length > 1) {
+      next = reactions[(reactions.indexOf(next) + 1) % reactions.length];
     }
     lastReaction.current = next;
     setReaction(next);
@@ -70,9 +82,9 @@ export default function MascotBubble({
         className="relative shrink-0 appearance-none border-none bg-transparent p-0"
       >
         <motion.img
-          src="/mascot.png"
-          alt="ROGUE PINKのマスコット"
-          className="h-24 w-auto drop-shadow-[0_0_25px_rgba(255,46,136,0.25)] sm:h-28"
+          src={IS_XMAS ? "/xmas/santa2.webp" : "/mascot.png"}
+          alt={IS_XMAS ? "サンタの服を着た ROGUE PINKのマスコット" : "ROGUE PINKのマスコット"}
+          className={IS_XMAS ? "h-32 w-auto drop-shadow-[0_0_25px_rgba(255,207,90,0.35)] sm:h-40" : "h-24 w-auto drop-shadow-[0_0_25px_rgba(255,46,136,0.25)] sm:h-28"}
           variants={{
             idle: { y: [0, -10, 0], rotate: [0, -3, 0, 3, 0] },
             tapped: { scale: [1, 0.85, 1.15, 1], y: [0, 4, -24, 0] },
@@ -87,7 +99,7 @@ export default function MascotBubble({
             if (tapped) setTapped(false);
           }}
         />
-        <ParticleBurst particles={particles} variant="heart" onDone={handleParticleDone} />
+        <ParticleBurst particles={particles} variant={IS_XMAS ? "snow" : "heart"} onDone={handleParticleDone} />
       </button>
       <div
         className="relative rounded-2xl rounded-bl-sm border border-border bg-background-elevated px-5 py-4 text-sm text-muted shadow-[0_0_30px_rgba(255,46,136,0.08)] sm:text-base"

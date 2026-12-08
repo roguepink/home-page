@@ -1,6 +1,7 @@
 "use client";
 
 import { motion, useScroll, useTransform } from "framer-motion";
+import { IS_XMAS } from "@/lib/season";
 
 type BackgroundFXProps = {
   /**
@@ -37,15 +38,23 @@ const TINTS = [
   ],
 ];
 
+// クリスマス版の色(赤・緑・金)
+const XMAS_TINTS = [
+  ["rgba(227,40,58,0.22)", "rgba(30,140,80,0.24)", "rgba(227,40,58,0.24)", "rgba(30,140,80,0.22)", "rgba(227,40,58,0.22)"],
+  ["rgba(255,207,90,0.16)", "rgba(227,40,58,0.16)", "rgba(255,207,90,0.18)", "rgba(227,40,58,0.14)", "rgba(255,207,90,0.16)"],
+  ["rgba(30,140,80,0.2)", "rgba(255,207,90,0.12)", "rgba(30,140,80,0.2)", "rgba(227,40,58,0.16)", "rgba(30,140,80,0.2)"],
+];
+const PALETTE = IS_XMAS ? XMAS_TINTS : TINTS;
+
 export default function BackgroundFX({ scrollTint = false }: BackgroundFXProps) {
   const { scrollYProgress } = useScroll();
   const colors = [
-    useTransform(scrollYProgress, STOPS, TINTS[0]),
-    useTransform(scrollYProgress, STOPS, TINTS[1]),
-    useTransform(scrollYProgress, STOPS, TINTS[2]),
+    useTransform(scrollYProgress, STOPS, PALETTE[0]),
+    useTransform(scrollYProgress, STOPS, PALETTE[1]),
+    useTransform(scrollYProgress, STOPS, PALETTE[2]),
   ];
   const tint = (i: number) =>
-    scrollTint ? { backgroundColor: colors[i] } : { backgroundColor: TINTS[i][0] };
+    scrollTint ? { backgroundColor: colors[i] } : { backgroundColor: PALETTE[i][0] };
 
   return (
     <div

@@ -4,6 +4,8 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
+import { IS_XMAS } from "@/lib/season";
+import XmasLights from "@/components/xmas/XmasLights";
 
 // 横並びのメニューは lg(1024px)から。項目が増えて、iPad を縦にした幅では文字が折れて崩れたため
 const NAV_ITEMS = [
@@ -24,8 +26,10 @@ export default function Header() {
       initial={{ y: -80, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-      className="fixed inset-x-0 top-0 z-50 border-b border-border/60 bg-background/70 backdrop-blur-md"
+      className="fixed inset-x-0 top-0 z-50 border-b border-border/60"
     >
+      {/* すりガラスの背景は、別の層にする(中に入れると、はみ出した電球のひもが iPhone で黒い四角になったため 2026-12-09) */}
+      <div aria-hidden className="absolute inset-0 -z-10 bg-background/70 backdrop-blur-md" />
       <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-3 sm:px-10">
         <Link href="/#top" className="flex items-center gap-2">
           <Image
@@ -109,6 +113,8 @@ export default function Header() {
           </motion.nav>
         )}
       </AnimatePresence>
+      {/* クリスマス版: ヘッダーの下に電球のひも(メニューを開いていないときだけ) */}
+      {IS_XMAS && !menuOpen && <XmasLights />}
     </motion.header>
   );
 }

@@ -4,6 +4,7 @@
 //   文章だけでも読めるようにしたい」
 // → 執筆の読み上げ(ReadAloud)と同じ形: 文章はいつでも全部読める。再生すると、いま読んでいる段落が光る。
 //   段落をさわると、そこから聞ける。速さは3段。画面は勝手に動かさない(サイトの決まり)。
+import { announcePlay, onOtherPlay } from "@/lib/mediaBus";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SHISOU, SHISOU_AUDIO, SHISOU_DURATION } from "./obra-shisou-data";
 
@@ -67,12 +68,15 @@ export default function ObraShisou() {
   }, [speed]);
 
   useEffect(() => () => audioRef.current?.pause(), []);
+  // ほかの音(BGM など)が鳴りはじめたら止める
+  useEffect(() => onOtherPlay("shisou", () => audioRef.current?.pause()), []);
 
   const playFrom = useCallback(
     (sec?: number) => {
       const a = getAudio();
       a.playbackRate = rateOf(speed);
       if (sec !== undefined) a.currentTime = sec;
+      announcePlay("shisou");
       a.play().catch(() => setPlaying(false));
     },
     [getAudio, speed],

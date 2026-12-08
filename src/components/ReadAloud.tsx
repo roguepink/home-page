@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toSpeech } from "@/lib/reading";
 import { VOICE_DATA } from "@/lib/voice-data";
+import { announcePlay, onOtherPlay } from "@/lib/mediaBus";
 
 // 文章を直すと変わる目印。scripts/make-voice.py の voice_key と同じ計算にしておくこと
 function fnv(text: string, seed: number): string {
@@ -110,6 +111,8 @@ export default function ReadAloud({ title, paragraphs, jump = false }: ReadAloud
   const stop = useCallback(() => {
     cleanupRef.current?.();
   }, []);
+  // ほかの音(BGM など)が鳴りはじめたら、読み上げは止める
+  useEffect(() => onOtherPlay("read-aloud", stop), [stop]);
 
   // 段落をタップしたら、その段落の頭から読み直す(光っている段落をタップすると、その段落をもう一度)
   const canJump = jump && Boolean(recorded) && playing;
@@ -131,6 +134,7 @@ export default function ReadAloud({ title, paragraphs, jump = false }: ReadAloud
     stopPlaying?.();
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
 
+    announcePlay("read-aloud");
     const audio = new Audio(`/voice/${key}.m4a`);
     audio.preload = "auto";
     audio.playbackRate = SPEEDS.find(([k]) => k === speedRef.current)?.[2] ?? 1;
@@ -228,6 +232,7 @@ export default function ReadAloud({ title, paragraphs, jump = false }: ReadAloud
       };
       utterance.onerror = finish;
 
+      announcePlay("read-aloud");
       synth.speak(utterance);
     };
 

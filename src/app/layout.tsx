@@ -3,6 +3,8 @@ import { Noto_Sans_JP } from "next/font/google";
 import { Analytics } from "@vercel/analytics/react";
 import MotionProvider from "@/components/MotionProvider";
 import "./globals.css";
+import { IS_XMAS, SEASON } from "@/lib/season";
+import BgmButton from "@/components/xmas/BgmButton";
 
 const notoSansJP = Noto_Sans_JP({
   variable: "--font-noto-sans-jp",
@@ -40,7 +42,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0d0f16",
+  themeColor: IS_XMAS ? "#0a1a16" : "#0d0f16",
 };
 
 export default function RootLayout({
@@ -49,9 +51,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ja" className={`${notoSansJP.variable} h-full`}>
+    <html lang="ja" data-season={SEASON} className={`${notoSansJP.variable} h-full`}>
       <body className="min-h-full bg-background text-foreground antialiased">
         <MotionProvider>{children}</MotionProvider>
+        {/* クリスマスの期間だけ、右下に BGM ボタン(押したときだけ鳴る) */}
+        {IS_XMAS && <BgmButton />}
         <Analytics />
       </body>
     </html>

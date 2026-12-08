@@ -2,6 +2,20 @@
 
 import { useRef, type ReactNode } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
+import { IS_XMAS } from "@/lib/season";
+
+// クリスマス版: 見出しの英字の左右に、ひいらぎ(葉2枚と赤い実)
+function Holly({ flip = false }: { flip?: boolean }) {
+  return (
+    <svg viewBox="0 0 40 24" aria-hidden className={`inline-block h-4 w-7 align-[-3px] ${flip ? "-scale-x-100" : ""}`}>
+      <path d="M20 13 C14 4 6 3 2 6 C5 7 5 10 3 12 C7 12 8 15 7 18 C11 15 16 16 20 13Z" fill="#2f9a5c" />
+      <path d="M20 13 C24 5 31 2 36 4 C33 6 34 9 36 11 C32 11 31 14 32 17 C28 14 24 16 20 13Z" fill="#1f7a47" />
+      <circle cx="18" cy="15" r="3" fill="#e3283a" />
+      <circle cx="23" cy="16" r="3" fill="#ff4d5e" />
+      <circle cx="20.5" cy="11.5" r="2.6" fill="#c8202f" />
+    </svg>
+  );
+}
 
 type SectionHeadingProps = {
   eyebrow: string;
@@ -34,7 +48,7 @@ function Backdrop({ word }: { word: string }) {
       className="pointer-events-none absolute inset-x-0 top-[3.4rem] -z-10 flex -translate-y-1/2 justify-center sm:top-[3.8rem]"
     >
       <motion.span
-        style={{ x, WebkitTextStroke: "1px rgba(255,143,196,0.22)" }}
+        style={{ x, WebkitTextStroke: IS_XMAS ? "1px rgba(255,207,90,0.2)" : "1px rgba(255,143,196,0.22)" }}
         className="whitespace-nowrap text-[28vw] font-black leading-none tracking-tight text-transparent sm:text-[18vw]"
       >
         {word}
@@ -60,7 +74,7 @@ export default function SectionHeading({
         viewport={{ once: true, amount: 0.6 }}
         transition={{ duration: 0.6, ease: EASE }}
       >
-        {eyebrow}
+        {IS_XMAS && <Holly />} {eyebrow} {IS_XMAS && <Holly flip />}
       </motion.p>
 
       {/* 見出しは、幕の裏からせり上がる。下の端で切ってあるので、下から湧いて出るように見える。
