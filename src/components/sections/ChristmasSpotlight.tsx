@@ -6,14 +6,17 @@
 // クリスマスが終わったら、page.tsx からこのカードの行を消すだけで下ろせる。
 
 import FullscreenFrame from "@/components/FullscreenFrame";
-import { useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { announcePlay, onOtherPlay } from "@/lib/mediaBus";
 import { Mochiy_Pop_One } from "next/font/google";
 
 const pop = Mochiy_Pop_One({ weight: "400", subsets: ["latin"], display: "swap", preload: false });
 
 // YouTube(ROGUE PINK)2026-11-27 公開
 const YOUTUBE_ID = "6_Zv_U4Av5Y";
-const POSTER = "/music/bell-ga-nattara/poster.jpg";
+// カードの中で流す 軽い MV(360x640・音つき)。2026-12-09 から YouTube ではなく これを流す
+const MV_FILE = "/xmas/bell-mv.mp4";
+const MV_POSTER = "/xmas/bell-mv-poster.jpg";
 const TITLE_IMG = "/music/bell-ga-nattara/title.png";
 const MV_PAGE = "/music#2026-11-27-bell-ga-nattara";
 
@@ -36,8 +39,50 @@ const STARS = Array.from({ length: 16 }, (_, i) => ({
 }));
 
 export default function ChristmasSpotlight() {
-  const [playing, setPlaying] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  // 音ありで流しているか(ふだんは音なしで くり返し流れている)
+  const [sound, setSound] = useState(false);
   const canPlay = YOUTUBE_ID.length === 11;
+
+  // 音なしにもどして、くり返し流しつづける
+  const backToSilent = useCallback(() => {
+    const v = videoRef.current;
+    setSound(false);
+    if (!v) return;
+    v.muted = true;
+    v.loop = true;
+    if (v.paused) v.play().catch(() => {});
+  }, []);
+
+  // 最初から、音ありで(押したときだけ)
+  const playWithSound = () => {
+    const v = videoRef.current;
+    if (!v) return;
+    announcePlay("xmas-card");
+    v.currentTime = 0;
+    v.loop = false;
+    v.muted = false;
+    setSound(true);
+    v.play().catch(() => backToSilent());
+  };
+
+  const togglePause = () => {
+    const v = videoRef.current;
+    if (!v) return;
+    if (v.paused) v.play().catch(() => {});
+    else v.pause();
+  };
+
+  useEffect(() => {
+    // iPhone で確実に「音なしの自動再生」にするため、念のため ここでも音を消してから流す
+    const v = videoRef.current;
+    if (v) {
+      v.muted = true;
+      v.play().catch(() => {});
+    }
+    // ほかの音(BGM・YouTube・読み上げ)が鳴りはじめたら、音なしにもどす(動きは止めない)
+    return onOtherPlay("xmas-card", backToSilent);
+  }, [backToSilent]);
 
   return (
     <div className="relative">
@@ -128,38 +173,47 @@ export default function ChristmasSpotlight() {
             />
             {/* 左: みんなの絵(押すとその場で再生) */}
             <div className="w-full max-w-[230px] shrink-0 sm:max-w-[290px]">
-              <FullscreenFrame vertical className="rounded-2xl border-[3px] border-[#ffd66e] shadow-[0_0_0_4px_rgba(196,22,28,0.9),0_0_50px_-8px_rgba(255,214,110,0.9)]" onEnter={() => canPlay && setPlaying(true)}>
-                {playing && canPlay ? (
-                  <iframe
-                    src={`https://www.youtube-nocookie.com/embed/${YOUTUBE_ID}?autoplay=1&rel=0&playsinline=1&modestbranding=1`}
-                    title="ベルがなったら MV"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                    allowFullScreen
-                    className="absolute inset-0 h-full w-full"
-                  />
-                ) : (
+              <FullscreenFrame vertical className="rounded-2xl border-[3px] border-[#ffd66e] shadow-[0_0_0_4px_rgba(196,22,28,0.9),0_0_50px_-8px_rgba(255,214,110,0.9)]" onEnter={() => !sound && playWithSound()}>
+                {/* 2026-12-09 ノブさん: 開いたときから 音なしで流れている。再生ボタンで 最初から音ありで */}
+                <video
+                  ref={videoRef}
+                  src={MV_FILE}
+                  poster={MV_POSTER}
+                  muted
+                  loop
+                  autoPlay
+                  playsInline
+                  preload="auto"
+                  aria-label="ベルがなったら の MV(音なしで流れています)"
+                  onEnded={backToSilent}
+                  onClick={() => sound && togglePause()}
+                  className="absolute inset-0 h-full w-full object-cover"
+                />
+                {!sound && (
                   <button
                     type="button"
-                    onClick={() => canPlay && setPlaying(true)}
-                    aria-label="ベルがなったら の MV を再生する"
+                    onClick={playWithSound}
+                    aria-label="ベルがなったら の MV を、最初から音ありで再生する"
                     className="group absolute inset-0 h-full w-full cursor-pointer"
                   >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={POSTER}
-                      alt="クリスマスの衣装を着たおもちゃたちが、絵本の中で眠っている絵"
-                      loading="lazy"
-                      className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
-                    />
-                    <span className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
-                    <span className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-[#c4161c]/95 shadow-[0_0_0_3px_#ffd66e,0_0_30px_rgba(255,214,110,0.9)] transition-transform group-hover:scale-110">
+                    <span className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+                    <span className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-[#c4161c]/90 shadow-[0_0_0_3px_#ffd66e,0_0_30px_rgba(255,214,110,0.9)] transition-transform group-hover:scale-110">
                       <svg viewBox="0 0 24 24" className="ml-1 h-7 w-7 fill-white" aria-hidden>
                         <path d="M8 5v14l11-7z" />
                       </svg>
                     </span>
-                    <span className="absolute bottom-3 left-0 right-0 text-center text-xs font-bold tracking-[0.2em] text-white/95">
-                      MV を再生
+                    <span className="absolute bottom-3 left-0 right-0 text-center text-xs font-bold tracking-[0.12em] text-white/95">
+                      ♪ 音ありで 最初から再生
                     </span>
+                  </button>
+                )}
+                {sound && (
+                  <button
+                    type="button"
+                    onClick={backToSilent}
+                    className="absolute bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-black/55 px-3 py-1.5 text-[11px] font-bold text-white backdrop-blur"
+                  >
+                    🔇 音を消す
                   </button>
                 )}
               </FullscreenFrame>

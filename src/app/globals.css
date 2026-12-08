@@ -88,3 +88,88 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .store-sheet[open] { animation: none; }
 }
+
+/* ───────── 季節の着せかえ: クリスマス(src/lib/season.ts) ─────────
+   色の名前は「pink」のままだが、中身をクリスマスの色にかえる
+   pink = 赤 / pink-light = 金 / pink-soft = クリーム。背景は 雪の夜の深い緑。
+   ロゴ(rMark の TOP・BOTTOM)は直接の色なので、ピンクのまま残る */
+html[data-season="christmas"] {
+  --background: #0a1a16;
+  --background-elevated: #12271f;
+  --foreground: #fbf6ec;
+  --muted: #b8c6bb;
+  --pink: #e3283a;
+  --pink-light: #ffcf5a;
+  --pink-soft: #fff0cc;
+  --border: rgba(255, 207, 90, 0.2);
+}
+html[data-season="christmas"] ::selection {
+  background: #e3283a;
+}
+
+/* 降る雪(Snowfall) */
+.xs-flake {
+  position: absolute;
+  top: -24px;
+  color: #fff;
+  animation: xs-fall linear infinite;
+  will-change: transform;
+}
+@keyframes xs-fall {
+  0% { transform: translate3d(0, -5vh, 0) rotate(0deg); }
+  100% { transform: translate3d(var(--drift, 0px), 110vh, 0) rotate(var(--spin, 180deg)); }
+}
+/* 電球の点滅(XmasLights) */
+.xs-bulb {
+  animation: xs-blink 2.4s ease-in-out infinite;
+}
+@keyframes xs-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+/* ひもの電球だけ、まわりに光をにじませる(フィルターは iPhone で重いので使わない) */
+span.xs-bulb {
+  box-shadow: 0 0 6px 1px currentColor;
+}
+/* 星のまたたき */
+.xs-twinkle {
+  animation: xs-tw 2.2s ease-in-out infinite;
+  transform-origin: center;
+  transform-box: fill-box;
+}
+@keyframes xs-tw {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(0.7); opacity: 0.6; }
+}
+/* ゆれる(ベル・プレゼント) */
+.xs-swing {
+  animation: xs-sw 2.6s ease-in-out infinite;
+  transform-origin: 50% 0%;
+}
+@keyframes xs-sw {
+  0%, 100% { transform: rotate(-6deg); }
+  50% { transform: rotate(6deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xs-flake { display: none; }
+  .xs-bulb, .xs-twinkle, .xs-swing { animation: none; }
+}
+/* BGM ボタン: 音の棒・ふきだし */
+.xs-eq {
+  height: 30%;
+  animation: xs-eq 0.9s ease-in-out infinite;
+}
+@keyframes xs-eq {
+  0%, 100% { height: 30%; }
+  50% { height: 100%; }
+}
+.xs-pop {
+  animation: xs-pop 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes xs-pop {
+  from { opacity: 0; transform: translateY(6px) scale(0.9); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xs-eq { animation: none; height: 70%; }
+}

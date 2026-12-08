@@ -6,6 +6,8 @@ import Link from "next/link";
 import IntroCanvas, { type IntroScene } from "@/components/intro/IntroCanvas";
 import IntroCanvas3D from "@/components/intro/IntroCanvas3D";
 import RMark3D from "@/components/intro/RMark3D";
+import { IS_XMAS } from "@/lib/season";
+import { XmasHeroGreeting, XmasHeroScenery } from "@/components/xmas/XmasHeroDeco";
 
 // 開いた瞬間の入り方(2026-10-21 B「ふたすじ」と C「一本の糸」を試し版で作り、
 // 2026-10-22 ノブさんが C を選んで公開した)。B の動きも IntroCanvas に残してある
@@ -99,7 +101,10 @@ export default function HeroIntro({ scene }: { scene: IntroScene }) {
           />
         ))}
 
-      <motion.div style={{ opacity: fade, y: lift }} className="flex flex-col items-center">
+      {/* クリスマス版: 左右のツリーと雪の丘(ロゴが出きってから) */}
+      {IS_XMAS && <XmasHeroScenery delay={at(t.tagline)} />}
+
+      <motion.div style={{ opacity: fade, y: lift }} className="relative z-10 flex flex-col items-center">
         <RMark3D ref={logoRef} className="mb-7 h-32 sm:mb-9 sm:h-40" visible={!!showLogo} />
 
         <motion.h1
@@ -145,6 +150,8 @@ export default function HeroIntro({ scene }: { scene: IntroScene }) {
             </span>
           ))}
         </motion.p>
+
+        {IS_XMAS && <XmasHeroGreeting delay={at(t.tagline + 0.5)} />}
 
         <motion.div
           initial={{ opacity: 0 }}

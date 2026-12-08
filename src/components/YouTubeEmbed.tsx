@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { announcePlay, onOtherPlay } from "@/lib/mediaBus";
 import FullscreenFrame from "./FullscreenFrame";
 
 type YouTubeEmbedProps = {
@@ -25,13 +26,19 @@ export default function YouTubeEmbed({
   poster,
 }: YouTubeEmbedProps) {
   const [playing, setPlaying] = useState(false);
+  // ほかの音(BGM など)が鳴りはじめたら、こちらは閉じて止める
+  useEffect(() => onOtherPlay(`yt-${id}`, () => setPlaying(false)), [id]);
+  const start = () => {
+    announcePlay(`yt-${id}`);
+    setPlaying(true);
+  };
 
   return (
     <div className={vertical ? "mx-auto w-full max-w-[380px]" : "w-full"}>
       <FullscreenFrame
         vertical={vertical}
         className="rounded-xl border border-border"
-        onEnter={() => setPlaying(true)}
+        onEnter={start}
         label={label}
       >
         {playing ? (
@@ -45,7 +52,7 @@ export default function YouTubeEmbed({
         ) : (
           <button
             type="button"
-            onClick={() => setPlaying(true)}
+            onClick={start}
             aria-label={label ? `${label}を再生する` : "動画を再生する"}
             className="group absolute inset-0 h-full w-full cursor-pointer"
           >

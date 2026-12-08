@@ -1,0 +1,222 @@
+"use client";
+
+// クリスマス版のコーナー(2026-12-09 ノブさん「いろいろなアクションを足して」)
+//  ・クリスマスまで あと何日
+//  ・さわると電気がつく・消えるツリー
+//  ・あけると サンタのマスコットが ひとことをくれるプレゼント
+//  ・MV「ベルがなったら」の絵本の絵(横にすべらせて見る。押すと MV のカードへ)
+// 押したときだけ 小さな鈴の音が鳴る。勝手には鳴らない
+
+import { useState, useSyncExternalStore } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import XmasTree from "./XmasTree";
+import { script } from "./fonts";
+import { jingle } from "./jingle";
+import ParticleBurst, { createParticles, type Particle } from "@/components/ParticleBurst";
+
+// プレゼントの中のひとこと(こちらで書いたもの)
+const GIFTS = [
+  "メリークリスマス!\n今年もおつかれさま。",
+  "あなたに 小さな幸せが\n届きますように。",
+  "今夜は、あったかいものを\n食べようね。",
+  "だれかに「ありがとう」を\n言ってみよう。",
+  "いいこと あるよ。\nサンタが言うんだから。",
+  "来年も、なんでもあり で\nいこう!",
+  "がんばったあなたに、\nとびきりのごほうびを。",
+  "ねがいごと、\nこっそり聞いておくね。",
+];
+
+const PICS = [
+  ["s04", "ツリーのまわりに みんな集合"],
+  ["s06", "ベルを鳴らして"],
+  ["s07", "サンタと雪だるまのダンス"],
+  ["s08", "星の下で ひとやすみ"],
+  ["s09", "くつしたに プレゼント"],
+  ["s10", "えんとつから こんばんは"],
+  ["s13", "ラッパとだるま"],
+  ["s15", "雪だるまも サンタの服"],
+  ["s05", "雪の道を おさんぽ"],
+  ["s16", "みんなで パーティー"],
+];
+
+// 日本の時間で、今日が何月何日か
+function tokyoToday() {
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Tokyo", year: "numeric", month: "numeric", day: "numeric" }).formatToParts(new Date());
+  const get = (t: string) => Number(parts.find((p) => p.type === t)?.value);
+  return { y: get("year"), m: get("month"), d: get("day") };
+}
+
+const noop = () => () => {};
+function daysLeft() {
+  const { y, m, d } = tokyoToday();
+  return Math.round((Date.UTC(y, 11, 25) - Date.UTC(y, m - 1, d)) / 86400000);
+}
+
+function Countdown() {
+  // 画面で計算する(組み立てたときの日付で固まらないように。組み立てのときは null)
+  const left = useSyncExternalStore(noop, daysLeft, () => null);
+
+  if (left === null) return <p className="h-[88px]" />;
+  if (left === 0)
+    return <p className="text-3xl font-black text-pink-light sm:text-4xl">今日は クリスマス!</p>;
+  if (left < 0)
+    return <p className="text-2xl font-black text-pink-light sm:text-3xl">メリークリスマス。また来年も!</p>;
+  return (
+    <p className="flex items-baseline justify-center gap-2 font-black">
+      <span className="text-base text-foreground sm:text-lg">クリスマスまで あと</span>
+      <span className="bg-gradient-to-b from-[#fff6c8] via-[#ffcf4a] to-[#c98a00] bg-clip-text text-[72px] leading-none text-transparent drop-shadow-[0_3px_0_#7a0d16] sm:text-[88px]">
+        {left}
+      </span>
+      <span className="text-base text-foreground sm:text-lg">日</span>
+    </p>
+  );
+}
+
+function TapTree() {
+  const [lit, setLit] = useState(true);
+  const [particles, setParticles] = useState<Particle[]>([]);
+  const tap = (e: React.MouseEvent<HTMLButtonElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    setLit((v) => !v);
+    jingle("bell");
+    setParticles((p) => [...p, ...createParticles(r.width / 2, r.height * 0.12, 12, 90)]);
+  };
+  return (
+    <div className="flex flex-col items-center">
+      <button
+        type="button"
+        onClick={tap}
+        aria-label={lit ? "ツリーの電気を消す" : "ツリーの電気をつける"}
+        className="relative h-[220px] w-[170px] cursor-pointer touch-manipulation transition-transform active:scale-95 sm:h-[260px] sm:w-[200px]"
+      >
+        {/* うしろの光(ぼかしのフィルターは iPhone で黒い四角が出たので、ぼかした丸の色で描く) */}
+        {lit && <span aria-hidden className="absolute -inset-4 rounded-full bg-[radial-gradient(circle,rgba(255,207,90,0.28)_0%,rgba(255,207,90,0.1)_40%,transparent_70%)]" />}
+        <XmasTree id="corner-tree" lit={lit} className="relative h-full w-full" />
+        <ParticleBurst particles={particles} variant="snow" onDone={(id) => setParticles((p) => p.filter((x) => x.id !== id))} />
+      </button>
+      <p className="mt-2 text-xs font-bold text-muted">さわると {lit ? "電気が消えるよ" : "電気がつくよ"}</p>
+    </div>
+  );
+}
+
+function GiftBox() {
+  const [open, setOpen] = useState(false);
+  const [msg, setMsg] = useState(0);
+  const [particles, setParticles] = useState<Particle[]>([]);
+  const tap = (e: React.MouseEvent<HTMLButtonElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    if (!open) {
+      setMsg((m) => (m + 1 + Math.floor(Math.random() * (GIFTS.length - 1))) % GIFTS.length);
+      jingle("open");
+      setParticles((p) => [...p, ...createParticles(r.width / 2, r.height * 0.45, 16, 110)]);
+    }
+    setOpen((v) => !v);
+  };
+  return (
+    <div className="flex flex-col items-center">
+      <button
+        type="button"
+        onClick={tap}
+        aria-label={open ? "プレゼントを閉じる" : "プレゼントをあける"}
+        className="relative h-[220px] w-[190px] cursor-pointer touch-manipulation sm:h-[260px] sm:w-[220px]"
+      >
+        {/* 中から出てくる サンタのマスコット */}
+        <AnimatePresence>
+          {open && (
+            <motion.span
+              className="absolute inset-x-0 bottom-[70px] z-0 flex justify-center"
+              initial={{ y: 60, opacity: 0, scale: 0.6 }}
+              animate={{ y: 0, opacity: 1, scale: 1 }}
+              exit={{ y: 50, opacity: 0, scale: 0.6 }}
+              transition={{ type: "spring", stiffness: 260, damping: 16 }}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/xmas/santa2.webp" alt="" className="h-[130px] w-auto sm:h-[150px]" />
+            </motion.span>
+          )}
+        </AnimatePresence>
+        {/* 箱 */}
+        <span className={`absolute bottom-0 left-1/2 z-10 h-[86px] w-[150px] -translate-x-1/2 rounded-md bg-gradient-to-b from-[#e3283a] to-[#9b0f19] shadow-[0_14px_30px_-10px_rgba(0,0,0,0.7)] sm:w-[170px] ${open ? "" : "xs-swing"}`} style={{ animationDuration: "3.4s" }}>
+          <span className="absolute inset-y-0 left-1/2 w-5 -translate-x-1/2 bg-[#ffcf5a]" />
+          <span className="absolute left-3 top-3 h-2 w-2 rounded-full bg-white/50" />
+        </span>
+        {/* ふた(あけると飛ぶ) */}
+        <motion.span
+          className="absolute bottom-[80px] left-1/2 z-20 h-[30px] w-[166px] rounded-md bg-gradient-to-b from-[#ff4d5e] to-[#c8202f] shadow-md sm:w-[186px]"
+          style={{ x: "-50%" }}
+          animate={open ? { y: -120, x: "-10%", rotate: 28, opacity: 0 } : { y: 0, x: "-50%", rotate: 0, opacity: 1 }}
+          transition={{ type: "spring", stiffness: 200, damping: 18 }}
+        >
+          <span className="absolute inset-y-0 left-1/2 w-5 -translate-x-1/2 bg-[#ffcf5a]" />
+          {/* リボン */}
+          <svg viewBox="0 0 60 30" className="absolute -top-6 left-1/2 h-8 w-16 -translate-x-1/2" aria-hidden>
+            <path d="M30 26 C18 4 2 4 6 18 C8 26 20 26 30 26Z" fill="#ffcf5a" stroke="#c98a00" />
+            <path d="M30 26 C42 4 58 4 54 18 C52 26 40 26 30 26Z" fill="#ffcf5a" stroke="#c98a00" />
+            <circle cx="30" cy="25" r="5" fill="#ffe08a" stroke="#c98a00" />
+          </svg>
+        </motion.span>
+        <ParticleBurst particles={particles} variant="snow" onDone={(id) => setParticles((p) => p.filter((x) => x.id !== id))} />
+      </button>
+      <div className="mt-2 min-h-[3.4rem] text-center" aria-live="polite">
+        <AnimatePresence mode="wait">
+          {open ? (
+            <motion.p
+              key={msg}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              className="whitespace-pre-line rounded-2xl border border-border bg-background-elevated px-4 py-2 text-sm font-bold leading-relaxed text-pink-soft"
+            >
+              {GIFTS[msg]}
+            </motion.p>
+          ) : (
+            <motion.p key="hint" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="text-xs font-bold text-muted">
+              あけてみて!
+            </motion.p>
+          )}
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+}
+
+export default function XmasCorner() {
+  return (
+    <section id="xmas-corner" className="mx-auto max-w-4xl px-6 pt-20 sm:pt-28">
+      <div className="relative overflow-hidden rounded-[28px] border border-border bg-[radial-gradient(120%_90%_at_50%_0%,#173a2c_0%,#0f2620_55%,#0a1a16_100%)] px-5 pb-10 pt-10 shadow-[0_0_0_1px_rgba(255,207,90,0.15),0_30px_80px_-30px_rgba(0,0,0,0.8)] sm:px-10">
+        <p className={`${script.className} text-center text-[min(13vw,4.2rem)] leading-none text-pink-light drop-shadow-[0_0_20px_rgba(255,207,90,0.4)]`}>
+          Merry Christmas
+        </p>
+        <div className="mt-4 text-center">
+          <Countdown />
+        </div>
+
+        <div className="mt-8 flex flex-wrap items-end justify-center gap-x-10 gap-y-8 sm:gap-x-20">
+          <TapTree />
+          <GiftBox />
+        </div>
+
+        {/* 絵本の絵(横にすべらせる) */}
+        <div className="mt-12">
+          <p className="text-center text-xs font-black tracking-[0.25em] text-pink-light">✦ ベルがなったら の 絵本の世界 ✦</p>
+          <div className="-mx-5 mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-3 [scrollbar-width:none] sm:-mx-10 sm:px-10 [&::-webkit-scrollbar]:hidden">
+            {PICS.map(([file, caption]) => (
+              <a
+                key={file}
+                href="#christmas"
+                className="group relative w-[132px] shrink-0 snap-start overflow-hidden rounded-xl border-2 border-[#ffd66e]/70 shadow-[0_8px_24px_-10px_rgba(0,0,0,0.8)] sm:w-[160px]"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`/xmas/${file}.webp`} alt={caption} loading="lazy" className="aspect-[9/16] w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent px-2 pb-2 pt-6 text-[11px] font-bold leading-snug text-white">
+                  {caption}
+                </span>
+              </a>
+            ))}
+          </div>
+          <p className="mt-1 text-center text-[11px] text-muted">← 横にすべらせて見てね →</p>
+        </div>
+      </div>
+    </section>
+  );
+}
