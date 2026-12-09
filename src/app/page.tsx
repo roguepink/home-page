@@ -17,6 +17,7 @@ import { IS_XMAS } from "@/lib/season";
 import Snowfall from "@/components/xmas/Snowfall";
 import InstallGate from "@/components/InstallGate";
 import XmasCorner from "@/components/xmas/XmasCorner";
+import LightUp from "@/components/xmas/LightUp";
 import SokaiMechaUpdate from "@/components/sections/SokaiMechaUpdate";
 import NewWritingNote from "@/components/sections/NewWritingNote";
 import FlowerLetterCard from "@/components/sections/FlowerLetterCard";
@@ -29,6 +30,8 @@ export default function Home() {
       <SparkleTrail />
       {/* 季節の着せかえ(src/lib/season.ts)。クリスマス版はページ全体に雪 */}
       {IS_XMAS && <Snowfall />}
+      {/* ツリーにさわると ホームページ全体がライトアップ */}
+      {IS_XMAS && <LightUp />}
       {/* はじめて来た人に「インストール / このまま見る」(ほかのアプリと同じ画面) */}
       <InstallGate />
       <Header />
