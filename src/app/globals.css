@@ -173,3 +173,8 @@ span.xs-bulb {
 @media (prefers-reduced-motion: reduce) {
   .xs-eq { animation: none; height: 70%; }
 }
+
+/* ホーム画面から開いたとき(アプリとして)は、「ホーム画面に入れる」を出さない */
+@media (display-mode: standalone) {
+  .rp-hide-standalone { display: none; }
+}

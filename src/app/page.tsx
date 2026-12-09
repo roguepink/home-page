@@ -15,6 +15,7 @@ import ObraShisou from "@/components/sections/ObraShisou";
 import ChristmasSpotlight from "@/components/sections/ChristmasSpotlight";
 import { IS_XMAS } from "@/lib/season";
 import Snowfall from "@/components/xmas/Snowfall";
+import InstallGate from "@/components/InstallGate";
 import XmasCorner from "@/components/xmas/XmasCorner";
 import SokaiMechaUpdate from "@/components/sections/SokaiMechaUpdate";
 import NewWritingNote from "@/components/sections/NewWritingNote";
@@ -28,6 +29,8 @@ export default function Home() {
       <SparkleTrail />
       {/* 季節の着せかえ(src/lib/season.ts)。クリスマス版はページ全体に雪 */}
       {IS_XMAS && <Snowfall />}
+      {/* はじめて来た人に「インストール / このまま見る」(ほかのアプリと同じ画面) */}
+      <InstallGate />
       <Header />
       <main>
         {/* 開いた瞬間の入り方は C「一本の糸」(2026-10-22 ノブさんが選んだ) */}

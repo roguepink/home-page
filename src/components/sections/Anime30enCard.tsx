@@ -9,6 +9,9 @@
 // 絵は public/anime-30en/cover.jpg(AI で作ったアニメの表紙。人の手で文字は入れていない)。題名・帯・ひとことは文字として載せている。
 // ここは私(書記)が足した文: 「『なんで?』から はじまる…」の説明と「第2話は制作中」(12-08 に第1話を公開して書きかえ)「絵・声・曲は AI といっしょに」。
 //   歌詞は 画面では漢字まじり(歌のことばは同じ。書き方だけ見やすく)。
+// 2026-12-09 ノブさん: 第2話を公開。「カードはそのままの位置で、新しい話が出たのを すごく表現して。ちょっと光る・ちょっと動く、何かしらのアクションを」
+//   → 上の帯に光が流れる・NEW がはねる・カードのまわりの光が ゆっくり息をする・第2話の動画のふちを光が回る・
+//     第2話が画面に入ったとき1回だけ紙ふぶき。第1話はその下に小さめに残す。「動きを減らす」設定では全部止まる。
 // 曲は押したときだけ鳴る(勝手には鳴らない)。「動きを減らす」設定のときは、寄る動き・きらきら・ぽんぽんは止まり、歌詞だけ出る。
 
 import YouTubeEmbed from "@/components/YouTubeEmbed";
@@ -18,6 +21,17 @@ import { ANIME30EN_LYRICS as LYRICS } from "@/lib/anime30en-lyrics";
 
 const EP01_ID = "LkjTL06M8OE"; // 第1話(YouTube・ROGUE PINK・2026-12-08 公開)
 const EP01_POSTER = "/anime-30en/ep01_poster.jpg";
+const EP02_ID = "q_tIubofsFg"; // 第2話(YouTube ショート・ROGUE PINK・2026-12-09 公開)
+const EP02_POSTER = "/anime-30en/ep02_poster.jpg";
+// 第2話のまわりで はじける紙ふぶき(形・色・飛ぶ向きは決め打ち)
+const CONFETTI = Array.from({ length: 22 }, (_, i) => ({
+  x: Math.round(Math.cos((i / 22) * Math.PI * 2) * (110 + ((i * 37) % 70))),
+  y: Math.round(Math.sin((i / 22) * Math.PI * 2) * (90 + ((i * 53) % 80)) - 30),
+  rot: (i * 67) % 360,
+  color: ["#ff5aa5", "#5db7ff", "#ffe066", "#7be0a8", "#ffffff"][i % 5],
+  delay: (i % 6) * 0.04,
+  round: i % 3 === 0,
+}));
 const pop = Mochiy_Pop_One({ weight: "400", subsets: ["latin"], display: "swap", preload: false });
 
 const COVER = "/anime-30en/cover.jpg";
@@ -105,6 +119,23 @@ export default function Anime30enCard() {
   const [now, setNow] = useState(0);
   const [total, setTotal] = useState(SONG_SECONDS);
   const [line, setLine] = useState(-2); // -2 = まだ一度も流していない
+  const ep2Ref = useRef<HTMLDivElement>(null);
+  const [burst, setBurst] = useState(false); // 第2話が画面に入ったら1回だけ紙ふぶき
+  useEffect(() => {
+    const el = ep2Ref.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(
+      (es) => {
+        if (es.some((e) => e.isIntersecting)) {
+          setBurst(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.45 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
   const lineRef = useRef(-2);
 
   useEffect(() => {
@@ -162,16 +193,16 @@ export default function Anime30enCard() {
       {/* うしろで ほんのり光る 朝の空の色 */}
       <div
         aria-hidden
-        className="pointer-events-none absolute -inset-3 -z-10 rounded-[34px] bg-[radial-gradient(60%_60%_at_25%_25%,rgba(125,200,255,0.55),transparent_70%),radial-gradient(60%_60%_at_80%_80%,rgba(255,140,190,0.5),transparent_70%)] blur-2xl"
+        className="a30-breathe pointer-events-none absolute -inset-3 -z-10 rounded-[34px] bg-[radial-gradient(60%_60%_at_25%_25%,rgba(125,200,255,0.55),transparent_70%),radial-gradient(60%_60%_at_80%_80%,rgba(255,140,190,0.5),transparent_70%)] blur-2xl"
       />
 
       <article className="anime30-card relative overflow-hidden rounded-[26px] bg-[#fff9fc] text-[#26304f] shadow-[0_0_0_3px_#ffffff,0_0_0_6px_rgba(120,190,255,0.85),0_30px_80px_-28px_rgba(255,120,180,0.7)]">
         {/* 上の帯 */}
-        <div className="flex items-center justify-center gap-2 whitespace-nowrap bg-gradient-to-r from-[#5db7ff] via-[#ff7ab8] to-[#5db7ff] px-3 py-2.5 text-center text-[11px] font-black tracking-[0.1em] text-white min-[360px]:text-xs min-[360px]:tracking-[0.16em] sm:text-sm sm:tracking-[0.22em]">
-          <span className="rounded-full bg-[#ffe066] px-2 py-0.5 text-[10px] tracking-[0.2em] text-[#7a4a00] sm:text-xs">
+        <div className="a30-band relative flex items-center justify-center gap-2 overflow-hidden whitespace-nowrap bg-gradient-to-r from-[#5db7ff] via-[#ff7ab8] to-[#5db7ff] px-3 py-2.5 text-center text-[11px] font-black tracking-[0.1em] text-white min-[360px]:text-xs min-[360px]:tracking-[0.16em] sm:text-sm sm:tracking-[0.22em]">
+          <span className="a30-newbadge rounded-full bg-[#ffe066] px-2 py-0.5 text-[10px] tracking-[0.2em] text-[#7a4a00] sm:text-xs">
             NEW
           </span>
-          第1話 スタートしました!
+          第2話 配信スタート!
         </div>
 
         {/* 表紙(押すと主題歌が流れて、オープニングのように動く) */}
@@ -286,18 +317,89 @@ export default function Anime30enCard() {
 
         {/* 中身 */}
         <div className="bg-[linear-gradient(180deg,#fff9fc_0%,#eaf5ff_100%)] px-5 pb-8 pt-6 sm:px-10">
-          {/* 2026-12-08 ノブさん: 第1話を YouTube に公開。「1話目スタートしました」の形で。その場で全画面にできるように */}
-          <div className="mb-7">
+          {/* 2026-12-09 第2話(新しい話)を いちばん上に。光る・はねる・紙ふぶきで「新しく出た」を見せる */}
+          <div ref={ep2Ref} className="relative mb-8">
             <p className="text-center">
-              <span className="inline-block rounded-full bg-gradient-to-r from-[#ff5aa5] to-[#e0207a] px-3 py-1 text-[11px] font-black tracking-[0.2em] text-white shadow-[0_6px_16px_-6px_rgba(224,32,122,0.8)]">
+              <span className="a30-newpill relative inline-block overflow-hidden rounded-full bg-gradient-to-r from-[#ff5aa5] via-[#ff7ab8] to-[#e0207a] px-4 py-1.5 text-xs font-black tracking-[0.2em] text-white shadow-[0_6px_16px_-6px_rgba(224,32,122,0.8)]">
+                NEW ▶ 第2話 配信スタート
+              </span>
+            </p>
+            <h4 className={`${pop.className} mt-3 text-center text-[clamp(20px,5.8vw,30px)] leading-snug text-[#26304f]`}>
+              <span className="inline-block">第2話</span>
+              <span className="inline-block">「はじめてのアプリ」</span>
+            </h4>
+            <p className="mt-1 text-center text-[13px] font-bold text-[#5b6a8c]">
+              <span className="inline-block">お母さんのための</span>{" "}
+              <span className="inline-block">はじめてのアプリづくり。</span>
+              <span className="inline-block">でも コロンが止まっちゃった…!?</span>
+            </p>
+            <div className="relative mx-auto mt-4 w-full max-w-[300px]">
+              {/* 動画のふちが 色をかえながら光る(.a30-ep2 の中の枠だけ) */}
+              <div className="a30-ep2 relative">
+                <YouTubeEmbed id={EP02_ID} vertical poster={EP02_POSTER} label="第2話 はじめてのアプリ" />
+              </div>
+              {/* 角の NEW のリボン */}
+              <span
+                aria-hidden
+                className={`${pop.className} a30-ribbon pointer-events-none absolute -right-3 -top-3 z-10 rounded-full bg-[#ffe066] px-3 py-1.5 text-sm text-[#c2185b] shadow-[0_0_0_3px_#fff,0_6px_14px_-4px_rgba(0,0,0,0.35)]`}
+              >
+                NEW!
+              </span>
+              {/* まわりの きらきら */}
+              {[
+                { l: "-8%", t: "12%", s: 18, d: 0 },
+                { l: "100%", t: "30%", s: 14, d: -1.2 },
+                { l: "-6%", t: "70%", s: 12, d: -2.1 },
+                { l: "98%", t: "82%", s: 20, d: -0.6 },
+              ].map((k, i) => (
+                <svg
+                  key={i}
+                  aria-hidden
+                  viewBox="0 0 24 24"
+                  className="a30-twinkle pointer-events-none absolute fill-[#ffcf3f]"
+                  style={{ left: k.l, top: k.t, width: k.s, height: k.s, animationDelay: `${k.d}s` } as CSSProperties}
+                >
+                  <path d="M12 0c.6 5.4 2.6 9.2 12 12-9.4 2.8-11.4 6.6-12 12-.6-5.4-2.6-9.2-12-12 9.4-2.8 11.4-6.6 12-12z" />
+                </svg>
+              ))}
+              {/* 画面に入ったとき1回だけの紙ふぶき */}
+              {burst && (
+                <div aria-hidden className="pointer-events-none absolute left-1/2 top-[38%] z-20">
+                  {CONFETTI.map((c, i) => (
+                    <span
+                      key={i}
+                      className="a30-confetti absolute block"
+                      style={
+                        {
+                          width: c.round ? 9 : 7,
+                          height: c.round ? 9 : 13,
+                          borderRadius: c.round ? 999 : 2,
+                          background: c.color,
+                          "--x": `${c.x}px`,
+                          "--y": `${c.y}px`,
+                          "--r": `${c.rot}deg`,
+                          animationDelay: `${c.delay}s`,
+                        } as CSSProperties
+                      }
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* 第1話(2026-12-08 公開)は その下に小さめに */}
+          <div className="mb-7 border-t border-[#ff7ab8]/25 pt-6">
+            <p className="text-center">
+              <span className="inline-block rounded-full border border-[#ff7ab8]/60 bg-white px-3 py-1 text-[11px] font-black tracking-[0.2em] text-[#c2185b]">
                 ▶ 第1話 配信中
               </span>
             </p>
-            <h4 className={`${pop.className} mt-3 text-center text-[clamp(18px,5.2vw,26px)] leading-snug text-[#26304f]`}>
+            <h4 className={`${pop.className} mt-2 text-center text-[clamp(15px,4.4vw,20px)] leading-snug text-[#26304f]`}>
               <span className="inline-block">第1話「お手伝いするから、</span>
               <span className="inline-block">30円ちょうだい」</span>
             </h4>
-            <div className="mx-auto mt-4 w-full max-w-[300px]">
+            <div className="mx-auto mt-3 w-full max-w-[220px]">
               <YouTubeEmbed id={EP01_ID} vertical poster={EP01_POSTER} label="第1話 お手伝いするから、30円ちょうだい" />
             </div>
           </div>
@@ -397,7 +499,7 @@ export default function Anime30enCard() {
           </div>
 
           <p className="mt-5 text-center text-xs font-bold tracking-[0.12em] text-[#4a8fe0]">
-            第2話は、ただいま制作中です。
+            第3話「夜のコロン」は、ただいま制作中です。
           </p>
           <p className="mt-3 text-center text-[11px] leading-relaxed tracking-[0.1em] text-[#6b7694]">
             ROGUE PINK
@@ -434,12 +536,42 @@ export default function Anime30enCard() {
           100% { opacity: 1; transform: none; }
         }
         .a30-fade { animation: a30-in 0.8s ease both; }
+        /* 新しい話が出た合図 */
+        .a30-breathe { animation: a30-br 3.6s ease-in-out infinite; }
+        @keyframes a30-br { 0%, 100% { opacity: 0.65; transform: scale(0.99); } 50% { opacity: 1; transform: scale(1.02); } }
+        .a30-band::after, .a30-newpill::after {
+          content: ""; position: absolute; top: 0; bottom: 0; width: 40%; left: -60%;
+          background: linear-gradient(100deg, transparent, rgba(255,255,255,0.75), transparent);
+          animation: a30-shine 3.2s ease-in-out infinite;
+        }
+        .a30-newpill::after { animation-delay: 1.1s; }
+        @keyframes a30-shine { 0% { left: -60%; } 55%, 100% { left: 130%; } }
+        .a30-newbadge, .a30-ribbon { display: inline-block; animation: a30-hop 2.4s ease-in-out infinite; }
+        .a30-ribbon { animation-name: a30-hop-r; }
+        @keyframes a30-hop { 0%, 70%, 100% { transform: translateY(0) scale(1); } 80% { transform: translateY(-3px) scale(1.12); } 90% { transform: translateY(0) scale(0.97); } }
+        @keyframes a30-hop-r { 0%, 70%, 100% { transform: rotate(12deg) scale(1); } 80% { transform: rotate(4deg) scale(1.18); } 90% { transform: rotate(14deg) scale(0.96); } }
+        .a30-ep2 .rounded-xl.border { animation: a30-glow 3s linear infinite; }
+        @keyframes a30-glow {
+          0%, 100% { box-shadow: 0 0 0 3px #ff5aa5, 0 0 22px 4px rgba(255, 90, 165, 0.6); }
+          25% { box-shadow: 0 0 0 3px #ffcf3f, 0 0 22px 4px rgba(255, 207, 63, 0.6); }
+          50% { box-shadow: 0 0 0 3px #5db7ff, 0 0 22px 4px rgba(93, 183, 255, 0.6); }
+          75% { box-shadow: 0 0 0 3px #7be0a8, 0 0 22px 4px rgba(123, 224, 168, 0.6); }
+        }
+        .a30-confetti { opacity: 0; animation: a30-pop2 1.5s cubic-bezier(0.15, 0.7, 0.3, 1) both; }
+        @keyframes a30-pop2 {
+          0% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(0.4); }
+          70% { opacity: 1; }
+          100% { opacity: 0; transform: translate(var(--x), calc(var(--y) + 60px)) rotate(var(--r)) scale(1); }
+        }
         @keyframes a30-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
         @media (prefers-reduced-motion: reduce) {
           .a30-twinkle { animation: none; opacity: 0.55; }
           .a30-mote { display: none; }
           .a30-ch, .a30-fade { animation: none; }
           .a30-zoom { transform: none !important; }
+          .a30-breathe, .a30-newbadge, .a30-ribbon { animation: none; }
+          .a30-ep2 .rounded-xl.border { animation: none; box-shadow: 0 0 0 3px #ff5aa5; }
+          .a30-band::after, .a30-newpill::after, .a30-confetti { display: none; }
         }
       `}</style>
     </div>

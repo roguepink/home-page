@@ -1,5 +1,6 @@
 import { IS_XMAS } from "@/lib/season";
 import XmasTree from "@/components/xmas/XmasTree";
+import { InstallLink } from "@/components/InstallGate";
 
 export default function Footer() {
   if (IS_XMAS) {
@@ -21,12 +22,18 @@ export default function Footer() {
         </div>
         <p className="relative font-bold tracking-[0.2em] text-pink-light">MERRY CHRISTMAS</p>
         <p className="relative mt-2">&copy; {new Date().getFullYear()} ROGUE PINK</p>
+        <div className="rp-hide-standalone relative">
+          <InstallLink />
+        </div>
       </footer>
     );
   }
   return (
     <footer className="border-t border-border/60 px-6 py-10 text-center text-xs text-muted">
       <p>&copy; {new Date().getFullYear()} ROGUE PINK</p>
+      <div className="rp-hide-standalone">
+        <InstallLink />
+      </div>
     </footer>
   );
 }
