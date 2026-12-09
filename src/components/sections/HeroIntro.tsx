@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import Link from "next/link";
 import IntroCanvas, { type IntroScene } from "@/components/intro/IntroCanvas";
 import IntroCanvas3D from "@/components/intro/IntroCanvas3D";
 import RMark3D from "@/components/intro/RMark3D";
 import { IS_XMAS } from "@/lib/season";
+import { gatePending, subscribeGate } from "@/lib/installGate";
 import { XmasHeroGreeting, XmasHeroScenery } from "@/components/xmas/XmasHeroDeco";
 
 // 開いた瞬間の入り方(2026-10-21 B「ふたすじ」と C「一本の糸」を試し版で作り、
@@ -65,6 +66,9 @@ export default function HeroIntro({ scene }: { scene: IntroScene }) {
     }
   });
   const t = timing(scene, short);
+  // はじめの画面(インストール / このまま見る)が出ている間は、ロゴの動きを始めない。閉じたら始める(2026-12-09)
+  // 組み立てのときは「出ていない」として作り、画面で開いたときに決める(食いちがいを起こさない)
+  const waitGate = useSyncExternalStore(subscribeGate, gatePending, () => false);
   const [done, setDone] = useState(false);
 
   useEffect(() => {
@@ -82,6 +86,10 @@ export default function HeroIntro({ scene }: { scene: IntroScene }) {
   const showLogo = done || reduced;
   // 動きを減らす設定なら、文字はすぐ出す
   const at = (s: number) => (reduced ? 0 : s);
+
+  if (waitGate) {
+    return <section id="top" ref={sectionRef} className="relative min-h-screen" />;
+  }
 
   return (
     <section
