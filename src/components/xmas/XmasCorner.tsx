@@ -8,6 +8,7 @@
 // 押したときだけ 小さな鈴の音が鳴る。勝手には鳴らない
 
 import { useState, useSyncExternalStore } from "react";
+import { getLit, setLit, subscribeLit } from "./lightupStore";
 import { AnimatePresence, motion } from "framer-motion";
 import XmasTree from "./XmasTree";
 import { script } from "./fonts";
@@ -73,12 +74,15 @@ function Countdown() {
 }
 
 function TapTree() {
-  const [lit, setLit] = useState(true);
+  // 2026-12-10 ノブさん: さわると ホームページ全体がライトアップ(色・電球・星)。もう一度さわると もとにもどる
+  const lit = useSyncExternalStore(subscribeLit, getLit, () => false);
   const [particles, setParticles] = useState<Particle[]>([]);
   const tap = (e: React.MouseEvent<HTMLButtonElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
-    setLit((v) => !v);
-    jingle("bell");
+    const next = !lit;
+    setLit(next, { x: (r.left + r.width / 2) / window.innerWidth, y: (r.top + r.height * 0.15) / window.innerHeight });
+    jingle(next ? "open" : "bell");
+    if (next) setTimeout(() => jingle("bell"), 380);
     setParticles((p) => [...p, ...createParticles(r.width / 2, r.height * 0.12, 12, 90)]);
   };
   return (
@@ -86,15 +90,27 @@ function TapTree() {
       <button
         type="button"
         onClick={tap}
-        aria-label={lit ? "ツリーの電気を消す" : "ツリーの電気をつける"}
-        className="relative h-[220px] w-[170px] cursor-pointer touch-manipulation transition-transform active:scale-95 sm:h-[260px] sm:w-[200px]"
+        aria-pressed={lit}
+        aria-label={lit ? "ライトアップを消す" : "さわってライトアップする"}
+        className={`relative h-[230px] w-[180px] cursor-pointer touch-manipulation transition-transform duration-500 active:scale-95 sm:h-[270px] sm:w-[210px] ${lit ? "scale-110" : ""}`}
       >
         {/* うしろの光(ぼかしのフィルターは iPhone で黒い四角が出たので、ぼかした丸の色で描く) */}
-        {lit && <span aria-hidden className="absolute -inset-4 rounded-full bg-[radial-gradient(circle,rgba(255,207,90,0.28)_0%,rgba(255,207,90,0.1)_40%,transparent_70%)]" />}
-        <XmasTree id="corner-tree" lit={lit} className="relative h-full w-full" />
+        <span
+          aria-hidden
+          className={`absolute -inset-10 rounded-full transition-opacity duration-700 ${lit ? "opacity-100" : "opacity-0"}`}
+          style={{ background: "radial-gradient(circle,rgba(255,216,74,0.45) 0%,rgba(60,210,120,0.18) 40%,transparent 70%)" }}
+        />
+        <XmasTree id="corner-tree" lit={lit} className={`relative h-full w-full transition-opacity duration-500 ${lit ? "" : "opacity-60"}`} />
         <ParticleBurst particles={particles} variant="snow" onDone={(id) => setParticles((p) => p.filter((x) => x.id !== id))} />
+        {!lit && (
+          <span aria-hidden className="xl-hint absolute -right-2 top-1/2 text-3xl">
+            👆
+          </span>
+        )}
       </button>
-      <p className="mt-2 text-xs font-bold text-muted">さわると {lit ? "電気が消えるよ" : "電気がつくよ"}</p>
+      <p className={`mt-3 rounded-full px-4 py-1.5 text-sm font-black ${lit ? "text-muted" : "bg-pink text-white shadow-[0_0_24px_rgba(227,40,58,0.6)]"}`}>
+        {lit ? "もう一度さわると もとにもどるよ" : "✨ さわって ライトアップ! ✨"}
+      </p>
     </div>
   );
 }

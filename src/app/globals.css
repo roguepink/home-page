@@ -178,3 +178,88 @@ span.xs-bulb {
 @media (display-mode: standalone) {
   .rp-hide-standalone { display: none; }
 }
+
+/* ───── ライトアップ(ツリーにさわったとき・LightUp.tsx)───── */
+/* 光っている間の色: 赤 → 緑、金はそのまま。背景は 夜の深い緑に */
+html[data-season="christmas"][data-lit="1"] {
+  --background: #0e3f29;
+  --background-elevated: #16573a;
+  --foreground: #fffbea;
+  --muted: #cfe6d4;
+  --pink: #1fae5b;
+  --pink-light: #ffd84a;
+  --pink-soft: #fff4c2;
+  --border: rgba(255, 216, 74, 0.4);
+}
+html[data-lit="1"] body {
+  transition: background-color 0.6s;
+}
+/* 光っている間は、ほかの電球も はやく明るく点滅する */
+html[data-lit="1"] .xs-bulb {
+  animation-duration: 0.9s;
+}
+.xl-burst {
+  animation: xl-out 3.4s ease-in forwards;
+}
+@keyframes xl-out {
+  0%, 80% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.xl-flash {
+  animation: xl-flash 1.1s ease-out forwards;
+}
+@keyframes xl-flash {
+  0% { opacity: 0; }
+  12% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.xl-drop {
+  transform: translateY(-120vh);
+  animation: xl-drop 1s cubic-bezier(0.3, 1.4, 0.5, 1) forwards;
+}
+@keyframes xl-drop {
+  to { transform: translateY(0); }
+}
+.xl-pop {
+  transform: scale(0);
+  animation: xl-pop 0.55s cubic-bezier(0.3, 1.8, 0.5, 1) forwards, xs-blink 1s ease-in-out 0.6s infinite;
+}
+@keyframes xl-pop {
+  to { transform: scale(1); }
+}
+.xl-star {
+  opacity: 0;
+  animation: xl-star 1.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes xl-star {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(0.4); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.2) rotate(40deg); }
+}
+.xl-title {
+  opacity: 0;
+  animation: xl-title 2.6s cubic-bezier(0.22, 1, 0.36, 1) 0.35s forwards;
+}
+@keyframes xl-title {
+  0% { opacity: 0; transform: scale(0.6); }
+  20% { opacity: 1; transform: scale(1.06); }
+  30% { transform: scale(1); }
+  85% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.04); }
+}
+.xl-decor {
+  animation: xl-in 0.8s ease-out;
+}
+@keyframes xl-in {
+  from { opacity: 0; }
+}
+.xl-hint {
+  animation: xl-hint 1.4s ease-in-out infinite;
+}
+@keyframes xl-hint {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xl-decor, .xl-hint { animation: none; }
+}
