@@ -50,8 +50,9 @@ export type GameEntry = {
 //   やさしいナンプレ … roguepink/nanpure の一式(main 5b7092d の時点・2026-10-20 追加、12-09 ごほうび(日本一周の絵はがき・季節のイベント・なかまの庭)入りに更新)
 //     ※ 更新は scripts/sync-game-copy.sh nanpure nanpure で一式を置きなおす(遊んだ記録を残すため、リンクには切りかえない)。manifest.webmanifest sw.js アイコン4つも一緒に。向こうは https://roguepink.github.io/nanpure/ でも遊べる
 //
-//   ここにあるのは「写し」。向こうで直しても、ここは自動では変わらない。
-//   向こうを更新したら、public/games/<slug>/ に同じファイルを置き直す。
+//   ここにあるのは「写し」。★ 2026-12-09 から、Mac の自動の係(~/.claude/scripts/homepage-games-sync.sh・30分ごと)が
+//   本物の今の版で public/games/<slug>/ を置きなおす(一覧は scripts/games-sync.json。手で今すぐは python3 scripts/sync-games.py)。
+//   写しで新しく載せたら games-sync.json に1行足す。基本は写しにせず、本物の github.io へのリンクで載せる。
 //   (キノコは src/ から作った index.html だけでよい。バイクは icons/ vendor/
 //    manifest.webmanifest sw.js も一緒に。ハリセンと TETORISU は icons/ manifest.webmanifest sw.js も一緒に)
 //

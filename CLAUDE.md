@@ -138,3 +138,14 @@ npx --no-install tsc --noEmit && npx --no-install next build && npx --no-install
 - 立体が出せない端末 → 前の平面の動き(`IntroCanvas.tsx`)と平らなロゴに自動で切りかわる。「動きを減らす」設定 → 動きなしで立体のロゴだけ
 - 試すとき: `_check/logo3d.html`(Git に入れない試しページ。logo3d.js をそのまま読む)+ `_check/shot3d.py`(時刻ごとのコマ)・`_check/video3d.py`(動画)・`_check/site3d.py`(手元で組み立てたサイトで 4つの幅)
 
+
+# ゲーム・アプリは、ホームページでも いつも最新(★ 2026-12-09 ノブさん指示)
+
+> 「これから全てのアプリとゲームを、どのセッションで作り替えたとしても、必ずホームページのものも同じように更新される仕組みを」
+
+- アプリ一覧(apps)と、ゲームのうち github.io へのリンクで載せているものは、本物を直せばそのまま新しくなる。
+- ゲームのうち **写し**(public/games/<slug>/ に一式を置いて遊ばせているもの: キノコ・GRIT TRAIL・ハリセン・TETORISU・ゆうしゃ・ジャンケン・ナンプレ)は、
+  **Mac の自動の係(`~/.claude/scripts/homepage-games-sync.sh`、launchd で30分ごと)が、本物の今の版で置きなおして公開する**(専用の置き場 `~/.cache/homepage-sync/home-page` で動くので、ここでの作業とぶつからない。記録は `~/.claude/homepage-games-sync.log`)。一覧は `scripts/games-sync.json`。
+- 今すぐそろえたいときは `python3 scripts/sync-games.py`(1本だけなら slug を後ろに)。GitHub の上で動く係にするには、gh の合い言葉に workflow の権限が要る(ノブさんの承認待ち)。
+- 写しをリンクに切りかえない理由: 遊んだ記録は roguepink.com と github.io で別々に保存されるので、切りかえるとホームページで遊んでいた人の記録が消えたように見える。
+- **新しく載せるゲーム・アプリは、写しにせず本物へのリンクで載せる。**どうしても写しにするときは games-sync.json に1行足す。

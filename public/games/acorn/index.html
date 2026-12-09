@@ -257,6 +257,19 @@ body{position:relative;font-family:var(--font);font-weight:700;color:var(--ink)}
   <div class="layer" id="loading"><div class="big">GRIT<span>TRAIL</span></div><div id="loadmsg">Loading…</div><div id="loadbar"><i></i></div></div>
 </div>
 </div>
+<script>
+  // はじめの画面(Google Play 風: インストールして遊ぶ / このまま遊ぶ)。install.js が出す
+  window.INSTALL_GATE = {
+    id: 'game', name: 'GRIT TRAIL', icon: 'icons/icon-192.png', color: '#ff7a1a',
+    tagline: '3Dの オフロード バイクレース',
+    badges: ['無料', '広告なし', '登録なし', 'スマホは横向き'],
+    shots: ['shots/1.jpg', 'shots/2.jpg', 'shots/3.jpg', 'shots/4.jpg', 'shots/5.jpg'],
+    desc: '岩・倒木・川・泥だらけの山道を、オフロードバイクでゴールまで走る3Dのレースゲームです。谷にかかるつり橋、トンネル、大ジャンプ台もあります。6台で走り、2位以内に入ると次のステージへ進めます。',
+    points: ['押している間だけ加速、離すと減速。障害物をよけて走るほど速い', 'つり橋・谷越えジャンプ・トンネル・火の輪。カーブでは道ごと傾く立体コース', '空中でトリックを決めるとブースト。ライダー目線にも切り替えられる', '全10ステージ。進むほどライバルが速くなる'],
+    playLabel: '▶ このまま遊ぶ'
+  };
+</script>
+<script src="install.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 // ---- game code (runs once three.js is available) ----
