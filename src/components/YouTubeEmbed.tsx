@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { announcePlay, onOtherPlay } from "@/lib/mediaBus";
 import FullscreenFrame from "./FullscreenFrame";
 
@@ -13,6 +13,14 @@ type YouTubeEmbedProps = {
   vertical?: boolean;
   /** 押す前に出す絵(書かなければ YouTube のサムネイル)。縦長の動画に 横長のサムネイルしかないときに使う */
   poster?: string;
+  /** 見終わったときに呼ぶ(これを渡したときだけ、YouTube から「終わった」の知らせを受け取る) */
+  onEnded?: () => void;
+  /** 動画が変わったとき、押さなくても すぐ再生を始める(「次を見る」を押したあと) */
+  autoPlay?: boolean;
+  /** 動画の上にかぶせるもの(見終わったあとの「次を見る」など)。全画面のときも出る */
+  overlay?: ReactNode;
+  /** この数が変わると、同じ動画を はじめから流しなおす(「もう一度見る」) */
+  restartKey?: number;
 };
 
 /**
@@ -24,8 +32,72 @@ export default function YouTubeEmbed({
   label,
   vertical = false,
   poster,
+  onEnded,
+  autoPlay = false,
+  overlay,
+  restartKey = 0,
 }: YouTubeEmbedProps) {
-  const [playing, setPlaying] = useState(false);
+  const [playing, setPlaying] = useState(autoPlay);
+  const frameRef = useRef<HTMLIFrameElement>(null);
+  const endedRef = useRef(onEnded);
+  useEffect(() => {
+    endedRef.current = onEnded;
+  }, [onEnded]);
+  const watch = Boolean(onEnded);
+  // 動画が入れかわったら、最初の状態(押す前 か、すぐ再生)にもどす
+  const [shownId, setShownId] = useState(id);
+  const [shownKey, setShownKey] = useState(restartKey);
+  if (shownId !== id || shownKey !== restartKey) {
+    setShownId(id);
+    setShownKey(restartKey);
+    setPlaying(autoPlay);
+  }
+  // 2026-12-09 「次を見る」のため: YouTube に「様子を知らせて」と頼み、終わった(0)ら onEnded を呼ぶ
+  useEffect(() => {
+    if (!watch || !playing) return;
+    const fr = frameRef.current;
+    if (!fr) return;
+    let done = false;
+    const hello = () => {
+      try {
+        fr.contentWindow?.postMessage(JSON.stringify({ event: "listening", id: "rp", channel: "widget" }), "*");
+      } catch {
+        /* 送れなくても、下の「次を見る」ボタンで進める */
+      }
+    };
+    const onMsg = (e: MessageEvent) => {
+      if (e.source !== fr.contentWindow || typeof e.data !== "string") return;
+      if (!/youtube(-nocookie)?\.com$/.test(new URL(e.origin).hostname)) return;
+      let d: { event?: string; info?: unknown } | null = null;
+      try {
+        d = JSON.parse(e.data);
+      } catch {
+        return;
+      }
+      const st =
+        d?.event === "onStateChange"
+          ? d.info
+          : d?.event === "infoDelivery" && d.info && typeof d.info === "object"
+            ? (d.info as { playerState?: number }).playerState
+            : undefined;
+      if (st === 0 && !done) {
+        done = true;
+        endedRef.current?.();
+      } else if (st === 1) {
+        done = false; // もう一度再生したら、また知らせる
+      }
+    };
+    window.addEventListener("message", onMsg);
+    fr.addEventListener("load", hello);
+    const t = window.setInterval(hello, 1500); // 読みこみが遅い端末のために、何回か頼む
+    const stopHello = window.setTimeout(() => window.clearInterval(t), 12000);
+    return () => {
+      window.removeEventListener("message", onMsg);
+      fr.removeEventListener("load", hello);
+      window.clearInterval(t);
+      window.clearTimeout(stopHello);
+    };
+  }, [watch, playing, id, restartKey]);
   // ほかの音(BGM など)が鳴りはじめたら、こちらは閉じて止める
   useEffect(() => onOtherPlay(`yt-${id}`, () => setPlaying(false)), [id]);
   const start = () => {
@@ -43,7 +115,9 @@ export default function YouTubeEmbed({
       >
         {playing ? (
           <iframe
-            src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1&cc_load_policy=0&iv_load_policy=3&modestbranding=1`}
+            key={`${id}-${restartKey}`}
+            ref={frameRef}
+            src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1&cc_load_policy=0&iv_load_policy=3&modestbranding=1${watch ? `&enablejsapi=1&origin=${encodeURIComponent(typeof window === "undefined" ? "" : window.location.origin)}` : ""}`}
             title={label ?? "YouTube"}
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             allowFullScreen
@@ -83,6 +157,7 @@ export default function YouTubeEmbed({
             </span>
           </button>
         )}
+        {overlay}
       </FullscreenFrame>
       {label && (
         <p className="mt-2 text-center text-xs tracking-[0.2em] text-muted">
