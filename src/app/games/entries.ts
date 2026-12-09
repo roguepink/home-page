@@ -47,8 +47,8 @@ export type GameEntry = {
 //     写しは置かず https://roguepink.github.io/heppoko/ を直接開く。ここにあるのはカードの絵・アイコン・トップの告知の絵だけ
 //   殴られ屋 … roguepink/nagurare(2026-11-18 追加)。よく更新するので daruma と同じく
 //     写しは置かず https://roguepink.github.io/nagurare/ を直接開く。ここにあるのはカードの絵・アイコン・トップの告知の絵(poster・nobu)だけ
-//   やさしいナンプレ … roguepink/nanpure の一式(main d298891 の時点・2026-10-20 追加)
-//     ※ index.html と engine.js の2つで動く。manifest.webmanifest sw.js アイコン4つも一緒に。向こうは https://roguepink.github.io/nanpure/ でも遊べる
+//   やさしいナンプレ … roguepink/nanpure の一式(main 5b7092d の時点・2026-10-20 追加、12-09 ごほうび(日本一周の絵はがき・季節のイベント・なかまの庭)入りに更新)
+//     ※ 更新は scripts/sync-game-copy.sh nanpure nanpure で一式を置きなおす(遊んだ記録を残すため、リンクには切りかえない)。manifest.webmanifest sw.js アイコン4つも一緒に。向こうは https://roguepink.github.io/nanpure/ でも遊べる
 //
 //   ここにあるのは「写し」。向こうで直しても、ここは自動では変わらない。
 //   向こうを更新したら、public/games/<slug>/ に同じファイルを置き直す。
