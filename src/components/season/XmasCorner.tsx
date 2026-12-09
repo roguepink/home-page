@@ -10,37 +10,18 @@
 import { useState, useSyncExternalStore } from "react";
 import { getLit, setLit, subscribeLit } from "./lightupStore";
 import EhonViewer from "./EhonViewer";
+import { ACTIVE } from "@/lib/season";
 import { AnimatePresence, motion } from "framer-motion";
 import XmasTree from "./XmasTree";
 import { script } from "./fonts";
 import { jingle } from "./jingle";
 import ParticleBurst, { createParticles, type Particle } from "@/components/ParticleBurst";
 
-// プレゼントの中のひとこと(こちらで書いたもの)
-const GIFTS = [
-  "メリークリスマス!\n今年もおつかれさま。",
-  "あなたに 小さな幸せが\n届きますように。",
-  "今夜は、あったかいものを\n食べようね。",
-  "だれかに「ありがとう」を\n言ってみよう。",
-  "いいこと あるよ。\nサンタが言うんだから。",
-  "来年も、なんでもあり で\nいこう!",
-  "がんばったあなたに、\nとびきりのごほうびを。",
-  "ねがいごと、\nこっそり聞いておくね。",
-];
+// プレゼントのひとこと・絵の帯は 季節のファイル(src/seasons/)から
+const S = ACTIVE!;
+const GIFTS = S.gifts;
 
-// 題は 絵を見て付けた(2026-12-10 ずれていたのを直した)。並びは 絵本の流れのとおり
-const PICS: readonly (readonly [string, string])[] = [
-  ["s04", "雪の道を おさんぽ"],
-  ["s05", "ベルを鳴らして"],
-  ["s06", "サンタと雪だるまのダンス"],
-  ["s07", "星の下で みんな集合"],
-  ["s08", "くつしたに プレゼント"],
-  ["s09", "えんとつから こんばんは"],
-  ["s10", "ろうそくの まどべ"],
-  ["s13", "まどから こんにちは"],
-  ["s15", "みんなで パーティー"],
-  ["s16", "絵本の中で おやすみ"],
-];
+const PICS = S.pics.items.map((p) => [p.file, p.caption] as const);
 
 // 日本の時間で、今日が何月何日か
 function tokyoToday() {
@@ -52,7 +33,7 @@ function tokyoToday() {
 const noop = () => () => {};
 function daysLeft() {
   const { y, m, d } = tokyoToday();
-  return Math.round((Date.UTC(y, 11, 25) - Date.UTC(y, m - 1, d)) / 86400000);
+  return Math.round((Date.UTC(y, S.countdown.month - 1, S.countdown.day) - Date.UTC(y, m - 1, d)) / 86400000);
 }
 
 function Countdown() {
@@ -61,12 +42,12 @@ function Countdown() {
 
   if (left === null) return <p className="h-[88px]" />;
   if (left === 0)
-    return <p className="text-3xl font-black text-pink-light sm:text-4xl">今日は クリスマス!</p>;
+    return <p className="text-3xl font-black text-pink-light sm:text-4xl">{S.countdown.today}</p>;
   if (left < 0)
-    return <p className="text-2xl font-black text-pink-light sm:text-3xl">メリークリスマス。また来年も!</p>;
+    return <p className="text-2xl font-black text-pink-light sm:text-3xl">{S.countdown.after}</p>;
   return (
     <p className="flex items-baseline justify-center gap-2 font-black">
-      <span className="whitespace-nowrap text-sm text-foreground min-[360px]:text-base sm:text-lg">クリスマスまで あと</span>
+      <span className="whitespace-nowrap text-sm text-foreground min-[360px]:text-base sm:text-lg">{S.countdown.before}</span>
       <span className="bg-gradient-to-b from-[#fff6c8] via-[#ffcf4a] to-[#c98a00] bg-clip-text text-[60px] leading-none text-transparent min-[360px]:text-[72px] drop-shadow-[0_3px_0_#7a0d16] sm:text-[88px]">
         {left}
       </span>
@@ -155,12 +136,13 @@ function TapTree() {
           className={`absolute -inset-10 rounded-full transition-opacity duration-700 ${lit ? "opacity-100" : "opacity-0"}`}
           style={{ background: "radial-gradient(circle,rgba(255,216,74,0.45) 0%,rgba(60,210,120,0.18) 40%,transparent 70%)" }}
         />
+        {/* さわる物の絵。クリスマスはツリー。ほかの季節は その季節の絵の部品に差しかえる(docs/kisetsu.md) */}
         <XmasTree id="corner-tree" lit={lit} className={`relative h-full w-full transition-opacity duration-500 ${lit ? "" : "opacity-60"}`} />
         <ParticleBurst particles={particles} variant="snow" onDone={(id) => setParticles((p) => p.filter((x) => x.id !== id))} />
         {!seen && !lit && <TapBubble side="right" />}
       </button>
       <p className={`mt-3 rounded-full px-4 py-1.5 text-sm font-black ${lit || seen ? "text-muted" : "bg-pink text-white shadow-[0_0_24px_rgba(227,40,58,0.6)]"}`}>
-        {lit ? "もう一度さわると もとにもどるよ" : seen ? "さわると ライトアップ" : "✨ さわって ライトアップ! ✨"}
+        {lit ? S.lightup.tapLabelOn : seen ? S.lightup.tapLabelSeen : S.lightup.tapLabel}
       </p>
     </div>
   );
@@ -268,7 +250,7 @@ export default function XmasCorner() {
     <section id="xmas-corner" className="mx-auto max-w-4xl px-6 pt-20 sm:pt-28">
       <div className="relative overflow-hidden rounded-[28px] border border-border bg-[radial-gradient(120%_90%_at_50%_0%,#173a2c_0%,#0f2620_55%,#0a1a16_100%)] px-5 pb-10 pt-10 shadow-[0_0_0_1px_rgba(255,207,90,0.15),0_30px_80px_-30px_rgba(0,0,0,0.8)] sm:px-10">
         <p className={`${script.className} text-center text-[min(13vw,4.2rem)] leading-none text-pink-light drop-shadow-[0_0_20px_rgba(255,207,90,0.4)]`}>
-          Merry Christmas
+          {S.greeting}
         </p>
         <div className="mt-4 text-center">
           <Countdown />
@@ -281,7 +263,7 @@ export default function XmasCorner() {
 
         {/* 絵本の絵(横にすべらせる) */}
         <div className="mt-12">
-          <p className="text-center text-xs font-black tracking-[0.25em] text-pink-light">✦ ベルがなったら の 絵本の世界 ✦</p>
+          <p className="text-center text-xs font-black tracking-[0.25em] text-pink-light">{S.pics.title}</p>
           <div className="-mx-5 mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-3 [scrollbar-width:none] sm:-mx-10 sm:px-10 [&::-webkit-scrollbar]:hidden">
             {PICS.map(([file, caption], i) => (
               <button
@@ -292,7 +274,7 @@ export default function XmasCorner() {
                 className="group relative w-[132px] shrink-0 snap-start overflow-hidden rounded-xl border-2 border-[#ffd66e]/70 text-left shadow-[0_8px_24px_-10px_rgba(0,0,0,0.8)] sm:w-[160px]"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/xmas/${file}.webp`} alt={caption} loading="lazy" className="aspect-[9/16] w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                <img src={`${S.pics.dir}/${file}.webp`} alt={caption} loading="lazy" className="aspect-[9/16] w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                 <span className="absolute right-1.5 top-1.5 rounded-full bg-[#06c755] px-2 py-0.5 text-[10px] font-black text-white shadow">📤 送れる</span>
                 <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent px-2 pb-2 pt-6 text-[11px] font-bold leading-snug text-white">
                   {caption}

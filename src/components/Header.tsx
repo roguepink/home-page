@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { IS_XMAS } from "@/lib/season";
-import XmasLights from "@/components/xmas/XmasLights";
+import XmasLights from "@/components/season/XmasLights";
 
 // 横並びのメニューは lg(1024px)から。項目が増えて、iPad を縦にした幅では文字が折れて崩れたため
 const NAV_ITEMS = [

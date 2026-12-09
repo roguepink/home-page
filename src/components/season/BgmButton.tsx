@@ -9,8 +9,11 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { announcePlay, onOtherPlay } from "@/lib/mediaBus";
+import { ACTIVE } from "@/lib/season";
 
-const SRC = "/xmas/bell-bgm.m4a";
+// 曲・ボタンの字は 季節のファイル(src/seasons/)から
+const BGM = ACTIVE!.bgm;
+const SRC = BGM.src ?? "";
 const HINT_KEY = "rp-xmas-bgm-hint";
 
 export default function BgmButton() {
@@ -92,14 +95,14 @@ export default function BgmButton() {
           className="xs-pop mb-3 whitespace-nowrap rounded-full border border-[#ffd66e]/70 bg-[#7a0d16]/95 px-3 py-1.5 text-[11px] font-bold text-[#fff3d0] shadow-[0_6px_20px_-6px_rgba(0,0,0,0.6)] sm:text-xs"
           aria-hidden
         >
-          {playing ? "♪ ベルがなったら" : "♪ タップでクリスマスの曲"}
+          {playing ? `♪ ${BGM.title}` : BGM.hint}
         </span>
       )}
       <button
         type="button"
         onClick={toggle}
         aria-pressed={playing}
-        aria-label={playing ? "クリスマスの曲を止める" : "クリスマスの曲(ベルがなったら)を流す"}
+        aria-label={playing ? `季節の曲(${BGM.title})を止める` : `季節の曲(${BGM.title})を流す`}
         className="group relative h-[68px] w-[60px] shrink-0 cursor-pointer touch-manipulation sm:h-[78px] sm:w-[68px]"
       >
         {/* つり下げのひもと金の口金(オーナメントの玉の形) */}

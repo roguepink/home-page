@@ -9,12 +9,14 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { ACTIVE } from "@/lib/season";
 
 type Pic = readonly [file: string, caption: string];
 
 export default function EhonViewer({ pics, index, onClose, onMove }: { pics: readonly Pic[]; index: number; onClose: () => void; onMove: (i: number) => void }) {
   const [file, caption] = pics[index];
-  const big = `/xmas/${file}-big.jpg`;
+  const { dir, savePrefix } = ACTIVE!.pics;
+  const big = `${dir}/${file}-big.jpg`;
   const [note, setNote] = useState("");
   const closingRef = useRef(false);
 
@@ -52,7 +54,7 @@ export default function EhonViewer({ pics, index, onClose, onMove }: { pics: rea
   const share = async () => {
     try {
       const blob = await (await fetch(big)).blob();
-      const f = new File([blob], `bell-ga-nattara-${file}.jpg`, { type: "image/jpeg" });
+      const f = new File([blob], `${savePrefix}-${file}.jpg`, { type: "image/jpeg" });
       if (navigator.canShare?.({ files: [f] })) {
         await navigator.share({ files: [f] });
         return;
@@ -98,7 +100,7 @@ export default function EhonViewer({ pics, index, onClose, onMove }: { pics: rea
           <button type="button" onClick={share} className={`${btn} bg-[#06c755] text-white`}>
             📤 LINE などで送る
           </button>
-          <a href={big} download={`bell-ga-nattara-${file}.jpg`} className={`${btn} border-2 border-[#ffd66e] bg-[#ffd66e]/10 text-[#ffe3a8]`}>
+          <a href={big} download={`${savePrefix}-${file}.jpg`} className={`${btn} border-2 border-[#ffd66e] bg-[#ffd66e]/10 text-[#ffe3a8]`}>
             💾 画像を保存
           </a>
         </div>

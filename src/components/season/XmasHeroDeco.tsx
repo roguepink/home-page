@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import XmasTree from "./XmasTree";
 import { script } from "./fonts";
+import { ACTIVE } from "@/lib/season";
 
 // 最初の画面のクリスマスのかざり: 左右のツリーと、下の雪の丘。
 // ロゴが出きってから(文字が出そろうころに)ふわっと出る。ロゴにはかぶせない
@@ -38,7 +39,7 @@ export function XmasHeroGreeting({ delay }: { delay: number }) {
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 1.2, delay, ease: [0.22, 1, 0.36, 1] }}
     >
-      Merry Christmas
+      {ACTIVE!.greeting}
     </motion.p>
   );
 }

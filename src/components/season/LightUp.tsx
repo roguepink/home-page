@@ -11,8 +11,11 @@
 import { useEffect, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { getBurst, getLit, getOrigin, subscribeLit } from "./lightupStore";
 import { script } from "./fonts";
+import { ACTIVE } from "@/lib/season";
 
-const COLORS = ["#ff4d5e", "#ffcf5a", "#4fd18b", "#6ab8ff", "#ff8fc4", "#c58bff"];
+// 色・はじける粒・字は 季節のファイル(src/seasons/)から
+const S = ACTIVE!;
+const COLORS = S.lightup.colors;
 const rnd = (a: number, b: number) => a + Math.random() * (b - a);
 
 // かわいい電球1こ(口金つき・まわりに光の輪)
@@ -67,7 +70,7 @@ function Burst({ id }: { id: number }) {
       stars: Array.from({ length: 36 }, (_, i) => {
         const a = (i / 36) * Math.PI * 2 + rnd(-0.1, 0.1);
         const r = rnd(28, 60);
-        return { dx: Math.cos(a) * r, dy: Math.sin(a) * r, s: rnd(14, 26), c: COLORS[i % COLORS.length], d: rnd(0, 0.25), ch: i % 3 === 0 ? "♥" : i % 3 === 1 ? "★" : "✦" };
+        return { dx: Math.cos(a) * r, dy: Math.sin(a) * r, s: rnd(14, 26), c: COLORS[i % COLORS.length], d: rnd(0, 0.25), ch: S.lightup.sparks[i % S.lightup.sparks.length] };
       }),
       garlands: Array.from({ length: 6 }, (_, i) => ({ top: 6 + i * 14, d: 0.1 + i * 0.12, drop: rnd(26, 50) })),
     };
@@ -97,10 +100,10 @@ function Burst({ id }: { id: number }) {
       {/* 大きなひとこと */}
       <div className="xl-title absolute inset-x-0 top-[38%] text-center">
         <p className={`${script.className} text-[min(17vw,7rem)] leading-none`} style={{ backgroundImage: "linear-gradient(180deg,#fffbe6 0%,#ffe08a 40%,#ffb800 75%,#c98a00 100%)", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent", textShadow: "0 0 0 transparent" }}>
-          Merry Christmas!
+          {S.greeting}!
         </p>
         <p className="mt-3 text-[min(5vw,1.4rem)] font-black tracking-[0.3em] text-white" style={{ textShadow: "0 2px 0 #0d4a2c, 0 0 18px rgba(255,214,90,0.9)" }}>
-          ✨ ライトアップ ✨
+          {S.lightup.label}
         </p>
       </div>
     </div>

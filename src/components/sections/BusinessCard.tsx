@@ -1,7 +1,7 @@
 "use client";
 
-import { IS_XMAS } from "@/lib/season";
-import SnowCap from "@/components/xmas/SnowCap";
+import { IS_SEASON, IS_XMAS } from "@/lib/season";
+import SnowCap from "@/components/season/SnowCap";
 import { useRef } from "react";
 import { motion } from "framer-motion";
 import CountUp from "@/components/CountUp";
@@ -200,7 +200,7 @@ export default function BusinessCard({
             // 横いっぱいのカードは面積が広いので、光も大きくしないと薄まって見えない
             background: `radial-gradient(${
               featured ? "520px" : "360px"
-            } circle at var(--mx, 50%) var(--my, 50%), ${IS_XMAS ? "rgba(255,207,90,0.2)" : "rgba(255,46,136,0.26)"}, transparent 64%)`,
+            } circle at var(--mx, 50%) var(--my, 50%), ${IS_SEASON ? "rgba(255,207,90,0.2)" : "rgba(255,46,136,0.26)"}, transparent 64%)`,
           }}
         />
       )}
