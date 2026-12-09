@@ -46,6 +46,19 @@ export default function EhonViewer({ pics, index, onClose, onMove }: { pics: rea
     history.back();
   }, []);
 
+  // となりの絵へ(ボタン・スライド・パソコンの ← → キー)
+  const touchRef = useRef<{ x: number; y: number } | null>(null);
+  const go = useCallback((d: number) => onMove((index + d + pics.length) % pics.length), [index, onMove, pics.length]);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "ArrowLeft") go(-1);
+      else if (e.key === "ArrowRight") go(1);
+      else if (e.key === "Escape") close();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [go, close]);
+
   const flash = (t: string) => {
     setNote(t);
     setTimeout(() => setNote(""), 2600);
@@ -82,13 +95,28 @@ export default function EhonViewer({ pics, index, onClose, onMove }: { pics: rea
       </div>
 
       {/* まん中: 大きな絵(左右の ‹ › で となりの絵へ) */}
-      <div className="relative flex min-h-0 flex-1 items-center justify-center px-12" onClick={(e) => e.target === e.currentTarget && close()}>
+      {/* 指で左右にスライドすると となりの絵へ(2026-12-10 ノブさん) */}
+      <div
+        className="relative flex min-h-0 flex-1 touch-pan-y items-center justify-center px-12"
+        onClick={(e) => e.target === e.currentTarget && close()}
+        onTouchStart={(e) => {
+          touchRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        }}
+        onTouchEnd={(e) => {
+          const t = touchRef.current;
+          touchRef.current = null;
+          if (!t) return;
+          const dx = e.changedTouches[0].clientX - t.x;
+          const dy = e.changedTouches[0].clientY - t.y;
+          if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3) go(dx < 0 ? 1 : -1);
+        }}
+      >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={big} alt={caption} className="max-h-full max-w-full rounded-xl border-2 border-[#ffd66e]/80 object-contain shadow-[0_20px_60px_-20px_rgba(0,0,0,0.9)]" />
-        <button type="button" aria-label="前の絵" onClick={() => onMove((index - 1 + pics.length) % pics.length)} className="absolute left-1 top-1/2 -translate-y-1/2 rounded-full bg-white/15 px-3 py-4 text-2xl font-black text-white active:scale-90">
+        <button type="button" aria-label="前の絵" onClick={() => go(-1)} className="absolute left-1 top-1/2 -translate-y-1/2 rounded-full bg-white/15 px-3 py-4 text-2xl font-black text-white active:scale-90">
           ‹
         </button>
-        <button type="button" aria-label="次の絵" onClick={() => onMove((index + 1) % pics.length)} className="absolute right-1 top-1/2 -translate-y-1/2 rounded-full bg-white/15 px-3 py-4 text-2xl font-black text-white active:scale-90">
+        <button type="button" aria-label="次の絵" onClick={() => go(1)} className="absolute right-1 top-1/2 -translate-y-1/2 rounded-full bg-white/15 px-3 py-4 text-2xl font-black text-white active:scale-90">
           ›
         </button>
       </div>
@@ -105,7 +133,7 @@ export default function EhonViewer({ pics, index, onClose, onMove }: { pics: rea
           </a>
         </div>
         <p className="mt-2 min-h-[1.2em] text-center text-[11px] text-[#cfe6d4]" aria-live="polite">
-          {note || "絵だけが送られます。送る相手は、このあと選べます"}
+          {note || "左右にスライドで となりの絵へ。絵だけが送られます(送る相手は このあと選べます)"}
         </p>
       </div>
     </div>,
