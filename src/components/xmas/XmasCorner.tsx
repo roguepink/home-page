@@ -9,6 +9,7 @@
 
 import { useState, useSyncExternalStore } from "react";
 import { getLit, setLit, subscribeLit } from "./lightupStore";
+import EhonViewer from "./EhonViewer";
 import { AnimatePresence, motion } from "framer-motion";
 import XmasTree from "./XmasTree";
 import { script } from "./fonts";
@@ -27,17 +28,18 @@ const GIFTS = [
   "ねがいごと、\nこっそり聞いておくね。",
 ];
 
-const PICS = [
-  ["s04", "ツリーのまわりに みんな集合"],
-  ["s06", "ベルを鳴らして"],
-  ["s07", "サンタと雪だるまのダンス"],
-  ["s08", "星の下で ひとやすみ"],
-  ["s09", "くつしたに プレゼント"],
-  ["s10", "えんとつから こんばんは"],
-  ["s13", "ラッパとだるま"],
-  ["s15", "雪だるまも サンタの服"],
-  ["s05", "雪の道を おさんぽ"],
-  ["s16", "みんなで パーティー"],
+// 題は 絵を見て付けた(2026-12-10 ずれていたのを直した)。並びは 絵本の流れのとおり
+const PICS: readonly (readonly [string, string])[] = [
+  ["s04", "雪の道を おさんぽ"],
+  ["s05", "ベルを鳴らして"],
+  ["s06", "サンタと雪だるまのダンス"],
+  ["s07", "星の下で みんな集合"],
+  ["s08", "くつしたに プレゼント"],
+  ["s09", "えんとつから こんばんは"],
+  ["s10", "ろうそくの まどべ"],
+  ["s13", "まどから こんにちは"],
+  ["s15", "みんなで パーティー"],
+  ["s16", "絵本の中で おやすみ"],
 ];
 
 // 日本の時間で、今日が何月何日か
@@ -260,6 +262,8 @@ function GiftBox() {
 }
 
 export default function XmasCorner() {
+  // 大きく開いている絵の番号(閉じているときは null)
+  const [view, setView] = useState<number | null>(null);
   return (
     <section id="xmas-corner" className="mx-auto max-w-4xl px-6 pt-20 sm:pt-28">
       <div className="relative overflow-hidden rounded-[28px] border border-border bg-[radial-gradient(120%_90%_at_50%_0%,#173a2c_0%,#0f2620_55%,#0a1a16_100%)] px-5 pb-10 pt-10 shadow-[0_0_0_1px_rgba(255,207,90,0.15),0_30px_80px_-30px_rgba(0,0,0,0.8)] sm:px-10">
@@ -279,21 +283,25 @@ export default function XmasCorner() {
         <div className="mt-12">
           <p className="text-center text-xs font-black tracking-[0.25em] text-pink-light">✦ ベルがなったら の 絵本の世界 ✦</p>
           <div className="-mx-5 mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-3 [scrollbar-width:none] sm:-mx-10 sm:px-10 [&::-webkit-scrollbar]:hidden">
-            {PICS.map(([file, caption]) => (
-              <a
+            {PICS.map(([file, caption], i) => (
+              <button
                 key={file}
-                href="#christmas"
-                className="group relative w-[132px] shrink-0 snap-start overflow-hidden rounded-xl border-2 border-[#ffd66e]/70 shadow-[0_8px_24px_-10px_rgba(0,0,0,0.8)] sm:w-[160px]"
+                type="button"
+                onClick={() => setView(i)}
+                aria-label={`${caption}を大きく見る・送る`}
+                className="group relative w-[132px] shrink-0 snap-start overflow-hidden rounded-xl border-2 border-[#ffd66e]/70 text-left shadow-[0_8px_24px_-10px_rgba(0,0,0,0.8)] sm:w-[160px]"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={`/xmas/${file}.webp`} alt={caption} loading="lazy" className="aspect-[9/16] w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                <span className="absolute right-1.5 top-1.5 rounded-full bg-[#06c755] px-2 py-0.5 text-[10px] font-black text-white shadow">📤 送れる</span>
                 <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent px-2 pb-2 pt-6 text-[11px] font-bold leading-snug text-white">
                   {caption}
                 </span>
-              </a>
+              </button>
             ))}
           </div>
-          <p className="mt-1 text-center text-[11px] text-muted">← 横にすべらせて見てね →</p>
+          <p className="mt-1 text-center text-[11px] text-muted">← 横にすべらせて見てね・タップすると大きく見て LINE で送れます →</p>
+          {view !== null && <EhonViewer pics={PICS} index={view} onClose={() => setView(null)} onMove={setView} />}
         </div>
       </div>
     </section>
