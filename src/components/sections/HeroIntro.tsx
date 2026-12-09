@@ -8,7 +8,7 @@ import IntroCanvas3D from "@/components/intro/IntroCanvas3D";
 import RMark3D from "@/components/intro/RMark3D";
 import { IS_XMAS } from "@/lib/season";
 import { gatePending, subscribeGate } from "@/lib/installGate";
-import { XmasHeroGreeting, XmasHeroScenery } from "@/components/xmas/XmasHeroDeco";
+import { XmasHeroGreeting, XmasHeroScenery } from "@/components/season/XmasHeroDeco";
 
 // 開いた瞬間の入り方(2026-10-21 B「ふたすじ」と C「一本の糸」を試し版で作り、
 // 2026-10-22 ノブさんが C を選んで公開した)。B の動きも IntroCanvas に残してある

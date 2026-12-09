@@ -1,8 +1,8 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { IS_XMAS } from "@/lib/season";
-import { script } from "@/components/xmas/fonts";
+import { ACTIVE, IS_SEASON } from "@/lib/season";
+import { script } from "@/components/season/fonts";
 
 // トップページの締め。最初の「ドーン」と同じ名前で終わる。
 // スマホでも全部見えるように、ROGUE と PINK を上下2段に分けた(ノブさんの指示 2026-10-04)。
@@ -64,7 +64,7 @@ export default function FlowingName() {
         <Rule from="right" />
       </div>
 
-      {IS_XMAS && (
+      {IS_SEASON && (
         <motion.p
           className={`${script.className} mt-8 text-[min(12vw,4rem)] leading-none text-pink-light drop-shadow-[0_0_20px_rgba(255,207,90,0.45)]`}
           initial={{ opacity: 0, y: 12 }}
@@ -72,7 +72,7 @@ export default function FlowingName() {
           viewport={{ once: true, amount: 0.6 }}
           transition={{ duration: 0.9, delay: 0.5, ease: EASE }}
         >
-          Merry Christmas
+          {ACTIVE?.greeting}
         </motion.p>
       )}
     </div>

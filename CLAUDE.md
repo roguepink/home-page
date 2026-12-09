@@ -149,3 +149,9 @@ npx --no-install tsc --noEmit && npx --no-install next build && npx --no-install
 - 今すぐそろえたいときは `python3 scripts/sync-games.py`(1本だけなら slug を後ろに)。GitHub の上で動く係にするには、gh の合い言葉に workflow の権限が要る(ノブさんの承認待ち)。
 - 写しをリンクに切りかえない理由: 遊んだ記録は roguepink.com と github.io で別々に保存されるので、切りかえるとホームページで遊んでいた人の記録が消えたように見える。
 - **新しく載せるゲーム・アプリは、写しにせず本物へのリンクで載せる。**どうしても写しにするときは games-sync.json に1行足す。
+
+# 季節の着せかえ(★ 2026-12-09 クリスマス版・12-10 仕組みにした)
+
+- 切りかえは `src/lib/season.ts` の `SEASON` 1か所(`"normal"` でいつもの版)。季節ごとの中身は `src/seasons/<名前>.ts`
+- 新しい季節(お正月・ひな祭り・バレンタイン…)の作り方は **`docs/kisetsu.md`** とスキル **`kisetsu-kisekae`**
+- 守ること: 開いただけで音を鳴らさない・ぼかしのフィルターを使わない(iPhone で黒い四角)・「タップしてね」は1回さわったら出さない・戻るボタンは閉じるだけ

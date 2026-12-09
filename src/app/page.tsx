@@ -13,11 +13,11 @@ import IzakayaComingSoon from "@/components/sections/IzakayaComingSoon";
 import ObraEternaCard from "@/components/sections/ObraEternaCard";
 import ObraShisou from "@/components/sections/ObraShisou";
 import ChristmasSpotlight from "@/components/sections/ChristmasSpotlight";
-import { IS_XMAS } from "@/lib/season";
-import Snowfall from "@/components/xmas/Snowfall";
+import { IS_SEASON, IS_XMAS } from "@/lib/season";
+import Snowfall from "@/components/season/Snowfall";
 import InstallGate from "@/components/InstallGate";
-import XmasCorner from "@/components/xmas/XmasCorner";
-import LightUp from "@/components/xmas/LightUp";
+import XmasCorner from "@/components/season/XmasCorner";
+import LightUp from "@/components/season/LightUp";
 import SokaiMechaUpdate from "@/components/sections/SokaiMechaUpdate";
 import NewWritingNote from "@/components/sections/NewWritingNote";
 import FlowerLetterCard from "@/components/sections/FlowerLetterCard";
@@ -31,7 +31,7 @@ export default function Home() {
       {/* 季節の着せかえ(src/lib/season.ts)。クリスマス版はページ全体に雪 */}
       {IS_XMAS && <Snowfall />}
       {/* ツリーにさわると ホームページ全体がライトアップ */}
-      {IS_XMAS && <LightUp />}
+      {IS_SEASON && <LightUp />}
       {/* はじめて来た人に「インストール / このまま見る」(ほかのアプリと同じ画面) */}
       <InstallGate />
       <Header />
@@ -89,7 +89,7 @@ export default function Home() {
           </Reveal>
         </section>
         {/* クリスマス版: ツリー・プレゼント・カウントダウン・絵本の絵 */}
-        {IS_XMAS && <XmasCorner />}
+        {IS_SEASON && <XmasCorner />}
         <Concept />
         <Businesses />
         <Vision />

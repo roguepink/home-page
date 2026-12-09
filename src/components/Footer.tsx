@@ -1,5 +1,5 @@
 import { IS_XMAS } from "@/lib/season";
-import XmasTree from "@/components/xmas/XmasTree";
+import XmasTree from "@/components/season/XmasTree";
 import { InstallLink } from "@/components/InstallGate";
 
 export default function Footer() {
