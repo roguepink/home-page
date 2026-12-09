@@ -5,6 +5,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#86d257">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="どくキノコ">
 <title>どくキノコ大作戦</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M3 18C3 9 9 4 16 4s13 5 13 14z' fill='%23a24be0' stroke='%2335283f' stroke-width='2' stroke-linejoin='round'/%3E%3Crect x='11' y='18' width='10' height='10' rx='3' fill='%23efe3f7' stroke='%2335283f' stroke-width='2'/%3E%3Ccircle cx='11' cy='12' r='2.4' fill='%23ffe94d'/%3E%3Ccircle cx='20' cy='10' r='2' fill='%23ffe94d'/%3E%3C/svg%3E">
 <style>
@@ -329,6 +334,9 @@ body.touch #touchHints.show { display: block; }
   .th { width: 96px; height: 96px; }
   #touchHints { height: 96px; bottom: calc(14px + var(--safe-b)); }
 }
+
+/* はじめの画面の「ホーム画面に入れる方法」の案内は 暗い色の上に出るので、字を白に */
+#igHelp { color: #fff; }
 </style>
 </head>
 <body>
@@ -452,6 +460,24 @@ body.touch #touchHints.show { display: block; }
   </div>
 </div>
 
+<!-- install-gate: はじめの画面(Google Play 風)。install.js は まとめずに 別ファイルのまま読む(scripts/build.js) -->
+<script>
+  window.INSTALL_GATE = {
+    id: 'kinokogame', name: 'どくキノコ大作戦', icon: 'icon-192.png', color: '#a24be0',
+    tagline: '森の おそうじアクション',
+    badges: ['無料', '広告なし', '登録なし'],
+    shots: ['shots/1.jpg', 'shots/2.jpg', 'shots/3.jpg', 'shots/4.jpg', 'shots/5.jpg'],
+    desc: '森にはえた毒キノコを、インクの水鉄砲でうちまくって、きれいにしていくゲームです。制限時間は3分。森の形は、毎日かわります。',
+    points: ['うさぎやリスにさわると、仲間になって一緒に戦ってくれる', '時間がたつと夕方から夜へ。夜は毒キノコが光って見える', 'ステージ1でランクB以上を取ると、ステージ2「まち」が遊べる'],
+    playLabel: '▶ このまま遊ぶ'
+  };
+  // ホーム画面に入れたあと、電波がなくても開けるようにする(sw.js)
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  }
+</script>
+<script src="install.js" data-keep="1"></script>
+<!-- /install-gate -->
 <script>
 /* ---- js/util.js ---- */
 'use strict';
@@ -2944,12 +2970,10 @@ const Sound = (() => {
   let timer = null;
   let nextTime = 0;
   let step = 0;
-  let paused = false; // ゲームがポーズ中
-  let away = false;   // 画面が見えていない(アプリ切り替え・別のタブ・戻るボタンでページを離れた)
   try { muted = localStorage.getItem('kinoko_mute') === '1'; } catch (e) { /* 保存できなくても遊べる */ }
 
   function init() {
-    if (ctx) { applyRun(); return; }
+    if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     try {
@@ -2963,17 +2987,7 @@ const Sound = (() => {
       noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 0.6, ctx.sampleRate);
       const d = noiseBuf.getChannelData(0);
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    } catch (e) { ctx = null; return; }
-    applyRun();
-  }
-  // ポーズ中・画面が見えていない間は 音をぜんぶ止める。どちらでもないときだけ鳴らす
-  // (タップで init() が呼ばれても、ポーズ中や裏にいる間は 勝手に鳴りださない)
-  function applyRun() {
-    if (!ctx) return;
-    try {
-      if (paused || away) { if (ctx.state === 'running') ctx.suspend(); }
-      else if (ctx.state !== 'running') ctx.resume(); // iPhone の 'interrupted' からも戻す
-    } catch (e) { /* 無視 */ }
+    } catch (e) { ctx = null; }
   }
 
   function tone(freq, dur, type, vol, slideTo, delay, dest) {
@@ -3113,10 +3127,11 @@ const Sound = (() => {
     if (master) master.gain.value = m ? 0 : 0.55;
   }
   // ポーズ中は 音を止める(画面が止まっているのに音だけ鳴りつづけないように)
-  function setPaused(p) { paused = !!p; applyRun(); }
-  // 画面が見えなくなったら止める。見えるようになっても、ポーズ中なら止めたまま
-  function setAway(a) { away = !!a; applyRun(); }
-  return { init, sfx, startBgm, stopBgm, setMuted, setPaused, setAway, isMuted: () => muted };
+  function setPaused(p) {
+    if (!ctx) return;
+    try { if (p) ctx.suspend(); else ctx.resume(); } catch (e) { /* 無視 */ }
+  }
+  return { init, sfx, startBgm, stopBgm, setMuted, setPaused, isMuted: () => muted };
 })();
 
 /* ---- js/input.js ---- */
@@ -6767,7 +6782,6 @@ function endGame(reason) {
   G.over = { reason };
   G.overT = 0;
   Input.releaseAll();
-  Sound.stopBgm(); // 終わったら BGM は止める(結果画面で鳴りつづけない)
   if (reason === 'time') Sound.sfx.timeup(); else Sound.sfx.over();
   UI.show('hint', false);
   UI.banner(reason === 'time' ? 'タイムアップ!' : 'ダウン…');
@@ -7028,13 +7042,7 @@ function boot() {
 
   window.addEventListener('resize', () => { Render.resize(); });
   window.addEventListener('orientationchange', () => setTimeout(() => Render.resize(), 200));
-  // アプリ切り替え・別のタブ・画面オフ・戻るボタンでページを離れたときは、ポーズして音を止める。
-  // もどってきてもポーズのまま(つづけるボタンを押すまで音は鳴らない)
-  function goAway() { setPaused(true); Sound.setAway(true); }
-  function comeBack() { if (document.hidden) return; Sound.setAway(false); if (G.state === 'playing') requestWakeLock(); }
-  document.addEventListener('visibilitychange', () => { if (document.hidden) goAway(); else comeBack(); });
-  window.addEventListener('pagehide', goAway);
-  window.addEventListener('pageshow', (e) => { if (e.persisted) comeBack(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) setPaused(true); else if (G.state === 'playing') requestWakeLock(); });
   window.addEventListener('blur', () => { if (G.state === 'playing') setPaused(true); });
 
   UI.el.bestTitle.textContent = loadBest().toLocaleString('en-US');

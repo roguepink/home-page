@@ -6,6 +6,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#140c2a">
 <title>叩いてかぶってジャンケンポン</title>
+<meta name="description" content="じゃんけんに かったら たたく! まけたら かぶる! 10人の わるものを たおせ! ブラウザですぐ遊べる、ジャンケンバトルゲーム。">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ジャンケンポン">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:type" content="website">
+<meta property="og:title" content="叩いてかぶってジャンケンポン">
+<meta property="og:description" content="じゃんけんに かったら たたく! まけたら かぶる! 10人の わるものを たおせ!">
+<meta property="og:image" content="https://roguepink.github.io/janken/ogp.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='14' y='12' width='4' height='18' rx='2' fill='%23ffe066' stroke='%231b1430' stroke-width='2'/%3E%3Crect x='4' y='3' width='24' height='11' rx='4' fill='%23ff3b3b' stroke='%231b1430' stroke-width='2'/%3E%3C/svg%3E">
 <style>
 /* 夜のリング会場で固定した 1つの見た目(ダーク) */
@@ -265,6 +279,45 @@ button { font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: tra
 </div>
 
 <script>
+/* ---- js/install-gate.js ---- */
+'use strict';
+/* はじめの画面(Google Play 風: インストールして遊ぶ / このまま遊ぶ)の中身。見本は roguepink/sokai。 */
+window.INSTALL_GATE = {
+  id: 'janken',
+  name: 'たたいて かぶって ' + 'ジャンケンポン!'.split('').join('\u2060'), // \u2060 = 見えない「ここで折らない」印(ジャン/ケンポンで折れないように)
+  icon: 'icon-192.png',
+  color: '#f0402f',
+  tagline: 'リングの上の じゃんけん対決',
+  badges: ['無料', '広告なし', '登録なし'],
+  shots: ['shots/1.jpg', 'shots/2.jpg', 'shots/3.jpg', 'shots/4.jpg', 'shots/5.jpg'],
+  desc: 'じゃんけんに勝ったら ハンマーやハリセンで相手の頭をたたき、負けたら ヘルメットをかぶって守る 対戦ゲーム。先にHPがなくなったほうの負け。10人の相手をたおして、チャンピオンをめざします。',
+  points: ['武器と防具は5種類ずつ。重い武器ほど強いけれど遅く、ガードの上からもダメージが通る', '相手は10人。いたずらっ子から始まり、ヤンキー、覆面レスラー、最後は大魔王', 'むずかしさは3段階。男性か女性を選ぶと、相手も同じになる'],
+  playLabel: '▶ このまま遊ぶ'
+};
+
+/* 部品の install.js(ROGUE PINK 共通の はじめの画面。中身は書きかえない)は、説明書きに script を閉じる字があって
+   1ファイルにまとめられないので、ここから 別のファイルとして読みこむ。電波がないときは sw.js が覚えた install.js を使う。
+   読みこむまでの一瞬、ゲームの画面が見えてしまわないよう、はじめの画面と同じ色の幕をかけておく(出さないときは かけない)。 */
+(function () {
+  var C = window.INSTALL_GATE;
+  var mm = function (q) { return !!(window.matchMedia && window.matchMedia(q).matches); };
+  var standalone = mm('(display-mode: standalone)') || mm('(display-mode: fullscreen)') || navigator.standalone === true;
+  var hide = false;
+  try { hide = localStorage.getItem('ig-' + C.id + '-hide') === '1'; } catch (e) {}
+  var cover = null;
+  if (!standalone && !hide && !/play|auto|noinstall/.test(location.hash || '')) {
+    cover = document.createElement('div');
+    cover.style.cssText = 'position:fixed;inset:0;z-index:2147482999;background:rgb(8,6,14)';
+    document.body.appendChild(cover);
+  }
+  var done = function () { if (cover && cover.parentNode) cover.parentNode.removeChild(cover); cover = null; };
+  var s = document.createElement('script');
+  s.src = 'install.js';
+  s.onload = done; s.onerror = done;
+  setTimeout(done, 4000);
+  document.body.appendChild(s);
+})();
+
 /* ---- js/util.js ---- */
 'use strict';
 /* 共通の計算(DOM なし。tests/ から node:vm で読み込んでテストする) */
@@ -3400,6 +3453,61 @@ const UI = (() => {
   return { init, showTitle, showSetup, startStage, setPaused, toggleSound, previewStage, save: () => save };
 })();
 
+/* ---- js/pwa.js ---- */
+'use strict';
+/* ホーム画面に入れられる(アプリのように開く)ための 登録。
+   file:// で開いたときや、公開ページの枠の中(登録できない所)では、何もしないで そのまま遊べる。 */
+(function () {
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    });
+  }
+
+  var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+
+  /* 最初のタップで全画面にする。Android の Chrome などでは効く。
+     iPhone の Safari と LINE の中では、この命令そのものが使えない(全画面になるのは、ホーム画面から開いたときだけ)。 */
+  if (!standalone) {
+    var el = document.documentElement;
+    var request = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (request) {
+      var once = function (ev) {
+        if (!ev.isTrusted) return;
+        document.removeEventListener('pointerup', once, true);
+        try {
+          var r = request.call(el);
+          if (r && r.catch) r.catch(function () {});
+        } catch (e) {}
+      };
+      document.addEventListener('pointerup', once, true);
+    }
+  }
+
+  /* LINE の中で開いたときは、画面が小さく、ホーム画面にも入れられない。やり方を1回だけ案内する。 */
+  var isLine = /\bLine\//i.test(navigator.userAgent);
+  var seenKey = 'janken-line-tip';
+  var seen = false;
+  try { seen = localStorage.getItem(seenKey) === '1'; } catch (e) {}
+  if (isLine && !standalone && !seen) {
+    var bar = document.createElement('div');
+    bar.setAttribute('role', 'note');
+    bar.style.cssText = 'position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:99999;' +
+      'background:#fffaf0;color:#1b1430;border:3px solid #1b1430;border-radius:14px;padding:10px 40px 10px 12px;' +
+      'font:700 13px/1.5 system-ui,sans-serif;box-shadow:0 4px 0 rgba(0,0,0,.35)';
+    bar.textContent = 'LINEの中だと画面が小さめです。右下の「…」(または右上の︙)から「ブラウザで開く」を選ぶと、大きく遊べて、ホーム画面にも入れられます。';
+    var close = document.createElement('button');
+    close.type = 'button'; close.setAttribute('aria-label', 'とじる'); close.textContent = '×';
+    close.style.cssText = 'position:absolute;top:4px;right:6px;width:32px;height:32px;border:0;background:none;font:900 20px/1 system-ui;color:#1b1430;cursor:pointer';
+    close.addEventListener('click', function () {
+      try { localStorage.setItem(seenKey, '1'); } catch (e) {}
+      bar.remove();
+    });
+    bar.appendChild(close);
+    window.addEventListener('load', function () { document.body.appendChild(bar); });
+  }
+})();
+
 /* ---- js/main.js ---- */
 'use strict';
 /* 起動とメインループ(固定ステップで更新、描画は毎フレーム) */
@@ -3439,7 +3547,13 @@ const UI = (() => {
   window.addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => Render.resize(), 80); });
   window.addEventListener('orientationchange', () => setTimeout(() => Render.resize(), 200));
   // ほかのアプリに切りかえたら 自動でポーズ(音も止める)
-  document.addEventListener('visibilitychange', () => { if (document.hidden && G.state === 'match' && !G.paused) UI.setPaused(true); });
+  // (K.O. の演出中や メニューでも 音は止める。もどったら ポーズ中でなければ 鳴らしなおす)
+  function away() { if (G.state === 'match' && !G.paused) UI.setPaused(true); Sound.suspend(); }
+  function back() { if (!document.hidden && !(G.state === 'match' && G.paused)) Sound.resume(); }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) away(); else back(); });
+  // もどるボタンや ほかのページへ 行ったとき(ページが 記憶されて あとで もどる場合も)
+  window.addEventListener('pagehide', away);
+  window.addEventListener('pageshow', (e) => { if (e.persisted) back(); });
   window.addEventListener('blur', () => { if (G.state === 'match' && !G.paused && G.M && G.M.phase !== 'intro') UI.setPaused(true); });
 
   Render.init(canvas);

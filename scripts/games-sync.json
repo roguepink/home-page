@@ -1,0 +1,12 @@
+{
+  "_説明": "ホームページで「写し」として遊べるゲームの一覧。Mac の ~/.claude/scripts/homepage-games-sync.sh が30分ごとに、本物のリポジトリの今の版で public/games/<slug>/ を置きなおす。手で今すぐやるときは python3 scripts/sync-games.py。写しで新しく載せたら、ここに1行足す(基本は写しにせず、本物の github.io へのリンクで載せる)。",
+  "games": [
+    { "slug": "kinoko",   "repo": "kinokogame",  "branch": "main" },
+    { "slug": "acorn",    "repo": "game",        "branch": "main" },
+    { "slug": "harisen",  "repo": "ijiwarugame", "branch": "ccr-c2fbf1da-40k3tk" },
+    { "slug": "tetorisu", "repo": "TETORISU",    "branch": "main" },
+    { "slug": "yuusha",   "repo": "dorakue",     "branch": "main" },
+    { "slug": "janken",   "repo": "janken",      "branch": "main" },
+    { "slug": "nanpure",  "repo": "nanpure",     "branch": "main" }
+  ]
+}
