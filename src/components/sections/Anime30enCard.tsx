@@ -18,7 +18,7 @@ import YouTubeEmbed from "@/components/YouTubeEmbed";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { Mochiy_Pop_One } from "next/font/google";
 import { ANIME30EN_LYRICS as LYRICS } from "@/lib/anime30en-lyrics";
-import { ANIME30EN_EPISODES, ANIME30EN_NEXT_COMING, type Anime30enEpisode } from "@/lib/anime30en-episodes";
+import { ANIME30EN_EPISODES, ANIME30EN_NEXT_COMING, anime30enChain } from "@/lib/anime30en-episodes";
 import { announcePlay } from "@/lib/mediaBus";
 
 // 話の一覧は src/lib/anime30en-episodes.ts(新しい話はそこに1行足す)
@@ -110,65 +110,6 @@ function Telop({ text, id }: { text: string; id: number }) {
   );
 }
 
-// 見終わったとき、動画の上に出す画面(全画面のときも出る)
-function EndScreen({
-  ep,
-  next,
-  onNext,
-  onAgain,
-  onFirst,
-}: {
-  ep: Anime30enEpisode;
-  next: Anime30enEpisode | null;
-  onNext: () => void;
-  onAgain: () => void;
-  onFirst: () => void;
-}) {
-  return (
-    <div className="a30-end absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-[#1d2a63]/80 px-4 text-center text-white backdrop-blur-[2px]">
-      <p className="text-xs font-bold tracking-[0.25em] opacity-90">第{ep.no}話 おしまい</p>
-      {next ? (
-        <>
-          <button
-            type="button"
-            onClick={onNext}
-            className="flex w-full max-w-[240px] cursor-pointer flex-col items-center gap-2 rounded-2xl bg-white p-2.5 text-[#26304f] shadow-[0_0_0_3px_#ff5aa5,0_10px_30px_-8px_rgba(0,0,0,0.6)] transition-transform hover:scale-[1.03] active:scale-95"
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={next.poster} alt="" className="aspect-[4/5] w-full rounded-xl object-cover object-top" />
-            <span className="text-[11px] font-bold tracking-[0.15em] text-[#c2185b]">次の話</span>
-            <span className={`${pop.className} text-[15px] leading-snug`}>
-              第{next.no}話「{next.title}」
-            </span>
-            <span className="a30-nextbtn mt-1 inline-flex items-center gap-1.5 rounded-full bg-gradient-to-b from-[#ff5aa5] to-[#e0207a] px-5 py-2 text-sm font-black text-white">
-              ▶ 次を見る
-            </span>
-          </button>
-          <button type="button" onClick={onAgain} className="cursor-pointer text-xs font-bold underline underline-offset-4 opacity-90">
-            もう一度見る
-          </button>
-        </>
-      ) : (
-        <>
-          <p className={`${pop.className} text-[17px] leading-relaxed`}>
-            <span className="inline-block">第{ANIME30EN_NEXT_COMING.no}話「{ANIME30EN_NEXT_COMING.title}」は</span>
-            <span className="inline-block">ただいま制作中です</span>
-          </p>
-          <p className="text-xs opacity-90">お楽しみに!</p>
-          <div className="flex flex-col items-center gap-2">
-            <button type="button" onClick={onAgain} className="cursor-pointer rounded-full bg-white px-5 py-2 text-sm font-black text-[#c2185b]">
-              もう一度見る
-            </button>
-            <button type="button" onClick={onFirst} className="cursor-pointer text-xs font-bold underline underline-offset-4 opacity-90">
-              第1話から見る
-            </button>
-          </div>
-        </>
-      )}
-    </div>
-  );
-}
-
 export default function Anime30enCard() {
   const audioRef = useRef<HTMLAudioElement>(null);
   const zoomRef = useRef<HTMLDivElement>(null);
@@ -179,25 +120,23 @@ export default function Anime30enCard() {
   const [total, setTotal] = useState(SONG_SECONDS);
   const [line, setLine] = useState(-2); // -2 = まだ一度も流していない
   const ep2Ref = useRef<HTMLDivElement>(null);
-  // いま見せている話(最初は いちばん新しい話)。見終わったか。次の話を すぐ流すか
+  // どの話から流しはじめるか(最初は いちばん新しい話)と、いま流れている話。押したら そこから最新話まで止まらずに流れる
+  const [startIdx, setStartIdx] = useState(EPISODES.length - 1);
   const [epIdx, setEpIdx] = useState(EPISODES.length - 1);
-  const [ended, setEnded] = useState(false);
-  const [autoNext, setAutoNext] = useState(false);
+  const [autoPlay, setAutoPlay] = useState(false);
   const [restart, setRestart] = useState(0);
+  const chain = anime30enChain(startIdx);
   const ep = EPISODES[epIdx];
-  const next = EPISODES[epIdx + 1] ?? null;
   const isNew = epIdx === EPISODES.length - 1;
-  const goTo = (i: number, play: boolean) => {
-    if (play) announcePlay(`yt-${EPISODES[i].id}`); // 主題歌などが鳴っていたら止める
-    setEnded(false);
-    setAutoNext(play);
+  const playFrom = (i: number) => {
+    announcePlay(`yt-${anime30enChain(i)[0]}`); // 主題歌などが鳴っていたら止める
+    setAutoPlay(true);
+    setStartIdx(i);
     setEpIdx(i);
-    if (i === epIdx && play) setRestart((n) => n + 1); // 同じ話を はじめから
-    if (!play) ep2Ref.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    setRestart((n) => n + 1);
+    ep2Ref.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
-  const goNext = () => {
-    if (epIdx + 1 < EPISODES.length) goTo(epIdx + 1, true);
-  };
+
   const [burst, setBurst] = useState(false); // 第2話が画面に入ったら1回だけ紙ふぶき
   useEffect(() => {
     const el = ep2Ref.current;
@@ -396,8 +335,8 @@ export default function Anime30enCard() {
         {/* 中身 */}
         <div className="bg-[linear-gradient(180deg,#fff9fc_0%,#eaf5ff_100%)] px-5 pb-8 pt-6 sm:px-10">
           {/* 2026-12-09 話のプレーヤー。いちばん新しい話を最初に出し、下の一覧から ほかの話も選べる。
-              見終わると、動画の上に「次を見る」が出て、押すと次の話がそのまま始まる(全画面のままでも)。
-              新しい話を出したら src/lib/anime30en-episodes.ts に1行足すだけ。あとで「一気見」もここに足す */}
+              どの話を押しても、そこから最新話まで YouTube の中で止まらずに続けて流れる(途中の話はエンディングなしの版)。
+              新しい話を出したら src/lib/anime30en-episodes.ts を直すだけ */}
           <div ref={ep2Ref} className="relative mb-8 scroll-mt-24">
             <p className="text-center">
               {isNew ? (
@@ -428,14 +367,14 @@ export default function Anime30enCard() {
               {/* 新しい話のときだけ、動画のふちが 色をかえながら光る */}
               <div className={isNew ? "a30-ep2 relative" : "relative"}>
                 <YouTubeEmbed
-                  id={ep.id}
+                  id={chain[0]}
+                  playlist={chain.slice(1)}
+                  onIndex={(k) => setEpIdx(Math.min(EPISODES.length - 1, startIdx + k))}
                   vertical
-                  poster={ep.poster}
-                  label={`第${ep.no}話 ${ep.title}`}
-                  autoPlay={autoNext}
+                  poster={EPISODES[startIdx].poster}
+                  label={`第${EPISODES[startIdx].no}話から`}
+                  autoPlay={autoPlay}
                   restartKey={restart}
-                  onEnded={() => setEnded(true)}
-                  overlay={ended ? <EndScreen ep={ep} next={next} onNext={goNext} onAgain={() => goTo(epIdx, true)} onFirst={() => goTo(0, true)} /> : null}
                 />
               </div>
               {isNew && (
@@ -491,30 +430,25 @@ export default function Anime30enCard() {
               )}
             </div>
 
-            {/* いつでも押せる「次を見る」(見終わる前でも、知らせが届かない端末でも進める) */}
-            <div className="mt-4 flex justify-center">
-              {next ? (
-                <button
-                  type="button"
-                  onClick={goNext}
-                  className="a30-nextbtn inline-flex cursor-pointer items-center gap-2 rounded-full bg-gradient-to-b from-[#ff5aa5] to-[#e0207a] px-5 py-2.5 text-sm font-black text-white shadow-[0_0_0_3px_#fff,0_8px_20px_-8px_rgba(224,32,122,0.8)] transition-transform hover:scale-105 active:scale-95 motion-reduce:transition-none"
-                >
-                  次を見る
-                  <span className="text-xs font-bold opacity-90">第{next.no}話</span>
-                  <svg viewBox="0 0 24 24" className="h-4 w-4 fill-white" aria-hidden>
-                    <path d="M5 5v14l9-7zM15 5h3v14h-3z" />
-                  </svg>
-                </button>
+            {/* 続けて流れることの ひとこと */}
+            <p className="mt-4 text-center text-xs font-bold leading-relaxed text-[#5b6a8c]">
+              {startIdx < EPISODES.length - 1 ? (
+                <>
+                  <span className="inline-block">第{EPISODES[startIdx].no}話から 第{EPISODES[EPISODES.length - 1].no}話まで、</span>
+                  <span className="inline-block">止まらずに続けて流れます</span>
+                </>
               ) : (
-                <p className="text-center text-xs font-bold tracking-[0.1em] text-[#4a8fe0]">
-                  第{ANIME30EN_NEXT_COMING.no}話「{ANIME30EN_NEXT_COMING.title}」は、ただいま制作中です。
-                </p>
+                <span className="inline-block">いちばん新しい話です</span>
               )}
-            </div>
+            </p>
+            <p className="mt-2 text-center text-xs font-bold tracking-[0.1em] text-[#4a8fe0]">
+              第{ANIME30EN_NEXT_COMING.no}話「{ANIME30EN_NEXT_COMING.title}」は、ただいま制作中です。
+            </p>
 
             {/* 話の一覧(押すと上のプレーヤーで見られる) */}
             <div className="mt-6 border-t border-[#ff7ab8]/25 pt-5">
               <p className="text-center text-[11px] font-black tracking-[0.25em] text-[#c2185b]">EPISODES ・ 話の一覧</p>
+              <p className="mt-1 text-center text-[11px] text-[#5b6a8c]">押すと、その話から続けて流れます</p>
               <ol className="mt-3 flex flex-wrap justify-center gap-3">
                 {EPISODES.map((e, i) => {
                   const cur = i === epIdx;
@@ -522,16 +456,16 @@ export default function Anime30enCard() {
                     <li key={e.id} className="w-[30%] min-w-[92px] max-w-[120px]">
                       <button
                         type="button"
-                        onClick={() => goTo(i, false)}
+                        onClick={() => playFrom(i)}
                         aria-current={cur ? "true" : undefined}
-                        aria-label={`第${e.no}話「${e.title}」をえらぶ`}
+                        aria-label={`第${e.no}話「${e.title}」から続けて見る`}
                         className={`group relative block w-full cursor-pointer overflow-hidden rounded-xl text-left transition ${cur ? "ring-[3px] ring-[#ff5aa5]" : "ring-1 ring-[#9fd0ff] hover:ring-2 hover:ring-[#ff7ab8]"}`}
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={e.poster} alt="" loading="lazy" className="block aspect-[9/16] w-full object-cover" />
                         <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#1d2a63]/85 to-transparent px-1.5 pb-1.5 pt-6 text-center text-[11px] font-black leading-tight text-white">
                           第{e.no}話
-                          {cur && <span className="mt-0.5 block text-[10px] font-bold text-[#ffe066]">▶ いま表示中</span>}
+                          <span className="mt-0.5 block text-[10px] font-bold text-[#ffe066]">{cur ? "▶ いまここ" : "▶ ここから見る"}</span>
                         </span>
                         {i === EPISODES.length - 1 && (
                           <span className="absolute right-1 top-1 rounded-full bg-[#ffe066] px-1.5 py-0.5 text-[9px] font-black text-[#c2185b]">NEW</span>
@@ -541,10 +475,11 @@ export default function Anime30enCard() {
                   );
                 })}
               </ol>
-              {epIdx !== 0 && (
+              {startIdx !== 0 && (
                 <p className="mt-3 text-center">
-                  <button type="button" onClick={() => goTo(0, false)} className="cursor-pointer text-xs font-bold text-[#4a8fe0] underline underline-offset-4">
-                    はじめて見る方は 第1話から
+                  <button type="button" onClick={() => playFrom(0)} className="cursor-pointer text-xs font-bold text-[#4a8fe0] underline underline-offset-4">
+                    <span className="inline-block">はじめて見る方は 第1話から</span>
+                    <span className="inline-block">(続けて流れます)</span>
                   </button>
                 </p>
               )}
@@ -707,16 +642,13 @@ export default function Anime30enCard() {
           70% { opacity: 1; }
           100% { opacity: 0; transform: translate(var(--x), calc(var(--y) + 60px)) rotate(var(--r)) scale(1); }
         }
-        .a30-end { animation: a30-in 0.5s ease both; }
-        .a30-nextbtn { animation: a30-nudge 2.6s ease-in-out infinite; }
-        @keyframes a30-nudge { 0%, 75%, 100% { transform: translateX(0); } 82% { transform: translateX(4px); } 90% { transform: translateX(0); } 95% { transform: translateX(2px); } }
         @keyframes a30-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
         @media (prefers-reduced-motion: reduce) {
           .a30-twinkle { animation: none; opacity: 0.55; }
           .a30-mote { display: none; }
           .a30-ch, .a30-fade { animation: none; }
           .a30-zoom { transform: none !important; }
-          .a30-breathe, .a30-newbadge, .a30-ribbon, .a30-end, .a30-nextbtn { animation: none; }
+          .a30-breathe, .a30-newbadge, .a30-ribbon { animation: none; }
           .a30-ep2 .rounded-xl.border { animation: none; box-shadow: 0 0 0 3px #ff5aa5; }
           .a30-band::after, .a30-newpill::after, .a30-confetti { display: none; }
         }

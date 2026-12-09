@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import { announcePlay, onOtherPlay } from "@/lib/mediaBus";
 import FullscreenFrame from "./FullscreenFrame";
 
@@ -13,12 +13,12 @@ type YouTubeEmbedProps = {
   vertical?: boolean;
   /** 押す前に出す絵(書かなければ YouTube のサムネイル)。縦長の動画に 横長のサムネイルしかないときに使う */
   poster?: string;
-  /** 見終わったときに呼ぶ(これを渡したときだけ、YouTube から「終わった」の知らせを受け取る) */
-  onEnded?: () => void;
+  /** このあと続けて流す動画(YouTube の中で 止まらずに次々と流れる)。2026-12-09 アニメの「続けて見る」 */
+  playlist?: string[];
+  /** 続けて流している中で、いま何本目か(0 = id の動画)が変わったら呼ぶ */
+  onIndex?: (i: number) => void;
   /** 動画が変わったとき、押さなくても すぐ再生を始める(「次を見る」を押したあと) */
   autoPlay?: boolean;
-  /** 動画の上にかぶせるもの(見終わったあとの「次を見る」など)。全画面のときも出る */
-  overlay?: ReactNode;
   /** この数が変わると、同じ動画を はじめから流しなおす(「もう一度見る」) */
   restartKey?: number;
 };
@@ -32,18 +32,20 @@ export default function YouTubeEmbed({
   label,
   vertical = false,
   poster,
-  onEnded,
+  playlist,
+  onIndex,
   autoPlay = false,
-  overlay,
   restartKey = 0,
 }: YouTubeEmbedProps) {
   const [playing, setPlaying] = useState(autoPlay);
   const frameRef = useRef<HTMLIFrameElement>(null);
-  const endedRef = useRef(onEnded);
+  const indexRef = useRef(onIndex);
   useEffect(() => {
-    endedRef.current = onEnded;
-  }, [onEnded]);
-  const watch = Boolean(onEnded);
+    indexRef.current = onIndex;
+  }, [onIndex]);
+  const watch = Boolean(onIndex);
+  // YouTube は playlist= に最初の動画も入れないと、最初の動画を飛ばしてしまう(2026-12 に確かめた)ので、下で id も先頭に入れる
+  const list = playlist && playlist.length ? playlist.join(",") : "";
   // 動画が入れかわったら、最初の状態(押す前 か、すぐ再生)にもどす
   const [shownId, setShownId] = useState(id);
   const [shownKey, setShownKey] = useState(restartKey);
@@ -52,17 +54,18 @@ export default function YouTubeEmbed({
     setShownKey(restartKey);
     setPlaying(autoPlay);
   }
-  // 2026-12-09 「次を見る」のため: YouTube に「様子を知らせて」と頼み、終わった(0)ら onEnded を呼ぶ
+  // 続けて流しているとき: YouTube に「様子を知らせて」と頼み、何本目かが変わったら onIndex を呼ぶ(見出しを今の話に合わせる)
   useEffect(() => {
     if (!watch || !playing) return;
     const fr = frameRef.current;
     if (!fr) return;
-    let done = false;
+    let last = -1;
+    const ids = [id, ...(list ? list.split(",") : [])];
     const hello = () => {
       try {
         fr.contentWindow?.postMessage(JSON.stringify({ event: "listening", id: "rp", channel: "widget" }), "*");
       } catch {
-        /* 送れなくても、下の「次を見る」ボタンで進める */
+        /* 送れなくても、動画は続けて流れる(見出しが変わらないだけ) */
       }
     };
     const onMsg = (e: MessageEvent) => {
@@ -74,17 +77,14 @@ export default function YouTubeEmbed({
       } catch {
         return;
       }
-      const st =
-        d?.event === "onStateChange"
-          ? d.info
-          : d?.event === "infoDelivery" && d.info && typeof d.info === "object"
-            ? (d.info as { playerState?: number }).playerState
-            : undefined;
-      if (st === 0 && !done) {
-        done = true;
-        endedRef.current?.();
-      } else if (st === 1) {
-        done = false; // もう一度再生したら、また知らせる
+      if ((d?.event !== "infoDelivery" && d?.event !== "initialDelivery") || !d.info || typeof d.info !== "object") return;
+      // 何本目か: いま流れている動画の ID から出す(見られない動画は飛ばされるので、番号より ID が確か)。知らせは「変わった所だけ」届く
+      const info = d.info as { playlistIndex?: number; videoData?: { video_id?: string } };
+      const vid = info.videoData?.video_id;
+      const i = vid ? ids.indexOf(vid) : typeof info.playlistIndex === "number" ? info.playlistIndex : -1;
+      if (i >= 0 && i !== last) {
+        last = i;
+        indexRef.current?.(i);
       }
     };
     window.addEventListener("message", onMsg);
@@ -97,7 +97,7 @@ export default function YouTubeEmbed({
       window.clearInterval(t);
       window.clearTimeout(stopHello);
     };
-  }, [watch, playing, id, restartKey]);
+  }, [watch, playing, id, restartKey, list]);
   // ほかの音(BGM など)が鳴りはじめたら、こちらは閉じて止める
   useEffect(() => onOtherPlay(`yt-${id}`, () => setPlaying(false)), [id]);
   const start = () => {
@@ -117,7 +117,7 @@ export default function YouTubeEmbed({
           <iframe
             key={`${id}-${restartKey}`}
             ref={frameRef}
-            src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1&cc_load_policy=0&iv_load_policy=3&modestbranding=1${watch ? `&enablejsapi=1&origin=${encodeURIComponent(typeof window === "undefined" ? "" : window.location.origin)}` : ""}`}
+            src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1&cc_load_policy=0&iv_load_policy=3&modestbranding=1${list ? `&playlist=${id},${list}` : ""}${watch ? `&enablejsapi=1&origin=${encodeURIComponent(typeof window === "undefined" ? "" : window.location.origin)}` : ""}`}
             title={label ?? "YouTube"}
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             allowFullScreen
@@ -157,7 +157,6 @@ export default function YouTubeEmbed({
             </span>
           </button>
         )}
-        {overlay}
       </FullscreenFrame>
       {label && (
         <p className="mt-2 text-center text-xs tracking-[0.2em] text-muted">
