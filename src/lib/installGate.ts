@@ -66,6 +66,7 @@ export function clearGateHidden() {
 export const GATE_CONFIG = {
   id: GATE_ID,
   name: "ROGUE PINK",
+  dev: "NOBU", // 名前の下の「作った人」(2026-12-09 ノブさん「ROGUE PINK が2回はくどいので NOBU に」)
   icon: "/icon-192.png",
   color: "#ff2e88",
   tagline: "ひとりから始まる、なんでもありのブランド",

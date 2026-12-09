@@ -14,6 +14,7 @@
  * - laterLabel:'あとで(このまま見る)' で、案内の「あとで(このまま遊ぶ)」の文字を変えられる(書かなければ playLabel から作る)
  * - installLabel:'📲 ホーム画面に入れる' で、インストールのボタンの文字を変えられる
  * - note:'…' で、ボタンの下の一言(「電波がなくても使えます」)を変えられる。ネットが要るアプリ用(2026-11-07 クラッシュの小説アプリで足した)
+ * - dev:'NOBU' で、名前の下の「作った人」の欄を変えられる(書かなければ ROGUE PINK。2026-12-09 ホームページ用に足した)
  * - large:true で、字を大きく・ボタンをたてに並べる(お年寄り向けのアプリ)
  * - color が明るい色(黄色など)のときは、ボタンの字を自動で黒にする
  * - ホーム画面から開いたとき(インストール済み)は 出さない
@@ -135,7 +136,7 @@
     var pts = (C.points || []).map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('');
     g.innerHTML = '<div class="ig-wrap">' +
       '<div class="ig-head"><img class="ig-icon" src="' + esc(C.icon || 'icon-192.png') + '" alt="">' +
-      '<div><h1 class="ig-name">' + esc(C.name || document.title) + '</h1><p class="ig-dev">ROGUE PINK</p>' +
+      '<div><h1 class="ig-name">' + esc(C.name || document.title) + '</h1><p class="ig-dev">' + esc(C.dev || 'ROGUE PINK') + '</p>' +
       (C.tagline ? '<p class="ig-tag">' + esc(C.tagline) + '</p>' : '') + '</div></div>' +
       '<div class="ig-badges">' + badges + '</div>' +
       '<div class="ig-btns"><button id="igInstall" class="ig-btn ig-main" type="button">' + esc(C.installLabel || (EN ? '📲 Install' : '📲 インストール')) + '</button>' +
