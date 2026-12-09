@@ -64,8 +64,8 @@ function Countdown() {
     return <p className="text-2xl font-black text-pink-light sm:text-3xl">メリークリスマス。また来年も!</p>;
   return (
     <p className="flex items-baseline justify-center gap-2 font-black">
-      <span className="text-base text-foreground sm:text-lg">クリスマスまで あと</span>
-      <span className="bg-gradient-to-b from-[#fff6c8] via-[#ffcf4a] to-[#c98a00] bg-clip-text text-[72px] leading-none text-transparent drop-shadow-[0_3px_0_#7a0d16] sm:text-[88px]">
+      <span className="whitespace-nowrap text-sm text-foreground min-[360px]:text-base sm:text-lg">クリスマスまで あと</span>
+      <span className="bg-gradient-to-b from-[#fff6c8] via-[#ffcf4a] to-[#c98a00] bg-clip-text text-[60px] leading-none text-transparent min-[360px]:text-[72px] drop-shadow-[0_3px_0_#7a0d16] sm:text-[88px]">
         {left}
       </span>
       <span className="text-base text-foreground sm:text-lg">日</span>
@@ -73,12 +73,65 @@ function Countdown() {
   );
 }
 
+// 「タップしてね」を、1回さわった人には もう出さない(2026-12-10 ノブさん)。次に来たときも出さない
+const seenSubs = new Set<() => void>();
+function readSeen(key: string) {
+  try {
+    return localStorage.getItem(key) === "1";
+  } catch {
+    return false;
+  }
+}
+function useSeen(key: string): [boolean, () => void] {
+  const seen = useSyncExternalStore(
+    (fn) => {
+      seenSubs.add(fn);
+      return () => seenSubs.delete(fn);
+    },
+    () => readSeen(key),
+    () => false,
+  );
+  const mark = () => {
+    try {
+      localStorage.setItem(key, "1");
+    } catch {
+      // 保存できない端末では、その場だけ消える
+    }
+    seenSubs.forEach((f) => f());
+  };
+  return [seen, mark];
+}
+
+// 大きな「タップしてね!」のふきだし(指つき・ぴょこぴょこ動く)
+function TapBubble({ side }: { side: "right" | "left" }) {
+  return (
+    <span
+      aria-hidden
+      // 小さい画面(幅400未満)は 絵の上のすみに重ねる(はみ出さないように)。広い画面は 絵の横に出す
+      className={`xl-hint pointer-events-none absolute z-30 flex items-center gap-1 ${
+        side === "right"
+          ? "-right-3 top-[8%] min-[400px]:-right-[86px] min-[400px]:top-[38%]"
+          : "-left-1 top-[6%] flex-row-reverse min-[400px]:-left-[86px] min-[400px]:top-[38%]"
+      }`}
+    >
+      <span className="text-[32px] leading-none min-[400px]:text-[38px] drop-shadow-[0_2px_2px_rgba(0,0,0,0.5)]" style={side === "left" ? { transform: "scaleX(-1)" } : undefined}>👈</span>
+      <span className="whitespace-nowrap rounded-2xl border-2 border-white bg-[#e3283a] px-3 py-1.5 text-[16px] font-black leading-tight text-white shadow-[0_4px_14px_rgba(0,0,0,0.45)] min-[400px]:text-[17px] sm:text-xl">
+        タップ
+        <br />
+        してね!
+      </span>
+    </span>
+  );
+}
+
 function TapTree() {
   // 2026-12-10 ノブさん: さわると ホームページ全体がライトアップ(色・電球・星)。もう一度さわると もとにもどる
   const lit = useSyncExternalStore(subscribeLit, getLit, () => false);
+  const [seen, markSeen] = useSeen("rp-xmas-tap-tree");
   const [particles, setParticles] = useState<Particle[]>([]);
   const tap = (e: React.MouseEvent<HTMLButtonElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
+    markSeen();
     const next = !lit;
     setLit(next, { x: (r.left + r.width / 2) / window.innerWidth, y: (r.top + r.height * 0.15) / window.innerHeight });
     jingle(next ? "open" : "bell");
@@ -102,14 +155,10 @@ function TapTree() {
         />
         <XmasTree id="corner-tree" lit={lit} className={`relative h-full w-full transition-opacity duration-500 ${lit ? "" : "opacity-60"}`} />
         <ParticleBurst particles={particles} variant="snow" onDone={(id) => setParticles((p) => p.filter((x) => x.id !== id))} />
-        {!lit && (
-          <span aria-hidden className="xl-hint absolute -right-2 top-1/2 text-3xl">
-            👆
-          </span>
-        )}
+        {!seen && !lit && <TapBubble side="right" />}
       </button>
-      <p className={`mt-3 rounded-full px-4 py-1.5 text-sm font-black ${lit ? "text-muted" : "bg-pink text-white shadow-[0_0_24px_rgba(227,40,58,0.6)]"}`}>
-        {lit ? "もう一度さわると もとにもどるよ" : "✨ さわって ライトアップ! ✨"}
+      <p className={`mt-3 rounded-full px-4 py-1.5 text-sm font-black ${lit || seen ? "text-muted" : "bg-pink text-white shadow-[0_0_24px_rgba(227,40,58,0.6)]"}`}>
+        {lit ? "もう一度さわると もとにもどるよ" : seen ? "さわると ライトアップ" : "✨ さわって ライトアップ! ✨"}
       </p>
     </div>
   );
@@ -117,10 +166,12 @@ function TapTree() {
 
 function GiftBox() {
   const [open, setOpen] = useState(false);
+  const [seen, markSeen] = useSeen("rp-xmas-tap-gift");
   const [msg, setMsg] = useState(0);
   const [particles, setParticles] = useState<Particle[]>([]);
   const tap = (e: React.MouseEvent<HTMLButtonElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
+    markSeen();
     if (!open) {
       setMsg((m) => (m + 1 + Math.floor(Math.random() * (GIFTS.length - 1))) % GIFTS.length);
       jingle("open");
@@ -136,6 +187,7 @@ function GiftBox() {
         aria-label={open ? "プレゼントを閉じる" : "プレゼントをあける"}
         className="relative h-[220px] w-[190px] cursor-pointer touch-manipulation sm:h-[260px] sm:w-[220px]"
       >
+        {!seen && !open && <TapBubble side="left" />}
         {/* 中から出てくる サンタのマスコット */}
         <AnimatePresence>
           {open && (
@@ -151,8 +203,12 @@ function GiftBox() {
             </motion.span>
           )}
         </AnimatePresence>
+        {/* ドキドキ: 閉じている間、箱とふたが いっしょに脈打ち、ときどきガタガタふるえる */}
+        <span className={`absolute inset-0 z-10 block ${open ? "" : "xl-doki"}`}>
+        {/* うしろで光る輪(脈に合わせて広がる) */}
+        {!open && <span aria-hidden className="xl-ring absolute bottom-[10px] left-1/2 h-[120px] w-[200px] -translate-x-1/2 rounded-full" style={{ background: "radial-gradient(closest-side, rgba(255,216,74,0.55), rgba(255,216,74,0.15) 60%, transparent)" }} />}
         {/* 箱 */}
-        <span className={`absolute bottom-0 left-1/2 z-10 h-[86px] w-[150px] -translate-x-1/2 rounded-md bg-gradient-to-b from-[#e3283a] to-[#9b0f19] shadow-[0_14px_30px_-10px_rgba(0,0,0,0.7)] sm:w-[170px] ${open ? "" : "xs-swing"}`} style={{ animationDuration: "3.4s" }}>
+        <span className={`absolute bottom-0 left-1/2 z-10 h-[86px] w-[150px] -translate-x-1/2 rounded-md bg-gradient-to-b from-[#e3283a] to-[#9b0f19] shadow-[0_14px_30px_-10px_rgba(0,0,0,0.7)] sm:w-[170px]`}>
           <span className="absolute inset-y-0 left-1/2 w-5 -translate-x-1/2 bg-[#ffcf5a]" />
           <span className="absolute left-3 top-3 h-2 w-2 rounded-full bg-white/50" />
         </span>
@@ -171,6 +227,7 @@ function GiftBox() {
             <circle cx="30" cy="25" r="5" fill="#ffe08a" stroke="#c98a00" />
           </svg>
         </motion.span>
+        </span>
         <ParticleBurst particles={particles} variant="snow" onDone={(id) => setParticles((p) => p.filter((x) => x.id !== id))} />
       </button>
       <div className="mt-2 min-h-[3.4rem] text-center" aria-live="polite">
@@ -186,8 +243,14 @@ function GiftBox() {
               {GIFTS[msg]}
             </motion.p>
           ) : (
-            <motion.p key="hint" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="text-xs font-bold text-muted">
-              あけてみて!
+            <motion.p
+              key="hint"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className={`rounded-full px-4 py-1.5 text-sm font-black ${seen ? "text-muted" : "bg-pink text-white shadow-[0_0_24px_rgba(227,40,58,0.6)]"}`}
+            >
+              {seen ? "あけると ひとことがもらえるよ" : "🎁 なにが入ってるかな? 🎁"}
             </motion.p>
           )}
         </AnimatePresence>

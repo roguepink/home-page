@@ -263,3 +263,33 @@ html[data-lit="1"] .xs-bulb {
 @media (prefers-reduced-motion: reduce) {
   .xl-decor, .xl-hint { animation: none; }
 }
+
+/* プレゼントの「ドキドキ」: 心臓のように2回 脈打ち、ときどき ガタガタふるえる(XmasCorner) */
+.xl-doki {
+  transform-origin: 50% 100%;
+  animation: xl-doki 2.4s ease-in-out infinite;
+}
+@keyframes xl-doki {
+  0%, 100% { transform: scale(1) rotate(0); }
+  8% { transform: scale(1.09) rotate(0); }
+  16% { transform: scale(1) rotate(0); }
+  24% { transform: scale(1.12) rotate(0); }
+  34% { transform: scale(1) rotate(0); }
+  70% { transform: rotate(0); }
+  73% { transform: rotate(-5deg); }
+  76% { transform: rotate(5deg); }
+  79% { transform: rotate(-4deg); }
+  82% { transform: rotate(4deg); }
+  85% { transform: rotate(0); }
+}
+.xl-ring {
+  animation: xl-ring 2.4s ease-out infinite;
+}
+@keyframes xl-ring {
+  0%, 100% { opacity: 0.4; transform: translateX(-50%) scale(0.85); }
+  24% { opacity: 1; transform: translateX(-50%) scale(1.1); }
+  50% { opacity: 0.5; transform: translateX(-50%) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xl-doki, .xl-ring { animation: none; }
+}
