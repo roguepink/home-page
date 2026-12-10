@@ -1,4 +1,6 @@
-import type { CSSProperties } from "react";
+"use client";
+
+import { useEffect, useState, type CSSProperties } from "react";
 
 // ページ全体に、しずかに降る雪(クリスマス版のトップだけ)。
 // 場所・大きさ・速さは決め打ち(毎回同じ形・サーバーと画面で食いちがわない)。
@@ -14,9 +16,24 @@ const FLAKES = Array.from({ length: 38 }, (_, i) => ({
   op: 0.35 + ((i * 13) % 50) / 100,
 }));
 
+// ★ 2026-12-10 ノブさん「後ろに動いてる雪は、一番最初だけでいい」→ 開いて 7秒ほど降ったら、ふわっと消して なくす
+const SHOW_MS = 7000;
+const FADE_MS = 1600;
+
 export default function Snowfall() {
+  const [phase, setPhase] = useState<"on" | "fade" | "off">("on");
+  useEffect(() => {
+    const a = setTimeout(() => setPhase("fade"), SHOW_MS);
+    const b = setTimeout(() => setPhase("off"), SHOW_MS + FADE_MS);
+    return () => { clearTimeout(a); clearTimeout(b); };
+  }, []);
+  if (phase === "off") return null;
   return (
-    <div aria-hidden className="pointer-events-none fixed inset-0 z-30 overflow-hidden">
+    <div
+      aria-hidden
+      className="pointer-events-none fixed inset-0 z-30 overflow-hidden"
+      style={{ opacity: phase === "fade" ? 0 : 1, transition: `opacity ${FADE_MS}ms ease-out` }}
+    >
       {FLAKES.map((f, i) => (
         <span
           key={i}

@@ -67,7 +67,7 @@ export default function ParticleBurst({ particles, variant, onDone }: ParticleBu
             // クリスマス版: 雪の結晶と星をまぜる
             <span className="text-base leading-none">{particle.id % 3 === 0 ? "★" : "❄"}</span>
           ) : (
-            <span className="block h-1.5 w-1.5 rounded-full bg-current blur-[1px]" />
+            <span className="block h-1.5 w-1.5 rounded-full bg-current" />
           )}
         </motion.span>
       ))}

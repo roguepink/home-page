@@ -31,7 +31,7 @@ export default function NewSingleSpotlight() {
       {/* うしろで ゆらぐ炎の光 */}
       <div
         aria-hidden
-        className="pointer-events-none absolute -inset-3 -z-10 rounded-[28px] bg-[#ff4d1a]/30 blur-2xl motion-safe:animate-pulse"
+        className="pointer-events-none absolute -inset-3 -z-10 rounded-[28px] shadow-[0_0_44px_10px_rgba(255,77,26,0.3)] motion-safe:animate-pulse"
       />
 
       <article className="relative overflow-hidden rounded-2xl bg-[#140606] text-[#fdf3e6] shadow-[0_0_0_1px_rgba(255,170,40,0.55),0_24px_80px_-24px_rgba(255,80,20,0.75)]">

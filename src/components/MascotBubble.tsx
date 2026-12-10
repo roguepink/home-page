@@ -88,7 +88,7 @@ export default function MascotBubble({
           transition={
             tapped
               ? { duration: 0.5, ease: "easeOut" }
-              : { duration: 5, repeat: Infinity, ease: "easeInOut" }
+              : { duration: 5, repeat: 1, ease: "easeInOut" }
           }
           onAnimationComplete={() => {
             if (tapped) setTapped(false);

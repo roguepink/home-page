@@ -49,7 +49,7 @@ function Book() {
       {/* 床に落ちる影 */}
       <div
         aria-hidden
-        className="absolute -bottom-5 left-1/2 h-8 w-[90%] -translate-x-1/2 rounded-[50%] bg-black/60 blur-xl"
+        className="absolute -bottom-5 left-1/2 h-8 w-[90%] -translate-x-1/2 rounded-[50%] bg-[radial-gradient(closest-side,rgba(0,0,0,0.6),transparent)]"
       />
       <div
         className="relative transition-transform duration-700 ease-out [transform-style:preserve-3d] [transform:rotateY(-14deg)_rotateX(2deg)] group-hover:[transform:rotateY(-6deg)_rotateX(1deg)] motion-reduce:transition-none"
