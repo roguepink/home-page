@@ -4,7 +4,7 @@
 // 絵は public/nanpure-update/(本物のアプリの絵の写し)。遊ぶのは ホームページの写し /games/nanpure/。
 // 色は style で書いてある(1 枚で完結させるため)。動きは prefers-reduced-motion のときは止まる。
 
-const URL = "/games/nanpure/";
+const URL = "/games/nanpure/index.html"; // 末尾が / だと / が消されて、中の絵や部品が読めなくなる(ゲーム一覧と同じ書き方)
 const GOLD = "#ffd76a";
 const PINK = "#ff5fa2";
 
