@@ -78,7 +78,7 @@ export default function FlowerLetterCard() {
       {/* うしろの、やわらかい金の光 */}
       <div
         aria-hidden
-        className="pointer-events-none absolute -inset-3 -z-10 rounded-[30px] bg-[radial-gradient(60%_60%_at_30%_25%,rgba(230,200,140,0.28),transparent_70%),radial-gradient(55%_55%_at_80%_85%,rgba(200,110,140,0.22),transparent_70%)] blur-2xl"
+        className="pointer-events-none absolute -inset-3 -z-10 rounded-[30px] shadow-[-8px_-8px_40px_4px_rgba(230,200,140,0.25),8px_8px_40px_4px_rgba(200,110,140,0.2)]"
       />
 
       <article className="relative mt-6 rounded-[18px] bg-[linear-gradient(165deg,#fffdf8_0%,#fbf4e8_55%,#f4e9d6_100%)] text-[#3a2a26] shadow-[0_30px_70px_-30px_rgba(0,0,0,0.75),0_0_0_1px_rgba(176,141,74,0.35)]">

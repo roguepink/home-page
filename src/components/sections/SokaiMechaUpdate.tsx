@@ -88,8 +88,8 @@ export default function SokaiMechaUpdate() {
       {/* うしろの光: 左は青・右は赤 */}
       <div
         aria-hidden
-        className="pointer-events-none absolute -inset-3 -z-10 rounded-[28px] blur-2xl"
-        style={{ background: `linear-gradient(115deg, ${CYAN}44 0%, ${CYAN}22 45%, ${RED}33 55%, ${RED}55 100%)` }}
+        className="pointer-events-none absolute -inset-3 -z-10 rounded-[28px]"
+        style={{ boxShadow: `-12px 0 44px 6px ${CYAN}44, 12px 0 44px 6px ${RED}55` }}
       />
 
       <article

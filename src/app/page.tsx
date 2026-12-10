@@ -23,6 +23,7 @@ import NewWritingNote from "@/components/sections/NewWritingNote";
 import FlowerLetterCard from "@/components/sections/FlowerLetterCard";
 import Anime30enCard from "@/components/sections/Anime30enCard";
 import NanpureBigUpdate from "@/components/sections/NanpureBigUpdate";
+import MotionCalm from "@/components/MotionCalm";
 
 export default function Home() {
   return (
@@ -104,6 +105,8 @@ export default function Home() {
         <FlowingName />
       </main>
       <Footer />
+      {/* ずっと動きつづける物を止める係(2026-12-10 軽くする) */}
+      <MotionCalm />
     </>
   );
 }

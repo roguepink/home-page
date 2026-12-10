@@ -170,7 +170,7 @@ function GameCard({ game }: { game: NewGame }) {
       {/* うしろで ふわっと光る */}
       <div
         aria-hidden
-        className={`pointer-events-none absolute -inset-3 -z-10 rounded-[28px] blur-2xl ${t.glow}`}
+        className={`pointer-events-none absolute -inset-3 -z-10 rounded-[28px] ${t.glow}`}
       />
 
       <article className={`relative overflow-hidden rounded-2xl ${t.paper} ${t.shadow}`}>
@@ -323,8 +323,8 @@ function UpdateCard({ u }: { u: GameUpdate }) {
       {/* うしろで 赤く光る */}
       <div
         aria-hidden
-        className="pointer-events-none absolute -inset-3 -z-10 rounded-[28px] blur-2xl motion-safe:animate-pulse"
-        style={{ background: "rgba(255,60,30,0.28)" }}
+        className="pointer-events-none absolute -inset-3 -z-10 rounded-[28px] motion-safe:animate-pulse"
+        style={{ boxShadow: "0 0 44px 10px rgba(255,60,30,0.28)" }}
       />
 
       <article
@@ -540,8 +540,8 @@ function StressCard({ g }: { g: StressGame }) {
       {/* うしろで 黄色く光る */}
       <div
         aria-hidden
-        className="pointer-events-none absolute -inset-3 -z-10 rounded-[28px] blur-2xl"
-        style={{ background: "rgba(255,200,40,0.45)" }}
+        className="pointer-events-none absolute -inset-3 -z-10 rounded-[28px]"
+        style={{ boxShadow: "0 0 44px 10px rgba(255,200,40,0.42)" }}
       />
 
       <article

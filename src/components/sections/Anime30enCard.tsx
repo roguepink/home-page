@@ -210,7 +210,7 @@ export default function Anime30enCard() {
       {/* うしろで ほんのり光る 朝の空の色 */}
       <div
         aria-hidden
-        className="a30-breathe pointer-events-none absolute -inset-3 -z-10 rounded-[34px] bg-[radial-gradient(60%_60%_at_25%_25%,rgba(125,200,255,0.55),transparent_70%),radial-gradient(60%_60%_at_80%_80%,rgba(255,140,190,0.5),transparent_70%)] blur-2xl"
+        className="a30-breathe pointer-events-none absolute -inset-3 -z-10 rounded-[34px] shadow-[-10px_-10px_46px_6px_rgba(125,200,255,0.45),10px_10px_46px_6px_rgba(255,140,190,0.4)]"
       />
 
       <article className="anime30-card relative overflow-hidden rounded-[26px] bg-[#fff9fc] text-[#26304f] shadow-[0_0_0_3px_#ffffff,0_0_0_6px_rgba(120,190,255,0.85),0_30px_80px_-28px_rgba(255,120,180,0.7)]">
@@ -507,7 +507,7 @@ export default function Anime30enCard() {
 
           {/* 主題歌のプレーヤー(上の表紙と同じ曲・同じ再生) */}
           <div className="mx-auto mt-6 max-w-md">
-            <div className="rounded-2xl border border-[#9fd0ff]/70 bg-white/80 p-4 shadow-[0_6px_24px_-12px_rgba(60,120,200,0.45)] backdrop-blur-sm">
+            <div className="rounded-2xl border border-[#9fd0ff]/70 bg-white/90 p-4 shadow-[0_6px_24px_-12px_rgba(60,120,200,0.45)]">
               <p className="text-[11px] font-bold tracking-[0.25em] text-[#4a8fe0]">THEME SONG ・ 主題歌</p>
               <div className="mt-2 flex items-center gap-3">
                 <button

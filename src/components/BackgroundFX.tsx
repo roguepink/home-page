@@ -1,6 +1,3 @@
-"use client";
-
-import { motion, useScroll, useTransform } from "framer-motion";
 import { IS_XMAS } from "@/lib/season";
 
 type BackgroundFXProps = {
@@ -13,7 +10,6 @@ type BackgroundFXProps = {
 
 // 読み進める位置ごとの、3つのぼかしの色。
 // 上から: 最初の画面 → コンセプト → やっていくこと → 世界観 → 連絡先
-const STOPS = [0, 0.25, 0.5, 0.75, 1];
 const TINTS = [
   [
     "rgba(255,46,136,0.25)",
@@ -46,39 +42,17 @@ const XMAS_TINTS = [
 ];
 const PALETTE = IS_XMAS ? XMAS_TINTS : TINTS;
 
+// ★ 2026-12-10 ノブさん「軽くして・見た目はなるべく変えずに」:
+// 前は 強いぼかし(blur 120〜140px)の丸を3つ、ずっと動かしていた。iPhone ではスクロールのたびに ぼかしを計算しなおして重かった。
+// 今は 同じ色の「やわらかいグラデーションの丸」(フィルターなし)を、動かさずに置く。見た目はほぼ同じ
 export default function BackgroundFX({ scrollTint = false }: BackgroundFXProps) {
-  const { scrollYProgress } = useScroll();
-  const colors = [
-    useTransform(scrollYProgress, STOPS, PALETTE[0]),
-    useTransform(scrollYProgress, STOPS, PALETTE[1]),
-    useTransform(scrollYProgress, STOPS, PALETTE[2]),
-  ];
-  const tint = (i: number) =>
-    scrollTint ? { backgroundColor: colors[i] } : { backgroundColor: PALETTE[i][0] };
-
+  void scrollTint; // 読み進めると色が変わるしかけも、スクロールのたびに描きなおすので やめた
+  const blob = (c: string) => ({ background: `radial-gradient(closest-side, ${c} 0%, ${c.replace(/[\d.]+\)$/, (m) => `${(parseFloat(m) * 0.55).toFixed(3)})`)} 45%, transparent 100%)` });
   return (
-    <div
-      aria-hidden
-      className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-background"
-    >
-      <motion.div
-        className="absolute -left-40 -top-40 h-[32rem] w-[32rem] rounded-full blur-[120px]"
-        style={tint(0)}
-        animate={{ x: [0, 60, 0], y: [0, 40, 0] }}
-        transition={{ duration: 18, repeat: Infinity, ease: "easeInOut" }}
-      />
-      <motion.div
-        className="absolute right-[-10rem] top-1/3 h-[28rem] w-[28rem] rounded-full blur-[130px]"
-        style={tint(1)}
-        animate={{ x: [0, -50, 0], y: [0, 60, 0] }}
-        transition={{ duration: 22, repeat: Infinity, ease: "easeInOut" }}
-      />
-      <motion.div
-        className="absolute bottom-[-12rem] left-1/3 h-[30rem] w-[30rem] rounded-full blur-[140px]"
-        style={tint(2)}
-        animate={{ x: [0, 40, 0], y: [0, -40, 0] }}
-        transition={{ duration: 20, repeat: Infinity, ease: "easeInOut" }}
-      />
+    <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-background">
+      <div className="absolute -left-[22rem] -top-[22rem] h-[52rem] w-[52rem]" style={blob(PALETTE[0][0])} />
+      <div className="absolute -right-[24rem] top-[calc(33%-8rem)] h-[48rem] w-[48rem]" style={blob(PALETTE[1][0])} />
+      <div className="absolute -bottom-[22rem] left-[calc(33%-9rem)] h-[50rem] w-[50rem]" style={blob(PALETTE[2][0])} />
     </div>
   );
 }

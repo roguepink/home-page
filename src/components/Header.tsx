@@ -29,7 +29,7 @@ export default function Header() {
       className="fixed inset-x-0 top-0 z-50 border-b border-border/60"
     >
       {/* すりガラスの背景は、別の層にする(中に入れると、はみ出した電球のひもが iPhone で黒い四角になったため 2026-12-09) */}
-      <div aria-hidden className="absolute inset-0 -z-10 bg-background/70 backdrop-blur-md" />
+      <div aria-hidden className="absolute inset-0 -z-10 bg-background/90" />
       <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-3 sm:px-10">
         <Link href="/#top" className="flex items-center gap-2">
           <Image

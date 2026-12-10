@@ -89,7 +89,7 @@ export default function ChristmasSpotlight() {
       {/* うしろで ゆらぐ金と赤の光 */}
       <div
         aria-hidden
-        className="pointer-events-none absolute -inset-3 -z-10 rounded-[30px] bg-[radial-gradient(60%_60%_at_30%_30%,rgba(255,207,74,0.45),transparent_70%),radial-gradient(60%_60%_at_75%_75%,rgba(214,32,48,0.5),transparent_70%)] blur-2xl motion-safe:animate-pulse"
+        className="pointer-events-none absolute -inset-3 -z-10 inset-x-1 rounded-[30px] shadow-[-10px_-10px_46px_6px_rgba(255,207,74,0.4),10px_10px_46px_6px_rgba(214,32,48,0.45)]"
       />
 
       <article className="xmas-card relative overflow-hidden rounded-[24px] bg-[#0d3a26] text-[#fff8ec] shadow-[0_0_0_2px_rgba(255,214,110,0.75),0_0_0_7px_rgba(196,22,28,0.85),0_0_0_9px_rgba(255,214,110,0.6),0_30px_90px_-24px_rgba(255,180,60,0.7)]">
@@ -183,7 +183,7 @@ export default function ChristmasSpotlight() {
                   loop
                   autoPlay
                   playsInline
-                  preload="auto"
+                  preload="metadata"
                   aria-label="ベルがなったら の MV(音なしで流れています)"
                   onEnded={backToSilent}
                   onClick={() => sound && togglePause()}
