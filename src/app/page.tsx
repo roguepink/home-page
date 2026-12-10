@@ -22,6 +22,7 @@ import SokaiMechaUpdate from "@/components/sections/SokaiMechaUpdate";
 import NewWritingNote from "@/components/sections/NewWritingNote";
 import FlowerLetterCard from "@/components/sections/FlowerLetterCard";
 import Anime30enCard from "@/components/sections/Anime30enCard";
+import NanpureBigUpdate from "@/components/sections/NanpureBigUpdate";
 
 export default function Home() {
   return (
@@ -38,6 +39,12 @@ export default function Home() {
       <main>
         {/* 開いた瞬間の入り方は C「一本の糸」(2026-10-22 ノブさんが選んだ) */}
         <HeroIntro scene="thread" />
+        {/* 2026-12-10 ノブさん: ナンプレの大型アップデートを 一番上(ベルがなったら の上)に。キラキラ */}
+        <section id="nanpure-update" className="mx-auto max-w-2xl px-6 pt-16 sm:pt-24">
+          <Reveal>
+            <NanpureBigUpdate />
+          </Reveal>
+        </section>
         {/* 2026-11-27 ノブさん: 季節もの。クリスマスのカード(MV「ベルがなったら」)。
             2026-12-09 ノブさん: 一番上へ。開いたときから音なしで流れている(押すと最初から音あり)。
             クリスマスが終わったら、この section を消すだけで下ろせる */}
