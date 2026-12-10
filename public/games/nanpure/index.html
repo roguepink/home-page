@@ -74,6 +74,10 @@
   /* ── 上の帯 ── */
   .bar { width: 100%; max-width: 760px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; min-height: 52px; }
   #btnSound { font-size: 24px; }
+  #homeSound { align-self: flex-end; margin: 0 4px -6px 0; font-size: 17px; padding: 8px 14px; white-space: nowrap; flex: none; }
+  #homeSound.off { background: #ffe9e9; }
+  #mvMute { display: none; color: #fff; font-weight: 800; font-size: 16px; text-align: center; line-height: 1.5; }
+  #mvMute.on { display: block; }
   .bar > :first-child { justify-self: start; } .bar > :last-child { justify-self: end; }
   .pill { min-width: 56px; height: 48px; padding: 0 14px; border-radius: 16px; background: #fff; border: 3px solid var(--frame);
     font-weight: 900; font-size: 18px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; box-shadow: 0 3px 0 var(--frame); }
@@ -163,6 +167,25 @@
   /* ── クリア ── */
   .overlay { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(42,45,79,.45); z-index: 20; padding: 16px; }
   .overlay.on { display: flex; }
+  /* 完成カード(クリスマス) */
+  .evc { position: relative; display: block; overflow: hidden; border-radius: 14px; line-height: 0; max-width: 360px; margin: 0 auto; }
+  .evc img, .evbig { width: 100%; display: block; border-radius: 22px; min-height: 120px; background: #f1ecdf; }
+  .evc.shine::after { content: ''; position: absolute; top: 0; bottom: 0; left: -70%; width: 45%; pointer-events: none;
+    background: linear-gradient(100deg, rgba(255,255,255,0), rgba(255,255,255,.8), rgba(255,255,255,0)); transform: skewX(-15deg); animation: evshine 1.3s ease-out .3s 2 both; }
+  @keyframes evshine { from { left: -70%; } to { left: 125%; } }
+  .flip { -webkit-perspective: 1400px; perspective: 1400px; max-width: 360px; margin: 0 auto; cursor: pointer; }
+  .fl-in { position: relative; }
+  .fl-f.back { position: absolute; left: 0; top: 0; right: 0; bottom: 0; visibility: hidden; -webkit-transform: scaleX(-1); transform: scaleX(-1); }
+  .fl-f.back img { width: 100%; height: 100%; display: block; border-radius: 22px; }
+  .flip .evc.shine::after { -webkit-animation-delay: 2.4s; animation-delay: 2.4s; }
+  .evpick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 6px; }
+  .evp { border: 3px solid transparent; border-radius: 12px; padding: 3px; background: #fff; font: inherit; font-size: 13px; font-weight: 800; color: var(--ink); line-height: 1.3; }
+  .evp img { width: 100%; display: block; border-radius: 8px; min-height: 60px; background: #f1ecdf; margin-bottom: 4px; }
+  .evp.sel { border-color: #e0443e; }
+  .evmini { display: flex; gap: 6px; justify-content: center; margin: 6px 0; }
+  .gift.big2 .evmini img, .evmini img { object-fit: contain; max-height: none; width: 30%; max-width: 30%; height: auto; border-radius: 6px; min-height: 60px; background: #f1ecdf; border: 0; margin: 0; }
+  .pickask { text-align: center; margin-top: 6px; }
+  .pickask .evc { max-width: 210px; margin-bottom: 10px; }
   .card { width: min(380px, 100%); background: #fff; border: 4px solid var(--frame); border-radius: 28px; padding: 20px 18px 22px; text-align: center;
     display: flex; flex-direction: column; align-items: center; gap: 10px; box-shadow: 0 10px 0 rgba(0,0,0,.15); animation: rise .45s cubic-bezier(.2,1.4,.4,1); }
   @keyframes rise { from { transform: translateY(40px) scale(.9); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -207,6 +230,8 @@
   .hg img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .hg .he { font-size: 34px; line-height: 1.1; }
   .hg .hn { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(42,45,79,.78); color: #fff; font-size: 15px; padding: 3px 4px; text-align: center; }
+  ruby rt { font-size: .5em; font-weight: 700; letter-spacing: .05em; }
+  .hg .hn small { display: block; font-size: 12px; font-weight: 700; color: #ffe08a; line-height: 1.3; }
   .hg.lock { background: #eceaf3; color: #a9a8bd; border-color: #c9c7d8; }
   .hg.lock .hn { background: transparent; color: #8f8da6; }
   .hg.next { outline: 4px solid var(--sel); }
@@ -218,9 +243,100 @@
   .scene .orn { position: absolute; transform: translate(-50%, -50%); font-size: clamp(22px, 7vw, 34px); line-height: 1; filter: drop-shadow(0 2px 2px rgba(0,0,0,.35)); }
   .scene .orn.new { animation: pop .7s cubic-bezier(.2,1.6,.4,1) both; }
   .scene .walk { position: absolute; transform: translate(-50%, -50%); font-size: clamp(26px, 8vw, 38px); animation: bob 2.4s ease-in-out infinite; }
+  /* なかまの庭(広い庭を 指で うごかして 見る) */
+  .niwa-wrap { position: relative; width: 100%; height: min(64vh, 560px); overflow: auto; -webkit-overflow-scrolling: touch; border-radius: 22px; border: 3px solid var(--frame); background: #bfe6a8; overscroll-behavior: contain; }
+  .niwa-world { position: relative; width: 2400px; height: 900px; }
+  .niwa-world > svg { position: absolute; inset: 0; }
+  .niwa-world { contain: layout paint; }
+  .niwa-world .it { position: absolute; transform: translate(-50%, -100%); font-size: 34px; line-height: 1; pointer-events: none; }
+  .niwa-world .it.lg { font-size: 52px; }
+  .niwa-world .it.new { animation: pop .7s cubic-bezier(.2,1.6,.4,1) both; }
+  /* 動くのは なかまだけ。1ぴき 1つの 動き(とまる → ちょこちょこ 歩く → とまる → ふりむいて もどる)。影や 重ねがけの 動きは つけない */
+  .niwa-world .an { position: absolute; transform: translate(-50%, -100%); animation: choko var(--t) linear infinite; animation-delay: var(--dl); will-change: transform; }
+  .niwa-world .an > b { display: block; font-size: 42px; line-height: 1; font-weight: 400; cursor: pointer; }
+  .niwa-world .an.swim > b { clip-path: inset(0 0 22% 0); }
+  .niwa-world .an.joy > b { animation: joy .6s ease-out; }
+  .niwa-world .heart { position: absolute; font-size: 26px; pointer-events: none; animation: heartup 1.1s ease-out forwards; }
+  .niwa-world .sign { position: absolute; transform: translate(-50%, -100%); background: #9a6a3c; color: #fff; font-weight: 900; font-size: 17px; padding: 4px 12px; border-radius: 8px; border: 3px solid #6b4423; white-space: nowrap; pointer-events: none; }
+  @keyframes choko {
+    0%, 14% { transform: translate(-50%, -100%) scaleX(1); }
+    18% { transform: translate(calc(-50% - var(--d) * .12), calc(-100% - 5px)) scaleX(1); }
+    22% { transform: translate(calc(-50% - var(--d) * .25), -100%) scaleX(1); }
+    26% { transform: translate(calc(-50% - var(--d) * .37), calc(-100% - 5px)) scaleX(1); }
+    30% { transform: translate(calc(-50% - var(--d) * .5), -100%) scaleX(1); }
+    34% { transform: translate(calc(-50% - var(--d) * .62), calc(-100% - 5px)) scaleX(1); }
+    38% { transform: translate(calc(-50% - var(--d) * .75), -100%) scaleX(1); }
+    42% { transform: translate(calc(-50% - var(--d) * .87), calc(-100% - 5px)) scaleX(1); }
+    46%, 60% { transform: translate(calc(-50% - var(--d)), -100%) scaleX(1); }
+    61%, 64% { transform: translate(calc(-50% - var(--d)), -100%) scaleX(-1); }
+    68% { transform: translate(calc(-50% - var(--d) * .8), calc(-100% - 5px)) scaleX(-1); }
+    72% { transform: translate(calc(-50% - var(--d) * .6), -100%) scaleX(-1); }
+    76% { transform: translate(calc(-50% - var(--d) * .4), calc(-100% - 5px)) scaleX(-1); }
+    80% { transform: translate(calc(-50% - var(--d) * .2), -100%) scaleX(-1); }
+    84%, 99% { transform: translate(-50%, -100%) scaleX(-1); }
+    100% { transform: translate(-50%, -100%) scaleX(1); }
+  }
+  @keyframes joy { 0% { transform: translateY(0) scale(1); } 40% { transform: translateY(-34px) scale(1.25) rotate(-12deg); } 100% { transform: translateY(0) scale(1); } }
+  @keyframes heartup { from { transform: translate(-50%, 0) scale(.6); opacity: 1; } to { transform: translate(-50%, -70px) scale(1.2); opacity: 0; } }
+  .niwa-jump { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin: 10px 4px 2px; }
+  .niwa-jump button { font-size: 16px; padding: 7px 11px; }
+  .niwa-hint { text-align: center; font-weight: 800; font-size: 15px; color: var(--muted); margin: 0 0 6px; }
+  @media (prefers-reduced-motion: reduce) { .niwa-world .an { animation: none; } }
   .scene .gi { position: absolute; transform: translate(-50%, -50%); font-size: clamp(18px, 5.5vw, 28px); line-height: 1; }
   .stamp { position: absolute; right: 10px; top: 10px; background: #e0443e; color: #fff; font-weight: 900; font-size: 15px; padding: 6px 10px;
     border-radius: 12px; transform: rotate(8deg); border: 3px solid #fff; box-shadow: 0 3px 0 rgba(0,0,0,.2); }
+  /* テーマソングの MV(47面で プレゼント) */
+  .mvtile { display: flex; flex-direction: column; gap: 8px; }
+  .mvtile .mvrow { display: flex; gap: 8px; width: 100%; }
+  .mvtile .mvrow button { flex: 1; font-size: 17px; padding: 10px 6px; white-space: nowrap; }
+  .tile.present { background: linear-gradient(135deg, #fff4d6, #ffe3ef); }
+  #mvOv { z-index: 40; background: rgba(20, 22, 45, .92); }
+  #mvOv .mvbox { width: min(92vw, 420px); display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  #mvOv video { width: 100%; max-height: 78vh; border-radius: 16px; background: #000; }
+  #mvOv h3 { color: #fff; margin: 0; font-size: 20px; }
+  #musicBar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 35; display: none; align-items: center; gap: 10px;
+    background: #2a2d4f; color: #fff; border-radius: 999px; padding: 8px 10px 8px 18px; font-weight: 800; font-size: 16px; box-shadow: 0 4px 14px rgba(0,0,0,.25); white-space: nowrap; }
+  #musicBar.on { display: flex; }
+  #musicBar.top { bottom: auto; top: calc(8px + env(safe-area-inset-top)); padding: 6px 8px 6px 14px; font-size: 15px; }
+  #musicBar button { font: inherit; font-size: 15px; border: 0; border-radius: 999px; background: #fff; color: #2a2d4f; padding: 6px 12px; font-weight: 900; }
+  .gift.mvgift img { max-height: 26vh; object-fit: cover; object-position: center 30%; }
+  /* 花うらない */
+  .hana-date { text-align: center; font-weight: 900; font-size: 19px; color: var(--muted); margin: 6px 0 0; }
+  .hana-card { background: #fffdf8; border: 3px solid var(--frame); border-radius: 22px; box-shadow: 0 5px 0 var(--frame); padding: 14px 16px 18px; margin: 10px 6px 14px; text-align: center; touch-action: pan-y; }
+  .hana-pic { min-height: 132px; display: flex; justify-content: center; }
+  .hana-photo { width: 190px; height: 190px; display: block; margin: 0 auto 2px; border-radius: 16px; }
+  .hana-fl { width: 132px; height: 132px; display: block; margin: 0 auto 2px; }
+  .hana-name { font-size: 30px; font-weight: 900; line-height: 1.25; margin: 2px 0 6px; }
+  .hana-kotoba { display: inline-block; font-size: 21px; font-weight: 900; color: #b2416a; background: #fff0f5; border-radius: 999px; padding: 4px 16px; margin: 2px 0 8px; }
+  .hana-text { font-size: 17px; font-weight: 700; line-height: 1.75; color: var(--ink); margin: 4px 0 0; }
+  .hana-box { background: #fffaf0; border: 3px solid var(--frame); border-radius: 18px; padding: 12px 16px; margin: 0 6px 12px; text-align: left; }
+  .hana-box h3 { margin: 0 0 6px; font-size: 19px; }
+  .hana-text, .hana-box p { word-break: normal; line-break: strict; }
+  .hana-box p { margin: 0; font-size: 18px; font-weight: 700; line-height: 1.85; }
+  .hana-mini { display: flex; gap: 8px; margin: 0 6px 12px; }
+  .hana-mini div { flex: 1; background: #f4f8ff; border-radius: 14px; padding: 8px 10px; font-size: 15px; font-weight: 800; line-height: 1.5; text-align: center; }
+  .hana-mini b { display: block; font-size: 17px; color: var(--ink); }
+  .hana-nav { display: flex; gap: 8px; margin: 0 6px 10px; }
+  .hana-nav button { flex: 1; }
+  .hana-bd { display: flex; gap: 6px; align-items: center; justify-content: center; flex-wrap: wrap; margin: 4px 6px 14px; font-weight: 800; font-size: 17px; }
+  .hana-bd select { font: inherit; font-size: 18px; padding: 6px 8px; border: 3px solid var(--frame); border-radius: 12px; background: #fff; color: var(--ink); }
+  .gift.big2.hanagift { background: #fff0f5; }
+  #hanaShare { font-size: 20px; white-space: nowrap; }
+  .gift.hanagift .hk { color: #b2416a; }
+  .gift.hanagift .hu { font-size: 15px; font-weight: 700; color: var(--ink); line-height: 1.6; }
+  .hana-got { display: inline-block; font-size: 15px; font-weight: 900; color: #fff; background: #e86a98; border-radius: 999px; padding: 2px 12px; margin-bottom: 4px; }
+  .hana-cal { background: #fff; border: 3px solid var(--frame); border-radius: 18px; padding: 10px 10px 12px; margin: 0 6px 12px; }
+  .hana-cal h3 { margin: 0 0 4px; font-size: 19px; text-align: center; }
+  .hana-cal .cnt { text-align: center; font-size: 15px; font-weight: 800; color: var(--muted); margin-bottom: 8px; }
+  .hana-cal .mnav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .hana-cal .mnav b { font-size: 20px; }
+  .hana-cal .mnav button { font-size: 16px; padding: 6px 12px; }
+  .hana-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+  .hana-grid button { font: inherit; aspect-ratio: 1; border: 2px solid #e6dccb; border-radius: 10px; background: #fffaf2; color: var(--ink); font-weight: 800; font-size: 15px; line-height: 1.05; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .hana-grid button i { font-style: normal; font-size: 15px; height: 17px; }
+  .hana-grid button.got { background: #ffe6ef; border-color: #f2a5c0; }
+  .hana-grid button.today { border-color: #2766d6; border-width: 3px; }
+  .hana-grid button.cur { background: #2a2d4f; color: #fff; border-color: #2a2d4f; }
   .note2 { text-align: center; font-size: 16px; font-weight: 800; color: var(--muted); line-height: 1.6; margin: 10px 6px; }
   .album { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 8px; }
   .gifts { width: 100%; display: flex; flex-direction: column; gap: 6px; }
@@ -242,6 +358,7 @@
   }
   .nw { white-space: nowrap; }
   #intro { z-index: 24; }
+  #soundAsk { z-index: 30; }
   .intro-list { width: 100%; display: flex; flex-direction: column; gap: 8px; text-align: left; }
   .intro-row { display: flex; align-items: center; gap: 10px; background: #fff8ea; border-radius: 14px; padding: 10px 12px; font-weight: 800; font-size: 17px; line-height: 1.45; }
   .intro-row .ie { font-size: 32px; flex: none; }
@@ -253,6 +370,12 @@
   #photo img { width: 100%; border-radius: 14px; border: 3px solid var(--frame); }
   #photo h3 { font-size: 22px; }
   #photo p { font-size: 16px; }
+  #photo .pnav { position: relative; width: 100%; touch-action: pan-y; }
+  #photo .pbtn { position: absolute; top: 50%; transform: translateY(-50%); width: 46px; height: 64px; border-radius: 14px; border: 3px solid var(--frame); background: rgba(255,250,240,.92); font-size: 30px; font-weight: 900; color: var(--frame); display: flex; align-items: center; justify-content: center; padding: 0; }
+  #photo .pbtn.l { left: -6px; } #photo .pbtn.r { right: -6px; }
+  #photo .pbtn[hidden] { display: none; }
+  #photo .big { font-size: 20px; white-space: nowrap; }
+  #photoCount { font-size: 15px; color: var(--muted); font-weight: 800; min-height: 1.2em; }
   .imgwrap { position: relative; width: 100%; }
   #fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 30; }
 </style>
@@ -261,6 +384,7 @@
 
 <!-- はじめの画面 -->
 <section id="home" class="screen on" aria-label="はじめの画面">
+  <button class="pill" id="homeSound" type="button" aria-label="音の オン・オフ">🔊 音 オン</button>
   <div class="hero">
     <div class="say" id="homeSay">いっしょに あそぼう!</div>
     <div class="mascot" aria-hidden="true">🐱</div>
@@ -311,8 +435,8 @@
 
 
 <!-- 日本一周 -->
-<section id="tabi" class="screen" aria-label="日本一周">
-  <div class="bar"><button class="pill" type="button" data-back>← もどる</button><h2 id="tabiTitle">日本一周</h2><span></span></div>
+<section id="tabi" class="screen" aria-label="旅の絵はがき">
+  <div class="bar"><button class="pill" type="button" data-back>← もどる</button><h2 id="tabiTitle">旅の絵はがき</h2><span></span></div>
   <div class="rscroll" id="tabiBody"></div>
 </section>
 
@@ -328,15 +452,52 @@
   <div class="rscroll" id="niwaBody"></div>
 </section>
 
+<!-- はじめての 音の えらび -->
+<div class="overlay" id="soundAsk" role="dialog" aria-label="音の せってい">
+  <div class="card">
+    <h3>音を 出しますか?</h3>
+    <p>数字を 入れたときや クリアしたときの 音です。<br><span style="font-size:15px;color:var(--muted)">電車の中などでは「出さない」が おすすめ。<br>あとから ホーム右上の ボタンで いつでも かえられます</span></p>
+    <button class="big" type="button" id="saOn">🔊 音を 出す</button>
+    <button class="big sub" type="button" id="saOff">🔇 音を 出さない</button>
+  </div>
+</div>
+
+<!-- テーマソングの MV -->
+<div class="overlay" id="mvOv" role="dialog" aria-label="テーマソングの MV">
+  <div class="mvbox">
+    <h3>🎬 ナンプレ旅日記</h3>
+    <div id="mvMute">🔇 いまは 音が オフです(音なしで 再生します)<br><small>音を出すときは ホーム右上の ボタンで オンに</small></div>
+    <video id="mvVideo" playsinline controls preload="none" poster="media/mv-poster.jpg"></video>
+    <button class="big" type="button" id="mvClose">とじる</button>
+  </div>
+</div>
+<div id="musicBar" role="status"><span id="musicName">♪ ナンプレ旅日記</span><button type="button" id="musicStop">■ とめる</button></div>
+
+<!-- 花うらない -->
+<section id="hana" class="screen" aria-label="花うらない">
+  <div class="bar"><button class="pill" type="button" data-back>← もどる</button><h2>花うらない</h2><span></span></div>
+  <div class="rscroll" id="hanaBody"></div>
+</section>
+
 <!-- 大きな絵 -->
 <div class="overlay" id="photo" role="dialog" aria-label="絵">
   <div class="card">
     <h3 id="photoTitle"></h3>
-    <div class="imgwrap" id="photoImg"></div>
+    <div class="pnav" id="photoNav">
+      <div class="imgwrap" id="photoImg"></div>
+      <button class="pbtn l" id="photoPrev" type="button" aria-label="前の絵">‹</button>
+      <button class="pbtn r" id="photoNext" type="button" aria-label="次の絵">›</button>
+    </div>
+    <div id="photoCount"></div>
     <p id="photoCap"></p>
-    <button class="big" id="photoSave" type="button">📲 スマホに ほぞん</button>
+    <button class="big" id="photoSave" type="button">📤 LINE で 送る・ほぞん</button>
     <button class="linkbtn" id="photoClose" type="button">とじる</button>
   </div>
+</div>
+
+<!-- 完成カードを 3まいから 1まい えらぶ -->
+<div class="overlay" id="pick" role="dialog" aria-label="カードを えらぶ">
+  <div class="card" id="pickCard"></div>
 </div>
 
 <!-- 新しい ごほうびの お知らせ(途中まで進めている人に 1回だけ) -->
@@ -388,13 +549,15 @@
     badges: ['無料', '広告なし', '登録なし'],
     shots: ['shots/1.jpg', 'shots/2.jpg', 'shots/3.jpg', 'shots/4.jpg'],
     desc: 'たて・よこ・太い線の四角に、1〜9の数字を1つずつ入れていく、定番のナンプレ(数独)です。スマホに慣れていない方でも、説明なしで すぐ遊べます。',
-    points: ['まちがえても 赤く出て すぐ消えるだけ。こまったら ヒントが 理由つきで1マス教えてくれる', '6面ごとに 日本一周の絵はがき。300面で 日本一周、そのあとも ずっと続く', 'クリスマスなど 季節の かざりつけと、なかまが あつまる 庭'],
+    points: ['まちがえても 赤く出て すぐ消えるだけ。こまったら ヒントが 理由つきで1マス教えてくれる', '1面ごとに 旅の絵はがき。日本一周のあとは 世界遺産めぐり、300面で ゴール', 'クリスマスなど 季節の かざりつけと、なかまが あつまる 庭'],
     playLabel: '▶ このまま遊ぶ'
   };
 </script>
 <script src="install.js"></script>
 <script src="engine.js"></script>
+<script src="sekai.js"></script>
 <script src="rewards.js"></script>
+<script src="evcard.js"></script>
 <script>
 'use strict';
 /* やさしいナンプレ(画面と操作)。問題づくりは engine.js。
@@ -408,6 +571,8 @@ var PRAISE = ['いいね!', 'そのちょうし!', 'すごい!', 'ぴったり!'
 var OOPS = ['おしい! ほかの数字かも', 'だいじょうぶ、もういちど!', 'あれれ? ちがうみたい', 'うーん、ちがうみたい'];
 
 var S = load();
+// 前の版から つづける人の しるし(何枚目から つづくか)を、すぐ 保存しておく(ひらきなおしても かわらないように)
+try { (function () { var d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (d && !d.tabiBase && S.tabiBase) { d.tabiBase = S.tabiBase; localStorage.setItem(SAVE_KEY, JSON.stringify(d)); } })(); } catch (e) {}
 var cur = null;              // いま あそんでいる面
 var sel = -1;                // えらんでいる マス
 var memo = false;            // メモ書きモード
@@ -418,24 +583,32 @@ function load() {
   var d = null;
   try { d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) {}
   d = d && typeof d === 'object' ? d : {};
-  return { unlocked: d.unlocked || 1, cleared: d.cleared || {}, variants: d.variants || {}, keys: d.keys || {},
-    sound: d.sound !== false, cur: d.cur || null, rulesSeen: !!d.rulesSeen,
-    ev: d.ev || null, album: d.album || [], niwaSeen: d.niwaSeen || 0, round: d.round || 0, intro: !!d.intro };
+  var clr = 0; for (var ck in (d.cleared || {})) if (d.cleared[ck]) clr++;
+  var base = d.tabiBase || null;
+  if (!base && d.intro !== 2 && clr > 0) base = { cards: clr >= 300 ? 47 : Math.min(47, Math.floor(clr / 6)), at: clr, from: 'v6' };   // 前の版は 6面で 1枚
+  return { tabiBase: base, unlocked: d.unlocked || 1, cleared: d.cleared || {}, variants: d.variants || {}, keys: d.keys || {},
+    sound: d.soundAsked ? d.sound !== false : false, soundAsked: !!d.soundAsked, cur: d.cur || null, rulesSeen: !!d.rulesSeen,
+    ev: d.ev || null, album: d.album || [], niwaSeen: d.niwaSeen || 0, mv: d.mv || 0, hanaGot: d.hanaGot || {}, hanaDay: d.hanaDay || '', round: d.round || 0, intro: d.intro === true ? 1 : (d.intro || 0) };
 }
 function save() {
   S.cur = cur;
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {}
 }
 function clearedCount() { return Object.keys(S.cleared).length; }
+/* 旅の すすみ(絵はがきの 数)。前の版から つづけている人は「その時の 枚数 + そのあと クリアした 面の数」 */
+function tabiAt(n) { var b = S.tabiBase; return b ? Math.max(0, b.cards + n - b.at) : n; }
+function tabiNow() { return tabiAt(clearedCount()); }
 function friendsOwned() { return Math.min(FRIENDS.length, Math.floor(clearedCount() / FRIEND_EVERY)); }
 
 /* ── 画面の切りかえ ── */
 function show(id) {
-  ['home', 'map', 'play', 'tabi', 'event', 'niwa'].forEach(function (s) { $(s).classList.toggle('on', s === id); });
+  ['home', 'map', 'play', 'tabi', 'event', 'niwa', 'hana'].forEach(function (s) { $(s).classList.toggle('on', s === id); });
   if (id === 'home') renderHome();
   if (id === 'tabi') renderTabi();
   if (id === 'event') renderEvent();
   if (id === 'niwa') renderNiwa();
+  if (id === 'hana') openHana();
+  musicBarPos();
   if (id === 'map') renderMap();
   if (id === 'play') { layout(); render(); }
 }
@@ -445,7 +618,7 @@ function renderHome() {
   var n = resume ? cur.stage : S.unlocked;
   $('goMain').textContent = (S.unlocked === 1 && !resume) ? 'はじめる' : 'つづける';
   $('goSub').textContent = 'ステージ ' + n;
-  renderTiles();
+  renderTiles(); soundButtons();
   var says = ['いっしょに あそぼう!', 'きょうも がんばろう!', 'まってたよ!', 'ゆっくりで いいよ'];
   $('homeSay').textContent = S.unlocked === 1 ? 'いっしょに あそぼう!' : says[Math.floor(Math.random() * says.length)];
 }
@@ -622,7 +795,7 @@ function input(d) {
     clearTimeout(badTimer);
     badTimer = setTimeout(function () { badCell = -1; render(); }, 1100);
     sound('bad');
-    if (navigator.vibrate) try { navigator.vibrate(60); } catch (e) {}
+    if (S.sound && navigator.vibrate) try { navigator.vibrate(60); } catch (e) {}
     say(OOPS[Math.floor(Math.random() * OOPS.length)], 'bad');
     save(); render();
   }
@@ -718,6 +891,7 @@ function finish() {
   S.unlocked = Math.max(S.unlocked, cur.stage + 1);
   var after = friendsOwned(), nAfter = clearedCount();
   var gifts = firstClear ? collectGifts(nBefore, nAfter) : null;
+  var hanaGift = hanaDaily();
   save();
   sel = -1; render();
   wave(Array.from({ length: 81 }, function (_, k) { return k; }), 40);
@@ -734,7 +908,7 @@ function finish() {
     var nf = $('clearFriend');
     if (after > before) { nf.hidden = false; nf.innerHTML = '<span class="e">' + FRIENDS[after - 1] + '</span>あたらしい なかまが きたよ!'; }
     else nf.hidden = true;
-    $('clearGifts').innerHTML = gifts ? giftsHtml(gifts) : '';
+    $('clearGifts').innerHTML = (gifts ? giftsHtml(gifts) : '') + hanaGiftHtml(hanaGift); fillCards($('clearGifts'));
     $('clear').classList.add('on');
     confetti();
   }, 900);
@@ -745,16 +919,35 @@ $('btnHome').addEventListener('click', function () { $('clear').classList.remove
 /* ── ボタン ── */
 $('btnGo').addEventListener('click', function () {
   unlockAudio(); sound('tap');
-  startStage(cur && !cur.done ? cur.stage : S.unlocked);
+  askSoundFirst(function () { startStage(cur && !cur.done ? cur.stage : S.unlocked); });
 });
-$('btnMap').addEventListener('click', function () { unlockAudio(); sound('tap'); show('map'); });
+$('btnMap').addEventListener('click', function () { unlockAudio(); sound('tap'); askSoundFirst(function () { show('map'); }); });
+/* はじめて スタートするときだけ「音を 出しますか?」を きく。答えるまでは 何も 鳴らさない(S.sound は オフのまま) */
+function askSoundFirst(next) {
+  if (S.soundAsked) { next(); return; }
+  $('soundAsk').classList.add('on');
+  $('saOn').onclick = function () { $('soundAsk').classList.remove('on'); setSound(true); next(); };
+  $('saOff').onclick = function () { $('soundAsk').classList.remove('on'); setSound(false); next(); };
+}
 $('mapBack').addEventListener('click', function () { sound('tap'); show('home'); });
 $('playBack').addEventListener('click', function () { sound('tap'); show('home'); });
 $('btnHint').addEventListener('click', function (e) { e.currentTarget.blur(); hint(); });
 $('btnMemo').addEventListener('click', function (e) { e.currentTarget.blur(); toggleMemo(); });
 $('btnRules').addEventListener('click', function (e) { e.currentTarget.blur(); sound('tap'); openRules(); });
 $('rulesOk').addEventListener('click', function () { $('rules').classList.remove('on'); S.rulesSeen = true; save(); sound('tap'); });
-$('btnSound').addEventListener('click', function (e) { e.currentTarget.blur(); S.sound = !S.sound; save(); render(); if (S.sound) { unlockAudio(); sound('ok'); } });
+$('btnSound').addEventListener('click', function (e) { e.currentTarget.blur(); setSound(!S.sound); });
+$('homeSound').addEventListener('click', function (e) { e.currentTarget.blur(); setSound(!S.sound); });
+/* 音の オン・オフ(ホームと 遊ぶ画面の 両方から)。オフなら 効果音・ふるえ・音楽・MV の音を ぜんぶ 止める */
+function setSound(on) {
+  S.sound = !!on; S.soundAsked = true; save(); soundButtons();
+  if (!S.sound) { stopSong(); var v = $('mvVideo'); v.muted = true; $('mvMute').classList.add('on'); }
+  else { unlockAudio(); sound('ok'); }
+  if (cur && $('play').classList.contains('on')) render();
+}
+function soundButtons() {
+  $('btnSound').textContent = S.sound ? '🔊' : '🔇';
+  var h = $('homeSound'); h.textContent = S.sound ? '🔊 音 オン' : '🔇 音 オフ'; h.classList.toggle('off', !S.sound);
+}
 function openRules() { $('rules').classList.add('on'); }
 
 addEventListener('keydown', function (e) {
@@ -834,62 +1027,128 @@ function confetti() {
 
 
 /* ── ごほうび(rewards.js)の画面 ── */
+/* 世界遺産の名前(韓国・中国は ふりがな つき) */
+function stopName(p) { return p[4] ? '<ruby>' + esc(p[0]) + '<rt>' + esc(p[4]) + '</rt></ruby>' : esc(p[0]); }
 function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function imgTag(src, alt) { return src ? '<img src="' + src + '" alt="' + esc(alt || '') + '" loading="lazy" onerror="this.style.display=\'none\'">' : ''; }
 function meter(p) { return '<div class="meter"><i style="width:' + Math.round(Math.max(0, Math.min(1, p)) * 100) + '%"></i></div>'; }
 
 function renderTiles() {
-  var n = clearedCount(), t = Rewards.tabi(n), html = '';
+  var n = clearedCount(), t = Rewards.tabi(tabiAt(n)), html = '';
   var s = Rewards.sync(S), ev = s.ev;
+  html += mvTileHtml();
   if (ev) {
     var done = S.ev.done[ev.id], pts = S.ev.pts || 0, dl = Rewards.daysLeft(ev);
     html += '<button class="tile ev" type="button" data-go="event"><span class="ti">' + ev.icon + '</span><span class="tt"><b>' + esc(ev.name) + '</b>' +
-      '<span>' + (done ? '完成! 限定カードを もらったよ' : ev.unit + ' ' + pts + ' / ' + ev.goal + '  ・  あと ' + dl + '日') + '</span>' + meter(done ? 1 : pts / ev.goal) + '</span><span class="arrow">›</span></button>';
+      '<span>' + (done ? '完成! 記念カードを もらったよ' : ev.unit + ' ' + pts + ' / ' + ev.goal + '  ・  あと ' + dl + '日') + '</span>' + meter(done ? 1 : pts / ev.goal) + '</span><span class="arrow">›</span></button>';
   }
-  var tabiSub = t.chapter === 0 && t.next ? 'つぎの「' + t.next[0] + '」まで あと ' + t.left + '面' : t.chapter === 0 ? '' : '第' + (t.chapter + 1) + '章  ・  あと ' + t.left + '面で ひと区切り';
-  html += '<button class="tile" type="button" data-go="tabi"><span class="ti">🗾</span><span class="tt"><b>' + (t.chapter === 0 ? '日本一周の旅' : esc(t.chap.name)) + '</b>' +
-    '<span>絵はがき ' + t.got + ' / ' + Rewards.PREFS.length + '  ・  ' + tabiSub + '</span>' + meter(t.inCh / Rewards.CHAPTER) + '</span><span class="arrow">›</span></button>';
+  var tabiSub = t.next ? '絵はがき ' + t.got + ' / ' + t.size + '  ・  つぎは どこかな?' : '世界遺産めぐり たっせい!  ・  つぎの旅は じゅんび中';
+  html += '<button class="tile" type="button" data-go="tabi"><span class="ti">' + t.chap.icon + '</span><span class="tt"><b>' + esc(t.chap.name) + 'の旅</b>' +
+    '<span>' + esc(tabiSub) + '</span>' + meter(t.size ? t.got / t.size : 1) + '</span><span class="arrow">›</span></button>';
   var own = friendsOwned(), items = Math.min(n, Rewards.MAXG);
   html += '<button class="tile" type="button" data-go="niwa"><span class="ti">🌷</span><span class="tt"><b>なかまの庭</b>' +
     '<span>なかま ' + (own + 1) + 'ひき  ・  花や家 ' + items + 'こ</span><span>🐱' + FRIENDS.slice(Math.max(0, own - 7), own).join('') + '</span></span><span class="arrow">›</span></button>';
+  var td = new Date();
+  html += '<button class="tile" type="button" data-go="hana"><span class="ti">🌸</span><span class="tt"><b>きょうの 花うらない</b>' +
+    '<span>' + (td.getMonth() + 1) + '月' + td.getDate() + '日の 花と 花言葉。ひらいてみよう</span></span><span class="arrow">›</span></button>';
   $('tiles').innerHTML = html;
 }
 document.addEventListener('click', function (e) {
-  var b = e.target.closest ? e.target.closest('[data-go],[data-back],[data-photo]') : null;
+  var b = e.target.closest ? e.target.closest('[data-go],[data-back],[data-photo],[data-mv],[data-hana],[data-pick]') : null;
   if (!b) return;
   unlockAudio(); sound('tap');
   if (b.hasAttribute('data-go')) show(b.getAttribute('data-go'));
   else if (b.hasAttribute('data-back')) show('home');
+  else if (b.hasAttribute('data-pick')) openPick(b.getAttribute('data-pick'));
   else if (b.hasAttribute('data-photo')) openPhoto(b.getAttribute('data-photo'));
+  else if (b.hasAttribute('data-hana')) { $('clear').classList.remove('on'); hanaWant = +b.getAttribute('data-hana'); show('hana'); }
+  else if (b.hasAttribute('data-mv')) { var mvk = b.getAttribute('data-mv'); askSoundFirst(function () { if (mvk === 'song') playSong(); else openMV(); }); }
 });
 
 /* 日本一周 */
 function renderTabi() {
-  var n = clearedCount(), t = Rewards.tabi(n), html = '';
-  html += '<div class="lead2">' + (t.chapter === 0 ? (t.next ? 'いま ' + n + '面 クリア。<br>つぎの <b>' + esc(t.next[0]) + '</b> まで あと <b>' + t.left + '面</b>' : '') :
-    '<b>日本一周 たっせい!</b><br>第' + (t.chapter + 1) + '章「' + esc(t.chap.name) + '」 あと ' + t.left + '面で ひと区切り') + '</div>';
-  html += '<div class="bigmeter"><i style="width:' + Math.round(t.inCh / Rewards.CHAPTER * 100) + '%"></i></div>';
-  html += '<div class="note2" style="margin-top:0">' + Rewards.STEP + '面 クリアするごとに、つぎの県へ。着くと 絵はがきが もらえるよ。300面で 日本一周!</div>';
-  html += '<div class="hgrid">';
-  Rewards.PREFS.forEach(function (p, i) {
-    var got = t.chapter > 0 || i < t.got, isNext = t.chapter === 0 && i === t.got;
-    if (got) html += '<button type="button" class="hg" data-photo="h' + i + '"><span class="he">' + p[2] + '</span>' + imgTag(Rewards.hagakiImg(i), p[0]) + '<span class="hn">' + esc(p[0]) + '</span></button>';
-    else html += '<div class="hg lock' + (isNext ? ' next' : '') + '"><span class="he">' + (isNext ? '🚶' : '🔒') + '</span><span class="hn">' + esc(p[0]) + (isNext ? ' あと' + t.left + '面' : '') + '</span></div>';
+  var n = clearedCount(), t = Rewards.tabi(tabiAt(n)), html = '';
+  html += '<div class="lead2">いま ' + n + '面 クリア。' + (t.next ? '<br>つぎの 絵はがきまで あと <b>' + t.left + '面</b>。どこに行くかは、クリアしてのお楽しみ' : '<br><b>世界遺産めぐり たっせい!</b>') + '</div>';
+  html += '<div class="note2" style="margin-top:0">1面 クリアするごとに、絵はがきが 1枚。<br>日本一周(47都道府県)で テーマソングの MV を プレゼント🎁<br>そのあとは 世界遺産めぐり。300面で ゴール!</div>';
+  Rewards.CHAPTERS.forEach(function (c, ci) {
+    if (!c.stops.length || ci > t.chapter) return;
+    var cur = ci === t.chapter, got = cur ? t.got : c.stops.length;
+    html += '<div class="chap">' + c.icon + ' ' + esc(c.name) + '  <small>' + got + ' / ' + c.stops.length + '</small></div>';
+    if (cur) html += '<div class="bigmeter"><i style="width:' + Math.round(got / c.stops.length * 100) + '%"></i></div>';
+    html += '<div class="hgrid">';
+    c.stops.forEach(function (p, i) {
+      var isNext = cur && i === got;
+      if (i < got) html += '<button type="button" class="hg" data-photo="h:' + ci + ':' + i + '"><span class="he">' + p[2] + '</span>' + imgTag(Rewards.stopImg(ci, i), p[0]) + '<span class="hn">' + stopName(p) + (p[3] ? '<small>' + esc(p[3]) + '</small>' : '') + '</span></button>';
+      else html += '<div class="hg lock' + (isNext ? ' next' : '') + '"><span class="he">' + (isNext ? '🚶' : '🔒') + '</span><span class="hn">' + (isNext ? '？？？ あと' + t.left + '面' : '？？？') + '</span></div>';
+    });
+    var end = c.stops.length;
+    html += !cur ? '<button type="button" class="hg" data-photo="goal:' + ci + '"><span class="he">' + c.goalEmoji + '</span>' + imgTag(c.goalImg, c.name) + '<span class="hn">🏁 ' + esc(c.name) + '</span></button>'
+      : '<div class="hg lock"><span class="he">🏁</span><span class="hn">あと ' + (end - got) + 'まいで ' + esc(c.name) + ' たっせい</span></div>';
+    html += '</div>';
   });
-  var goalGot = n >= Rewards.CHAPTER;
-  html += goalGot ? '<button type="button" class="hg" data-photo="goal"><span class="he">🗾</span>' + imgTag(Rewards.CHAPTERS[0].goalImg, '日本一周') + '<span class="hn">🏁 日本一周</span></button>'
-    : '<div class="hg lock"><span class="he">🏁</span><span class="hn">300面で 日本一周</span></div>';
-  html += '</div>';
-  if (t.chapter > 0) html += '<div class="chap">🌏 つぎの旅は じゅんび中</div><div class="note2">このまま クリアを つづけてね。つぎの章の絵が できたら、ここに ならびます。</div>';
+  if (!t.size) html += '<div class="chap">✨ つぎの旅は じゅんび中</div><div class="note2">このまま クリアを つづけてね。つぎの章の絵が できたら、ここに ならびます。</div>';
   $('tabiBody').innerHTML = html;
   var nx = $('tabiBody').querySelector('.next');
   if (nx) setTimeout(function () { nx.scrollIntoView({ block: 'center' }); }, 0);
 }
 
+/* 完成カード(クリスマス): かざった ツリーを キラキラの カードに。3まいから 1まいだけ えらぶ */
+function albumOf(id) { var r = null; (S.album || []).forEach(function (a) { if (a.id === id) r = a; }); return r; }
+function hasCard(ev) { return !!(window.EvCard && ev && EvCard.has(ev)); }
+var cardCache = {};
+function cardSrc(id, k, at, cb) {
+  var key = id + ':' + k + ':' + at; if (cardCache[key] !== undefined) return cb(cardCache[key]);
+  EvCard.draw(Rewards.byId(id), k, at, function (cv) { var u = '';
+    try { var c2 = document.createElement('canvas'); c2.width = cv.width; c2.height = cv.height; var x2 = c2.getContext('2d');   // 角の すきまは 白(JPEG だと 黒く なるため)
+      x2.fillStyle = '#ffffff'; x2.fillRect(0, 0, c2.width, c2.height); x2.drawImage(cv, 0, 0); u = c2.toDataURL('image/jpeg', 0.88); } catch (x) {}
+    cardCache[key] = u; cb(u); });
+}
+function cardImg(id, k, at, cls) { return '<img' + (cls ? ' class="' + cls + '"' : '') + ' data-evcard="' + id + ':' + k + ':' + at + '" alt="記念カード">'; }
+var backSrc = null;
+function fillBacks(root) {
+  var l = (root || document).querySelectorAll('img[data-evback]'); if (!l.length) return;
+  function put(u) { for (var i = 0; i < l.length; i++) { l[i].removeAttribute('data-evback'); if (u) l[i].src = u; } }
+  if (backSrc !== null) return put(backSrc);
+  EvCard.drawBack(function (cv) { var u = ''; try { var c2 = document.createElement('canvas'); c2.width = cv.width; c2.height = cv.height; var x2 = c2.getContext('2d');
+    x2.fillStyle = '#ffffff'; x2.fillRect(0, 0, c2.width, c2.height); x2.drawImage(cv, 0, 0); u = c2.toDataURL('image/jpeg', 0.88); } catch (x) {} backSrc = u; put(u); });
+}
+function fillCards(root) {
+  var l = (root || document).querySelectorAll('img[data-evcard]');
+  for (var i = 0; i < l.length; i++) (function (im) { var p = im.getAttribute('data-evcard').split(':'); im.removeAttribute('data-evcard');
+    cardSrc(p[0], +p[1], p[2], function (u) { if (u) im.src = u; }); })(l[i]);
+}
+var pickId = '', pickK = -1;
+function openPick(id) {
+  var a = albumOf(id), e = Rewards.byId(id); if (!a || !e || !hasCard(e)) return;
+  if (a.card != null) { openPhoto('ev:' + id); return; }
+  pickId = id; pickK = -1;
+  var h = '<h3>' + e.icon + ' ツリー 完成 おめでとう!</h3><p class="note2" style="margin:4px 0">かざった ツリーが キラキラカードに なったよ。<br><b>すきな 1まい</b>を えらんでね<br>(えらべるのは 1回だけ)</p><div class="evpick">';
+  EvCard.STYLES.forEach(function (st, k) { h += '<button type="button" class="evp" data-pk="' + k + '">' + cardImg(id, k, a.at) + '<span>' + esc(st.name) + '</span></button>'; });
+  h += '</div><div class="pickask" id="pickAsk"><span class="note2">カードを タップしてね</span></div><button class="linkbtn" type="button" id="pickLater">あとで えらぶ</button>';
+  $('pickCard').innerHTML = h; fillCards($('pickCard'));
+  $('clear').classList.remove('on'); $('pick').classList.add('on');
+}
+$('pick').addEventListener('click', function (e) {
+  var b = e.target.closest ? e.target.closest('[data-pk],#pickOk,#pickLater') : null; if (!b) return;
+  unlockAudio(); sound('tap');
+  if (b.id === 'pickLater') { $('pick').classList.remove('on'); return; }
+  if (b.id === 'pickOk') {
+    var a = albumOf(pickId); if (!a || pickK < 0) return;
+    a.card = pickK; save(); $('pick').classList.remove('on');
+    if ($('event').classList.contains('on')) renderEvent();
+    sound('line'); openPhoto('ev:' + pickId); return;
+  }
+  pickK = +b.getAttribute('data-pk');
+  var bs = $('pickCard').querySelectorAll('.evp'); for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('sel', i === pickK);
+  var a2 = albumOf(pickId);
+  $('pickAsk').innerHTML = '<div class="evc">' + cardImg(pickId, pickK, a2.at) + '</div><button class="big" type="button" id="pickOk">このカードに する</button>';
+  fillCards($('pickAsk'));
+});
+
 /* 季節のイベント */
 function sceneHtml(ev, pts, done, fresh) {
   var html = '<div class="scene" style="background:' + ev.bg + '">';
-  if (done && ev.done) html += '<div class="fallback">' + ev.icon + '</div>' + imgTag(ev.done, ev.name) + '<div class="stamp">限定 ' + esc(ev.short) + '</div>';
+  if (done && ev.done) html += '<div class="fallback">' + ev.icon + '</div>' + imgTag(ev.done, ev.name) + '<div class="stamp">' + esc(ev.short) + ' 完成</div>';
   else {
     html += '<div class="fallback">' + (ev.scene || ev.icon) + '</div>' + imgTag(ev.base, ev.name);
     var sp = Rewards.spots(ev), show = done ? ev.goal : pts;
@@ -897,7 +1156,7 @@ function sceneHtml(ev, pts, done, fresh) {
       var it = i === ev.goal - 1 ? ev.topItem : ev.items[i % ev.items.length];
       html += '<span class="orn' + (fresh && i === show - 1 ? ' new' : '') + '" style="left:' + sp[i][0].toFixed(1) + '%;top:' + sp[i][1].toFixed(1) + '%">' + it + '</span>';
     }
-    if (done) html += '<div class="stamp">限定 ' + esc(ev.short) + '</div>';
+    if (done) html += '<div class="stamp">' + esc(ev.short) + ' 完成</div>';
   }
   return html + '</div>';
 }
@@ -909,88 +1168,415 @@ function renderEvent() {
   } else {
     var done = S.ev.done[ev.id], pts = S.ev.pts || 0, dl = Rewards.daysLeft(ev);
     $('evTitle').textContent = ev.short;
-    html += '<div class="lead2">' + (done ? '<b>完成!</b> 限定カードを もらったよ' : '1面 クリアするごとに ' + ev.unit + 'が1つ。<br><span class="nw"><b>' + pts + ' / ' + ev.goal + '</b>  ・  のこり <b>' + dl + '日</b></span><br><span class="nw">(' + ev.end.slice(5).replace('-', '月').replace(/^0/, '') + '日まで)</span>') + '</div>';
+    html += '<div class="lead2">' + (done ? '<b>完成!</b> 記念カードを もらったよ' : '1面 クリアするごとに ' + ev.unit + 'が1つ。<br><span class="nw"><b>' + pts + ' / ' + ev.goal + '</b>  ・  のこり <b>' + dl + '日</b></span><br><span class="nw">(' + ev.end.slice(5).replace('-', '月').replace(/^0/, '') + '日まで)</span>') + '</div>';
     if (S.ev.carried && S.ev.from && !done) html += '<div class="note2" style="margin-top:0">' + esc(S.ev.from) + 'の つづき ' + S.ev.carried + 'こ分を 引きついだよ</div>';
-    html += sceneHtml(ev, pts, done, false);
-    if (done) html += '<button class="big" type="button" data-photo="ev:' + ev.id + '" style="margin:14px auto 0">🖼️ 限定カードを 見る</button>';
-    html += '<div class="note2">期限までに 完成すると「限定」の しるしつき。<br>まにあわなくても、進んだ分は つぎの イベントに 引きつぐから だいじょうぶ。</div>';
+    var ca = albumOf(ev.id);
+    if (done && hasCard(ev) && ca && ca.card != null) {
+      html += '<button type="button" class="evc" data-photo="ev:' + ev.id + '" style="border:0;padding:0;width:100%;background:none">' + cardImg(ev.id, ca.card, ca.at) + '</button>';
+      html += '<button class="big" type="button" data-photo="ev:' + ev.id + '" style="margin:14px auto 0">🖼️ カードを 見る・送る</button>';
+    } else {
+      html += sceneHtml(ev, pts, done, false);
+      if (done && hasCard(ev) && ca) html += '<button class="big" type="button" data-pick="' + ev.id + '" style="margin:14px auto 0">🎴 キラキラカードを えらぶ</button>';
+      else if (done) html += '<button class="big" type="button" data-photo="ev:' + ev.id + '" style="margin:14px auto 0">🖼️ 記念カードを 見る</button>';
+    }
+    html += '<div class="note2">' + (hasCard(ev) ? '期限までに 完成すると、かざった ツリーが キラキラの 記念カードに なるよ(3まいから 1まい えらべる)。' : '期限までに 完成すると、記念カードが もらえるよ。') + '<br>まにあわなくても、進んだ分は つぎの イベントに 引きつぐから だいじょうぶ。</div>';
   }
   if (S.album && S.album.length) {
-    html += '<div class="chap">🏅 もらった 限定カード</div><div class="album">';
-    S.album.forEach(function (a) { var e = Rewards.byId(a.id); if (!e) return; html += '<button type="button" class="hg" data-photo="ev:' + e.id + '"><span class="he">' + e.icon + '</span>' + imgTag(e.done, e.name) + '<span class="hn">' + esc(e.short) + ' ' + a.at.slice(0, 4) + '</span></button>'; });
+    html += '<div class="chap">🏅 もらった 記念カード</div><div class="album">';
+    S.album.forEach(function (a) { var e = Rewards.byId(a.id); if (!e) return;
+      if (hasCard(e) && a.card == null) { html += '<button type="button" class="hg" data-pick="' + e.id + '"><span class="he">🎴</span><span class="hn">' + esc(e.short) + '  カードを えらんでね</span></button>'; return; }
+      html += '<button type="button" class="hg" data-photo="ev:' + e.id + '"><span class="he">' + e.icon + '</span>' + (hasCard(e) ? cardImg(e.id, a.card, a.at) : imgTag(e.done, e.name)) + '<span class="hn">' + esc(e.short) + ' ' + a.at.slice(0, 4) + '</span></button>'; });
     html += '</div>';
   }
   $('evBody').innerHTML = html;
+  fillCards($('evBody'));
 }
 
 /* なかまの庭 */
-function renderNiwa() {
-  var n = clearedCount(), own = friendsOwned(), sp = Rewards.gardenSpots(n), html = '';
-  html += '<div class="lead2">1面 クリアするごとに、花や家が1つ。<br>' + FRIEND_EVERY + '面ごとに なかまが 遊びにくるよ</div>';
-  html += '<div class="scene" style="background:#bfe6a8"><div class="fallback" style="font-size:0"></div>' + imgTag('img/niwa.jpg', 'なかまの庭');
-  for (var i = 0; i < sp.length; i++) html += '<span class="gi' + (i >= S.niwaSeen ? ' orn new' : '') + '" style="left:' + sp[i][0].toFixed(1) + '%;top:' + sp[i][1].toFixed(1) + '%">' + Rewards.gardenItem(i) + '</span>';
-  var r = Sudoku.rng(Sudoku.hash32('walk' + Math.floor(Date.now() / 60000)));
-  var animals = ['🐱'].concat(FRIENDS.slice(0, own));
-  animals.slice(-24).forEach(function (a, k) {
-    html += '<span class="walk" style="left:' + (8 + r() * 84).toFixed(1) + '%;top:' + (34 + r() * 58).toFixed(1) + '%;animation-delay:' + (-r() * 2.4).toFixed(2) + 's">' + a + '</span>';
+/* なかまの庭: よこ 2400 × たて 900 の 広い庭。森・池・村・花畑・畑に 分けて、花や家は 合う場所に。動物は 歩きまわる */
+var NIWA_ZONES = [
+  { id: 'mori', name: '🌲 もり', x0: 40, x1: 480, items: '🌳🍄🪨🌲🪵🗿🌵' },
+  { id: 'ike', name: '💧 いけ', x0: 500, x1: 940, items: '⛲🪷🎋🎐' },
+  { id: 'mura', name: '🏡 むら', x0: 960, x1: 1440, items: '🏡🏠🚲⛺🏕️🛖🏮🎡' },
+  { id: 'hana', name: '🌷 花ばたけ', x0: 1460, x1: 1940, items: '🌷🌼🌻🌸🌺🪻🌹🍀🌱🌿🪴🐞🦋' },
+  { id: 'hata', name: '🌽 はたけ', x0: 1960, x1: 2370, items: '🌾🍓🍉🌽🥕🍎🌴' }
+];
+var POND = { cx: 720, cy: 560, rx: 170, ry: 95 };
+function niwaZoneOf(it) { for (var z = 0; z < NIWA_ZONES.length; z++) if (NIWA_ZONES[z].items.indexOf(it) >= 0) return z; return 3; }
+function niwaLayout(n) {
+  var r = Sudoku.rng(Sudoku.hash32('niwa2')), cells = NIWA_ZONES.map(function () { return []; }), lotus = [];
+  NIWA_ZONES.forEach(function (z, zi) {
+    for (var y = 300; y <= 860; y += 54) for (var x = z.x0 + 26; x <= z.x1 - 20; x += 50) {
+      var px = x + (r() - .5) * 26, py = y + (r() - .5) * 22;
+      var inPond = Math.pow((px - POND.cx) / (POND.rx + 30), 2) + Math.pow((py - POND.cy) / (POND.ry + 30), 2) < 1;
+      if (zi === 1 && Math.pow((px - POND.cx) / (POND.rx - 30), 2) + Math.pow((py - POND.cy) / (POND.ry - 25), 2) < 1) lotus.push([px, py]);
+      else if (!inPond) cells[zi].push([px, py]);
+    }
+    for (var i = cells[zi].length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)), t = cells[zi][i]; cells[zi][i] = cells[zi][j]; cells[zi][j] = t; }
   });
-  html += '</div>';
+  var out = [], used = NIWA_ZONES.map(function () { return 0; }), lu = 0;
+  for (var k = 0; k < Math.min(n, Rewards.MAXG); k++) {
+    var it = Rewards.gardenItem(k), zi = niwaZoneOf(it), pos;
+    if (it === '🪷' && lu < lotus.length) pos = lotus[lu++];
+    else if (it === '🌈') pos = [200 + (k * 397) % 2000, 120 + (k * 53) % 60];
+    else { var c = cells[zi]; pos = c[used[zi]++ % c.length]; }
+    out.push({ it: it, x: pos[0], y: pos[1], z: zi });
+  }
+  return out;
+}
+function niwaSvg() {
+  var g = '<svg viewBox="0 0 2400 900" width="2400" height="900" aria-hidden="true"><defs><linearGradient id="nsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd8ff"/><stop offset="1" stop-color="#e6f7ff"/></linearGradient>' +
+    '<linearGradient id="ngr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a6dc84"/><stop offset="1" stop-color="#7cc562"/></linearGradient></defs>' +
+    '<rect width="2400" height="260" fill="url(#nsky)"/>' +
+    '<path d="M0 250 Q200 150 420 230 T860 220 T1300 200 T1760 230 T2400 210 V300 H0Z" fill="#8fcf8a" opacity=".8"/>' +
+    '<rect y="250" width="2400" height="650" fill="url(#ngr)"/>' +
+    '<rect x="0" y="262" width="490" height="638" fill="#5fae5a" opacity=".55" rx="40"/>' +                                  // もり
+    '<ellipse cx="' + POND.cx + '" cy="' + POND.cy + '" rx="' + (POND.rx + 14) + '" ry="' + (POND.ry + 12) + '" fill="#d9c79a"/><ellipse cx="' + POND.cx + '" cy="' + POND.cy + '" rx="' + POND.rx + '" ry="' + POND.ry + '" fill="#6cc3ec"/>' +
+    '<ellipse cx="' + (POND.cx - 50) + '" cy="' + (POND.cy - 30) + '" rx="60" ry="14" fill="#a9e1fb" opacity=".8"/>' +
+    '<path d="M0 640 C300 600 500 700 900 660 S1300 560 1700 640 S2200 700 2400 650" stroke="#e8d6a6" stroke-width="44" fill="none" stroke-linecap="round"/>' +      // 小道
+    '<ellipse cx="1200" cy="620" rx="150" ry="70" fill="#e8d6a6"/>' +                                                       // むらの ひろば
+    '<rect x="1460" y="300" width="480" height="560" rx="40" fill="#b9e58f" opacity=".7"/>';
+  for (var y = 330; y < 860; y += 70) g += '<path d="M1480 ' + y + ' H1920" stroke="' + ['#ffc6dc', '#fff0a6', '#e5d0ff', '#ffd2b0'][(y / 70 | 0) % 4] + '" stroke-width="20" stroke-linecap="round" opacity=".7"/>';
+  for (y = 320; y < 870; y += 46) g += '<path d="M1970 ' + y + ' H2370" stroke="#b98a5a" stroke-width="16" stroke-linecap="round" opacity=".55"/>';   // はたけの うね
+  return g + '</svg>';
+}
+function renderNiwa() {
+  var n = clearedCount(), own = friendsOwned(), lay = niwaLayout(n), html = '', i;
+  html += '<div class="lead2">1面 クリアするごとに、花や家が1つ。<br>' + FRIEND_EVERY + '面ごとに なかまが 遊びにくるよ</div>';
+  html += '<div class="niwa-hint">👆 指で うごかすと、庭が ひろがるよ。なかまを タップしてみてね</div>';
+  html += '<div class="niwa-wrap" id="niwaWrap"><div class="niwa-world" id="niwaWorld">' + niwaSvg();
+  NIWA_ZONES.forEach(function (z) { html += '<span class="sign" style="left:' + ((z.x0 + z.x1) / 2) + 'px;top:292px">' + z.name + '</span>'; });
+  lay.forEach(function (o, k) {
+    var big = '🏡🏠⛲🎡🌳🌲⛺🏕️🛖🗿🌴'.indexOf(o.it) >= 0;
+    html += '<span class="it' + (big ? ' lg' : '') + (k >= S.niwaSeen ? ' new' : '') + '" style="left:' + o.x.toFixed(0) + 'px;top:' + o.y.toFixed(0) + 'px;z-index:' + Math.round(o.y) + '">' + o.it + '</span>';
+  });
+  var r = Sudoku.rng(Sudoku.hash32('walk2')), animals = ['🐱'].concat(FRIENDS.slice(0, own));
+  var SWIM = '🐳🐬🐙🐠', SHORE = '🐸🦀🐢🦦🐊🐧🦩', FLY = '🦋🐝🦜🐉', sw = 0, sh = 0;
+  animals.forEach(function (a, k) {
+    var x = 160 + ((k * 563 + 900) % 2100) + (r() - .5) * 80, y = 360 + r() * 470, d = 60 + r() * 120, cls = 'an';
+    if (SWIM.indexOf(a) >= 0) { var ang = sw++ * 1.7; x = POND.cx + Math.cos(ang) * POND.rx * .45; y = POND.cy + 20 + Math.sin(ang) * POND.ry * .45; d = 50 + r() * 40; cls += ' swim'; }
+    else if (SHORE.indexOf(a) >= 0) { var an2 = 0.4 + sh++ * 0.85; x = POND.cx + Math.cos(an2) * (POND.rx + 45); y = POND.cy + 25 + Math.sin(an2) * (POND.ry + 40); d = 30 + r() * 40; }
+    else if (FLY.indexOf(a) >= 0) { y = 330 + r() * 180; cls += ' flyer'; }
+    else if (Math.pow((x - POND.cx) / (POND.rx + 40), 2) + Math.pow((y - POND.cy) / (POND.ry + 40), 2) < 1) y = POND.cy + POND.ry + 70;
+    html += '<span class="' + cls + '" style="left:' + x.toFixed(0) + 'px;top:' + y.toFixed(0) + 'px;z-index:' + Math.round(y + 1) + ';--d:' + d.toFixed(0) + 'px;--t:' + (14 + r() * 8).toFixed(1) + 's;--dl:' + (-r() * 20).toFixed(1) + 's"><b data-an="' + k + '">' + a + '</b></span>';
+  });
+  html += '</div></div>';
+  html += '<div class="niwa-jump">' + NIWA_ZONES.map(function (z, zi) { return '<button class="pill" type="button" data-zone="' + zi + '">' + z.name + '</button>'; }).join('') + '</div>';
   var left = FRIEND_EVERY - (n % FRIEND_EVERY);
   html += '<div class="note2">なかま ' + (own + 1) + 'ひき ・ 花や家 ' + Math.min(n, Rewards.MAXG) + 'こ<br>' +
     (own < FRIENDS.length ? 'あと ' + left + '面で、あたらしい なかまが くるよ' : 'なかまは みんな あつまったよ!') + '</div>';
   $('niwaBody').innerHTML = html;
-  S.niwaSeen = sp.length; save();
+  var wrap = $('niwaWrap'), newest = lay.length > S.niwaSeen && lay.length ? lay[lay.length - 1] : null;
+  var fx = newest ? newest.x : 1200, fy = newest ? newest.y : 600;
+  wrap.scrollLeft = Math.max(0, fx - wrap.clientWidth / 2); wrap.scrollTop = Math.max(0, fy - wrap.clientHeight * 0.6);
+  $('niwaBody').querySelector('.niwa-jump').onclick = function (e) {
+    var t = e.target.closest ? e.target.closest('[data-zone]') : null; if (!t) return; sound('tap');
+    var z = NIWA_ZONES[+t.getAttribute('data-zone')], to = (z.x0 + z.x1) / 2 - wrap.clientWidth / 2;
+    if (wrap.scrollTo) wrap.scrollTo({ left: to, top: 300, behavior: 'smooth' }); else { wrap.scrollLeft = to; wrap.scrollTop = 300; }
+  };
+  $('niwaWorld').onclick = function (e) {
+    var t = e.target.closest ? e.target.closest('[data-an]') : null; if (!t) return;
+    var an = t.parentNode; an.classList.remove('joy'); void an.offsetWidth; an.classList.add('joy'); sound('ok');
+    var h = document.createElement('span'), rc = an.getBoundingClientRect(), wr = $('niwaWorld').getBoundingClientRect();
+    h.className = 'heart'; h.textContent = ['❤️', '💕', '✨', '🎵'][Math.floor(Math.random() * 4)];
+    h.style.left = (rc.left - wr.left + rc.width / 2) + 'px'; h.style.top = (rc.top - wr.top - 10) + 'px'; h.style.zIndex = 2000;
+    $('niwaWorld').appendChild(h); setTimeout(function () { h.remove(); }, 1200);
+  };
+  S.niwaSeen = lay.length; save();
 }
 
 /* クリアしたときの ごほうび */
 function collectGifts(before, after) {
-  var g = { tabi: Rewards.tabiGain(before, after), ev: Rewards.evGain(S), item: before < Rewards.MAXG ? Rewards.gardenItem(before) : '' };
+  var g = { tabi: Rewards.tabiGain(tabiAt(before), tabiAt(after)), ev: Rewards.evGain(S), item: before < Rewards.MAXG ? Rewards.gardenItem(before) : '' };
+  if (!S.mv && tabiAt(after) >= MV_AT) { S.mv = 1; g.mv = true; save(); }
   return g;
 }
 function giftsHtml(g) {
-  var html = '', t = Rewards.tabi(clearedCount());
-  if (g.tabi.goal && g.tabi.chapter === 1) html += '<div class="gift big2" data-photo="goal"><span class="gi2">🏁</span><b>300面 クリア! 日本一周 たっせい!</b>' + imgTag(Rewards.CHAPTERS[0].goalImg, '日本一周') + '<span>このあとも 旅は つづくよ</span></div>';
-  else if (g.tabi.newPref >= 0) { var p = Rewards.PREFS[g.tabi.newPref]; html += '<div class="gift big2" data-photo="h' + g.tabi.newPref + '"><b>' + p[2] + ' ' + esc(p[0]) + 'に ついた! 絵はがきを もらったよ</b>' + imgTag(Rewards.hagakiImg(g.tabi.newPref), p[0]) + '<span style="font-size:15px;color:var(--muted)">' + esc(p[1]) + '(タップで 大きく)</span></div>'; }
-  else if (t.chapter === 0 && t.next) html += '<div class="gift"><span class="gi2">🗾</span><span>つぎの「' + esc(t.next[0]) + '」まで あと ' + t.left + '面</span></div>';
+  var html = '', t = Rewards.tabi(tabiNow());
+  if (g.tabi.stop) { var st = g.tabi.stop, p = Rewards.CHAPTERS[st.ci].stops[st.i];
+    html += '<div class="gift big2" data-photo="h:' + st.ci + ':' + st.i + '"><b>' + p[2] + ' ' + stopName(p) + (p[3] ? '(' + esc(p[3]) + ')' : '') + 'に ついた! 絵はがきを もらったよ</b>' + imgTag(Rewards.stopImg(st.ci, st.i), p[0]) + '<span style="font-size:15px;color:var(--muted)">' + esc(p[1]) + '(タップで 大きく)</span></div>'; }
+  if (g.tabi.goal >= 0) { var gc = Rewards.CHAPTERS[g.tabi.goal];
+    html += '<div class="gift big2" data-photo="goal:' + g.tabi.goal + '"><span class="gi2">🏁</span><b>' + esc(gc.goalName) + '</b>' + imgTag(gc.goalImg, gc.name) + '<span>' + (t.size ? 'つぎは「' + esc(t.chap.name) + '」の旅へ!' : 'このあとも 旅は つづくよ') + '</span></div>'; }
   if (g.ev && g.ev.added) {
-    if (g.ev.done) html += '<div class="gift big2" data-photo="ev:' + g.ev.ev.id + '"><b>' + g.ev.ev.icon + ' 完成! 限定カードを もらったよ</b>' + imgTag(g.ev.ev.done, g.ev.ev.name) + '</div>';
+    if (g.ev.done && hasCard(g.ev.ev)) html += '<div class="gift big2" data-pick="' + g.ev.ev.id + '"><b>' + g.ev.ev.icon + ' ツリー 完成! おめでとう<br>キラキラカードを 1まい えらんでね</b><div class="evmini">' + EvCard.STYLES.map(function (st, k) { return cardImg(g.ev.ev.id, k, Rewards.today(), ''); }).join('') + '</div><span>タップして えらぶ</span></div>';
+    else if (g.ev.done) html += '<div class="gift big2" data-photo="ev:' + g.ev.ev.id + '"><b>' + g.ev.ev.icon + ' 完成! 記念カードを もらったよ</b>' + imgTag(g.ev.ev.done, g.ev.ev.name) + '</div>';
     else html += '<div class="gift"><span class="gi2">' + g.ev.ev.icon + '</span><span>' + g.ev.ev.unit + 'が 1つ ふえた!(' + g.ev.pts + ' / ' + g.ev.ev.goal + ')' + meter(g.ev.pts / g.ev.ev.goal) + '</span></div>';
   }
+  if (g.mv) html += '<div class="gift big2 mvgift" data-mv="1"><b>🎁 日本一周の プレゼント!<br>テーマソングの MV が とどいたよ</b><img src="media/mv-poster.jpg" alt="テーマソングの MV"><span>タップで 見られるよ(ホームから いつでも)</span></div>';
   if (g.item) html += '<div class="gift"><span class="gi2">' + g.item + '</span><span>なかまの庭に ふえたよ</span></div>';
   return html;
+}
+
+/* テーマソングの MV: 47面(日本一周)で プレゼント。もらったら ホームから いつでも。音楽だけも 1回 ながせる */
+var MV_AT = 47, songAudio = null;
+function hasMV() { return !!S.mv || tabiNow() >= MV_AT; }
+function mvTileHtml() {
+  var n = tabiNow();
+  if (!hasMV()) return '<div class="tile present" role="note"><span class="ti">🎁</span><span class="tt"><b>日本一周で プレゼント!</b>' +
+    '<span>47都道府県を まわると、テーマソングの MV(歌の動画)が もらえるよ  ・  あと ' + (MV_AT - n) + '面</span>' + meter(n / MV_AT) + '</span></div>';
+  return '<div class="tile mvtile"><span class="tt"><b>🎬 テーマソング「ナンプレ旅日記」</b></span><span class="mvrow">' +
+    '<button class="pill" type="button" data-mv="1">▶ MV を 見る</button><button class="pill" type="button" data-mv="song">♪ 音楽だけ ながす</button></span></div>';
+}
+function openMV() {
+  stopSong();
+  var v = $('mvVideo');
+  if (!v.getAttribute('src')) v.src = 'media/mv.mp4';
+  v.muted = !S.sound; $('mvMute').classList.toggle('on', !S.sound);
+  $('mvOv').classList.add('on');
+  try { v.currentTime = 0; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
+}
+function closeMV() { var v = $('mvVideo'); try { v.pause(); } catch (e) {} $('mvOv').classList.remove('on'); }
+$('mvClose').addEventListener('click', closeMV);
+/* 音が オフのときは、動画の 音量ボタンを うっかり さわっても 音を出さない */
+$('mvVideo').addEventListener('volumechange', function () { var v = $('mvVideo'); if (!S.sound && !v.muted) v.muted = true; });
+/* 音楽だけ: 1回 ながれたら おわり。そのまま ゲームを つづけられる */
+function playSong() {
+  if (!S.sound) { $('homeSay').textContent = 'いまは 音が オフだよ。右上の ボタンで オンに してね'; sound('tap'); return; }
+  if (!songAudio) { songAudio = new Audio('media/song.m4a'); songAudio.addEventListener('ended', stopSong); }
+  try { songAudio.currentTime = 0; var pr = songAudio.play(); if (pr && pr.catch) pr.catch(function () { stopSong(); say('音楽を ながせませんでした。もう一度 おしてね', ''); }); } catch (e) {}
+  $('musicBar').classList.add('on'); musicBarPos();
+}
+function musicBarPos() { var top = $('play').classList.contains('on'); $('musicBar').classList.toggle('top', top); $('musicName').textContent = top ? '♪' : '♪ ナンプレ旅日記'; }
+function stopSong() { if (songAudio) try { songAudio.pause(); } catch (e) {} $('musicBar').classList.remove('on'); }
+$('musicStop').addEventListener('click', function () { sound('tap'); stopSong(); });
+
+/* 花うらない(366日・毎日ちがう花。花言葉と うらないは 明るいものだけ) */
+var hanaAt = -1;
+function hanaToday() { var d = new Date(); return hanaIndex(d.getMonth() + 1, d.getDate()); }
+function hanaIndex(m, d) { if (!window.HANA) return 0; for (var i = 0; i < HANA.length; i++) if (HANA[i][0] === m && HANA[i][1] === d) return i; return 0; }
+var hanaWant = -1, hanaWaits = null;
+function ensureHana(cb, fail) {
+  if (window.HANA) { cb(); return; }
+  if (hanaWaits) { hanaWaits.push([cb, fail]); return; }
+  hanaWaits = [[cb, fail]];
+  var sc = document.createElement('script'); sc.src = 'hana.js';
+  sc.onload = function () { var w = hanaWaits; hanaWaits = null; w.forEach(function (x) { x[0](); }); };
+  sc.onerror = function () { var w = hanaWaits; hanaWaits = null; sc.remove(); w.forEach(function (x) { if (x[1]) x[1](); }); };
+  document.head.appendChild(sc);
+}
+setTimeout(function () { ensureHana(function () {}); }, 4000);   // クリアの画面で すぐ出せるよう、少しあとで 読んでおく
+function openHana() {
+  if (!window.HANA) $('hanaBody').innerHTML = '<div class="lead2">花を よんでいます…</div>';
+  ensureHana(function () { hanaAt = hanaWant >= 0 ? hanaWant : hanaToday(); hanaWant = -1; renderHana(); },
+    function () { $('hanaBody').innerHTML = '<div class="lead2">花が よみこめませんでした。<br>電波の よい所で もう一度 ひらいてね</div>'; });
+}
+function hanaKey(m, d) { return m + '-' + d; }
+function todayStr() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+/* その日 はじめての クリアで、きょうの花を うけとる(1日1回) */
+function hanaDaily() {
+  if (S.hanaDay === todayStr()) return null;
+  var d = new Date(); S.hanaDay = todayStr(); S.hanaGot[hanaKey(d.getMonth() + 1, d.getDate())] = 1;
+  return { m: d.getMonth() + 1, d: d.getDate() };
+}
+function hanaGotCount() { var n = 0; for (var k in S.hanaGot) if (S.hanaGot[k]) n++; return n; }
+function hanaGiftHtml(g) {
+  if (!g) return '';
+  var i = window.HANA ? hanaIndex(g.m, g.d) : -1, r = i >= 0 ? HANA[i] : null;
+  var first = r && r[5] ? r[5].split('。')[0] + '。' : '';
+  return '<div class="gift big2 hanagift" data-hana="' + (i >= 0 ? i : hanaToday()) + '"><b>🌸 きょうの花が とどいたよ</b>' +
+    (r ? '<b style="font-size:24px">' + esc(r[2]) + '</b><b class="hk">花言葉「' + esc(r[3]) + '」</b>' + (first ? '<span class="hu">🔮 ' + esc(first) + '</span>' : '') : '') +
+    '<span style="font-size:15px;color:var(--muted)">タップで うらないを ぜんぶ 読めるよ</span></div>';
+}
+var HANA_COLORS = [['ピンク', '#f590b4'], ['桃', '#f590b4'], ['赤', '#e9465f'], ['オレンジ', '#ff9b45'], ['黄', '#ffcf3f'], ['金', '#e7b52c'], ['紫', '#a87ad8'], ['青', '#5b8fe3'], ['水色', '#7cc3ee'], ['みどり', '#7cc576'], ['緑', '#7cc576'], ['クリーム', '#fff0c2'], ['白', '#ffffff']];
+function hanaColor(r) { var t = (r[7] || '') + ' ' + r[2]; for (var i = 0; i < HANA_COLORS.length; i++) if (t.indexOf(HANA_COLORS[i][0]) >= 0) return HANA_COLORS[i][1]; return '#f590b4'; }
+function hanaSvg(col) {
+  var p = '';
+  for (var k = 0; k < 5; k++) p += '<ellipse cx="60" cy="33" rx="19" ry="27" fill="' + col + '" stroke="#2a2d4f" stroke-width="3" transform="rotate(' + (k * 72) + ' 60 60)"/>';
+  return '<svg class="hana-fl" viewBox="0 0 120 120" aria-hidden="true"><path d="M60 92 Q58 108 52 118" stroke="#4a9b5a" stroke-width="5" fill="none" stroke-linecap="round"/>' + p + '<circle cx="60" cy="60" r="14" fill="#ffd15c" stroke="#2a2d4f" stroke-width="3"/></svg>';
+}
+var WEEK = '日月火水木金土';
+function renderHana() {
+  var r = HANA[hanaAt], now = new Date(), isToday = hanaAt === hanaToday();
+  var wd = '';
+  if (isToday) wd = '(' + WEEK.charAt(now.getDay()) + ')';
+  var html = '<div class="hana-date">' + (isToday ? 'きょう ' : '') + r[0] + '月' + r[1] + '日' + wd + 'の 花</div>';
+  var got = !!S.hanaGot[hanaKey(r[0], r[1])];
+  html += '<div class="hana-card" id="hanaCard">' + (got ? '<span class="hana-got">🌸 うけとった花</span>' : '') + '<div class="hana-pic" id="hanaPic">' + hanaSvg(hanaColor(r)) + '</div>' + '<div class="hana-name">' + esc(r[2]) + '</div>' +
+    '<div class="hana-kotoba">花言葉「' + esc(r[3]) + '」</div>' + (r[4] ? '<p class="hana-text">' + esc(r[4]) + '</p>' : '') + '</div>';
+  if (r[5]) html += '<div class="hana-box"><h3>🔮 ' + (isToday ? 'きょうの' : 'この日の') + ' うらない</h3><p>' + esc(r[5]) + '</p></div>';
+  if (r[6] || r[7]) html += '<div class="hana-mini">' + (r[6] ? '<div>🍀 しあわせのヒント<b>' + esc(r[6]) + '</b></div>' : '') + (r[7] ? '<div>🎨 ラッキーカラー<b>' + esc(r[7]) + '</b></div>' : '') + '</div>';
+  html += '<div class="hana-nav"><button class="pill" type="button" id="hanaPrev">‹ 前の日</button><button class="pill" type="button" id="hanaNext">次の日 ›</button></div>';
+  if (!isToday) html += '<div class="hana-nav"><button class="pill" type="button" id="hanaBack">🌸 きょうの花に もどる</button></div>';
+  html += '<button class="big" type="button" id="hanaShare" style="margin:0 auto 14px;display:block">📤 LINE で 送る・ほぞん</button>';
+  var mo = '', da = '';
+  for (var m = 1; m <= 12; m++) mo += '<option value="' + m + '"' + (m === r[0] ? ' selected' : '') + '>' + m + '月</option>';
+  for (var d = 1; d <= 31; d++) da += '<option value="' + d + '"' + (d === r[1] ? ' selected' : '') + '>' + d + '日</option>';
+  html += hanaCalHtml(r[0]);
+  html += '<div class="note2" style="margin-bottom:4px">たんじょう日や 記念日の 花も 見られます</div><div class="hana-bd"><select id="hanaM" aria-label="月">' + mo + '</select><select id="hanaD" aria-label="日">' + da + '</select><button class="pill" type="button" id="hanaGo">見る</button></div>';
+  html += '<div class="note2" style="font-size:13px">花言葉は いくつもある中から、明るいものを えらんでいます(諸説あり)。<br>うらないは、前向きな 一日のための ちょっとした ヒントです。</div>';
+  $('hanaBody').innerHTML = html; $('hanaBody').scrollTop = 0;
+  $('hanaPrev').onclick = function () { hanaStep(-1); };
+  $('hanaNext').onclick = function () { hanaStep(1); };
+  if ($('hanaBack')) $('hanaBack').onclick = function () { hanaAt = hanaToday(); renderHana(); sound('tap'); };
+  $('hanaGo').onclick = function () { var m = +$('hanaM').value, d = +$('hanaD').value, i = hanaIndex(m, d);
+    if (HANA[i][0] !== m || HANA[i][1] !== d) { say('その日は ないみたい。もう一度 えらんでね', ''); return; } hanaAt = i; renderHana(); sound('tap'); };
+  $('hanaShare').onclick = hanaShare;
+  hanaPicLoad(r);
+  $('hanaCal').onclick = hanaCalClick;
+  var card = $('hanaCard'), x0 = null, y0 = 0;
+  card.addEventListener('touchstart', function (e) { if (e.touches.length !== 1) { x0 = null; return; } x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  card.addEventListener('touchend', function (e) { if (x0 === null) return; var t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; x0 = null;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) hanaStep(dx < 0 ? 1 : -1); }, { passive: true });
+}
+function hanaCalClick(e) {
+  var t = e.target.closest ? e.target.closest('button') : null; if (!t) return;
+  if (t.hasAttribute('data-hd')) { hanaAt = +t.getAttribute('data-hd'); renderHana(); sound('tap'); return; }
+  if (t.hasAttribute('data-hm')) { $('hanaCal').outerHTML = hanaCalHtml(+t.getAttribute('data-hm')); hanaCalM = +t.getAttribute('data-hm'); $('hanaCal').onclick = hanaCalClick; sound('tap'); }
+}
+/* 花ごよみ: 月ごとの 日にち。うけとった日に 🌸。どの日も タップで 見られる */
+var hanaCalM = 0;
+function hanaCalHtml(m, keep) {
+  if (!keep) hanaCalM = m; m = hanaCalM;
+  var now = new Date(), tm = now.getMonth() + 1, td = now.getDate(), cur = HANA[hanaAt], cells = '', gotM = 0;
+  var first = new Date(2024, m - 1, 1).getDay();   // 2024年は うるう年。曜日の ならびは 見やすさの ため
+  for (var k = 0; k < first; k++) cells += '<span></span>';
+  for (var i = 0; i < HANA.length; i++) {
+    var h = HANA[i]; if (h[0] !== m) continue;
+    var g = !!S.hanaGot[hanaKey(m, h[1])]; if (g) gotM++;
+    var cls = (g ? 'got' : '') + (m === tm && h[1] === td ? ' today' : '') + (h === cur ? ' cur' : '');
+    cells += '<button type="button" class="' + cls + '" data-hd="' + i + '" aria-label="' + m + '月' + h[1] + '日 ' + esc(h[2]) + (g ? '(うけとった)' : '') + '">' + h[1] + '<i>' + (g ? '🌸' : '') + '</i></button>';
+  }
+  return '<div class="hana-cal" id="hanaCal"><h3>🌸 花ごよみ</h3><div class="cnt">うけとった花 ' + hanaGotCount() + ' / 366(その日 はじめて クリアすると とどくよ)</div>' +
+    '<div class="mnav"><button class="pill" type="button" data-hm="' + (m === 1 ? 12 : m - 1) + '">‹ ' + (m === 1 ? 12 : m - 1) + '月</button><b>' + m + '月  <small style="font-size:15px">' + gotM + 'こ</small></b>' +
+    '<button class="pill" type="button" data-hm="' + (m === 12 ? 1 : m + 1) + '">' + (m === 12 ? 1 : m + 1) + '月 ›</button></div><div class="hana-grid">' + cells + '</div></div>';
+}
+/* 花の絵(img/hana/MMDD.jpg)。読めたら 丸い花の絵と 入れかえる。なければ 丸い花の絵のまま */
+function hanaPicSrc(r) { return 'img/hana/' + (r[0] < 10 ? '0' : '') + r[0] + (r[1] < 10 ? '0' : '') + r[1] + '.jpg'; }
+function hanaPicLoad(r) {
+  var im = new Image(), at = hanaAt;
+  im.onload = function () { if (hanaAt !== at || !$('hanaPic')) return; im.className = 'hana-photo'; im.alt = r[2]; $('hanaPic').innerHTML = ''; $('hanaPic').appendChild(im); };
+  im.src = hanaPicSrc(r);
+}
+function hanaStep(d) { hanaAt = (hanaAt + d + HANA.length) % HANA.length; renderHana(); sound('tap'); }
+/* 送る絵: よこ 1080・高さは 文の長さで決める・JPEG(だいたい 150KB)。花・花言葉・うらない・ヒントを 1枚に */
+function hanaShare() {
+  var r = HANA[hanaAt], W = 1080, F = '"Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif', TW = W - 220;
+  var m = document.createElement('canvas').getContext('2d');
+  m.font = '700 38px ' + F; var L1 = hanaLines(m, r[4] || '', TW);
+  m.font = '700 36px ' + F; var L2 = hanaLines(m, r[5] || '', TW);
+  m.font = '800 34px ' + F; var L3 = r[6] ? hanaLines(m, '🍀 ' + r[6], TW) : [];
+  var H = 650 + L1.length * 58 + 90 + L2.length * 56 + (L3.length ? 40 + L3.length * 52 : 0) + 150;
+  var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  var c = cv.getContext('2d');
+  c.fillStyle = '#fff6ea'; c.fillRect(0, 0, W, H);
+  c.fillStyle = '#fffdf8'; c.strokeStyle = '#2a2d4f'; c.lineWidth = 8;
+  if (c.roundRect) { c.beginPath(); c.roundRect(40, 40, W - 80, H - 80, 48); c.fill(); c.stroke(); } else { c.fillRect(40, 40, W - 80, H - 80); c.strokeRect(40, 40, W - 80, H - 80); }
+  var im = new Image();
+  im.onload = function () {
+    c.drawImage(im, W / 2 - 130, 90, 260, 260);
+    c.textAlign = 'center'; c.fillStyle = '#6b6f8f'; c.font = '800 40px ' + F; c.fillText(r[0] + '月' + r[1] + '日の 花', W / 2, 400);
+    c.fillStyle = '#2a2d4f'; c.font = '900 76px ' + F; c.fillText(r[2], W / 2, 490);
+    c.fillStyle = '#b2416a'; c.font = '900 48px ' + F; c.fillText('花言葉「' + r[3] + '」', W / 2, 570);
+    c.textAlign = 'left'; var y = 650, k;
+    c.fillStyle = '#2a2d4f'; c.font = '700 38px ' + F; for (k = 0; k < L1.length; k++) { c.fillText(L1[k], 110, y); y += 58; }
+    y += 30; c.fillStyle = '#6b6f8f'; c.font = '800 36px ' + F; c.fillText('🔮 うらない', 110, y); y += 60;
+    c.fillStyle = '#2a2d4f'; c.font = '700 36px ' + F; for (k = 0; k < L2.length; k++) { c.fillText(L2[k], 110, y); y += 56; }
+    if (L3.length) { y += 40; c.fillStyle = '#3d7d4b'; c.font = '800 34px ' + F; for (k = 0; k < L3.length; k++) { c.fillText(L3[k], 110, y); y += 52; } }
+    c.textAlign = 'right'; c.fillStyle = '#6b6f8f'; c.font = '800 30px ' + F; c.fillText('やさしいナンプレ  花うらない', W - 90, H - 80);
+    cv.toBlob(function (b) { if (b) shareOrDownload(b, 'hana-' + r[0] + '-' + r[1] + '.jpg'); }, 'image/jpeg', 0.85);
+  };
+  var svg = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(hanaSvg(hanaColor(r)).replace('class="hana-fl"', 'xmlns="http://www.w3.org/2000/svg" width="260" height="260"'));
+  im.onerror = function () { im.onerror = null; im.src = svg; };
+  im.src = hanaPicSrc(r);
+}
+/* 行に分ける。「、」「。」などは 行の頭に来ないよう 前の行に ぶら下げる */
+function hanaLines(c, text, maxW) {
+  var lines = [], line = '', NO_HEAD = '、。，．・」』）)！？!?ーぁぃぅぇぉっゃゅょゎァィゥェォッャュョ…';
+  for (var i = 0; i < text.length; i++) {
+    var ch = text.charAt(i), t = line + ch;
+    if (c.measureText(t).width > maxW && line && NO_HEAD.indexOf(ch) < 0) { lines.push(line); line = ch; } else line = t;
+  }
+  if (line) lines.push(line);
+  return lines;
 }
 
 /* 大きな絵と、スマホに ほぞん */
 var photoNow = null;
 function photoInfo(key) {
-  if (key === 'goal') return { src: Rewards.CHAPTERS[0].goalImg, title: '🏁 日本一周 たっせい!', cap: '300面 クリア、おめでとう!', name: 'nanpure-nihon-isshu', stamp: '日本一周 たっせい' };
-  if (key.indexOf('ev:') === 0) { var e = Rewards.byId(key.slice(3)); var at = ''; (S.album || []).forEach(function (a) { if (a.id === e.id) at = a.at; });
-    return { src: e.done, title: e.icon + ' ' + e.name, cap: '期限までに 完成した 限定カード(' + at.replace(/-/g, '/') + ')', name: 'nanpure-' + e.id, stamp: '限定 ' + e.short + ' ' + at.slice(0, 4), emoji: e.icon }; }
-  var i = +key.slice(1), p = Rewards.PREFS[i];
-  return { src: Rewards.hagakiImg(i), title: p[2] + ' ' + p[0], cap: p[1], name: 'nanpure-' + (i + 1), stamp: p[0] + '  ' + p[1], emoji: p[2] };
+  if (key.indexOf('goal:') === 0) { var gc = Rewards.CHAPTERS[+key.slice(5)];
+    return { src: gc.goalImg, title: '🏁 ' + gc.goalName, cap: gc.name + '、おめでとう!', name: 'nanpure-' + gc.id + '-goal', stamp: gc.goalName.replace('!', ''), emoji: gc.goalEmoji }; }
+  if (key.indexOf('ev:') === 0) { var e = Rewards.byId(key.slice(3)), a = albumOf(e.id) || {}, at = a.at || '';
+    if (hasCard(e) && a.card != null) return { card: [e.id, a.card, at], src: '', title: e.icon + ' ' + e.name, cap: EvCard.dateText(at) + 'に 完成  ・  カードを タップで うらがえし', name: 'nanpure-' + e.id, emoji: e.icon };
+    return { src: e.done, title: e.icon + ' ' + e.name, cap: '期限までに 完成した 記念カード(' + at.replace(/-/g, '/') + ')', name: 'nanpure-' + e.id, stamp: e.short + ' 完成 ' + at.slice(0, 4), emoji: e.icon }; }
+  var k = key.split(':'), ci = +k[1], i = +k[2], p = Rewards.CHAPTERS[ci].stops[i];
+  return { src: Rewards.stopImg(ci, i), title: p[2] + ' ' + p[0] + (p[3] ? '(' + p[3] + ')' : ''), titleHtml: p[2] + ' ' + stopName(p) + (p[3] ? '(' + esc(p[3]) + ')' : ''), cap: p[1], name: 'nanpure-' + Rewards.CHAPTERS[ci].id + '-' + (i + 1), stamp: p[0] + (p[4] ? '〔' + p[4] + '〕' : '') + (p[3] ? '(' + p[3] + ')' : '') + '  ' + p[1], emoji: p[2] };
+}
+/* となりの絵へ(‹ › ボタン・指で横にすべらせる)。もらった絵はがき・ゴールの絵を 旅の順に。記念カードは 記念カードどうし */
+var photoList = [], photoAt = -1;
+function photoKeys(key) {
+  var out = [];
+  if (key.indexOf('ev:') === 0) { (S.album || []).forEach(function (a) { if (Rewards.byId(a.id)) out.push('ev:' + a.id); }); return out; }
+  var t = Rewards.tabi(tabiNow());
+  for (var ci = 0; ci <= t.chapter && ci < Rewards.CHAPTERS.length; ci++) {
+    var c = Rewards.CHAPTERS[ci], got = ci < t.chapter ? c.stops.length : t.got;
+    for (var i = 0; i < got; i++) out.push('h:' + ci + ':' + i);
+    if (ci < t.chapter && c.goalName) out.push('goal:' + ci);
+  }
+  return out;
+}
+function photoStep(d) {
+  if (photoList.length < 2) return;
+  photoAt = (photoAt + d + photoList.length) % photoList.length;
+  showPhoto(photoList[photoAt]); sound('tap');
 }
 function openPhoto(key) {
+  if (key.indexOf('ev:') === 0) { var pe = Rewards.byId(key.slice(3)), pa = albumOf(key.slice(3)); if (hasCard(pe) && pa && pa.card == null) { openPick(pe.id); return; } }
+  photoList = photoKeys(key); photoAt = photoList.indexOf(key);
+  if (photoAt < 0) { photoList = [key]; photoAt = 0; }
+  showPhoto(key);
+}
+function showPhoto(key) {
   var info = photoInfo(key); photoNow = info;
-  $('photoTitle').textContent = info.title;
-  $('photoImg').innerHTML = '<img src="' + info.src + '" alt="" onerror="this.outerHTML=\'<div style=&quot;font-size:120px;line-height:1.4&quot;>' + (info.emoji || '🖼️') + '</div>\'">' + (key.indexOf('ev:') === 0 ? '<div class="stamp">限定</div>' : '');
+  var many = photoList.length > 1;
+  $('photoPrev').hidden = !many; $('photoNext').hidden = !many;
+  $('photoCount').textContent = many ? (photoAt + 1) + ' / ' + photoList.length + '  ・  よこに すべらせて つぎへ' : '';
+  if (info.titleHtml) $('photoTitle').innerHTML = info.titleHtml; else $('photoTitle').textContent = info.title;
+  if (info.card) {   // くるくる 回って 表へ。タップで うらがえす(裏は ROGUE PINK)
+    $('photoImg').innerHTML = '<div class="flip spin" id="evFlip" role="button" aria-label="タップで うらがえす"><div class="fl-in"><div class="fl-f"><div class="evc shine">' + cardImg(info.card[0], info.card[1], info.card[2]) + '</div></div><div class="fl-f back"><img data-evback alt="カードの うら"></div></div></div>';
+    fillCards($('photoImg')); fillBacks($('photoImg'));
+    // 回す 動きは JS で 角度を 決め、表と 裏を 入れかえる(Safari は 裏面かくしが 効かないことが あるため)
+    var fl = $('evFlip'), fin = fl.querySelector('.fl-in'), fF = fl.querySelector('.fl-f'), fB = fl.querySelector('.fl-f.back'), ang = 0, busy = false;
+    function setAng(a, sc) { ang = a; var tr = 'rotateY(' + a + 'deg) scale(' + sc + ')'; fin.style.webkitTransform = tr; fin.style.transform = tr;
+      var ura = Math.cos(a * Math.PI / 180) < 0; fF.style.visibility = ura ? 'hidden' : 'visible'; fB.style.visibility = ura ? 'visible' : 'hidden'; }
+    function anim(from, to, ms, s0, cb) { var t0 = 0; busy = true;
+      function step(ts) { if (!t0) t0 = ts; var t = Math.min(1, (ts - t0) / ms), e = 1 - Math.pow(1 - t, 3);
+        setAng(from + (to - from) * e, s0 + (1 - s0) * e); if (t < 1) requestAnimationFrame(step); else { busy = false; if (cb) cb(); } }
+      requestAnimationFrame(step); }
+    setAng(-1260, .55); anim(-1260, 0, 2400, .55);
+    fl.addEventListener('click', function () { if (busy) return; sound('tap'); var to = Math.round(ang / 180) % 2 ? ang + 180 : ang + 180; anim(ang, to, 750, 1); });
+  }
+  else $('photoImg').innerHTML = '<img src="' + info.src + '" alt="" onerror="this.outerHTML=\'<div style=&quot;font-size:120px;line-height:1.4&quot;>' + (info.emoji || '🖼️') + '</div>\'">';
   $('photoCap').textContent = info.cap;
   $('photo').classList.add('on');
 }
 $('photoClose').addEventListener('click', function () { $('photo').classList.remove('on'); sound('tap'); });
+$('photoPrev').addEventListener('click', function () { photoStep(-1); });
+$('photoNext').addEventListener('click', function () { photoStep(1); });
+(function () { var x0 = null, y0 = 0, nav = $('photoNav');
+  nav.addEventListener('touchstart', function (e) { if (e.touches.length !== 1) { x0 = null; return; } x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  nav.addEventListener('touchend', function (e) { if (x0 === null) return; var t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; x0 = null;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) photoStep(dx < 0 ? 1 : -1); }, { passive: true });
+})();
+document.addEventListener('keydown', function (e) { if (!$('photo').classList.contains('on')) return; if (e.key === 'ArrowLeft') photoStep(-1); else if (e.key === 'ArrowRight') photoStep(1); });
 $('photo').addEventListener('click', function (e) { if (e.target === $('photo')) $('photo').classList.remove('on'); });
 $('photoSave').addEventListener('click', function () {
   var info = photoNow; if (!info) return;
+  if (info.card) { cardSrc(info.card[0], info.card[1], info.card[2], function (u) { if (!u) return say('まだ カードが できていないみたい。少しまってね', '');
+      var bin = atob(u.split(',')[1]), arr = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      shareOrDownload(new Blob([arr], { type: 'image/jpeg' }), info.name + '.jpg'); }); return; }
   var im = new Image();
   im.onload = function () {
-    var w = im.naturalWidth, h = im.naturalHeight, band = Math.round(w * 0.09), cv = document.createElement('canvas');
+    // LINE で送っても重くない大きさ(長い辺 1280 まで・1枚 だいたい 100〜300KB)
+    var sc = Math.min(1, 1280 / Math.max(im.naturalWidth, im.naturalHeight));
+    var w = Math.round(im.naturalWidth * sc), h = Math.round(im.naturalHeight * sc), band = Math.round(w * 0.09), cv = document.createElement('canvas');
     cv.width = w; cv.height = h + band;
     var c = cv.getContext('2d');
     c.fillStyle = '#fffaf0'; c.fillRect(0, 0, cv.width, cv.height); c.drawImage(im, 0, 0, w, h);
     c.fillStyle = '#2a2d4f'; c.font = '800 ' + Math.round(band * 0.38) + 'px "Hiragino Maru Gothic ProN", sans-serif'; c.textBaseline = 'middle';
-    c.fillText(info.stamp, band * 0.3, h + band / 2);
+    c.fillText(info.stamp, band * 0.3, h + band / 2, w * 0.66);
     c.textAlign = 'right'; c.fillStyle = '#6b6f8f'; c.font = '700 ' + Math.round(band * 0.28) + 'px sans-serif';
     c.fillText('やさしいナンプレ', w - band * 0.3, h + band / 2);
-    cv.toBlob(function (blob) { if (blob) shareOrDownload(blob, info.name + '.jpg'); }, 'image/jpeg', 0.9);
+    cv.toBlob(function (blob) { if (blob) shareOrDownload(blob, info.name + '.jpg'); }, 'image/jpeg', 0.85);
   };
   im.onerror = function () { say('まだ 絵が よみこめないみたい。少しまってね', ''); };
   im.src = info.src;
@@ -1007,21 +1593,23 @@ function shareOrDownload(blob, name) {
 
 /* ── 新しい ごほうびの お知らせ(途中まで進めている人に 1回だけ) ── */
 function showIntro() {
-  var n = clearedCount(), t = Rewards.tabi(n), own = friendsOwned(), thumbs = '';
-  for (var i = Math.max(0, t.got - 8); i < t.got; i++) thumbs += '<img src="' + Rewards.hagakiImg(i) + '" alt="' + esc(Rewards.PREFS[i][0]) + '" onerror="this.style.display=\'none\'">';
+  var n = clearedCount(), tp = tabiNow(), t = Rewards.tabi(tp), own = friendsOwned(), thumbs = '';
+  for (var g = Math.max(0, Rewards.cardsGot(tp) - 8); g < Rewards.cardsGot(tp); g++) { var tg = Rewards.tabi(g); if (tg.next) thumbs += '<img src="' + Rewards.stopImg(tg.chapter, tg.got) + '" alt="' + esc(tg.next[0]) + '" onerror="this.style.display=\'none\'">'; }
   var ev = Rewards.sync(S).ev;
   $('introCard').innerHTML = '<h3>あたらしい ごほうびが できたよ!</h3>' +
     '<p>これまでの <b>' + n + '面</b> の クリアで、<br>こんなに あつまって いるよ</p>' +
     '<div class="intro-list">' +
-    '<div class="intro-row"><span class="ie">🗾</span><span>日本一周の 絵はがき <b>' + t.got + '枚</b>' + (t.chapter === 0 && t.next ? '<br><small style="color:var(--muted)">つぎは「' + esc(t.next[0]) + '」まで あと ' + t.left + '面</small>' : '') + '</span></div>' +
+    '<div class="intro-row"><span class="ie">' + t.chap.icon + '</span><span>旅の 絵はがき <b>' + Rewards.cardsGot(tp) + '枚</b>' + (tp >= 47 ? '<br><b style="color:var(--green-dark)">🏁 日本一周 たっせい!</b> いまは 世界遺産めぐり' : '<br>日本一周まで あと <b>' + (47 - tp) + '面</b>') + '<br><small style="color:var(--muted)">これからは 1面ごとに 1枚 もらえるよ。つぎの 行き先は クリアしてからの お楽しみ。日本一周のあとは 世界遺産めぐり</small></span></div>' +
     (thumbs ? '<div class="thumbs">' + thumbs + '</div>' : '') +
+    '<div class="intro-row"><span class="ie">🎁</span><span>' + (hasMV() ? 'テーマソングの MV を もらったよ!<br><small style="color:var(--muted)">ホームから いつでも 見られます</small><br><button class="pill" type="button" data-mv="1" style="margin-top:6px">▶ さっそく 見る</button>' : '日本一周(あと ' + (47 - tp) + '面)で、テーマソングの <b>MV</b> を プレゼント!') + '</span></div>' +
     '<div class="intro-row"><span class="ie">🌷</span><span>なかまの庭に なかま <b>' + (own + 1) + 'ひき</b>、花や家 <b>' + Math.min(n, Rewards.MAXG) + 'こ</b></span></div>' +
-    (ev ? '<div class="intro-row"><span class="ie">' + ev.icon + '</span><span>' + esc(ev.name) + 'も はじまったよ(' + ev.end.slice(5).replace('-', '月').replace(/^0/, '') + '日まで)</span></div>' : '') +
+    '<div class="intro-row"><span class="ie">🌸</span><span>きょうの <b>花うらない</b> も はじまったよ<br><small style="color:var(--muted)">366日 毎日ちがう花と 花言葉。その日 はじめて クリアすると とどくよ</small></span></div>' +
+    (ev ? '<div class="intro-row"><span class="ie">' + ev.icon + '</span><span>' + esc(ev.name) + (S.ev && S.ev.pts ? 'は そのまま つづくよ(' + S.ev.pts + ' / ' + ev.goal + ')' : 'も はじまったよ') + '<br><small style="color:var(--muted)">' + ev.end.slice(5).replace('-', '月').replace(/^0/, '') + '日まで</small></span></div>' : '') +
     '</div>' +
     '<button class="big" type="button" id="introGo">▶ このまま つづける<small>ステージ ' + S.unlocked + ' から</small></button>' +
     '<button class="linkbtn" type="button" id="introRestart">1面から やりなおす</button>';
   $('intro').classList.add('on');
-  $('introGo').onclick = function () { unlockAudio(); sound('tap'); S.intro = true; save(); $('intro').classList.remove('on'); renderHome(); };
+  $('introGo').onclick = function () { unlockAudio(); sound('tap'); S.intro = 2; save(); $('intro').classList.remove('on'); renderHome(); };
   $('introRestart').onclick = function () { sound('tap'); showRestartConfirm(); };
 }
 function showRestartConfirm() {
@@ -1034,18 +1622,18 @@ function showRestartConfirm() {
     '<button class="big sub" type="button" id="restartNo">やめる(このまま つづける)</button>';
   $('restartYes').onclick = function () {
     sound('tap');
-    S.round = (S.round || 0) + 1; S.cleared = {}; S.unlocked = 1; S.variants = {}; S.cur = null; cur = null; S.niwaSeen = 0; S.ev = null; S.album = []; S.intro = true;
+    S.round = (S.round || 0) + 1; S.tabiBase = null; S.cleared = {}; S.unlocked = 1; S.variants = {}; S.cur = null; cur = null; S.niwaSeen = 0; S.ev = null; S.album = []; S.intro = 2;
     save(); $('intro').classList.remove('on'); renderHome(); $('homeSay').textContent = 'あたらしい問題で スタート!';
   };
-  $('restartNo').onclick = function () { sound('tap'); S.intro = true; save(); $('intro').classList.remove('on'); renderHome(); };
+  $('restartNo').onclick = function () { sound('tap'); S.intro = 2; save(); $('intro').classList.remove('on'); renderHome(); };
 }
 
 /* ── はじめに ── */
 cur = S.cur && S.cur.solution && S.cur.board && S.cur.board.length === 81 ? S.cur : null;
 renderHome();
 // 途中まで進めている人にだけ、新しい ごほうびを 1回 お知らせ。はじめて遊ぶ人には 出さない
-if (!S.intro) {
-  if (clearedCount() === 0) { S.intro = true; save(); }
+if (S.intro !== 2) {   // 2 = 1面ごとの絵はがき・世界遺産めぐりのお知らせ(12-09 夕方)
+  if (clearedCount() === 0) { S.intro = 2; save(); }
   else if (!/play/.test(location.hash)) showIntro();
 }
 // 確認用: アドレスの うしろに #play で すぐ あそぶ画面、#map で ステージ一覧、#clear で クリア画面
