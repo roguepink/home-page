@@ -219,7 +219,7 @@ export default function Anime30enCard() {
           <span className="a30-newbadge rounded-full bg-[#ffe066] px-2 py-0.5 text-[10px] tracking-[0.2em] text-[#7a4a00] sm:text-xs">
             NEW
           </span>
-          第2話 配信スタート!
+          第{EPISODES[EPISODES.length - 1].no}話 配信スタート!
         </div>
 
         {/* 表紙(押すと主題歌が流れて、オープニングのように動く) */}
