@@ -4,11 +4,16 @@
 // → どの話を押しても、そこから最新話まで YouTube の中で続けて流れる。
 //   途中の話は tsunagi(エンディングを切った「続けて見る用」・YouTube 限定公開)を流し、最後の最新話だけ本編(エンディングつき)を流す。
 // 新しい話を出したら: ①ひとつ前の話の tsunagi を作って限定公開で上げ、その ID を書く ②新しい話を1行足す。
-// 「一気見」(オープニングも外して会話だけでつなぐ版)は、もっと話が増えてから別に考える(ノブさん)。
+// 2026-12-11 ノブさん「3話続くと長い。オープニング(題名の曲)は最初だけ、エンディングは最後だけに」
+// → 続けて流すとき、1本目は tsunagi(題名あり・エンディングなし)、とちゅうは naka(題名なし・エンディングなし)、
+//   最後は owari(題名なし・エンディングあり)を流す。押した話が最新話なら本編(id)をそのまま流す。
+//   新しい話を出したら、ひとつ前の話の tsunagi と naka を作り、新しい話の owari を作る(手順は arashi-anime の douga/tsunagi.md)。
 export type Anime30enEpisode = {
   no: number; // 第何話
   id: string; // YouTube の動画ID(本編・エンディングつき)
-  tsunagi?: string; // 続けて見る用(エンディングなし・限定公開)の動画ID。最新話のときは使わない
+  tsunagi?: string; // 続けて見る用・はじめ(題名あり・エンディングなし・限定公開)。押した話が最新話でないとき1本目に流す
+  naka?: string; // 続けて見る用・とちゅう(題名なし・エンディングなし・限定公開)。とちゅうの話に流す
+  owari?: string; // 続けて見る用・さいご(題名なし・エンディングあり・限定公開)。前の話から続けて最後に流す
   title: string; // 題名(「」は付けない)
   poster: string; // 押す前の絵(縦長)
   catch?: string[]; // ひとこと(行の切れ目で区切る・なくてもよい)
@@ -26,16 +31,33 @@ export const ANIME30EN_EPISODES: Anime30enEpisode[] = [
     no: 2,
     id: "q_tIubofsFg", // 2026-12-09 公開(ショート)
     title: "はじめてのアプリ",
+    tsunagi: "1_LhFYrd56g", // 2026-12-11 限定公開(エンディングを切った 2:27)
+    naka: "Kd4enqYUcbQ", // 2026-12-11 限定公開(題名とエンディングを切った 2:13)
     poster: "/anime-30en/ep02_poster.jpg",
     catch: ["お母さんのための", "はじめてのアプリづくり。", "でも コロンが止まっちゃった…!?"],
+  },
+  {
+    no: 3,
+    id: "EbxLBkXRBs4", // 2026-12-11 公開
+    owari: "M6W8llLKFUg", // 2026-12-11 限定公開(題名を切った 3:37)
+    title: "夜のコロン",
+    poster: "/anime-30en/ep03_poster.jpg",
+    catch: ["寝ているあいだに、", "コロンに続きをやってほしい。", "でも お父さんは「ダメだ」"],
   },
 ];
 
 // いま作っている次の話(一番新しい話を見終わったときに出す)
-export const ANIME30EN_NEXT_COMING = { no: 3, title: "夜のコロン" };
+export const ANIME30EN_NEXT_COMING = { no: 4, title: "パン屋の売れ残り" };
 
-// i 話目から最後まで、続けて流す動画の ID の並び(最後の話だけ本編=エンディングつき)
+// i 話目から最後まで、続けて流す動画の ID の並び
+// (題名の曲は1本目だけ・エンディングは最後だけ。押した話が最新話なら本編そのまま)
 export function anime30enChain(start: number): string[] {
   const last = ANIME30EN_EPISODES.length - 1;
-  return ANIME30EN_EPISODES.slice(start).map((e, k) => (start + k === last ? e.id : (e.tsunagi ?? e.id)));
+  return ANIME30EN_EPISODES.slice(start).map((e, k) => {
+    const i = start + k;
+    if (i === start && i === last) return e.id; // 最新話だけを見る
+    if (i === start) return e.tsunagi ?? e.id; // 1本目: 題名あり・エンディングなし
+    if (i === last) return e.owari ?? e.id; // 最後: 題名なし・エンディングあり
+    return e.naka ?? e.tsunagi ?? e.id; // とちゅう: 題名なし・エンディングなし
+  });
 }
