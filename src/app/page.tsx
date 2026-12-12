@@ -40,18 +40,18 @@ export default function Home() {
       <main>
         {/* 開いた瞬間の入り方は C「一本の糸」(2026-10-22 ノブさんが選んだ) */}
         <HeroIntro scene="thread" />
-        {/* 2026-12-10 ノブさん: ナンプレの大型アップデートを 一番上(ベルがなったら の上)に。キラキラ */}
-        <section id="nanpure-update" className="mx-auto max-w-2xl px-6 pt-16 sm:pt-24">
-          <Reveal>
-            <NanpureBigUpdate />
-          </Reveal>
-        </section>
         {/* 2026-11-27 ノブさん: 季節もの。クリスマスのカード(MV「ベルがなったら」)。
-            2026-12-09 ノブさん: 一番上へ。開いたときから音なしで流れている(押すと最初から音あり)。
+            2026-12-09 ノブさん: 一番上へ(12-13 ナンプレと入れかえて また一番上に)。開いたときから音なしで流れている(押すと最初から音あり)。
             クリスマスが終わったら、この section を消すだけで下ろせる */}
         <section id="christmas" className="mx-auto max-w-3xl px-6 pt-16 sm:pt-24">
           <Reveal>
             <ChristmasSpotlight />
+          </Reveal>
+        </section>
+        {/* 2026-12-10 ノブさん: ナンプレの大型アップデート。キラキラ。12-13 ノブさん: ベルがなったら と入れかえて 2番目に */}
+        <section id="nanpure-update" className="mx-auto max-w-2xl px-6 pt-16 sm:pt-24">
+          <Reveal>
+            <NanpureBigUpdate />
           </Reveal>
         </section>
         {/* 2026-12-07 ノブさん: アニメ「30円の先生」を ホームページの一番上に。連載アニメ はじまります・超短編アニメ・主題歌つきの表紙のカード */}
