@@ -10,6 +10,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { FLOWER_LETTER_LINE_URL } from "@/lib/flower-letter";
 import OrderForm from "./OrderForm";
+import SampleVideo from "./SampleVideo";
 
 const maru = Zen_Maru_Gothic({ weight: ["500", "700"], subsets: ["latin"], display: "swap", preload: false });
 
@@ -47,14 +48,9 @@ const MORE = [
 function Sample({ file, label, note }: { file: string; label: string; note: string }) {
   return (
     <figure className="overflow-hidden rounded-2xl bg-white shadow-[0_0_0_1px_rgba(196,80,107,0.2)]">
-      <video
-        src={`${V}${file}.mp4`}
-        poster={`${V}${file}.jpg`}
-        controls
-        playsInline
-        preload="none"
-        className="block aspect-[9/16] w-full bg-[#efe3d6] object-cover"
-      />
+      {/* 2026-12-13 ノブさん「カードが前に出すぎて何のお花か分からない」→ 表紙は最後の「ありがとう・おめでとう」の場面(お花が主役)。
+          ?v=2 は古い絵が残らないように。再生ボタンは右下(まん中だと ひとことに重なる) */}
+      <SampleVideo src={`${V}${file}.mp4`} poster={`${V}${file}.jpg?v=2`} label={label} />
       <figcaption className="px-3 pb-3 pt-2 text-sm leading-snug text-[#3a2a26]">
         <b className="block text-[#c4506b] [text-wrap:balance]">{label}</b>
         <span className="block text-xs text-[#7a6660] [word-break:auto-phrase] [text-wrap:pretty]">{note}</span>
