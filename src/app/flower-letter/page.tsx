@@ -130,8 +130,8 @@ export default function FlowerLetterPage() {
           <Box title="たのみかた">
             <ol className="grid gap-3 sm:grid-cols-3">
               {[
-                ["1", "フォームで えらぶ", "下の注文フォームで、花・手紙の形・曲をえらび、手紙を書きます。何人ぶんでも、ひとりずつの手紙になります。"],
-                ["2", "LINE に送る", "「LINE に送る」を押すと、書いた内容が入った LINE がひらきます。送信を押して、写真があれば続けて送ります。"],
+                ["1", "フォームで えらぶ", "下の注文フォームで、お花・手紙の形・曲を1つずつ えらび、手紙を書きます。写真も入れられます。"],
+                ["2", "LINE に送る", "「LINE に送る」を押すと、書いた内容が入った LINE がひらきます。あとは送信を押すだけです。"],
                 ["3", "LINE でとどく", "ふだんは 1〜2日でお届けします。そのまま相手に送れます。"],
               ].map(([n, t, d]) => (
                 <li key={n} className="rounded-2xl bg-white p-4 shadow-[0_0_0_1px_rgba(196,80,107,0.2)]">
@@ -183,7 +183,9 @@ export default function FlowerLetterPage() {
               src={`${V}shotai_iro.jpg`}
               alt="書体5種類と色6種類の見本"
               loading="lazy"
-              className="mt-5 w-full rounded-2xl shadow-[0_0_0_1px_rgba(196,80,107,0.2)]"
+              width={1080}
+              height={1780}
+              className="mt-5 h-auto w-full rounded-2xl shadow-[0_0_0_1px_rgba(196,80,107,0.2)]"
             />
           </Box>
 
@@ -200,7 +202,7 @@ export default function FlowerLetterPage() {
           {/* おねがい */}
           <Box title="おねがい">
             <ul className="list-disc space-y-1 pl-5">
-              <li>送っていただいた写真は、お届けしたあとに消します。</li>
+              <li>送っていただいた写真は、お届けしたあとに消します。フォームで入れた写真も、7日で自動で消えます。</li>
               <li>できあがった動画を見本として使わせていただくときは、必ず先にお聞きします。</li>
               <li>ほかの人が撮った写真・アニメのキャラクター・有名人の写真は、お受けできません。</li>
               <li>申し込みが多いときは、受付をお休みすることがあります。お届けが少し遅れることもあります。</li>

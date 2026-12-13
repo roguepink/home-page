@@ -308,3 +308,6 @@ html[data-lit="1"] .xs-bulb {
 @media (prefers-reduced-motion: reduce) {
   .xd-swing { animation: none; }
 }
+
+/* 2026-12-13 フラワーレターの注文フォームが画面に出ている間は、季節の BGM のベルを隠す(「次へ」ボタンに重なるため) */
+html[data-fl-form] [data-season-bgm] { opacity: 0; pointer-events: none; }
