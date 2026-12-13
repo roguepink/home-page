@@ -293,3 +293,18 @@ html[data-lit="1"] .xs-bulb {
 @media (prefers-reduced-motion: reduce) {
   .xl-doki, .xl-ring { animation: none; }
 }
+
+/* カードのあいだの クリスマスの飾り(XmasDivider)。ひもの上を支点に、ゆらゆら。
+   ずっとは動かない: MotionCalm が「見えたときに少しだけ」にする */
+.xd-swing {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: xd-swing 2.6s ease-in-out infinite;
+}
+@keyframes xd-swing {
+  0%, 100% { transform: rotate(-7deg); }
+  50% { transform: rotate(7deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xd-swing { animation: none; }
+}
