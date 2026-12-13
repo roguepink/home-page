@@ -41,10 +41,18 @@ export default function Home() {
       <main>
         {/* 開いた瞬間の入り方は C「一本の糸」(2026-10-22 ノブさんが選んだ) */}
         <HeroIntro scene="thread" />
+        {/* 2026-12-05 ノブさん:「フラワーレター」を ホームページの一番上に。動く小さめのカード、くわしくは /flower-letter
+            2026-12-13 ノブさん: また一番上へ。「新しいサービスをはじめました・すべて無料」の見出しつき */}
+        <section id="flower-letter" className="mx-auto max-w-3xl px-6 pt-16 sm:pt-24">
+          <Reveal>
+            <FlowerLetterCard />
+          </Reveal>
+        </section>
         {/* 2026-11-27 ノブさん: 季節もの。クリスマスのカード(MV「ベルがなったら」)。
             2026-12-09 ノブさん: 一番上へ(12-13 ナンプレと入れかえて また一番上に)。開いたときから音なしで流れている(押すと最初から音あり)。
             クリスマスが終わったら、この section を消すだけで下ろせる */}
         <section id="christmas" className="mx-auto max-w-3xl px-6 pt-16 sm:pt-24">
+          {IS_XMAS && <XmasDivider kind="candy" />}
           <Reveal>
             <ChristmasSpotlight />
           </Reveal>
@@ -61,13 +69,6 @@ export default function Home() {
           {IS_XMAS && <XmasDivider kind="bells" />}
           <Reveal>
             <Anime30enCard />
-          </Reveal>
-        </section>
-        {/* 2026-12-05 ノブさん:「フラワーレター」を ホームページの一番上に。動く小さめのカード、くわしくは /flower-letter */}
-        <section id="flower-letter" className="mx-auto max-w-3xl px-6 pt-16 sm:pt-24">
-          {IS_XMAS && <XmasDivider kind="candy" />}
-          <Reveal>
-            <FlowerLetterCard />
           </Reveal>
         </section>
         {/* 2026-12-03 ノブさん: 新しい執筆2本を、ホームページのいちばん上に(小さく・可愛らしい札)。
