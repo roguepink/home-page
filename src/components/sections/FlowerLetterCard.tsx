@@ -47,6 +47,17 @@ function Bow({ className }: { className?: string }) {
   );
 }
 
+// 花びら 7枚(位置・大きさ・速さ・待ち・色・こさ)。ゆっくり、ばらばらに
+const PETALS = [
+  { x: "6%", s: 11, d: 17, w: 0, c: "#f2b8c6", o: 0.75 },
+  { x: "21%", s: 8, d: 21, w: 6, c: "#f7d3dc", o: 0.8 },
+  { x: "38%", s: 10, d: 19, w: 11, c: "#eaa3b6", o: 0.55 },
+  { x: "57%", s: 7, d: 23, w: 3, c: "#f7d3dc", o: 0.8 },
+  { x: "71%", s: 12, d: 18, w: 9, c: "#f2b8c6", o: 0.6 },
+  { x: "86%", s: 9, d: 22, w: 14, c: "#f5c6a8", o: 0.6 },
+  { x: "94%", s: 7, d: 20, w: 5, c: "#eaa3b6", o: 0.5 },
+];
+
 function Diamond({ className }: { className: string }) {
   return <span aria-hidden className={`absolute h-2 w-2 rotate-45 bg-[#b08d4a] ${className}`} />;
 }
@@ -73,7 +84,24 @@ export default function FlowerLetterCard() {
 
   return (
     <div className="relative">
-      {/* うしろの、やわらかい金の光 */}
+      {/* 2026-12-13 ノブさん「一番上に。新しくサービスを開始しました・全て無料です。キラキラより、美しくて優しい感じで、新しくできた感を」
+          → カードの上に、細い金の線ではさんだ静かな見出し。カードの中は花びらが ゆっくり舞う(動きをへらす設定の人には出さない) */}
+      <div className="mb-2 text-center">
+        <p className={`${mincho.className} flex items-center justify-center gap-3 text-[11px] font-semibold tracking-[0.42em] text-[#e2c690] sm:text-xs`}>
+          <span aria-hidden className="h-px w-10 bg-gradient-to-r from-transparent to-[#e2c690]/80 sm:w-16" />
+          NEW SERVICE
+          <span aria-hidden className="h-px w-10 bg-gradient-to-l from-transparent to-[#e2c690]/80 sm:w-16" />
+        </p>
+        <h2 className={`${mincho.className} mt-3 text-[min(6.4vw,1.9rem)] font-semibold leading-snug tracking-[0.06em] text-[#fbf1e4] [text-wrap:balance]`}>
+          <span className="inline-block">新しいサービスを</span> <span className="inline-block">はじめました</span>
+        </h2>
+        <p className="mt-2 text-[13px] tracking-[0.08em] text-[#f0dccd]/80 sm:text-sm">
+          <span className="inline-block">大切な人へ、</span><span className="inline-block">花束といっしょに 言葉をとどけます</span>
+        </p>
+      </div>
+
+      <div className="relative">
+      {/* うしろの、やわらかい金の光(カードのまわりだけ) */}
       <div
         aria-hidden
         className="pointer-events-none absolute -inset-3 -z-10 rounded-[30px] shadow-[-8px_-8px_40px_4px_rgba(230,200,140,0.25),8px_8px_40px_4px_rgba(200,110,140,0.2)]"
@@ -89,6 +117,27 @@ export default function FlowerLetterCard() {
               "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Cpath d='M0 3h6M3 0v6' stroke='%23e6d8bf' stroke-width='.4'/%3E%3C/svg%3E\")",
           }}
         />
+        {/* ゆっくり舞う花びら(やさしい動き・キラキラはしない) */}
+        <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-[18px] motion-reduce:hidden">
+          {PETALS.map((p, i) => (
+            <span
+              key={i}
+              className="fl-petal absolute top-[-24px] block"
+              style={{ left: p.x, width: p.s, height: p.s * 0.78, animationDuration: `${p.d}s`, animationDelay: `${p.w}s`, background: p.c, opacity: p.o }}
+            />
+          ))}
+        </div>
+        <style>{`
+          .fl-petal{border-radius:80% 0 80% 0;animation-name:fl-fall;animation-timing-function:linear;animation-iteration-count:infinite;will-change:transform}
+          @keyframes fl-fall{
+            0%{transform:translate3d(0,0,0) rotate(0deg)}
+            25%{transform:translate3d(18px,160px,0) rotate(70deg)}
+            50%{transform:translate3d(-10px,330px,0) rotate(150deg)}
+            75%{transform:translate3d(22px,500px,0) rotate(230deg)}
+            100%{transform:translate3d(0,700px,0) rotate(320deg);opacity:0}
+          }
+          @media (prefers-reduced-motion: reduce){.fl-petal{animation:none;display:none}}
+        `}</style>
         {/* 金の二重のふち */}
         <div aria-hidden className="pointer-events-none absolute inset-3 rounded-[8px] border-[1.5px] border-[#b08d4a]/80" />
         <div aria-hidden className="pointer-events-none absolute inset-[18px] rounded-[5px] border border-[#b08d4a]/40" />
@@ -125,7 +174,14 @@ export default function FlowerLetterCard() {
 
             {/* 左: 動画(音なし・くり返し)。白い台紙と金の細いふちの額 */}
             <div className="w-full max-w-[184px] shrink-0 sm:max-w-[240px]">
-              <div className="rounded-[6px] bg-white p-2 shadow-[0_14px_30px_-14px_rgba(60,30,20,0.55)] ring-1 ring-[#b08d4a]/50">
+              <div className="relative rounded-[6px] bg-white p-2 shadow-[0_14px_30px_-14px_rgba(60,30,20,0.55)] ring-1 ring-[#b08d4a]/50">
+                {/* 「すべて無料」の丸い印(金の二重の輪) */}
+                <div className="absolute -bottom-5 -right-7 z-10 flex h-[86px] w-[86px] rotate-[-8deg] items-center justify-center rounded-full bg-[#fffaf0] shadow-[0_8px_18px_-8px_rgba(60,30,20,0.55)] ring-[1.5px] ring-[#b08d4a] sm:-right-9 sm:h-[96px] sm:w-[96px]">
+                  <div className="flex h-[76px] w-[76px] flex-col items-center justify-center rounded-full border border-[#b08d4a]/50 sm:h-[86px] sm:w-[86px]">
+                    <span className={`${mincho.className} text-[11px] font-semibold tracking-[0.2em] text-[#8a6a3a] sm:text-xs`}>すべて</span>
+                    <span className={`${mincho.className} -mt-0.5 text-[24px] font-bold leading-tight text-[#8e2c48] sm:text-[27px]`}>無料</span>
+                  </div>
+                </div>
                 <div className="relative aspect-[9/16] overflow-hidden rounded-[3px] bg-[#efe3d6]">
                   <video
                     ref={ref}
@@ -167,10 +223,10 @@ export default function FlowerLetterCard() {
 
               <p className={`${maru.className} mt-5 flex items-center justify-center gap-3 whitespace-nowrap text-[min(3.9vw,0.875rem)] font-bold text-[#8e2c48] sm:justify-start`}>
                 <span aria-hidden className="h-px w-6 shrink-0 bg-[#b08d4a]/70" />
-                無料でお作りしています
+                すべて無料でお作りします
                 <span aria-hidden className="h-px w-6 shrink-0 bg-[#b08d4a]/70" />
               </p>
-              <p className="mt-1.5 text-center text-xs text-[#6b4a52] sm:text-left"><span className="inline-block">オーダーメイドも承ります。</span><span className="inline-block">お気軽にご相談ください。</span></p>
+              <p className="mt-1.5 text-center text-xs text-[#6b4a52] sm:text-left"><span className="inline-block">オーダーメイドのご相談も、</span><span className="inline-block">お気軽にどうぞ。</span></p>
 
               <div className="mt-6 flex flex-wrap justify-center gap-3 sm:justify-start">
                 {/* 2026-12-13 ノブさん「LINE でたのむを押すと、いきなり LINE が開いて何をしていいか分からない」「見本を見るで注文の所に行くのは逆」
@@ -194,6 +250,7 @@ export default function FlowerLetterCard() {
           </div>
         </div>
       </article>
+      </div>
     </div>
   );
 }
