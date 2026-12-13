@@ -9,6 +9,7 @@ import { Zen_Maru_Gothic } from "next/font/google";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { FLOWER_LETTER_LINE_URL } from "@/lib/flower-letter";
+import OrderForm from "./OrderForm";
 
 const maru = Zen_Maru_Gothic({ weight: ["500", "700"], subsets: ["latin"], display: "swap", preload: false });
 
@@ -103,6 +104,12 @@ export default function FlowerLetterPage() {
             </p>
           </div>
 
+          <p className="mt-6 text-center">
+            <a href="#chumon" className="inline-flex items-center gap-2 rounded-full bg-[#c4506b] px-7 py-3 font-bold text-white shadow-md">
+              注文フォームへ
+            </a>
+          </p>
+
           {/* 見本 */}
           <Box title="見本">
             <p>音つきで流れます(押すと再生)。名前・写真は見本用です。</p>
@@ -123,8 +130,8 @@ export default function FlowerLetterPage() {
           <Box title="たのみかた">
             <ol className="grid gap-3 sm:grid-cols-3">
               {[
-                ["1", "花をえらぶ", "見本の中から、好きな花をえらびます。"],
-                ["2", "言葉と写真を送る", "LINE で、贈る相手・言葉・写真を送ります。何人ぶんでも、ひとりずつの手紙になります。"],
+                ["1", "フォームで えらぶ", "下の注文フォームで、花・手紙の形・曲をえらび、手紙を書きます。何人ぶんでも、ひとりずつの手紙になります。"],
+                ["2", "LINE に送る", "「LINE に送る」を押すと、書いた内容が入った LINE がひらきます。送信を押して、写真があれば続けて送ります。"],
                 ["3", "LINE でとどく", "ふだんは 1〜2日でお届けします。そのまま相手に送れます。"],
               ].map(([n, t, d]) => (
                 <li key={n} className="rounded-2xl bg-white p-4 shadow-[0_0_0_1px_rgba(196,80,107,0.2)]">
@@ -200,9 +207,17 @@ export default function FlowerLetterPage() {
             </ul>
           </Box>
 
+          {/* 注文フォーム(2026-12-13) */}
+          <section id="chumon" className="mt-14 scroll-mt-24">
+            <h2 className={`${maru.className} text-center text-2xl font-bold text-[#c4506b] [text-wrap:balance]`}>注文フォーム</h2>
+            <p className="mb-5 mt-2 text-center text-sm text-[#5a4640]">えらんで、書いて、LINE に送るだけです。</p>
+            <OrderForm />
+          </section>
+
           {/* 受付 */}
-          <section className="mt-14 rounded-3xl bg-white px-6 py-8 text-center shadow-[0_0_0_1px_rgba(196,80,107,0.3)]">
-            <p className={`${maru.className} text-2xl font-bold text-[#c4506b]`}>受付</p>
+          <section className="mt-10 rounded-3xl bg-white px-6 py-8 text-center shadow-[0_0_0_1px_rgba(196,80,107,0.3)]">
+            <p className={`${maru.className} text-2xl font-bold text-[#c4506b]`}>LINE で相談する</p>
+            <p className="mt-2 text-sm text-[#5a4640]">オーダーメイドのご相談・ご質問は、こちらから。</p>
             {line ? (
               <a
                 href={line}
@@ -210,7 +225,7 @@ export default function FlowerLetterPage() {
                 rel="noopener noreferrer"
                 className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#06c755] px-8 py-4 font-bold text-white"
               >
-                LINE でたのむ
+                LINE をひらく
               </a>
             ) : (
               <p className="mt-4 text-[15px] text-[#5a4640]">LINE の受付は、ただいま準備中です。もうしばらくお待ちください。</p>
