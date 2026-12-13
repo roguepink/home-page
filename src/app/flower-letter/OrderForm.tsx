@@ -204,7 +204,6 @@ export default function OrderForm() {
   const [playing, setPlaying] = useState("");
   const [err, setErr] = useState("");
   const [showMiss, setShowMiss] = useState(false);
-  const [movie, setMovie] = useState("");
   const [sent, setSent] = useState("");
   const [copied, setCopied] = useState(false);
   const audio = useRef<HTMLAudioElement | null>(null);
@@ -351,24 +350,27 @@ export default function OrderForm() {
   const miss = (l: Letter, v: string) => showMiss && filled(l) && !v.trim();
 
   // ---------- 1. お花 ----------
+  // 2026-12-13 ノブさん「手紙が出ているとお花が見えない。開いているところ(満開)で。咲き方・手紙の出方は見本で見られるので、ここはお花を選ぶだけ」
+  //   → 絵は花束の動画の最後のコマ(満開・手紙なし)= public/flower-letter/hana_<見本>.jpg
   const stepFlower = (
     <>
-      <Head title="どのお花にしますか?" lead="写真をさわって えらびます。「▶ 動画」で、咲くようすを見られます。" />
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <Head title="どのお花にしますか?" lead="好きな花束を さわって えらびます。" />
+      <div className="grid grid-cols-3 gap-2.5">
         {FLOWERS.map((f) => {
           const on = s.flower === f.id;
           return (
-            <div key={f.id} className={`relative overflow-hidden rounded-2xl bg-[#fbf4ec] ${on ? "ring-[3px] ring-[#c4506b]" : "ring-1 ring-[#c4506b]/20"}`}>
-              <button type="button" onClick={() => set({ flower: f.id })} aria-pressed={on} aria-label={f.name} className="block w-full text-left">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`${V}${f.id}.jpg`} alt="" loading="lazy" className="block aspect-[4/5] w-full object-cover object-top" />
-                <span className={`block whitespace-nowrap px-2 pt-2 text-center text-base font-bold ${on ? "text-[#c4506b]" : "text-[#3a2a26]"}`}>{f.name}</span>
-              </button>
-              <button type="button" onClick={() => setMovie(f.id)} className="mx-auto mb-2.5 mt-1 block rounded-full px-3 py-1 text-[13px] text-[#c4506b] ring-1 ring-[#c4506b]/40">
-                ▶ 動画
-              </button>
+            <button
+              key={f.id}
+              type="button"
+              onClick={() => set({ flower: f.id })}
+              aria-pressed={on}
+              className={`relative overflow-hidden rounded-2xl bg-[#fbf4ec] text-left ${on ? "ring-[3px] ring-[#c4506b]" : "ring-1 ring-[#c4506b]/20"}`}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`${V}hana_${f.id}.jpg`} alt="" loading="lazy" width={540} height={960} className="block aspect-[9/16] h-auto w-full object-cover" />
+              <span className={`block whitespace-nowrap px-0.5 py-2 text-center text-[min(3.15vw,0.95rem)] font-bold ${on ? "text-[#c4506b]" : "text-[#3a2a26]"}`}>{f.name}</span>
               {on && <Check />}
-            </div>
+            </button>
           );
         })}
       </div>
@@ -585,7 +587,7 @@ export default function OrderForm() {
           <span className="flex items-center gap-2">
             {s.flower && s.flower !== OMAKASE && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={`${V}${s.flower}.jpg`} alt="" className="h-12 w-10 rounded-md object-cover object-top" />
+              <img src={`${V}hana_${s.flower}.jpg`} alt="" className="h-14 w-8 rounded-md object-cover" />
             )}
             {flowerName(s.flower)}
           </span>
@@ -716,29 +718,6 @@ export default function OrderForm() {
         </div>
       )}
 
-      {/* お花の動画 */}
-      {movie && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4" onClick={() => setMovie("")} role="dialog" aria-modal="true">
-          <div className="w-full max-w-xs" onClick={(e) => e.stopPropagation()}>
-            <video src={`${V}${movie}.mp4`} poster={`${V}${movie}.jpg`} controls autoPlay playsInline className="block aspect-[9/16] max-h-[70vh] w-full rounded-2xl bg-black object-contain" />
-            <div className="mt-3 flex gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  set({ flower: movie });
-                  setMovie("");
-                }}
-                className="flex-1 rounded-full bg-[#c4506b] py-3 font-bold text-white"
-              >
-                このお花にする
-              </button>
-              <button type="button" onClick={() => setMovie("")} className="rounded-full bg-white px-5 py-3 text-[#4a3832]">
-                とじる
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
