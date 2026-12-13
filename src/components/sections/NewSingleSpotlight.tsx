@@ -7,7 +7,7 @@
 
 import FullscreenFrame from "@/components/FullscreenFrame";
 import { useEffect, useState } from "react";
-import { announcePlay, onOtherPlay } from "@/lib/mediaBus";
+import { announcePlay, onOtherPlay, onStopAll } from "@/lib/mediaBus";
 
 const YOUTUBE_ID = "WsvsmZkaC2Q";
 const POSTER = "/music/kokoro-joto/poster.jpg";
@@ -21,6 +21,8 @@ const POINTS = ["三味線 × 演歌 × ラップ", "MV 2分59秒", "AI とい�
 export default function NewSingleSpotlight() {
   const [playing, setPlaying] = useState(false);
   useEffect(() => onOtherPlay("new-single", () => setPlaying(false)), []);
+  // ★ ホームページが画面から消えたら、YouTube の枠ごと閉じて音を止める(SoundGuard)
+  useEffect(() => onStopAll(() => setPlaying(false)), []);
   const start = () => {
     announcePlay("new-single");
     setPlaying(true);

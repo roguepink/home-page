@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { announcePlay, onOtherPlay } from "@/lib/mediaBus";
+import { announcePlay, onOtherPlay, onStopAll } from "@/lib/mediaBus";
 import FullscreenFrame from "./FullscreenFrame";
 
 type YouTubeEmbedProps = {
@@ -100,6 +100,8 @@ export default function YouTubeEmbed({
   }, [watch, playing, id, restartKey, list]);
   // ほかの音(BGM など)が鳴りはじめたら、こちらは閉じて止める
   useEffect(() => onOtherPlay(`yt-${id}`, () => setPlaying(false)), [id]);
+  // ★ ホームページが画面から消えたら(戻る・画面を消す・よそのアプリ)、YouTube の枠ごと閉じて音を止める(SoundGuard・2026-12-13)
+  useEffect(() => onStopAll(() => setPlaying(false)), []);
   const start = () => {
     announcePlay(`yt-${id}`);
     setPlaying(true);

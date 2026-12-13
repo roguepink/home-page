@@ -1,6 +1,9 @@
 // 押したときだけ鳴る、小さな鈴の音(ファイルは使わず、その場で作る)
 // 勝手には鳴らない。音量は小さめ
+import { onStopAll } from "@/lib/mediaBus";
 let ctx: AudioContext | null = null;
+// ★ ホームページが画面から消えたら、鈴の音も止める(SoundGuard)。次に押したときに resume する
+if (typeof window !== "undefined") onStopAll(() => { if (ctx && ctx.state === "running") void ctx.suspend(); });
 
 export function jingle(kind: "bell" | "open" = "bell") {
   try {
