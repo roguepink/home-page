@@ -17,6 +17,9 @@ const YOUTUBE_ID = "6_Zv_U4Av5Y";
 // カードの中で流す 軽い MV(360x640・音つき)。2026-12-09 から YouTube ではなく これを流す
 const MV_FILE = "/xmas/bell-mv.mp4";
 const MV_POSTER = "/xmas/bell-mv-poster.jpg";
+// 2026-12-13 ノブさん「全画面で見ると画質が悪い」→ 音ありで再生するとき(全画面も)だけ、
+// 高画質の版(720x1280)に切りかえる。開いただけでは読みこまない(軽いまま)
+const MV_HD = "/xmas/bell-mv-hd.mp4";
 const TITLE_IMG = "/music/bell-ga-nattara/title.png";
 const MV_PAGE = "/music#2026-11-27-bell-ga-nattara";
 
@@ -51,6 +54,11 @@ export default function ChristmasSpotlight() {
     if (!v) return;
     v.muted = true;
     v.loop = true;
+    // 高画質の版を流していたら、軽い版にもどす(音なしの くり返しで 重い版を読みつづけない)
+    if (v.src.endsWith(MV_HD)) {
+      v.src = MV_FILE;
+      v.load();
+    }
     if (v.paused) v.play().catch(() => {});
   }, []);
 
@@ -59,6 +67,10 @@ export default function ChristmasSpotlight() {
     const v = videoRef.current;
     if (!v) return;
     announcePlay("xmas-card");
+    if (!v.src.endsWith(MV_HD)) {
+      v.src = MV_HD;
+      v.load();
+    }
     v.currentTime = 0;
     v.loop = false;
     v.muted = false;
