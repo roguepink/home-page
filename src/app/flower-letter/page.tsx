@@ -63,9 +63,9 @@ function Sample({ file, label, note }: { file: string; label: string; note: stri
   );
 }
 
-function Box({ title, children }: { title: string; children: React.ReactNode }) {
+function Box({ id, title, children }: { id?: string; title: string; children: React.ReactNode }) {
   return (
-    <section className="mt-12">
+    <section id={id} className="mt-12 scroll-mt-24">
       <h2 className={`${maru.className} text-2xl font-bold text-[#c4506b] [text-wrap:balance]`}>{title}</h2>
       <div className="mt-4 text-[15px] leading-relaxed text-[#4a3832]">{children}</div>
     </section>
@@ -77,7 +77,7 @@ export default function FlowerLetterPage() {
   return (
     <>
       <Header />
-      <main className="bg-[#fbf4ec] pb-24 pt-28 sm:pt-32">
+      <main className="overflow-x-clip bg-[#fbf4ec] pb-24 pt-28 sm:pt-32">
         <div className="mx-auto max-w-3xl px-6">
           {/* はじめに */}
           <p className="text-center text-xs font-bold tracking-[0.25em] text-[#c4506b]">FLOWER LETTER</p>
@@ -111,7 +111,7 @@ export default function FlowerLetterPage() {
           </p>
 
           {/* 見本 */}
-          <Box title="見本">
+          <Box id="mihon" title="見本">
             <p>音つきで流れます(押すと再生)。名前・写真は見本用です。</p>
             <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-4">
               {MAIN.map((s) => (
@@ -145,39 +145,24 @@ export default function FlowerLetterPage() {
             </ol>
           </Box>
 
-          {/* えらべるもの */}
+          {/* えらべるもの(2026-12-13 ノブさん「統一したい・ごちゃごちゃはダメ」→ 選ぶのは少しだけ。全部の手紙が同じデザインでそろう) */}
           <Box title="えらべるもの">
-            <p>えらび方は3つ。迷ったら「おまかせ」で大丈夫です。</p>
-            <ul className="mt-3 grid gap-2 sm:grid-cols-3">
+            <p>注文フォームで、上から順に えらぶだけです。えらんだデザインで、全部の手紙が そろいます。</p>
+            <dl className="mt-4 grid gap-3 text-sm">
               {[
-                ["おまかせ", "花と言葉に合わせて、こちらで整えます"],
-                ["見本のまま", "見本と同じ形・書体・色で"],
-                ["自分でえらぶ", "下の中から、ひとつずつ"],
+                ["お花", "12種類(花束・画面いっぱいの花・クリスマス)"],
+                ["手紙の形", "リボンのカード・便せんの手紙"],
+                ["色 6種類", "カード・リボン・字の色が そろいます(さくら・きなり×金・みどり・そら・ふじ・くれない)"],
+                ["書体 5種類", "やさしい丸文字・かわいい丸文字・手書き風・上品な明朝・えんぴつ手書き"],
+                ["曲 15曲", "やさしい曲・明るい曲・クリスマスの曲"],
               ].map(([t, d]) => (
-                <li key={t} className="rounded-xl bg-white px-4 py-3 shadow-[0_0_0_1px_rgba(196,80,107,0.2)]">
-                  <b className="block text-[#c4506b]">{t}</b>
-                  <span className="text-sm text-[#5a4640]">{d}</span>
-                </li>
+                <div key={t} className="rounded-xl bg-white/70 px-4 py-3">
+                  <dt className="font-bold text-[#8a3a4e]">{t}</dt>
+                  <dd>{d}</dd>
+                </div>
               ))}
-            </ul>
-            <dl className="mt-5 grid gap-3 text-sm">
-              <div className="rounded-xl bg-white/70 px-4 py-3">
-                <dt className="font-bold text-[#8a3a4e]">手紙の形</dt>
-                <dd>リボンのついたギフトカード。花束は札からカードが出てきて、上から見た花はカードがふわっと浮かびます</dd>
-              </div>
-              <div className="rounded-xl bg-white/70 px-4 py-3">
-                <dt className="font-bold text-[#8a3a4e]">書体 5種類</dt>
-                <dd>やさしい丸文字・手書き風・上品な明朝・かわいい丸文字・えんぴつ手書き</dd>
-              </div>
-              <div className="rounded-xl bg-white/70 px-4 py-3">
-                <dt className="font-bold text-[#8a3a4e]">色 6種類</dt>
-                <dd>さくら・きなり×金・みどり・そら・ふじ・くれない</dd>
-              </div>
-              <div className="rounded-xl bg-white/70 px-4 py-3">
-                <dt className="font-bold text-[#8a3a4e]">飾り 5種類</dt>
-                <dd>なし・キラキラ・立体のハート・光の粒・雪(クリスマス)</dd>
-              </div>
             </dl>
+            <p className="mt-3 text-sm text-[#5a4640]">色と書体は、はじめから お花に合う組が えらんであります。飾り(キラキラなど)と、最後の写真の形は、こちらで お花に合わせて そろえます。</p>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={`${V}shotai_iro.jpg`}
@@ -210,11 +195,21 @@ export default function FlowerLetterPage() {
             </ul>
           </Box>
 
-          {/* 注文フォーム(2026-12-13) */}
-          <section id="chumon" className="mt-14 scroll-mt-24">
-            <h2 className={`${maru.className} text-center text-2xl font-bold text-[#c4506b] [text-wrap:balance]`}>注文フォーム</h2>
-            <p className="mb-5 mt-2 text-center text-sm text-[#5a4640]">えらんで、書いて、LINE に送るだけです。</p>
-            <OrderForm />
+          {/* 注文フォーム(2026-12-13)。ノブさん「見本と入力の境目が分からない。どこからが入力か、区切りをちゃんと」
+              → 画面の端から端まで色を変えた帯にして、はじめに「ここからご注文」 */}
+          <section id="chumon" className="mx-[calc(50%-50vw)] mt-16 scroll-mt-16 bg-[#f2d9df] pb-12 pt-10">
+            <div className="mx-auto max-w-3xl px-4 sm:px-6">
+              <div className="mb-6 text-center">
+                <p className="text-xs font-bold tracking-[0.25em] text-[#a3405a]">ORDER</p>
+                <h2 className={`${maru.className} mt-1 text-[min(8vw,2rem)] font-bold text-[#a3405a] [text-wrap:balance]`}>ここから ご注文</h2>
+                <p className="mt-2 text-[15px] leading-relaxed text-[#4a3832]">
+                  6つの手順で、えらんで 書くだけです。
+                  <br />
+                  最後に「LINE に送る」を押すと、注文が届きます。
+                </p>
+              </div>
+              <OrderForm />
+            </div>
           </section>
 
           {/* 受付 */}
