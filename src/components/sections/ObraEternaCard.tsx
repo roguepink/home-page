@@ -21,6 +21,9 @@ import { ObraElapsed } from "@/components/sections/ObraKoujiTimer";
 // 工事のようす(YouTube の番号)。新しい回ができたら ここを足していく
 const KOUJI = [{ id: "3j77-8xppxI", no: "第1回", date: "2026.11", poster: "/obra-eterna/kouji-01.jpg" }];   // poster = 縦長の表紙(YouTube のサムネイルは横長のため)
 
+// 歩ける島(公開の置き場 roguepink/obra-shima)
+const SHIMA_URL = "https://roguepink.github.io/obra-shima/";
+
 const MINCHO = "'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif";
 const DIDOT = "Didot,'Bodoni 72','Bodoni MT','Playfair Display','Times New Roman',serif";
 const GOLD = "#e3c27a";
@@ -103,6 +106,29 @@ export default function ObraEternaCard() {
             <br />
             <span className="inline-block">建っていく様子を、</span>
             <span className="inline-block">ここで少しずつお見せします。</span>
+          </p>
+
+          {/* 2026-12-13 ノブさん「島専用の公開の置き場を作って、島に入るボタンを出して」→ 歩ける島(roguepink/obra-shima の GitHub Pages)へ */}
+          <a
+            href={SHIMA_URL}
+            target="_blank"
+            rel="noopener"
+            className="mx-auto mt-7 flex max-w-[300px] items-center justify-center gap-2 rounded-full px-6 py-4 font-bold transition-transform active:scale-95"
+            style={{
+              fontFamily: MINCHO,
+              fontSize: "clamp(17px,4.8vw,20px)",
+              letterSpacing: "0.2em",
+              paddingLeft: "calc(1.5rem + 0.2em)",
+              color: "#1a1408",
+              background: "linear-gradient(180deg,#fff3d0 0%,#e9c77a 50%,#b88a42 100%)",
+              boxShadow: "0 0 28px rgba(233,199,122,.35), inset 0 1px 0 rgba(255,255,255,.6)",
+            }}
+          >
+            <span aria-hidden="true">🏝</span>島に入る
+          </a>
+          <p className="mt-2.5 text-[11px] leading-relaxed tracking-[0.1em]" style={{ color: SOFT }}>
+            <span className="inline-block">工事中の島を、自由に歩けます。</span>
+            <span className="inline-block">少し重いので Wi-Fi がおすすめ。</span>
           </p>
 
           {/* 2026-11-30 ノブさん「着工と工事の日数を同じマスに。着工だけでいい。完成は無限のまま。
