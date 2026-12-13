@@ -69,7 +69,7 @@ const KYOKU: { group: string; list: { id: string; name: string }[] }[] = [
 ];
 
 const STEPS = ["お花", "手紙の形", "曲", "手紙", "写真", "確認"];
-// 2026-12-13 ノブさん「基本の人数を決めておきたい。多い人数はオーダーメイドで相談」→ 手紙は5人まで・最後の写真は5枚まで(動画が2分くらいに収まる)
+// 2026-12-13 ノブさん「基本の人数を決めておきたい。多い人数はオーダーメイドで相談」→ 手紙は5枚まで(1枚に何人かの名前を並べてよい)・最後の写真は5枚まで(動画が2分くらいに収まる)
 const MAX_LETTERS = 5;
 const MAX_ALBUM = 5;
 
@@ -484,7 +484,7 @@ export default function OrderForm() {
   // ---------- 4. 手紙 ----------
   const stepTegami = (
     <>
-      <Head title="手紙を書きましょう" lead={`ひとりに1枚の手紙になります(${MAX_LETTERS}人まで)。LINE で打つのと同じように、そのまま書いてください。改行もそのまま入ります。`} />
+      <Head title="手紙を書きましょう" lead={`手紙は${MAX_LETTERS}枚まで。1枚に 何人かの名前を並べることもできます。LINE で打つのと同じように、そのまま書いてください。改行もそのまま入ります。`} />
       <div className="grid gap-6">
         {s.letters.map((l, i) => (
           <div key={i} className="relative overflow-hidden rounded-2xl bg-[#fffdf8] px-4 pb-5 shadow-[0_6px_18px_rgba(120,60,70,0.12)] ring-1 ring-[#c4506b]/25">
@@ -505,7 +505,7 @@ export default function OrderForm() {
 
             <label className="mt-3 block">
               <span className="text-sm font-bold text-[#4a3832]">
-                だれへ <span className="font-normal text-[#a08a84]">(手紙の いちばん上に出ます)</span>
+                だれへ <span className="font-normal text-[#a08a84]">(手紙の いちばん上に出ます。2人あてでも大丈夫)</span>
               </span>
               <input
                 value={l.to}
@@ -585,12 +585,12 @@ export default function OrderForm() {
 
             <label className="mt-1 block">
               <span className="text-sm font-bold text-[#4a3832]">
-                だれから <span className="font-normal text-[#a08a84]">(手紙の 右下に出ます)</span>
+                だれから <span className="font-normal text-[#a08a84]">(手紙の 右下に出ます。何人かの名前を並べても大丈夫)</span>
               </span>
               <input
                 value={l.from}
                 onChange={(e) => setLetter(i, { from: e.target.value })}
-                placeholder="例)なつみより"
+                placeholder="例)なつみより / パパと ママより"
                 className={`${inputCls} mt-1 text-right font-bold ${miss(l, l.from) ? missCls : ""}`}
               />
             </label>
@@ -602,14 +602,16 @@ export default function OrderForm() {
             onClick={() => setS((o) => ({ ...o, letters: [...o.letters, newLetter(o.letters[o.letters.length - 1]?.to || "")] }))}
             className="rounded-2xl border-2 border-dashed border-[#c4506b]/50 bg-white px-4 py-4 text-base font-bold text-[#c4506b]"
           >
-            ＋ もう1人ぶん 手紙をふやす
-            <span className="mt-0.5 block text-xs font-normal text-[#8b7570]">{MAX_LETTERS}人まで。ひとりずつの手紙になります</span>
+            ＋ もう1枚 手紙をふやす
+            <span className="mt-0.5 block text-xs font-normal text-[#8b7570]">{MAX_LETTERS}枚まで。何人かの名前を 並べても大丈夫</span>
           </button>
         ) : (
           <p className="rounded-2xl bg-[#fbf4ec] px-4 py-3 text-center text-sm leading-relaxed text-[#4a3832]">
-            このフォームでは {MAX_LETTERS}人までです。
+            このフォームでは、手紙は {MAX_LETTERS}枚までです。
             <br />
-            もっと大勢のときは、オーダーメイドでお作りします。
+            1枚に 何人かの名前を並べると、もっと大勢の気持ちを入れられます。
+            <br />
+            それより多いときは、オーダーメイドでお作りします。
             <br />
             ページの下の「LINE で相談する」から お声がけください。
           </p>
