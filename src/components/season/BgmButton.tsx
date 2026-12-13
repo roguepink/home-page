@@ -91,7 +91,7 @@ export default function BgmButton() {
   };
 
   return (
-    <div className="fixed bottom-7 right-3 z-[60] flex items-end gap-2 sm:bottom-6 sm:right-6">
+    <div data-season-bgm className="fixed bottom-7 right-3 z-[60] flex items-end gap-2 transition-opacity sm:bottom-6 sm:right-6">
       {(hint || playing) && (
         <span
           className="xs-pop mb-3 whitespace-nowrap rounded-full border border-[#ffd66e]/70 bg-[#7a0d16]/95 px-3 py-1.5 text-[11px] font-bold text-[#fff3d0] shadow-[0_6px_20px_-6px_rgba(0,0,0,0.6)] sm:text-xs"
