@@ -1,6 +1,6 @@
 // 2026-12-05 ノブさん:「フラワーレター」のくわしいページ。トップのカード(FlowerLetterCard)の「見本を見る」から来る。
 // 決まったこと(ノブさん 2026-12-05): 無料(12-06 ノブさん「ただいま」は外す・広く知られてから考える・入口として口コミで)。オーダーメイドも相談で受ける(値段は一切書かない)/
-//   受付は LINE(公式アカウントは準備中。ふえたら Gmail も)/ふだんは1〜2日でお届け。
+//   受付は LINE 公式アカウント「フラワーレター」@453qecwf(12-13 開設)/ふだんは1〜2日でお届け。
 // 見本の動画は digital-bouquet(非公開)の tools/letter で作ったものを 1080x1920 のまま(ノブさん「画質が悪い」で 540 から戻した) public/flower-letter/ に置いた。
 // 見本の写真は AI で作ったアニメ風の絵(本物の人の写真ではない)。
 import type { Metadata } from "next";
@@ -26,21 +26,21 @@ const V = "/flower-letter/";
 
 // 上に大きく出す4本(2026-12-05 ノブさん: クリスマスを一番上に・最初は「妻へ ふだんのありがとう」。子どもへの誕生日はやめる)
 const MAIN = [
-  { file: "00_xmas", label: "クリスマス", note: "つぼみと飾りが、豪華に変わる花束・紙の手紙" },
-  { file: "01_tsuma_himawari", label: "妻へ いつもありがとう", note: "ひまわりの花束・札から出る手紙" },
-  { file: "03_kekkon_shiro", label: "ご結婚", note: "白とグリーンの花束・札から出る手紙" },
-  { file: "05_okaasan_carnation", label: "お母さんへ", note: "カーネーションの花束・札から出る手紙" },
+  { file: "00_xmas", label: "クリスマス", note: "つぼみと飾りが、豪華に変わる花束・リボンのカード" },
+  { file: "01_tsuma_himawari", label: "妻へ いつもありがとう", note: "ひまわりの花束・札から出るリボンのカード" },
+  { file: "03_kekkon_shiro", label: "ご結婚", note: "白とグリーンの花束・札から出るリボンのカード" },
+  { file: "05_okaasan_carnation", label: "お母さんへ", note: "カーネーションの花束・札から出るリボンのカード" },
 ];
 // ほかの見本
 const MORE = [
-  { file: "07_kinenbi_akabara", label: "結婚記念日", note: "赤いバラの花束・札から出る手紙" },
-  { file: "02_tanjoubi_niji", label: "お誕生日", note: "虹色の花・紙の手紙" },
-  { file: "04_kekkon_jouhin", label: "ご結婚", note: "上品な花・紙の手紙" },
-  { file: "06_okaasan_heart", label: "お母さんへ", note: "ハートの花・紙の手紙" },
-  { file: "08_itsumo_wafuu", label: "おばあちゃんへ", note: "和の花束・札から出る手紙" },
-  { file: "09_itsumo_akiiro", label: "先輩へ", note: "秋色の花束・札から出る手紙" },
-  { file: "10_itsumo_lavender", label: "お友だちへ", note: "ラベンダー・紙の手紙" },
-  { file: "11_itsumo_jounetsu", label: "お父さんへ", note: "赤い花・紙の手紙" },
+  { file: "07_kinenbi_akabara", label: "結婚記念日", note: "赤いバラの花束・札から出るリボンのカード" },
+  { file: "02_tanjoubi_niji", label: "お誕生日", note: "虹色の花・リボンのカード" },
+  { file: "04_kekkon_jouhin", label: "ご結婚", note: "上品な花・リボンのカード" },
+  { file: "06_okaasan_heart", label: "お母さんへ", note: "ハートの花・リボンのカード" },
+  { file: "08_itsumo_wafuu", label: "おばあちゃんへ", note: "和の花束・札から出るリボンのカード" },
+  { file: "09_itsumo_akiiro", label: "先輩へ", note: "秋色の花束・札から出るリボンのカード" },
+  { file: "10_itsumo_lavender", label: "お友だちへ", note: "ラベンダー・リボンのカード" },
+  { file: "11_itsumo_jounetsu", label: "お父さんへ", note: "赤い花・リボンのカード" },
 ];
 
 function Sample({ file, label, note }: { file: string; label: string; note: string }) {
@@ -55,8 +55,8 @@ function Sample({ file, label, note }: { file: string; label: string; note: stri
         className="block aspect-[9/16] w-full bg-[#efe3d6] object-cover"
       />
       <figcaption className="px-3 pb-3 pt-2 text-sm leading-snug text-[#3a2a26]">
-        <b className="block text-[#c4506b]">{label}</b>
-        <span className="text-xs text-[#7a6660]">{note}</span>
+        <b className="block text-[#c4506b] [text-wrap:balance]">{label}</b>
+        <span className="block text-xs text-[#7a6660] [word-break:auto-phrase] [text-wrap:pretty]">{note}</span>
       </figcaption>
     </figure>
   );
@@ -156,7 +156,7 @@ export default function FlowerLetterPage() {
             <dl className="mt-5 grid gap-3 text-sm">
               <div className="rounded-xl bg-white/70 px-4 py-3">
                 <dt className="font-bold text-[#8a3a4e]">手紙の形</dt>
-                <dd>花束は「札から出てくる手紙」、上から見た花は「かわいい柄の紙の手紙」</dd>
+                <dd>リボンのついたギフトカード。花束は札からカードが出てきて、上から見た花はカードがふわっと浮かびます</dd>
               </div>
               <div className="rounded-xl bg-white/70 px-4 py-3">
                 <dt className="font-bold text-[#8a3a4e]">書体 5種類</dt>
@@ -184,7 +184,7 @@ export default function FlowerLetterPage() {
           <Box title="送っていただくもの">
             <ul className="list-disc space-y-1 pl-5">
               <li>贈る相手のお名前と、送り主のお名前</li>
-              <li>言葉(ひとりぶん 60字・4行くらいまでが、いちばん読みやすい長さです)</li>
+              <li>言葉(長くても大丈夫です。ひとりぶん 60字くらいまでだと、いちばん読みやすくなります)</li>
               <li>写真(ひとりぶんに1枚まで。なくても大丈夫です)</li>
               <li>写真のかわりに、10秒までの動画も入れられます</li>
             </ul>
