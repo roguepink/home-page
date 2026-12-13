@@ -8,6 +8,14 @@
 //   文には「写真番号」だけが入る。Mac の道具(digital-bouquet/tools/line_uketsuke.py fetch)が番号で取りにくる。
 // 届く文は、スキル flower-letter-chumon が読む(文の形を変えたら、スキルの「1b」も直す)。
 import { useEffect, useRef, useState } from "react";
+import { Zen_Maru_Gothic, Klee_One, Shippori_Mincho, Kiwi_Maru, Yomogi } from "next/font/google";
+
+// 書体の見本(動画と同じ5つ。見本のカードにだけ使う。preload しないので、選ぶ画面を開いた人だけが読みこむ)
+const fZen = Zen_Maru_Gothic({ weight: "700", subsets: ["latin"], display: "swap", preload: false });
+const fKlee = Klee_One({ weight: "600", subsets: ["latin"], display: "swap", preload: false });
+const fShippori = Shippori_Mincho({ weight: "700", subsets: ["latin"], display: "swap", preload: false });
+const fKiwi = Kiwi_Maru({ weight: "500", subsets: ["latin"], display: "swap", preload: false });
+const fYomogi = Yomogi({ weight: "400", subsets: ["latin"], display: "swap", preload: false });
 
 const V = "/flower-letter/";
 const LINE_ID = "@453qecwf";
@@ -31,8 +39,8 @@ const FLOWERS = [
 ];
 
 const KATACHI = [
-  { id: "ribbon", name: "リボンのカード", note: "リボンのついた ギフトカード", img: "katachi_ribbon.jpg" },
-  { id: "tegami", name: "便せんの手紙", note: "白い紙の 手紙らしい形", img: "katachi_tegami.jpg" },
+  { id: "ribbon", name: "リボンのカード", note: "リボンつきの カード", img: "katachi_ribbon.jpg" },
+  { id: "tegami", name: "便せんの手紙", note: "白い紙の 手紙", img: "katachi_tegami.jpg" },
 ];
 
 const KYOKU: { group: string; list: { id: string; name: string }[] }[] = [
@@ -68,18 +76,53 @@ const KYOKU: { group: string; list: { id: string; name: string }[] }[] = [
   },
 ];
 
-const STEPS = ["お花", "手紙の形", "曲", "手紙", "写真", "確認"];
+// 2026-12-13 ノブさん「書体・手紙の色・リボンの色を選べるように。でも統一したい(1つ選んだら全部の手紙が同じ)。ごちゃごちゃはダメ」
+//   → 選べるのは 形・色・書体 の3つだけ(1つの画面)。色 = カード・リボン・字の色の組(動画の theme)。飾りと最後の写真の形は、こちらで決める。
+//   はじめから「この花のおすすめ」(見本と同じ組)が選んである。名前は動画の道具(digital-bouquet/tools/letter/stage.html)の THEMES・FONTS と同じ。
+const IRO = [
+  { id: "sakura", name: "さくら", paper: "#fffaf8", ink: "#5b3b42", accent: "#e58ea4", soft: "#f8d3dc" },
+  { id: "kinari", name: "きなり×金", paper: "#fffcf3", ink: "#4b3c26", accent: "#c7a04c", soft: "#efe0b8" },
+  { id: "midori", name: "みどり", paper: "#f8fbf4", ink: "#2f4a37", accent: "#7aa982", soft: "#d6e8d4" },
+  { id: "sora", name: "そら", paper: "#f6f9fe", ink: "#2c3e5e", accent: "#7aa3d8", soft: "#d4e2f5" },
+  { id: "fuji", name: "ふじ", paper: "#faf7fe", ink: "#46395e", accent: "#a68ed2", soft: "#e2d8f3" },
+  { id: "kurenai", name: "くれない", paper: "#fff8f4", ink: "#5c2629", accent: "#c9505b", soft: "#f4cdcf" },
+];
+const SHOTAI = [
+  { id: "zenmaru", name: "やさしい丸文字", cls: fZen.className },
+  { id: "kiwi", name: "かわいい丸文字", cls: fKiwi.className },
+  { id: "klee", name: "手書き風", cls: fKlee.className },
+  { id: "shippori", name: "上品な明朝", cls: fShippori.className },
+  { id: "yomogi", name: "えんぴつ手書き", cls: fYomogi.className },
+];
+// 花ごとのおすすめ(digital-bouquet/samples/mihon11 の見本と同じ組)
+const OSUSUME: Record<string, { iro: string; shotai: string }> = {
+  "00_xmas": { iro: "kurenai", shotai: "zenmaru" },
+  "01_tsuma_himawari": { iro: "kinari", shotai: "kiwi" },
+  "02_tanjoubi_niji": { iro: "sora", shotai: "kiwi" },
+  "03_kekkon_shiro": { iro: "midori", shotai: "shippori" },
+  "04_kekkon_jouhin": { iro: "kinari", shotai: "shippori" },
+  "05_okaasan_carnation": { iro: "sakura", shotai: "zenmaru" },
+  "06_okaasan_heart": { iro: "kurenai", shotai: "klee" },
+  "07_kinenbi_akabara": { iro: "kurenai", shotai: "klee" },
+  "08_itsumo_wafuu": { iro: "fuji", shotai: "yomogi" },
+  "09_itsumo_akiiro": { iro: "kinari", shotai: "zenmaru" },
+  "10_itsumo_lavender": { iro: "fuji", shotai: "kiwi" },
+  "11_itsumo_jounetsu": { iro: "kurenai", shotai: "shippori" },
+};
+const osusume = (flower: string) => OSUSUME[flower] ?? { iro: "sakura", shotai: "zenmaru" };
+
+const STEPS = ["お花", "デザイン", "曲", "手紙", "写真", "確認"];
 // 2026-12-13 ノブさん「基本の人数を決めておきたい。多い人数はオーダーメイドで相談」→ 手紙は5枚まで(1枚に何人かの名前を並べてよい)・最後の写真は5枚まで(動画が2分くらいに収まる)
 const MAX_LETTERS = 5;
 const MAX_ALBUM = 5;
 
 type Photo = { state: "none" | "busy" | "ok" | "later"; code?: string; thumb?: string; key?: string };
 type Letter = { to: string; body: string; from: string; photo: Photo };
-type State = { step: number; flower: string; katachi: string; kyoku: string; letters: Letter[]; album: Photo[]; final: string; kibou: string };
+type State = { step: number; flower: string; katachi: string; iro: string; shotai: string; kyoku: string; letters: Letter[]; album: Photo[]; final: string; kibou: string };
 
 const NO_PHOTO: Photo = { state: "none" };
 const newLetter = (to = ""): Letter => ({ to, body: "", from: "", photo: { ...NO_PHOTO } });
-const FIRST: State = { step: 0, flower: "", katachi: "", kyoku: "", letters: [newLetter()], album: [], final: "", kibou: "" };
+const FIRST: State = { step: 0, flower: "", katachi: "ribbon", iro: "", shotai: "", kyoku: "", letters: [newLetter()], album: [], final: "", kibou: "" };
 
 function flowerName(id: string) {
   return id === OMAKASE ? "おまかせ" : (FLOWERS.find((f) => f.id === id)?.name ?? "");
@@ -87,6 +130,9 @@ function flowerName(id: string) {
 function katachiName(id: string) {
   return id === OMAKASE ? "おまかせ" : (KATACHI.find((k) => k.id === id)?.name ?? "");
 }
+// 色・書体: 選んでいなければ その花のおすすめ(iro・shotai が空 = おすすめのまま)
+const iroOf = (s: State) => IRO.find((x) => x.id === (s.iro || osusume(s.flower).iro)) ?? IRO[0];
+const shotaiOf = (s: State) => SHOTAI.find((x) => x.id === (s.shotai || osusume(s.flower).shotai)) ?? SHOTAI[0];
 function kyokuName(id: string) {
   if (id === OMAKASE) return "おまかせ";
   for (const g of KYOKU) for (const k of g.list) if (k.id === id) return k.name;
@@ -100,6 +146,8 @@ function makeText(s: State) {
   const L: string[] = ["【フラワーレターのご注文】"];
   L.push(`お花:${flowerName(s.flower)}`);
   L.push(`手紙の形:${katachiName(s.katachi)}`);
+  L.push(`色:${iroOf(s).name}${s.iro ? "" : "(おすすめ)"}`);
+  L.push(`書体:${shotaiOf(s).name}${s.shotai ? "" : "(おすすめ)"}`);
   L.push(`曲:${kyokuName(s.kyoku)}`);
   if (s.final.trim()) L.push(`最後のひとこと:${s.final.trim()}`);
   s.letters.filter(complete).forEach((l, i) => {
@@ -211,6 +259,24 @@ function Row({ label, onChange, children }: { label: string; onChange: () => voi
   );
 }
 
+// デザインの見本のカードの中身(書いた手紙があれば、その1枚目の言葉で見せる)
+function PreviewText({ cls, ink, accent, l }: { cls: string; ink: string; accent: string; l?: Letter }) {
+  const body = l ? l.body.trim().split("\n").slice(0, 3).join("\n") : "いつも ありがとう。\nげんきでいてね。";
+  return (
+    <div className={cls}>
+      <p className="text-center text-[13px]" style={{ color: accent }}>
+        {l ? l.to.trim() : "お母さんへ"}
+      </p>
+      <p className="mt-1 whitespace-pre-wrap text-center text-[15px] leading-relaxed" style={{ color: ink }}>
+        {body}
+      </p>
+      <p className="mt-1.5 text-right text-[12px]" style={{ color: ink }}>
+        {l ? l.from.trim() : "なつみより"}
+      </p>
+    </div>
+  );
+}
+
 export default function OrderForm() {
   const [s, setS] = useState<State>(FIRST);
   const [loaded, setLoaded] = useState(false);
@@ -238,7 +304,7 @@ export default function OrderForm() {
               photo: !l.photo || l.photo.state === "busy" ? { ...NO_PHOTO } : l.photo,
             }));
             const album = Array.isArray(o.album) ? o.album.filter((p: Photo) => p && p.state !== "busy" && p.state !== "none").slice(0, MAX_ALBUM) : [];
-            setS({ ...FIRST, ...o, letters, album, step: Math.min(Number(o.step) || 0, STEPS.length - 1) });
+            setS({ ...FIRST, ...o, katachi: o.katachi === "tegami" ? "tegami" : "ribbon", letters, album, step: Math.min(Number(o.step) || 0, STEPS.length - 1) });
           }
         }
       } catch {}
@@ -290,7 +356,7 @@ export default function OrderForm() {
 
   const next = () => {
     if (s.step === 0 && !s.flower) return setErr("お花を1つ えらんでください。迷ったら「おまかせ」で大丈夫です。");
-    if (s.step === 1 && !s.katachi) return setErr("手紙の形を1つ えらんでください。迷ったら「おまかせ」で大丈夫です。");
+    if (s.step === 1 && !s.katachi) return setErr("手紙の形を1つ えらんでください。");
     if (s.step === 2 && !s.kyoku) return setErr("曲を1つ えらんでください。迷ったら「おまかせ」で大丈夫です。");
     if (s.step === 3) {
       const used = s.letters.filter(filled);
@@ -409,11 +475,50 @@ export default function OrderForm() {
     </>
   );
 
-  // ---------- 2. 手紙の形 ----------
+  // ---------- 2. 手紙のデザイン(形・色・書体。全部の手紙が同じデザインになる) ----------
+  const iro = iroOf(s);
+  const shotai = shotaiOf(s);
+  const osu = osusume(s.flower);
+  const hasOsusume = s.flower !== "" && s.flower !== OMAKASE;
+  const ribbonDark = `color-mix(in srgb, ${iro.accent} 70%, #000)`;
+  const ribbonLight = `color-mix(in srgb, ${iro.accent} 55%, #fff)`;
+  const sample = s.letters.find(complete);
+  const preview = (
+    // 下の色・書体をさわったときも見えるように、画面の上に残す(sticky。ヘッダーの下)
+    <div className="sticky top-[78px] z-10 -mx-4 bg-white px-4 pb-3 pt-3 shadow-[0_6px_8px_-6px_rgba(120,60,70,0.25)] sm:-mx-7 sm:px-7" aria-label="手紙の見本">
+    <div className="mx-auto w-full max-w-[14.5rem]">
+      {s.katachi === "tegami" ? (
+        <div className="relative rounded-md px-5 pb-3 pt-8 shadow-[0_8px_22px_rgba(80,40,40,0.22)]" style={{ background: iro.paper, border: `1.5px solid ${iro.soft}` }}>
+          <span className="absolute left-1/2 top-3 h-6 w-6 -translate-x-1/2 rounded-full shadow" style={{ background: `radial-gradient(circle at 35% 35%, ${iro.soft}, ${iro.accent} 70%)` }} />
+          <PreviewText cls={shotai.cls} ink={iro.ink} accent={iro.accent} l={sample} />
+        </div>
+      ) : (
+        <div className="relative overflow-hidden rounded-lg px-5 pb-3 pt-12 shadow-[0_8px_22px_rgba(80,40,40,0.22)]" style={{ background: iro.paper }}>
+          <span
+            className="absolute inset-x-0 top-4 h-3.5"
+            style={{ background: `linear-gradient(180deg, ${ribbonDark}, ${iro.accent} 28%, ${ribbonLight} 50%, ${iro.accent} 72%, ${ribbonDark})` }}
+          />
+          <svg viewBox="0 0 60 34" className="absolute left-1/2 top-1 h-9 w-14 -translate-x-1/2" aria-hidden>
+            <path d="M30 17 C18 2 4 4 6 14 C8 24 20 22 30 17 Z" fill={iro.accent} />
+            <path d="M30 17 C42 2 56 4 54 14 C52 24 40 22 30 17 Z" fill={iro.accent} />
+            <path d="M30 17 C20 12 12 12 10 15" stroke={ribbonDark} strokeWidth="1.4" fill="none" />
+            <path d="M30 17 C40 12 48 12 50 15" stroke={ribbonDark} strokeWidth="1.4" fill="none" />
+            <rect x="25" y="12" width="10" height="10" rx="3" fill={ribbonDark} />
+          </svg>
+          <p className="mb-1 text-center font-serif text-xs italic" style={{ color: iro.accent }}>For you</p>
+          <PreviewText cls={shotai.cls} ink={iro.ink} accent={iro.accent} l={sample} />
+        </div>
+      )}
+    </div>
+    </div>
+  );
   const stepKatachi = (
     <>
-      <Head title="手紙は、どちらの形にしますか?" lead="花が咲いたあと、花束の札から この手紙が出てきます。" />
-      <div className="grid grid-cols-2 gap-3">
+      <Head title="手紙のデザインを えらびます" lead="ここで えらんだデザインで、全部の手紙が そろいます。はじめから おすすめが えらんであるので、そのままでも大丈夫です。" />
+      {preview}
+
+      <p className="mb-2 mt-7 text-sm font-bold text-[#8a3a4e]">手紙の形</p>
+      <div className="grid grid-cols-2 gap-2.5">
         {KATACHI.map((k) => {
           const on = s.katachi === k.id;
           return (
@@ -422,18 +527,65 @@ export default function OrderForm() {
               type="button"
               onClick={() => set({ katachi: k.id })}
               aria-pressed={on}
-              className={`relative overflow-hidden rounded-2xl bg-[#fbf4ec] text-left ${on ? "ring-[3px] ring-[#c4506b]" : "ring-1 ring-[#c4506b]/20"}`}
+              className={`relative rounded-2xl px-2 py-3 text-center ${on ? "bg-[#fbe6ea] ring-[3px] ring-[#c4506b]" : "bg-[#fbf4ec] ring-1 ring-[#c4506b]/25"}`}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`${V}${k.img}`} alt={k.name} loading="lazy" className="block aspect-[9/14] w-full object-cover object-top" />
-              <span className={`block whitespace-nowrap px-1 pt-2 text-center text-[min(4.2vw,1.05rem)] font-bold ${on ? "text-[#c4506b]" : "text-[#3a2a26]"}`}>{k.name}</span>
-              <span className="block px-2 pb-3 text-center text-[13px] text-[#7a6660] [word-break:auto-phrase]">{k.note}</span>
-              {on && <Check />}
+              <b className={`block whitespace-nowrap text-[min(4.2vw,1.02rem)] ${on ? "text-[#c4506b]" : "text-[#3a2a26]"}`}>{k.name}</b>
+              <span className="block text-[12px] text-[#7a6660]">{k.note}</span>
             </button>
           );
         })}
       </div>
-      <Omakase on={s.katachi === OMAKASE} onClick={() => set({ katachi: OMAKASE })} note="お花に合わせて、こちらで えらびます" />
+
+      <p className="mb-2 mt-6 text-sm font-bold text-[#8a3a4e]">
+        色 <span className="font-normal text-[#a08a84]">(カード・リボン・字の色が そろいます)</span>
+      </p>
+      <div className="grid grid-cols-3 gap-2.5">
+        {IRO.map((c) => {
+          const on = iro.id === c.id;
+          return (
+            <button
+              key={c.id}
+              type="button"
+              onClick={() => set({ iro: c.id })}
+              aria-pressed={on}
+              className={`relative flex flex-col items-center rounded-2xl px-1 pb-2 pt-3 ${on ? "bg-[#fbe6ea] ring-[3px] ring-[#c4506b]" : "bg-[#fbf4ec] ring-1 ring-[#c4506b]/25"}`}
+            >
+              <span className="flex h-11 w-11 items-center justify-center rounded-full shadow-inner" style={{ background: c.paper, border: `5px solid ${c.accent}` }}>
+                <span className="h-3 w-3 rounded-full" style={{ background: c.ink }} />
+              </span>
+              <span className={`mt-1.5 whitespace-nowrap text-[min(3.6vw,0.9rem)] font-bold ${on ? "text-[#c4506b]" : "text-[#3a2a26]"}`}>{c.name}</span>
+              {hasOsusume && osu.iro === c.id && <span className="text-[11px] text-[#a08a84]">おすすめ</span>}
+            </button>
+          );
+        })}
+      </div>
+
+      <p className="mb-2 mt-6 text-sm font-bold text-[#8a3a4e]">書体(字の形)</p>
+      <div className="grid gap-2">
+        {SHOTAI.map((f) => {
+          const on = shotai.id === f.id;
+          return (
+            <button
+              key={f.id}
+              type="button"
+              onClick={() => set({ shotai: f.id })}
+              aria-pressed={on}
+              className={`relative flex items-center gap-3 rounded-2xl px-4 py-2.5 text-left ${on ? "bg-[#fbe6ea] ring-[3px] ring-[#c4506b]" : "bg-[#fbf4ec] ring-1 ring-[#c4506b]/25"}`}
+            >
+              <span className={`${f.cls} min-w-0 flex-1 text-[1.35rem] leading-tight text-[#3a2a26]`}>ありがとう</span>
+              <span className="shrink-0 text-right">
+                <b className={`block text-sm ${on ? "text-[#c4506b]" : "text-[#5a4640]"}`}>{f.name}</b>
+                {hasOsusume && osu.shotai === f.id && <span className="block text-[11px] text-[#a08a84]">おすすめ</span>}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      <p className="mt-4 text-center text-[13px] leading-relaxed text-[#7a6660]">
+        飾り(キラキラなど)と、最後の写真の形は、
+        <br />
+        お花に合わせて こちらで そろえます。
+      </p>
     </>
   );
 
@@ -697,8 +849,12 @@ export default function OrderForm() {
             {flowerName(s.flower)}
           </span>
         </Row>
-        <Row label="手紙の形" onChange={() => go(1)}>
-          {katachiName(s.katachi)}
+        <Row label="手紙のデザイン" onChange={() => go(1)}>
+          <span className="block">{katachiName(s.katachi)}</span>
+          <span className="mt-0.5 flex items-center gap-1.5 text-sm font-normal text-[#5a4640]">
+            <span className="inline-block h-3.5 w-3.5 rounded-full" style={{ background: iroOf(s).accent }} />
+            {iroOf(s).name}・<span className={shotaiOf(s).cls}>{shotaiOf(s).name}</span>
+          </span>
         </Row>
         <Row label="曲" onChange={() => go(2)}>
           {kyokuName(s.kyoku)}

@@ -13,7 +13,6 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Shippori_Mincho, Great_Vibes, Zen_Maru_Gothic } from "next/font/google";
-import { FLOWER_LETTER_LINE_URL } from "@/lib/flower-letter";
 
 const mincho = Shippori_Mincho({ weight: ["600", "700"], subsets: ["latin"], display: "swap", preload: false });
 const script = Great_Vibes({ weight: "400", subsets: ["latin"], display: "swap", preload: false });
@@ -71,7 +70,6 @@ export default function FlowerLetterCard() {
     return () => m.removeEventListener("change", apply);
   }, []);
 
-  const line = FLOWER_LETTER_LINE_URL;
 
   return (
     <div className="relative">
@@ -175,26 +173,20 @@ export default function FlowerLetterCard() {
               <p className="mt-1.5 text-center text-xs text-[#6b4a52] sm:text-left"><span className="inline-block">オーダーメイドも承ります。</span><span className="inline-block">お気軽にご相談ください。</span></p>
 
               <div className="mt-6 flex flex-wrap justify-center gap-3 sm:justify-start">
+                {/* 2026-12-13 ノブさん「LINE でたのむを押すと、いきなり LINE が開いて何をしていいか分からない」「見本を見るで注文の所に行くのは逆」
+                    → 押した名前の場所へ行く2つにした。LINE で相談したい人のボタンは、ページのいちばん下 */}
                 <Link
-                  href="/flower-letter"
+                  href="/flower-letter#mihon"
+                  className="inline-flex items-center gap-2 rounded-full border-2 border-[#8e2c48] bg-white/80 px-6 py-3 text-sm font-bold text-[#8e2c48] transition-transform hover:scale-[1.04] focus-visible:scale-[1.04] active:scale-[0.98] motion-reduce:transition-none sm:text-base"
+                >
+                  見本を見る
+                </Link>
+                <Link
+                  href="/flower-letter#chumon"
                   className="inline-flex items-center gap-2 rounded-full bg-[#8e2c48] px-7 py-3.5 text-sm font-bold text-white shadow-[0_10px_24px_-10px_rgba(94,26,46,0.9)] transition-transform hover:scale-[1.04] focus-visible:scale-[1.04] active:scale-[0.98] motion-reduce:transition-none sm:text-base"
                 >
-                  見本を見る →
+                  注文する →
                 </Link>
-                {line ? (
-                  <a
-                    href={line}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-full bg-[#06c755] px-6 py-3.5 text-sm font-bold text-white sm:text-base"
-                  >
-                    LINE でたのむ
-                  </a>
-                ) : (
-                  <span className="inline-flex items-center gap-2 rounded-full border border-[#b08d4a]/60 px-6 py-3.5 text-sm font-bold text-[#8a7560] sm:text-base">
-                    LINE の受付は準備中
-                  </span>
-                )}
               </div>
 
               <p className="mt-4 text-xs text-[#8b7570]">ふだんは 1〜2日でお届けします</p>
