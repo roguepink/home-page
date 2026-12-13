@@ -68,15 +68,18 @@ const KYOKU: { group: string; list: { id: string; name: string }[] }[] = [
   },
 ];
 
-const STEPS = ["お花", "手紙の形", "曲", "手紙", "確認"];
+const STEPS = ["お花", "手紙の形", "曲", "手紙", "写真", "確認"];
+// 2026-12-13 ノブさん「基本の人数を決めておきたい。多い人数はオーダーメイドで相談」→ 手紙は5人まで・最後の写真は5枚まで(動画が2分くらいに収まる)
+const MAX_LETTERS = 5;
+const MAX_ALBUM = 5;
 
-type Photo = { state: "none" | "busy" | "ok" | "later"; code?: string; thumb?: string };
+type Photo = { state: "none" | "busy" | "ok" | "later"; code?: string; thumb?: string; key?: string };
 type Letter = { to: string; body: string; from: string; photo: Photo };
-type State = { step: number; flower: string; katachi: string; kyoku: string; letters: Letter[]; final: string; kibou: string };
+type State = { step: number; flower: string; katachi: string; kyoku: string; letters: Letter[]; album: Photo[]; final: string; kibou: string };
 
 const NO_PHOTO: Photo = { state: "none" };
 const newLetter = (to = ""): Letter => ({ to, body: "", from: "", photo: { ...NO_PHOTO } });
-const FIRST: State = { step: 0, flower: "", katachi: "", kyoku: "", letters: [newLetter()], final: "", kibou: "" };
+const FIRST: State = { step: 0, flower: "", katachi: "", kyoku: "", letters: [newLetter()], album: [], final: "", kibou: "" };
 
 function flowerName(id: string) {
   return id === OMAKASE ? "おまかせ" : (FLOWERS.find((f) => f.id === id)?.name ?? "");
@@ -110,6 +113,16 @@ function makeText(s: State) {
     else if (l.photo.state === "later" || l.photo.state === "busy") L.push("写真:あり(このあと LINE で送ります)");
     else L.push("写真:なし");
   });
+  // 最後の写真(手紙のあとに、写真だけが1枚ずつ出る)
+  const album = s.album.filter((p) => p.state !== "none");
+  if (album.length) {
+    L.push("");
+    L.push(`―最後の写真 ${album.length}枚―`);
+    album.forEach((p, i) => {
+      if (p.state === "ok" && p.code) L.push(`${i + 1}枚目 写真番号:${p.code}`);
+      else L.push(`${i + 1}枚目(このあと LINE で送ります)`);
+    });
+  }
   if (s.kibou.trim()) {
     L.push("");
     L.push("ご希望:");
@@ -209,6 +222,7 @@ export default function OrderForm() {
   const audio = useRef<HTMLAudioElement | null>(null);
   const top = useRef<HTMLDivElement | null>(null);
   const files = useRef<(HTMLInputElement | null)[]>([]);
+  const albumInput = useRef<HTMLInputElement | null>(null);
 
   // 書きかけは、この人のスマホの中にだけ残す(LINE に行って戻っても消えないように)
   useEffect(() => {
@@ -223,7 +237,8 @@ export default function OrderForm() {
               ...l,
               photo: !l.photo || l.photo.state === "busy" ? { ...NO_PHOTO } : l.photo,
             }));
-            setS({ ...FIRST, ...o, letters });
+            const album = Array.isArray(o.album) ? o.album.filter((p: Photo) => p && p.state !== "busy" && p.state !== "none").slice(0, MAX_ALBUM) : [];
+            setS({ ...FIRST, ...o, letters, album, step: Math.min(Number(o.step) || 0, STEPS.length - 1) });
           }
         }
       } catch {}
@@ -288,6 +303,7 @@ export default function OrderForm() {
       // 何も書いていない手紙は消しておく
       setS((o) => ({ ...o, letters: o.letters.filter(filled) }));
     }
+    if (s.step === 4 && s.album.some((p) => p.state === "busy")) return setErr("写真を入れているところです。少しだけ お待ちください。");
     go(s.step + 1);
   };
 
@@ -301,22 +317,37 @@ export default function OrderForm() {
     a.play().then(() => setPlaying(id)).catch(() => setPlaying(""));
   };
 
-  const addPhoto = async (i: number, file: File | undefined) => {
-    if (!file) return;
-    setLetter(i, { photo: { state: "busy" } });
+  // 写真を小さくして受付係に7日だけ預ける。預けられなかったときは「あとで LINE で送る」にする(注文は止めない)
+  const upload = async (file: File, put: (p: Photo) => void) => {
+    put({ state: "busy" });
     let thumb: string | undefined;
     try {
       const r = await shrink(file);
       thumb = r.thumb;
-      setLetter(i, { photo: { state: "busy", thumb } });
+      put({ state: "busy", thumb });
       const res = await fetch(PHOTO_URL, { method: "POST", headers: { "content-type": "image/jpeg" }, body: r.blob });
       const j = await res.json().catch(() => ({}));
       if (!res.ok || typeof j.code !== "string" || !/^[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(j.code)) throw new Error("upload");
-      setLetter(i, { photo: { state: "ok", code: j.code, thumb } });
+      put({ state: "ok", code: j.code, thumb });
     } catch {
-      // 預けられなかったときは「あとで LINE で送る」にする(注文は止めない)
-      setLetter(i, { photo: { state: "later", thumb } });
+      put({ state: "later", thumb });
     }
+  };
+  const addPhoto = (i: number, file: File | undefined) => {
+    if (file) upload(file, (photo) => setLetter(i, { photo }));
+  };
+  // 最後の写真: えらんだ順に並べる(1つずつ番号の札で置き場所を決める)
+  const albumIds = useRef(0);
+  const addAlbum = (list: FileList | null | undefined) => {
+    if (!list) return;
+    const room = MAX_ALBUM - s.album.length;
+    const picked = Array.from(list).slice(0, Math.max(0, room));
+    if (list.length > room) setErr(`最後の写真は ${MAX_ALBUM}枚までです。はじめの ${picked.length}枚を入れました。`);
+    picked.forEach((file) => {
+      const id = `a${Date.now()}-${++albumIds.current}`;
+      setS((o) => ({ ...o, album: [...o.album, { state: "busy", key: id }] }));
+      upload(file, (p) => setS((o) => ({ ...o, album: o.album.map((x) => (x.key === id ? { ...p, key: id } : x)) })));
+    });
   };
 
   const send = () => {
@@ -346,7 +377,7 @@ export default function OrderForm() {
     requestAnimationFrame(() => top.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
   };
 
-  const later = s.letters.filter((l) => complete(l) && l.photo.state === "later").length;
+  const later = s.letters.filter((l) => complete(l) && l.photo.state === "later").length + s.album.filter((p) => p.state === "later").length;
   const miss = (l: Letter, v: string) => showMiss && filled(l) && !v.trim();
 
   // ---------- 1. お花 ----------
@@ -453,7 +484,7 @@ export default function OrderForm() {
   // ---------- 4. 手紙 ----------
   const stepTegami = (
     <>
-      <Head title="手紙を書きましょう" lead="ひとりに1枚の手紙になります。LINE で打つのと同じように、そのまま書いてください。改行もそのまま入ります。" />
+      <Head title="手紙を書きましょう" lead={`ひとりに1枚の手紙になります(${MAX_LETTERS}人まで)。LINE で打つのと同じように、そのまま書いてください。改行もそのまま入ります。`} />
       <div className="grid gap-6">
         {s.letters.map((l, i) => (
           <div key={i} className="relative overflow-hidden rounded-2xl bg-[#fffdf8] px-4 pb-5 shadow-[0_6px_18px_rgba(120,60,70,0.12)] ring-1 ring-[#c4506b]/25">
@@ -565,19 +596,91 @@ export default function OrderForm() {
             </label>
           </div>
         ))}
-        <button
-          type="button"
-          onClick={() => setS((o) => ({ ...o, letters: [...o.letters, newLetter(o.letters[o.letters.length - 1]?.to || "")] }))}
-          className="rounded-2xl border-2 border-dashed border-[#c4506b]/50 bg-white px-4 py-4 text-base font-bold text-[#c4506b]"
-        >
-          ＋ もう1人ぶん 手紙をふやす
-          <span className="mt-0.5 block text-xs font-normal text-[#8b7570]">家族みんなから、など。ひとりずつの手紙になります</span>
-        </button>
+        {s.letters.length < MAX_LETTERS ? (
+          <button
+            type="button"
+            onClick={() => setS((o) => ({ ...o, letters: [...o.letters, newLetter(o.letters[o.letters.length - 1]?.to || "")] }))}
+            className="rounded-2xl border-2 border-dashed border-[#c4506b]/50 bg-white px-4 py-4 text-base font-bold text-[#c4506b]"
+          >
+            ＋ もう1人ぶん 手紙をふやす
+            <span className="mt-0.5 block text-xs font-normal text-[#8b7570]">{MAX_LETTERS}人まで。ひとりずつの手紙になります</span>
+          </button>
+        ) : (
+          <p className="rounded-2xl bg-[#fbf4ec] px-4 py-3 text-center text-sm leading-relaxed text-[#4a3832]">
+            このフォームでは {MAX_LETTERS}人までです。
+            <br />
+            もっと大勢のときは、オーダーメイドでお作りします。
+            <br />
+            ページの下の「LINE で相談する」から お声がけください。
+          </p>
+        )}
       </div>
     </>
   );
 
-  // ---------- 5. 確認 ----------
+  // ---------- 5. 最後の写真 ----------
+  // 2026-12-13 ノブさん「C: 手紙に写真 + 最後に写真だけ」。動画は入れない(動かないほうがお花が目立つ)
+  const albumBusy = s.album.some((p) => p.state === "busy");
+  const stepShashin = (
+    <>
+      <Head title="最後に出る写真" lead={`手紙のあと、写真が1枚ずつ そっと出てきます。${MAX_ALBUM}枚まで。なくても大丈夫です。`} />
+      <input
+        ref={albumInput}
+        type="file"
+        accept="image/*"
+        multiple
+        className="hidden"
+        onChange={(e) => {
+          addAlbum(e.target.files);
+          e.target.value = "";
+        }}
+      />
+      {s.album.length > 0 && (
+        <div className="grid grid-cols-3 gap-3">
+          {s.album.map((p, i) => (
+            <div key={p.key ?? i} className="relative rounded-md bg-white p-1.5 pb-5 shadow-[0_4px_12px_rgba(0,0,0,0.15)] ring-1 ring-black/5">
+              <div className="aspect-square overflow-hidden bg-[#f4eee9]">
+                {p.thumb ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={p.thumb} alt={`${i + 1}枚目の写真`} className="h-full w-full object-cover" />
+                ) : (
+                  <span className="flex h-full items-center justify-center text-[11px] text-[#a08a84]">読みこみ中…</span>
+                )}
+              </div>
+              <span className="absolute bottom-0.5 left-2 text-[11px] font-bold text-[#8a3a4e]">{i + 1}</span>
+              {p.state === "later" && <span className="absolute bottom-0.5 right-1.5 text-[10px] text-[#a33a52]">あとで LINE</span>}
+              {p.state !== "busy" && (
+                <button
+                  type="button"
+                  aria-label={`${i + 1}枚目の写真を外す`}
+                  onClick={() => set({ album: s.album.filter((_, j) => j !== i) })}
+                  className="absolute -right-2 -top-2 flex h-7 w-7 items-center justify-center rounded-full bg-white text-sm text-[#8b7570] shadow ring-1 ring-[#8b7570]/30"
+                >
+                  ✕
+                </button>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+      {s.album.length < MAX_ALBUM && (
+        <button
+          type="button"
+          onClick={() => albumInput.current?.click()}
+          className="mt-4 w-full rounded-2xl border-2 border-dashed border-[#c4506b]/50 bg-white px-4 py-5 text-base font-bold text-[#c4506b]"
+        >
+          ＋ 写真をえらぶ
+          <span className="mt-0.5 block text-xs font-normal text-[#8b7570]">
+            あと {MAX_ALBUM - s.album.length}枚 入れられます(何枚かまとめて えらべます)
+          </span>
+        </button>
+      )}
+      {albumBusy && <p className="mt-3 text-center text-sm text-[#7a6660]">写真を入れています…</p>}
+      <p className="mt-4 text-center text-xs leading-relaxed text-[#8b7570]">家族みんなの写真・思い出の写真などがおすすめです。えらんだ順に出てきます。</p>
+    </>
+  );
+
+  // ---------- 6. 確認 ----------
   const done = s.letters.filter(complete);
   const stepKakunin = (
     <>
@@ -597,6 +700,21 @@ export default function OrderForm() {
         </Row>
         <Row label="曲" onChange={() => go(2)}>
           {kyokuName(s.kyoku)}
+        </Row>
+        <Row label="最後の写真" onChange={() => go(4)}>
+          {s.album.length ? (
+            <span className="flex flex-wrap items-center gap-1.5">
+              {s.album.map((p, i) =>
+                p.thumb ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img key={p.key ?? i} src={p.thumb} alt="" className="h-9 w-9 rounded object-cover" />
+                ) : null
+              )}
+              <span className="text-sm">{s.album.length}枚</span>
+            </span>
+          ) : (
+            "なし"
+          )}
         </Row>
       </div>
 
@@ -666,7 +784,7 @@ export default function OrderForm() {
     </>
   );
 
-  const body = [stepFlower, stepKatachi, stepKyoku, stepTegami, stepKakunin][s.step];
+  const body = [stepFlower, stepKatachi, stepKyoku, stepTegami, stepShashin, stepKakunin][s.step];
 
   return (
     <div ref={top} className="scroll-mt-24 rounded-3xl bg-white shadow-[0_0_0_1px_rgba(196,80,107,0.3)]">
@@ -696,7 +814,7 @@ export default function OrderForm() {
       <div className="px-4 pb-4 pt-6 sm:px-7">{body}</div>
 
       {/* もどる・次へ(画面の下にくっつく) */}
-      {s.step < 4 ? (
+      {s.step < 5 ? (
         <div className="sticky bottom-0 z-10 rounded-b-3xl border-t border-[#c4506b]/15 bg-white/95 px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 sm:px-7">
           {err && <p className="mb-2 rounded-xl bg-[#fbe6ea] px-3 py-2 text-center text-sm font-bold text-[#a33a52]">{err}</p>}
           <div className="flex items-center gap-3">
@@ -706,13 +824,13 @@ export default function OrderForm() {
               </button>
             )}
             <button type="button" onClick={next} className="flex-1 rounded-full bg-[#c4506b] px-6 py-3.5 text-lg font-bold text-white shadow-md">
-              {s.step === 3 ? "確認する →" : "次へ →"}
+              {s.step === 4 ? (s.album.length ? "確認する →" : "写真なしで 確認する →") : "次へ →"}
             </button>
           </div>
         </div>
       ) : (
         <div className="px-4 pb-6 sm:px-7">
-          <button type="button" onClick={() => go(3)} className="rounded-full px-5 py-3 text-base text-[#8b7570] ring-1 ring-[#8b7570]/40">
+          <button type="button" onClick={() => go(4)} className="rounded-full px-5 py-3 text-base text-[#8b7570] ring-1 ring-[#8b7570]/40">
             ← もどる
           </button>
         </div>
