@@ -6,6 +6,7 @@
 // ★ ほかの何か(YouTube・読み上げ・音楽のページの曲・音ありの動画)が鳴りはじめたら、BGM は止まる。
 //   BGM を鳴らしはじめたら、ほかの音は止める。
 // ページを移っても(サイトの中なら)止まらずに流れつづける(layout に置いているため)
+// ★ ホームページが画面から消えたら(よそへ行く・戻るボタン・ホーム画面)止まる。戻っても勝手に鳴らない(SoundGuard)
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { announcePlay, onOtherPlay } from "@/lib/mediaBus";
@@ -75,6 +76,7 @@ export default function BgmButton() {
     if (!a) {
       a = new Audio(SRC);
       a.loop = true;
+      a.dataset.keep = "site"; // サイトの中でページを移っても止めない印(よそへ行ったら止まる)
       a.volume = 0.7;
       a.addEventListener("play", () => setPlaying(true));
       a.addEventListener("pause", () => setPlaying(false));

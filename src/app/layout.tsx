@@ -5,6 +5,7 @@ import MotionProvider from "@/components/MotionProvider";
 import "./globals.css";
 import { ACTIVE, IS_XMAS, SEASON } from "@/lib/season";
 import BgmButton from "@/components/season/BgmButton";
+import SoundGuard from "@/components/SoundGuard";
 
 const notoSansJP = Noto_Sans_JP({
   variable: "--font-noto-sans-jp",
@@ -56,6 +57,8 @@ export default function RootLayout({
         <MotionProvider>{children}</MotionProvider>
         {/* クリスマスの期間だけ、右下に BGM ボタン(押したときだけ鳴る) */}
         {ACTIVE?.bgm.src && <BgmButton />}
+        {/* 音の見張り: ホームページが見えなくなったら音を全部止める(うしろで鳴らさない) */}
+        <SoundGuard />
         <Analytics />
       </body>
     </html>
