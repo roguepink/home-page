@@ -1,0 +1,139 @@
+[
+ {
+  "id": "xmas2026",
+  "name": "クリスマス限定",
+  "en": "Christmas Limited",
+  "start": "2026-12-14",
+  "end": "2026-12-25",
+  "headline": "クリスマス限定 はじまりました",
+  "lead": "クリスマスだけの カード・リース・曲で お作りします",
+  "colors": {
+   "main": "#a3283a",
+   "dark": "#5e1620",
+   "gold": "#c9a24c",
+   "paper": "#fffaf0",
+   "ink": "#4a3328"
+  },
+  "card": {
+   "id": "xmas",
+   "name": "クリスマス限定カード",
+   "note": "赤いリボンと ヒイラギ",
+   "img": "/flower-letter/gentei/xmas2026/katachi.jpg"
+  },
+  "flowers": [
+   {
+    "id": "x26_wreath_red",
+    "name": "赤いリース",
+    "hana": "/flower-letter/gentei/xmas2026/hana_x26_wreath_red.jpg",
+    "osusume": {
+     "font": "zenmaru",
+     "theme": "kurenai"
+    }
+   },
+   {
+    "id": "x26_wreath_white",
+    "name": "白いリース",
+    "hana": "/flower-letter/gentei/xmas2026/hana_x26_wreath_white.jpg",
+    "osusume": {
+     "font": "shippori",
+     "theme": "kurenai"
+    }
+   },
+   {
+    "id": "00_xmas",
+    "name": "クリスマス",
+    "hana": "/flower-letter/hana_00_xmas.jpg"
+   }
+  ],
+  "songs": [
+   {
+    "id": "x01",
+    "group": "華やか・ポップ",
+    "name": "鈴のクリスマスポップ",
+    "preview": "/flower-letter/gentei/xmas2026/kyoku/x01.mp3"
+   },
+   {
+    "id": "x02",
+    "group": "華やか・ポップ",
+    "name": "ビッグバンドのスウィング",
+    "preview": "/flower-letter/gentei/xmas2026/kyoku/x02.mp3"
+   },
+   {
+    "id": "x03",
+    "group": "華やか・ポップ",
+    "name": "60年代モータウン風",
+    "preview": "/flower-letter/gentei/xmas2026/kyoku/x03.mp3"
+   },
+   {
+    "id": "x04",
+    "group": "華やか・ポップ",
+    "name": "キラキラのシンセポップ",
+    "preview": "/flower-letter/gentei/xmas2026/kyoku/x04.mp3"
+   },
+   {
+    "id": "x05",
+    "group": "華やか・ポップ",
+    "name": "映画のようなオーケストラ",
+    "preview": "/flower-letter/gentei/xmas2026/kyoku/x05.mp3"
+   },
+   {
+    "id": "x06",
+    "group": "しっとり",
+    "name": "雪の夜のピアノ",
+    "preview": "/flower-letter/gentei/xmas2026/kyoku/x06.mp3"
+   },
+   {
+    "id": "x07",
+    "group": "しっとり",
+    "name": "オルゴールの子守歌",
+    "preview": "/flower-letter/gentei/xmas2026/kyoku/x07.mp3"
+   },
+   {
+    "id": "x08",
+    "group": "しっとり",
+    "name": "暖炉のそばのギター",
+    "preview": "/flower-letter/gentei/xmas2026/kyoku/x08.mp3"
+   },
+   {
+    "id": "x09",
+    "group": "しっとり",
+    "name": "チェロとハープ",
+    "preview": "/flower-letter/gentei/xmas2026/kyoku/x09.mp3"
+   },
+   {
+    "id": "x10",
+    "group": "しっとり",
+    "name": "真夜中のサックス",
+    "preview": "/flower-letter/gentei/xmas2026/kyoku/x10.mp3"
+   },
+   {
+    "id": "k21",
+    "group": "華やか・ポップ",
+    "name": "クリスマス(楽しく)",
+    "preview": "/flower-letter/kyoku/k21.mp3"
+   },
+   {
+    "id": "k22",
+    "group": "華やか・ポップ",
+    "name": "クリスマス(鈴の音)",
+    "preview": "/flower-letter/kyoku/k22.mp3"
+   }
+  ],
+  "samples": [
+   {
+    "id": "g_xmas2026_1",
+    "label": "おばあちゃんへ",
+    "note": "赤いリース・限定カード・鈴のクリスマスポップ",
+    "video": "/flower-letter/gentei/xmas2026/g_xmas2026_1.mp4",
+    "poster": "/flower-letter/gentei/xmas2026/g_xmas2026_1.jpg"
+   },
+   {
+    "id": "g_xmas2026_2",
+    "label": "大切な あなたへ",
+    "note": "白いリース・限定カード・雪の夜のピアノ",
+    "video": "/flower-letter/gentei/xmas2026/g_xmas2026_2.mp4",
+    "poster": "/flower-letter/gentei/xmas2026/g_xmas2026_2.jpg"
+   }
+  ]
+ }
+]

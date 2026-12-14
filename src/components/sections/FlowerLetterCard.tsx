@@ -13,6 +13,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Shippori_Mincho, Great_Vibes, Zen_Maru_Gothic } from "next/font/google";
+import { useGentei, untilText, type Gentei } from "@/lib/flower-letter-gentei";
 
 const mincho = Shippori_Mincho({ weight: ["600", "700"], subsets: ["latin"], display: "swap", preload: false });
 const script = Great_Vibes({ weight: "400", subsets: ["latin"], display: "swap", preload: false });
@@ -62,9 +63,65 @@ function Diamond({ className }: { className: string }) {
   return <span aria-hidden className={`absolute h-2 w-2 rotate-45 bg-[#b08d4a] ${className}`} />;
 }
 
+
+// 2026-12-14 ノブさん「一番上のカードのところに、クリスマス限定 はじまりました、で限定を選べる形に」
+// → 季節の限定版が開催中のときだけ、カードの上に その季節の色の帯を出す(中身は src/lib/flower-letter-gentei.json)。
+//   おわりの日がすぎると自動で消える。お正月・バレンタインなども同じ形で出る。
+function GenteiBanner({ g }: { g: Gentei }) {
+  const main = g.colors.main ?? "#a3283a";
+  const dark = g.colors.dark ?? "#5e1620";
+  const gold = g.colors.gold ?? "#c9a24c";
+  const paper = g.colors.paper ?? "#fffaf0";
+  const s = g.samples[0];
+  return (
+    <div
+      className="relative mt-5 overflow-hidden rounded-[16px] p-[3px] shadow-[0_18px_40px_-20px_rgba(0,0,0,0.8)]"
+      style={{ background: `linear-gradient(135deg, ${gold}, #f3e2b0 45%, ${gold})` }}
+    >
+      <div className="relative flex items-center gap-4 rounded-[13px] px-4 py-4 sm:gap-6 sm:px-6" style={{ background: `linear-gradient(160deg, ${main}, ${dark})` }}>
+        {/* きらめき(動きをへらす設定の人には出さない) */}
+        <div aria-hidden className="pointer-events-none absolute inset-0 motion-reduce:hidden">
+          {[["8%", "18%", 0], ["30%", "78%", 1.2], ["62%", "14%", 0.6], ["88%", "70%", 1.8], ["47%", "52%", 2.4]].map(([x, y, w], i) => (
+            <span key={i} className="fl-twinkle absolute block h-2.5 w-2.5" style={{ left: x as string, top: y as string, animationDelay: `${w}s` }}>
+              <svg viewBox="0 0 10 10"><path d="M5 0 L6 4 L10 5 L6 6 L5 10 L4 6 L0 5 L4 4Z" fill="#fff3c8" /></svg>
+            </span>
+          ))}
+        </div>
+        <style>{`.fl-twinkle{opacity:0;animation:fl-tw 3s ease-in-out infinite}@keyframes fl-tw{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:.95;transform:scale(1)}}@media (prefers-reduced-motion: reduce){.fl-twinkle{display:none}}`}</style>
+
+        {s && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={s.poster} alt="" width={540} height={960} className="relative h-[112px] w-[63px] shrink-0 rounded-[6px] object-cover ring-2 sm:h-[132px] sm:w-[74px]" style={{ ["--tw-ring-color" as string]: gold }} />
+        )}
+        <div className="relative min-w-0 flex-1 text-left">
+          {g.en && <p className={`${script.className} text-[22px] leading-none sm:text-[26px]`} style={{ color: "#f3dc9a" }}>{g.en}</p>}
+          <p className={`${mincho.className} mt-1 text-[min(4.9vw,1.3rem)] font-bold leading-snug [text-wrap:balance]`} style={{ color: paper }}>
+            {g.headline.split(" ").map((w, i) => (
+              <span key={i} className="inline-block">{w}{" "}</span>
+            ))}
+          </p>
+          <p className="mt-1 text-[12px] leading-relaxed sm:text-[13px]" style={{ color: "#f3e6d4" }}>
+            <span className="[word-break:auto-phrase]">{g.lead}</span>
+            <span className="ml-1 inline-block font-bold" style={{ color: "#f3dc9a" }}>{untilText(g)}</span>
+          </p>
+          <div className="mt-2.5 flex flex-wrap gap-2">
+            <Link href="/flower-letter#gentei" className="inline-flex items-center rounded-full px-4 py-2 text-[13px] font-bold shadow-sm" style={{ background: paper, color: main }}>
+              限定の見本を見る
+            </Link>
+            <Link href="/flower-letter#chumon" className="inline-flex items-center rounded-full px-4 py-2 text-[13px] font-bold ring-1" style={{ color: paper, ["--tw-ring-color" as string]: "#f3dc9a" }}>
+              {g.name}で注文 →
+            </Link>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function FlowerLetterCard() {
   const ref = useRef<HTMLVideoElement>(null);
   const [still, setStill] = useState(false);
+  const gentei = useGentei();
 
   // 動きをへらす設定の人には、動画を流さず絵だけ見せる
   useEffect(() => {
@@ -98,6 +155,7 @@ export default function FlowerLetterCard() {
         <p className="mt-2 text-[13px] tracking-[0.08em] text-[#f0dccd]/80 sm:text-sm">
           <span className="inline-block">大切な人へ、</span><span className="inline-block">花束といっしょに 言葉をとどけます</span>
         </p>
+        {gentei && <GenteiBanner g={gentei} />}
       </div>
 
       <div className="relative">
