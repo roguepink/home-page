@@ -9,6 +9,7 @@
 // 届く文は、スキル flower-letter-chumon が読む(文の形を変えたら、スキルの「1b」も直す)。
 import { useEffect, useRef, useState } from "react";
 import { Zen_Maru_Gothic, Klee_One, Shippori_Mincho, Kiwi_Maru, Yomogi } from "next/font/google";
+import { GENTEI, activeGentei, useGentei, untilText, type Gentei } from "@/lib/flower-letter-gentei";
 
 // 書体の見本(動画と同じ5つ。見本のカードにだけ使う。preload しないので、選ぶ画面を開いた人だけが読みこむ)
 const fZen = Zen_Maru_Gothic({ weight: "700", subsets: ["latin"], display: "swap", preload: false });
@@ -35,13 +36,26 @@ const FLOWERS = [
   { id: "09_itsumo_akiiro", name: "秋色の花束" },
   { id: "10_itsumo_lavender", name: "ラベンダー" },
   { id: "11_itsumo_jounetsu", name: "赤い花" },
-  { id: "00_xmas", name: "クリスマス" },
 ];
+// 「クリスマス」(00_xmas)の花・クリスマスの曲(k21・k22)は、2026-12-14 から季節の限定版(クリスマス限定)に移した。
+// 季節の限定のお花・手紙の形・曲は src/lib/flower-letter-gentei.json から、開催中のときだけ足される。
 
 const KATACHI = [
   { id: "ribbon", name: "リボンのカード", note: "リボンつきの カード", img: "katachi_ribbon.jpg" },
   { id: "tegami", name: "便せんの手紙", note: "白い紙の 手紙", img: "katachi_tegami.jpg" },
+  // 2026-12-18 ノブさん「両端をぼかして薄くして、裏側が見えるカードも選べるように」(動画では ribbon + fade・For you なし)
+  { id: "sukeru", name: "透けるカード", note: "ふちが ぼけて 花が 透ける", img: "katachi_sukeru.jpg" },
 ];
+
+// 透けるカードの見本: 左右と下のふちを ぼかす(動画の stage.html と同じ考え方)
+const SUKERU_GRAD =
+  "linear-gradient(90deg,transparent 0,rgba(0,0,0,.35) 8%,#000 26%,#000 74%,rgba(0,0,0,.35) 92%,transparent 100%),linear-gradient(180deg,#000 0,#000 86%,transparent 100%)";
+const SUKERU_MASK = {
+  WebkitMaskImage: SUKERU_GRAD,
+  maskImage: SUKERU_GRAD,
+  WebkitMaskComposite: "source-in",
+  maskComposite: "intersect",
+} as const;
 
 const KYOKU: { group: string; list: { id: string; name: string }[] }[] = [
   {
@@ -67,14 +81,14 @@ const KYOKU: { group: string; list: { id: string; name: string }[] }[] = [
       { id: "k20", name: "前向きな曲" },
     ],
   },
-  {
-    group: "クリスマス",
-    list: [
-      { id: "k21", name: "クリスマス(楽しく)" },
-      { id: "k22", name: "クリスマス(鈴の音)" },
-    ],
-  },
 ];
+
+// ---- 季節の限定版の名前さがし(おわった季節の名前も引けるように、全部の季節から探す) ----
+const G_FLOWERS = GENTEI.flatMap((g) => g.flowers);
+const G_SONGS = GENTEI.flatMap((g) => g.songs);
+const gCard = (id: string) => GENTEI.find((g) => g.card.id === id) ?? null;
+const hanaOf = (id: string) => G_FLOWERS.find((f) => f.id === id)?.hana ?? `${V}hana_${id}.jpg`;
+const previewOf = (id: string) => G_SONGS.find((k) => k.id === id)?.preview ?? `${V}kyoku/${id}.mp3`;
 
 // 2026-12-13 ノブさん「書体・手紙の色・リボンの色を選べるように。でも統一したい(1つ選んだら全部の手紙が同じ)。ごちゃごちゃはダメ」
 //   → 選べるのは 形・色・書体 の3つだけ(1つの画面)。色 = カード・リボン・字の色の組(動画の theme)。飾りと最後の写真の形は、こちらで決める。
@@ -109,7 +123,11 @@ const OSUSUME: Record<string, { iro: string; shotai: string }> = {
   "10_itsumo_lavender": { iro: "fuji", shotai: "kiwi" },
   "11_itsumo_jounetsu": { iro: "kurenai", shotai: "shippori" },
 };
-const osusume = (flower: string) => OSUSUME[flower] ?? { iro: "sakura", shotai: "zenmaru" };
+const osusume = (flower: string) => {
+  const g = G_FLOWERS.find((f) => f.id === flower)?.osusume;
+  if (g) return { iro: g.theme ?? "sakura", shotai: g.font ?? "zenmaru" };
+  return OSUSUME[flower] ?? { iro: "sakura", shotai: "zenmaru" };
+};
 
 const STEPS = ["お花", "デザイン", "曲", "手紙", "写真", "確認"];
 // 2026-12-13 ノブさん「基本の人数を決めておきたい。多い人数はオーダーメイドで相談」→ 手紙は5枚まで(1枚に何人かの名前を並べてよい)・最後の写真は5枚まで(動画が2分くらいに収まる)
@@ -125,10 +143,10 @@ const newLetter = (to = ""): Letter => ({ to, body: "", from: "", photo: { ...NO
 const FIRST: State = { step: 0, flower: "", katachi: "ribbon", iro: "", shotai: "", kyoku: "", letters: [newLetter()], album: [], final: "", kibou: "" };
 
 function flowerName(id: string) {
-  return id === OMAKASE ? "おまかせ" : (FLOWERS.find((f) => f.id === id)?.name ?? "");
+  return id === OMAKASE ? "おまかせ" : (FLOWERS.find((f) => f.id === id)?.name ?? G_FLOWERS.find((f) => f.id === id)?.name ?? "");
 }
 function katachiName(id: string) {
-  return id === OMAKASE ? "おまかせ" : (KATACHI.find((k) => k.id === id)?.name ?? "");
+  return id === OMAKASE ? "おまかせ" : (KATACHI.find((k) => k.id === id)?.name ?? gCard(id)?.card.name ?? "");
 }
 // 色・書体: 選んでいなければ その花のおすすめ(iro・shotai が空 = おすすめのまま)
 const iroOf = (s: State) => IRO.find((x) => x.id === (s.iro || osusume(s.flower).iro)) ?? IRO[0];
@@ -136,7 +154,7 @@ const shotaiOf = (s: State) => SHOTAI.find((x) => x.id === (s.shotai || osusume(
 function kyokuName(id: string) {
   if (id === OMAKASE) return "おまかせ";
   for (const g of KYOKU) for (const k of g.list) if (k.id === id) return k.name;
-  return "";
+  return G_SONGS.find((k) => k.id === id)?.name ?? "";
 }
 const filled = (l: Letter) => !!(l.to.trim() || l.body.trim() || l.from.trim() || l.photo.state !== "none");
 const complete = (l: Letter) => !!(l.to.trim() && l.body.trim() && l.from.trim());
@@ -146,7 +164,8 @@ function makeText(s: State) {
   const L: string[] = ["【フラワーレターのご注文】"];
   L.push(`お花:${flowerName(s.flower)}`);
   L.push(`手紙の形:${katachiName(s.katachi)}`);
-  L.push(`色:${iroOf(s).name}${s.iro ? "" : "(おすすめ)"}`);
+  const gc = gCard(s.katachi);
+  L.push(gc ? `色:${gc.name}の色(限定カード)` : `色:${iroOf(s).name}${s.iro ? "" : "(おすすめ)"}`);
   L.push(`書体:${shotaiOf(s).name}${s.shotai ? "" : "(おすすめ)"}`);
   L.push(`曲:${kyokuName(s.kyoku)}`);
   if (s.final.trim()) L.push(`最後のひとこと:${s.final.trim()}`);
@@ -277,8 +296,31 @@ function PreviewText({ cls, ink, accent, l }: { cls: string; ink: string; accent
   );
 }
 
+// 季節の限定の印(お花・手紙の形・曲に付ける)
+function GenteiBadge({ g }: { g: Gentei }) {
+  return (
+    <span
+      className="absolute left-1.5 top-1.5 z-[1] rounded-full px-2 py-0.5 text-[11px] font-bold leading-tight text-white shadow"
+      style={{ background: g.colors.main ?? "#a3283a", boxShadow: `0 0 0 1.5px ${g.colors.gold ?? "#c9a24c"}` }}
+    >
+      限定
+    </span>
+  );
+}
+function GenteiLabel({ g, what }: { g: Gentei; what: string }) {
+  return (
+    <p className="mb-2 flex flex-wrap items-center gap-x-2 text-sm font-bold" style={{ color: g.colors.main ?? "#a3283a" }}>
+      <span className="rounded-full px-2 py-0.5 text-[11px] text-white" style={{ background: g.colors.main ?? "#a3283a" }}>限定</span>
+      {g.name}
+      {what}
+      <span className="text-xs font-normal text-[#a08a84]">{untilText(g)}</span>
+    </p>
+  );
+}
+
 export default function OrderForm() {
   const [s, setS] = useState<State>(FIRST);
+  const gentei = useGentei();
   const [loaded, setLoaded] = useState(false);
   const [playing, setPlaying] = useState("");
   const [err, setErr] = useState("");
@@ -304,7 +346,12 @@ export default function OrderForm() {
               photo: !l.photo || l.photo.state === "busy" ? { ...NO_PHOTO } : l.photo,
             }));
             const album = Array.isArray(o.album) ? o.album.filter((p: Photo) => p && p.state !== "busy" && p.state !== "none").slice(0, MAX_ALBUM) : [];
-            setS({ ...FIRST, ...o, katachi: o.katachi === "tegami" ? "tegami" : "ribbon", letters, album, step: Math.min(Number(o.step) || 0, STEPS.length - 1) });
+            // 季節の限定のもの(お花・手紙の形・曲)は、その季節が開催中のときだけ残す(おわっていたら選び直し)
+            const ga = activeGentei();
+            const okFlower = (id: string) => !id || id === OMAKASE || FLOWERS.some((f) => f.id === id) || !!ga?.flowers.some((f) => f.id === id);
+            const okKyoku = (id: string) => !id || id === OMAKASE || KYOKU.some((g) => g.list.some((k) => k.id === id)) || !!ga?.songs.some((k) => k.id === id);
+            const katachi = o.katachi === "tegami" || o.katachi === "sukeru" ? o.katachi : ga && o.katachi === ga.card.id ? ga.card.id : "ribbon";
+            setS({ ...FIRST, ...o, flower: okFlower(o.flower) ? o.flower : "", kyoku: okKyoku(o.kyoku) ? o.kyoku : "", katachi, letters, album, step: Math.min(Number(o.step) || 0, STEPS.length - 1) });
           }
         }
       } catch {}
@@ -377,7 +424,7 @@ export default function OrderForm() {
     set({ kyoku: id });
     if (playing === id) return stopMusic();
     audio.current?.pause();
-    const a = new Audio(`${V}kyoku/${id}.mp3`);
+    const a = new Audio(previewOf(id));
     a.onended = () => setPlaying("");
     audio.current = a;
     a.play().then(() => setPlaying(id)).catch(() => setPlaying(""));
@@ -452,6 +499,33 @@ export default function OrderForm() {
   const stepFlower = (
     <>
       <Head title="どのお花にしますか?" lead="好きな花束を さわって えらびます。" />
+      {gentei && gentei.flowers.length > 0 && (
+        <>
+          <GenteiLabel g={gentei} what="のお花" />
+          <div className="mb-5 grid grid-cols-3 gap-2.5">
+            {gentei.flowers.map((f) => {
+              const on = s.flower === f.id;
+              return (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => set({ flower: f.id, ...(s.katachi === "ribbon" ? { katachi: gentei.card.id } : {}) })}
+                  aria-pressed={on}
+                  className={`relative overflow-hidden rounded-2xl bg-[#fbf4ec] text-left ${on ? "ring-[3px] ring-[#c4506b]" : "ring-1"}`}
+                  style={on ? undefined : { ["--tw-ring-color" as string]: `${gentei.colors.gold ?? "#c9a24c"}aa` }}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={f.hana} alt="" loading="lazy" width={540} height={960} className="block aspect-[9/16] h-auto w-full object-cover" />
+                  <GenteiBadge g={gentei} />
+                  <span className={`block whitespace-nowrap px-0.5 py-2 text-center text-[min(3.15vw,0.95rem)] font-bold ${on ? "text-[#c4506b]" : "text-[#3a2a26]"}`}>{f.name}</span>
+                  {on && <Check />}
+                </button>
+              );
+            })}
+          </div>
+          <p className="mb-2 text-sm font-bold text-[#8a3a4e]">いつものお花</p>
+        </>
+      )}
       <div className="grid grid-cols-3 gap-2.5">
         {FLOWERS.map((f) => {
           const on = s.flower === f.id;
@@ -483,17 +557,34 @@ export default function OrderForm() {
   const ribbonDark = `color-mix(in srgb, ${iro.accent} 70%, #000)`;
   const ribbonLight = `color-mix(in srgb, ${iro.accent} 55%, #fff)`;
   const sample = s.letters.find(complete);
-  const preview = (
+  const gcard = gCard(s.katachi);
+  const katachiList: { id: string; name: string; note: string; gentei?: boolean }[] = gentei
+    ? [{ id: gentei.card.id, name: gentei.card.name, note: gentei.card.note, gentei: true }, ...KATACHI]
+    : KATACHI;
+  const preview = gcard ? (
+    <div className="sticky top-[78px] z-10 -mx-4 bg-white px-4 pb-3 pt-3 shadow-[0_6px_8px_-6px_rgba(120,60,70,0.25)] sm:-mx-7 sm:px-7" aria-label="手紙の見本">
+      <div className="mx-auto w-full max-w-[14.5rem]">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={gcard.card.img} alt={`${gcard.card.name}の見本`} className="block h-auto w-full rounded-lg shadow-[0_8px_22px_rgba(80,40,40,0.22)]" />
+      </div>
+    </div>
+  ) : (
     // 下の色・書体をさわったときも見えるように、画面の上に残す(sticky。ヘッダーの下)
     <div className="sticky top-[78px] z-10 -mx-4 bg-white px-4 pb-3 pt-3 shadow-[0_6px_8px_-6px_rgba(120,60,70,0.25)] sm:-mx-7 sm:px-7" aria-label="手紙の見本">
-    <div className="mx-auto w-full max-w-[14.5rem]">
+    <div
+      className={`mx-auto w-full max-w-[14.5rem] ${s.katachi === "sukeru" ? "rounded-lg bg-cover bg-center py-3" : ""}`}
+      style={s.katachi === "sukeru" ? { backgroundImage: `url(${hanaOf(s.flower && s.flower !== OMAKASE ? s.flower : "07_kinenbi_akabara")})` } : undefined}
+    >
       {s.katachi === "tegami" ? (
         <div className="relative rounded-md px-5 pb-3 pt-8 shadow-[0_8px_22px_rgba(80,40,40,0.22)]" style={{ background: iro.paper, border: `1.5px solid ${iro.soft}` }}>
           <span className="absolute left-1/2 top-3 h-6 w-6 -translate-x-1/2 rounded-full shadow" style={{ background: `radial-gradient(circle at 35% 35%, ${iro.soft}, ${iro.accent} 70%)` }} />
           <PreviewText cls={shotai.cls} ink={iro.ink} accent={iro.accent} l={sample} />
         </div>
       ) : (
-        <div className="relative overflow-hidden rounded-lg px-5 pb-3 pt-12 shadow-[0_8px_22px_rgba(80,40,40,0.22)]" style={{ background: iro.paper }}>
+        <div
+          className={`relative overflow-hidden rounded-lg px-5 pb-3 pt-12 ${s.katachi === "sukeru" ? "" : "shadow-[0_8px_22px_rgba(80,40,40,0.22)]"}`}
+          style={s.katachi === "sukeru" ? { background: `color-mix(in srgb, ${iro.paper} 88%, transparent)`, ...SUKERU_MASK } : { background: iro.paper }}
+        >
           <span
             className="absolute inset-x-0 top-4 h-3.5"
             style={{ background: `linear-gradient(180deg, ${ribbonDark}, ${iro.accent} 28%, ${ribbonLight} 50%, ${iro.accent} 72%, ${ribbonDark})` }}
@@ -505,7 +596,7 @@ export default function OrderForm() {
             <path d="M30 17 C40 12 48 12 50 15" stroke={ribbonDark} strokeWidth="1.4" fill="none" />
             <rect x="25" y="12" width="10" height="10" rx="3" fill={ribbonDark} />
           </svg>
-          <p className="mb-1 text-center font-serif text-xs italic" style={{ color: iro.accent }}>For you</p>
+          {s.katachi !== "sukeru" && <p className="mb-1 text-center font-serif text-xs italic" style={{ color: iro.accent }}>For you</p>}
           <PreviewText cls={shotai.cls} ink={iro.ink} accent={iro.accent} l={sample} />
         </div>
       )}
@@ -519,7 +610,7 @@ export default function OrderForm() {
 
       <p className="mb-2 mt-7 text-sm font-bold text-[#8a3a4e]">手紙の形</p>
       <div className="grid grid-cols-2 gap-2.5">
-        {KATACHI.map((k) => {
+        {katachiList.map((k) => {
           const on = s.katachi === k.id;
           return (
             <button
@@ -527,8 +618,12 @@ export default function OrderForm() {
               type="button"
               onClick={() => set({ katachi: k.id })}
               aria-pressed={on}
-              className={`relative rounded-2xl px-2 py-3 text-center ${on ? "bg-[#fbe6ea] ring-[3px] ring-[#c4506b]" : "bg-[#fbf4ec] ring-1 ring-[#c4506b]/25"}`}
+              className={`relative rounded-2xl px-2 py-3 text-center ${k.gentei ? "col-span-2" : ""} ${on ? "bg-[#fbe6ea] ring-[3px] ring-[#c4506b]" : "bg-[#fbf4ec] ring-1 ring-[#c4506b]/25"}`}
             >
+              {k.gentei && gentei && <GenteiBadge g={gentei} />}
+              {k.id === "sukeru" && (
+                <span className="absolute -top-2 right-2 rounded-full bg-[#c4506b] px-2 py-0.5 text-[10px] font-bold tracking-[0.12em] text-white shadow">NEW</span>
+              )}
               <b className={`block whitespace-nowrap text-[min(4.2vw,1.02rem)] ${on ? "text-[#c4506b]" : "text-[#3a2a26]"}`}>{k.name}</b>
               <span className="block text-[12px] text-[#7a6660]">{k.note}</span>
             </button>
@@ -536,6 +631,12 @@ export default function OrderForm() {
         })}
       </div>
 
+      {gcard ? (
+        <p className="mt-6 rounded-2xl bg-[#fbf4ec] px-4 py-3 text-sm leading-relaxed text-[#5a4640]">
+          <b className="text-[#8a3a4e]">色</b>:{gcard.card.name}は、{gcard.name}の色で そろえます(えらばなくて大丈夫です)。
+        </p>
+      ) : (
+      <>
       <p className="mb-2 mt-6 text-sm font-bold text-[#8a3a4e]">
         色 <span className="font-normal text-[#a08a84]">(カード・リボン・字の色が そろいます)</span>
       </p>
@@ -559,6 +660,9 @@ export default function OrderForm() {
           );
         })}
       </div>
+
+      </>
+      )}
 
       <p className="mb-2 mt-6 text-sm font-bold text-[#8a3a4e]">書体(字の形)</p>
       <div className="grid gap-2">
@@ -590,6 +694,9 @@ export default function OrderForm() {
   );
 
   // ---------- 3. 曲 ----------
+  const genteiKyoku: { group: string; gentei?: boolean; list: { id: string; name: string }[] }[] = gentei
+    ? [...new Set(gentei.songs.map((k) => k.group))].map((grp) => ({ group: grp, gentei: true, list: gentei.songs.filter((k) => k.group === grp) }))
+    : [];
   const stepKyoku = (
     <>
       <Head title="どの曲にしますか?" lead="さわると少しだけ流れます(音が出ます)。もう一度さわると止まります。" />
@@ -602,9 +709,9 @@ export default function OrderForm() {
         note="お花と言葉に合わせて、こちらで えらびます"
       />
       <div className="mt-5 grid gap-5">
-        {KYOKU.map((g) => (
+        {([...genteiKyoku, ...KYOKU] as { group: string; gentei?: boolean; list: { id: string; name: string }[] }[]).map((g) => (
           <div key={g.group}>
-            <p className="mb-2 text-sm font-bold text-[#8a3a4e]">{g.group}</p>
+            {g.gentei && gentei ? <GenteiLabel g={gentei} what={`の曲・${g.group}`} /> : <p className="mb-2 text-sm font-bold text-[#8a3a4e]">{g.group}</p>}
             <ul className="grid gap-2 sm:grid-cols-2">
               {g.list.map((k) => {
                 const on = s.kyoku === k.id;
@@ -844,7 +951,7 @@ export default function OrderForm() {
           <span className="flex items-center gap-2">
             {s.flower && s.flower !== OMAKASE && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={`${V}hana_${s.flower}.jpg`} alt="" className="h-14 w-8 rounded-md object-cover" />
+              <img src={hanaOf(s.flower)} alt="" className="h-14 w-8 rounded-md object-cover" />
             )}
             {flowerName(s.flower)}
           </span>
@@ -852,8 +959,15 @@ export default function OrderForm() {
         <Row label="手紙のデザイン" onChange={() => go(1)}>
           <span className="block">{katachiName(s.katachi)}</span>
           <span className="mt-0.5 flex items-center gap-1.5 text-sm font-normal text-[#5a4640]">
-            <span className="inline-block h-3.5 w-3.5 rounded-full" style={{ background: iroOf(s).accent }} />
-            {iroOf(s).name}・<span className={shotaiOf(s).cls}>{shotaiOf(s).name}</span>
+            {gcard ? (
+              <>{gcard.name}の色・</>
+            ) : (
+              <>
+                <span className="inline-block h-3.5 w-3.5 rounded-full" style={{ background: iroOf(s).accent }} />
+                {iroOf(s).name}・
+              </>
+            )}
+            <span className={shotaiOf(s).cls}>{shotaiOf(s).name}</span>
           </span>
         </Row>
         <Row label="曲" onChange={() => go(2)}>

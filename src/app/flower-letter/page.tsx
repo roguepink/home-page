@@ -11,6 +11,7 @@ import Footer from "@/components/Footer";
 import { FLOWER_LETTER_LINE_URL } from "@/lib/flower-letter";
 import OrderForm from "./OrderForm";
 import SampleVideo from "./SampleVideo";
+import GenteiSection from "./GenteiSection";
 
 const maru = Zen_Maru_Gothic({ weight: ["500", "700"], subsets: ["latin"], display: "swap", preload: false });
 
@@ -29,19 +30,19 @@ const V = "/flower-letter/";
 // 上に大きく出す4本(2026-12-05 ノブさん: クリスマスを一番上に・最初は「妻へ ふだんのありがとう」。子どもへの誕生日はやめる)
 const MAIN = [
   { file: "00_xmas", label: "クリスマス", note: "つぼみと飾りが、豪華に変わる花束・リボンのカード" },
-  { file: "01_tsuma_himawari", label: "妻へ いつもありがとう", note: "ひまわりの花束・札から出るリボンのカード" },
+  { file: "01_tsuma_himawari", label: "妻へ いつもありがとう", note: "ひまわりの花束・札から出る透けるカード" },
   { file: "03_kekkon_shiro", label: "ご結婚", note: "白とグリーンの花束・札から出るリボンのカード" },
-  { file: "05_okaasan_carnation", label: "お母さんへ", note: "カーネーションの花束・札から出るリボンのカード" },
+  { file: "05_okaasan_carnation", label: "お母さんへ", note: "カーネーションの花束・札から出る透けるカード" },
 ];
 // ほかの見本
 const MORE = [
-  { file: "07_kinenbi_akabara", label: "結婚記念日", note: "赤いバラの花束・札から出るリボンのカード" },
+  { file: "07_kinenbi_akabara", label: "結婚記念日", note: "赤いバラの花束・札から出る透けるカード" },
   { file: "02_tanjoubi_niji", label: "お誕生日", note: "虹色の花・リボンのカード" },
   { file: "04_kekkon_jouhin", label: "ご結婚", note: "上品な花・リボンのカード" },
   { file: "06_okaasan_heart", label: "お母さんへ", note: "ハートの花・リボンのカード" },
   { file: "08_itsumo_wafuu", label: "おばあちゃんへ", note: "和の花束・札から出るリボンのカード" },
   { file: "09_itsumo_akiiro", label: "先輩へ", note: "秋色の花束・札から出るリボンのカード" },
-  { file: "10_itsumo_lavender", label: "お友だちへ", note: "ラベンダー・リボンのカード" },
+  { file: "10_itsumo_lavender", label: "お友だちへ", note: "ラベンダー・透けるカード" },
   { file: "11_itsumo_jounetsu", label: "お父さんへ", note: "赤い花・リボンのカード" },
 ];
 
@@ -106,6 +107,9 @@ export default function FlowerLetterPage() {
             </a>
           </p>
 
+          {/* 季節の限定版(開催中のときだけ出る) */}
+          <GenteiSection />
+
           {/* 見本 */}
           <Box id="mihon" title="見本">
             <p>音つきで流れます(押すと再生)。名前・写真は見本用です。</p>
@@ -146,11 +150,11 @@ export default function FlowerLetterPage() {
             <p>注文フォームで、上から順に えらぶだけです。えらんだデザインで、全部の手紙が そろいます。</p>
             <dl className="mt-4 grid gap-3 text-sm">
               {[
-                ["お花", "12種類(花束・画面いっぱいの花・クリスマス)"],
-                ["手紙の形", "リボンのカード・便せんの手紙"],
+                ["お花", "11種類(花束・画面いっぱいの花)+ 季節の限定のお花"],
+                ["手紙の形", "リボンのカード・透けるカード・便せんの手紙 + 季節の限定カード"],
                 ["色 6種類", "カード・リボン・字の色が そろいます(さくら・きなり×金・みどり・そら・ふじ・くれない)"],
                 ["書体 5種類", "やさしい丸文字・かわいい丸文字・手書き風・上品な明朝・えんぴつ手書き"],
-                ["曲 15曲", "やさしい曲・明るい曲・クリスマスの曲"],
+                ["曲 13曲", "やさしい曲・明るい曲 + 季節の限定の曲"],
               ].map(([t, d]) => (
                 <div key={t} className="rounded-xl bg-white/70 px-4 py-3">
                   <dt className="font-bold text-[#8a3a4e]">{t}</dt>
