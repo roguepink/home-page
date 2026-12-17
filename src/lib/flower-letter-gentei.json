@@ -5,8 +5,8 @@
   "en": "Christmas Limited",
   "start": "2026-12-14",
   "end": "2026-12-25",
-  "headline": "クリスマス限定 はじまりました",
-  "lead": "クリスマスだけの カード・リース・曲で お作りします",
+  "headline": "クリスマス版が 増えました",
+  "lead": "クリスマスだけの カード・リース・曲。ふちが透ける 新しいカードも えらべます",
   "colors": {
    "main": "#a3283a",
    "dark": "#5e1620",
@@ -123,16 +123,18 @@
    {
     "id": "g_xmas2026_1",
     "label": "おばあちゃんへ",
-    "note": "赤いリース・限定カード・鈴のクリスマスポップ",
+    "note": "赤いリース・透けるカード・鈴のクリスマスポップ",
     "video": "/flower-letter/gentei/xmas2026/g_xmas2026_1.mp4",
-    "poster": "/flower-letter/gentei/xmas2026/g_xmas2026_1.jpg"
+    "poster": "/flower-letter/gentei/xmas2026/g_xmas2026_1.jpg",
+    "teaser": "/flower-letter/gentei/xmas2026/g_xmas2026_1_teaser.mp4"
    },
    {
     "id": "g_xmas2026_2",
     "label": "大切な あなたへ",
     "note": "白いリース・限定カード・雪の夜のピアノ",
     "video": "/flower-letter/gentei/xmas2026/g_xmas2026_2.mp4",
-    "poster": "/flower-letter/gentei/xmas2026/g_xmas2026_2.jpg"
+    "poster": "/flower-letter/gentei/xmas2026/g_xmas2026_2.jpg",
+    "teaser": "/flower-letter/gentei/xmas2026/g_xmas2026_2_teaser.mp4"
    }
   ]
  }

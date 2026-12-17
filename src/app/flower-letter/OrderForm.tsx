@@ -43,7 +43,19 @@ const FLOWERS = [
 const KATACHI = [
   { id: "ribbon", name: "リボンのカード", note: "リボンつきの カード", img: "katachi_ribbon.jpg" },
   { id: "tegami", name: "便せんの手紙", note: "白い紙の 手紙", img: "katachi_tegami.jpg" },
+  // 2026-12-18 ノブさん「両端をぼかして薄くして、裏側が見えるカードも選べるように」(動画では ribbon + fade・For you なし)
+  { id: "sukeru", name: "透けるカード", note: "ふちが ぼけて 花が 透ける", img: "katachi_sukeru.jpg" },
 ];
+
+// 透けるカードの見本: 左右と下のふちを ぼかす(動画の stage.html と同じ考え方)
+const SUKERU_GRAD =
+  "linear-gradient(90deg,transparent 0,rgba(0,0,0,.35) 8%,#000 26%,#000 74%,rgba(0,0,0,.35) 92%,transparent 100%),linear-gradient(180deg,#000 0,#000 86%,transparent 100%)";
+const SUKERU_MASK = {
+  WebkitMaskImage: SUKERU_GRAD,
+  maskImage: SUKERU_GRAD,
+  WebkitMaskComposite: "source-in",
+  maskComposite: "intersect",
+} as const;
 
 const KYOKU: { group: string; list: { id: string; name: string }[] }[] = [
   {
@@ -338,7 +350,7 @@ export default function OrderForm() {
             const ga = activeGentei();
             const okFlower = (id: string) => !id || id === OMAKASE || FLOWERS.some((f) => f.id === id) || !!ga?.flowers.some((f) => f.id === id);
             const okKyoku = (id: string) => !id || id === OMAKASE || KYOKU.some((g) => g.list.some((k) => k.id === id)) || !!ga?.songs.some((k) => k.id === id);
-            const katachi = o.katachi === "tegami" ? "tegami" : ga && o.katachi === ga.card.id ? ga.card.id : "ribbon";
+            const katachi = o.katachi === "tegami" || o.katachi === "sukeru" ? o.katachi : ga && o.katachi === ga.card.id ? ga.card.id : "ribbon";
             setS({ ...FIRST, ...o, flower: okFlower(o.flower) ? o.flower : "", kyoku: okKyoku(o.kyoku) ? o.kyoku : "", katachi, letters, album, step: Math.min(Number(o.step) || 0, STEPS.length - 1) });
           }
         }
@@ -559,14 +571,20 @@ export default function OrderForm() {
   ) : (
     // 下の色・書体をさわったときも見えるように、画面の上に残す(sticky。ヘッダーの下)
     <div className="sticky top-[78px] z-10 -mx-4 bg-white px-4 pb-3 pt-3 shadow-[0_6px_8px_-6px_rgba(120,60,70,0.25)] sm:-mx-7 sm:px-7" aria-label="手紙の見本">
-    <div className="mx-auto w-full max-w-[14.5rem]">
+    <div
+      className={`mx-auto w-full max-w-[14.5rem] ${s.katachi === "sukeru" ? "rounded-lg bg-cover bg-center py-3" : ""}`}
+      style={s.katachi === "sukeru" ? { backgroundImage: `url(${hanaOf(s.flower && s.flower !== OMAKASE ? s.flower : "07_kinenbi_akabara")})` } : undefined}
+    >
       {s.katachi === "tegami" ? (
         <div className="relative rounded-md px-5 pb-3 pt-8 shadow-[0_8px_22px_rgba(80,40,40,0.22)]" style={{ background: iro.paper, border: `1.5px solid ${iro.soft}` }}>
           <span className="absolute left-1/2 top-3 h-6 w-6 -translate-x-1/2 rounded-full shadow" style={{ background: `radial-gradient(circle at 35% 35%, ${iro.soft}, ${iro.accent} 70%)` }} />
           <PreviewText cls={shotai.cls} ink={iro.ink} accent={iro.accent} l={sample} />
         </div>
       ) : (
-        <div className="relative overflow-hidden rounded-lg px-5 pb-3 pt-12 shadow-[0_8px_22px_rgba(80,40,40,0.22)]" style={{ background: iro.paper }}>
+        <div
+          className={`relative overflow-hidden rounded-lg px-5 pb-3 pt-12 ${s.katachi === "sukeru" ? "" : "shadow-[0_8px_22px_rgba(80,40,40,0.22)]"}`}
+          style={s.katachi === "sukeru" ? { background: `color-mix(in srgb, ${iro.paper} 88%, transparent)`, ...SUKERU_MASK } : { background: iro.paper }}
+        >
           <span
             className="absolute inset-x-0 top-4 h-3.5"
             style={{ background: `linear-gradient(180deg, ${ribbonDark}, ${iro.accent} 28%, ${ribbonLight} 50%, ${iro.accent} 72%, ${ribbonDark})` }}
@@ -578,7 +596,7 @@ export default function OrderForm() {
             <path d="M30 17 C40 12 48 12 50 15" stroke={ribbonDark} strokeWidth="1.4" fill="none" />
             <rect x="25" y="12" width="10" height="10" rx="3" fill={ribbonDark} />
           </svg>
-          <p className="mb-1 text-center font-serif text-xs italic" style={{ color: iro.accent }}>For you</p>
+          {s.katachi !== "sukeru" && <p className="mb-1 text-center font-serif text-xs italic" style={{ color: iro.accent }}>For you</p>}
           <PreviewText cls={shotai.cls} ink={iro.ink} accent={iro.accent} l={sample} />
         </div>
       )}
@@ -603,6 +621,9 @@ export default function OrderForm() {
               className={`relative rounded-2xl px-2 py-3 text-center ${k.gentei ? "col-span-2" : ""} ${on ? "bg-[#fbe6ea] ring-[3px] ring-[#c4506b]" : "bg-[#fbf4ec] ring-1 ring-[#c4506b]/25"}`}
             >
               {k.gentei && gentei && <GenteiBadge g={gentei} />}
+              {k.id === "sukeru" && (
+                <span className="absolute -top-2 right-2 rounded-full bg-[#c4506b] px-2 py-0.5 text-[10px] font-bold tracking-[0.12em] text-white shadow">NEW</span>
+              )}
               <b className={`block whitespace-nowrap text-[min(4.2vw,1.02rem)] ${on ? "text-[#c4506b]" : "text-[#3a2a26]"}`}>{k.name}</b>
               <span className="block text-[12px] text-[#7a6660]">{k.note}</span>
             </button>

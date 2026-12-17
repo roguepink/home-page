@@ -24,7 +24,7 @@ export type Gentei = {
   card: { id: string; name: string; note: string; img: string };
   flowers: { id: string; name: string; hana: string; osusume?: { font?: string; theme?: string } }[];
   songs: { id: string; group: string; name: string; preview: string }[];
-  samples: { id: string; label: string; note: string; video: string; poster: string }[];
+  samples: { id: string; label: string; note: string; video: string; poster: string; teaser?: string }[];
 };
 
 export const GENTEI: Gentei[] = DATA as Gentei[];

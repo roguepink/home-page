@@ -67,21 +67,23 @@ function Diamond({ className }: { className: string }) {
 // 2026-12-14 ノブさん「一番上のカードのところに、クリスマス限定 はじまりました、で限定を選べる形に」
 // → 季節の限定版が開催中のときだけ、カードの上に その季節の色の帯を出す(中身は src/lib/flower-letter-gentei.json)。
 //   おわりの日がすぎると自動で消える。お正月・バレンタインなども同じ形で出る。
-function GenteiBanner({ g }: { g: Gentei }) {
+function GenteiBanner({ g, still }: { g: Gentei; still: boolean }) {
+  // 2026-12-18 ノブさん「一番上にクリスマスバージョンを2つ。クリスマスバージョン増やしました、みたいな形でかっこよく」
+  // → 見本2本を、短い軽い版(咲く所と手紙が出るまで・音なし・360x640)で ならべて流す。押すと見本のページへ。
   const main = g.colors.main ?? "#a3283a";
   const dark = g.colors.dark ?? "#5e1620";
   const gold = g.colors.gold ?? "#c9a24c";
   const paper = g.colors.paper ?? "#fffaf0";
-  const s = g.samples[0];
+  const two = g.samples.slice(0, 2);
   return (
     <div
-      className="relative mt-5 overflow-hidden rounded-[16px] p-[3px] shadow-[0_18px_40px_-20px_rgba(0,0,0,0.8)]"
+      className="relative mt-5 overflow-hidden rounded-[18px] p-[3px] shadow-[0_18px_40px_-20px_rgba(0,0,0,0.8)]"
       style={{ background: `linear-gradient(135deg, ${gold}, #f3e2b0 45%, ${gold})` }}
     >
-      <div className="relative flex items-center gap-4 rounded-[13px] px-4 py-4 sm:gap-6 sm:px-6" style={{ background: `linear-gradient(160deg, ${main}, ${dark})` }}>
+      <div className="relative rounded-[15px] px-4 pb-5 pt-5 sm:px-7 sm:pb-6" style={{ background: `radial-gradient(120% 80% at 50% 0%, ${main}, ${dark})` }}>
         {/* きらめき(動きをへらす設定の人には出さない) */}
         <div aria-hidden className="pointer-events-none absolute inset-0 motion-reduce:hidden">
-          {[["8%", "18%", 0], ["30%", "78%", 1.2], ["62%", "14%", 0.6], ["88%", "70%", 1.8], ["47%", "52%", 2.4]].map(([x, y, w], i) => (
+          {[["6%", "10%", 0], ["26%", "40%", 1.2], ["70%", "8%", 0.6], ["92%", "34%", 1.8], ["50%", "92%", 2.4], ["12%", "78%", 0.9], ["86%", "84%", 2.0]].map(([x, y, w], i) => (
             <span key={i} className="fl-twinkle absolute block h-2.5 w-2.5" style={{ left: x as string, top: y as string, animationDelay: `${w}s` }}>
               <svg viewBox="0 0 10 10"><path d="M5 0 L6 4 L10 5 L6 6 L5 10 L4 6 L0 5 L4 4Z" fill="#fff3c8" /></svg>
             </span>
@@ -89,29 +91,49 @@ function GenteiBanner({ g }: { g: Gentei }) {
         </div>
         <style>{`.fl-twinkle{opacity:0;animation:fl-tw 3s ease-in-out infinite}@keyframes fl-tw{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:.95;transform:scale(1)}}@media (prefers-reduced-motion: reduce){.fl-twinkle{display:none}}`}</style>
 
-        {s && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={s.poster} alt="" width={540} height={960} className="relative h-[112px] w-[63px] shrink-0 rounded-[6px] object-cover ring-2 sm:h-[132px] sm:w-[74px]" style={{ ["--tw-ring-color" as string]: gold }} />
-        )}
-        <div className="relative min-w-0 flex-1 text-left">
-          {g.en && <p className={`${script.className} text-[22px] leading-none sm:text-[26px]`} style={{ color: "#f3dc9a" }}>{g.en}</p>}
-          <p className={`${mincho.className} mt-1 text-[min(4.9vw,1.3rem)] font-bold leading-snug [text-wrap:balance]`} style={{ color: paper }}>
+        <div className="relative text-center">
+          {g.en && <p className={`${script.className} text-[24px] leading-none sm:text-[30px]`} style={{ color: "#f3dc9a" }}>{g.en}</p>}
+          <p className={`${mincho.className} mt-1.5 text-[min(6vw,1.6rem)] font-bold leading-snug tracking-[0.04em] [text-wrap:balance]`} style={{ color: paper }}>
             {g.headline.split(" ").map((w, i) => (
               <span key={i} className="inline-block">{w}{" "}</span>
             ))}
           </p>
-          <p className="mt-1 text-[12px] leading-relaxed sm:text-[13px]" style={{ color: "#f3e6d4" }}>
+          <p className="mx-auto mt-1.5 max-w-[30rem] text-[12px] leading-relaxed sm:text-[13px]" style={{ color: "#f3e6d4" }}>
             <span className="[word-break:auto-phrase]">{g.lead}</span>
             <span className="ml-1 inline-block font-bold" style={{ color: "#f3dc9a" }}>{untilText(g)}</span>
           </p>
-          <div className="mt-2.5 flex flex-wrap gap-2">
-            <Link href="/flower-letter#gentei" className="inline-flex items-center rounded-full px-4 py-2 text-[13px] font-bold shadow-sm" style={{ background: paper, color: main }}>
-              限定の見本を見る
+        </div>
+
+        <div className="relative mx-auto mt-4 grid max-w-[26rem] grid-cols-2 gap-3 sm:gap-5">
+          {two.map((s) => (
+            <Link key={s.id} href="/flower-letter#gentei" className="group block text-center" aria-label={`${s.label}(${s.note})の見本を見る`}>
+              <div className="relative overflow-hidden rounded-[8px] p-[2px] shadow-[0_12px_24px_-12px_rgba(0,0,0,0.8)] transition-transform group-hover:scale-[1.03] motion-reduce:transition-none" style={{ background: `linear-gradient(160deg, #f3e2b0, ${gold})` }}>
+                <div className="relative aspect-[9/16] overflow-hidden rounded-[6px] bg-black/30">
+                  {s.teaser && !still ? (
+                    <video src={s.teaser} poster={s.poster} muted loop playsInline autoPlay preload="metadata" aria-hidden className="absolute inset-0 h-full w-full object-cover" />
+                  ) : (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={s.poster} alt="" width={540} height={960} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+                  )}
+                </div>
+              </div>
+              <p className={`${mincho.className} mt-2 text-[13px] font-bold leading-snug sm:text-sm`} style={{ color: paper }}>{s.label}</p>
+              <p className="mt-0.5 text-[10.5px] leading-snug sm:text-[11.5px]" style={{ color: "#f0d9c4" }}>
+                {s.note.split("・").map((w, i, a) => (
+                  <span key={i} className="inline-block">{w}{i < a.length - 1 ? "・" : ""}</span>
+                ))}
+              </p>
             </Link>
-            <Link href="/flower-letter#chumon" className="inline-flex items-center rounded-full px-4 py-2 text-[13px] font-bold ring-1" style={{ color: paper, ["--tw-ring-color" as string]: "#f3dc9a" }}>
-              {g.name}で注文 →
-            </Link>
-          </div>
+          ))}
+        </div>
+
+        <div className="relative mt-4 flex flex-wrap justify-center gap-2">
+          <Link href="/flower-letter#gentei" className="inline-flex items-center rounded-full px-4 py-2 text-[13px] font-bold shadow-sm" style={{ background: paper, color: main }}>
+            限定の見本を見る
+          </Link>
+          <Link href="/flower-letter#chumon" className="inline-flex items-center rounded-full px-4 py-2 text-[13px] font-bold ring-1" style={{ color: paper, ["--tw-ring-color" as string]: "#f3dc9a" }}>
+            {g.name}で注文 →
+          </Link>
         </div>
       </div>
     </div>
@@ -143,6 +165,12 @@ export default function FlowerLetterCard() {
     <div className="relative">
       {/* 2026-12-13 ノブさん「一番上に。新しくサービスを開始しました・全て無料です。キラキラより、美しくて優しい感じで、新しくできた感を」
           → カードの上に、細い金の線ではさんだ静かな見出し。カードの中は花びらが ゆっくり舞う(動きをへらす設定の人には出さない) */}
+      {/* 2026-12-18 ノブさん「ホームページの一番上にクリスマスバージョンを2つ」→ 季節の限定版は見出しより上(一番上)に */}
+      {gentei && (
+        <div className="mb-10">
+          <GenteiBanner g={gentei} still={still} />
+        </div>
+      )}
       <div className="mb-2 text-center">
         <p className={`${mincho.className} flex items-center justify-center gap-3 text-[11px] font-semibold tracking-[0.42em] text-[#e2c690] sm:text-xs`}>
           <span aria-hidden className="h-px w-10 bg-gradient-to-r from-transparent to-[#e2c690]/80 sm:w-16" />
@@ -155,7 +183,6 @@ export default function FlowerLetterCard() {
         <p className="mt-2 text-[13px] tracking-[0.08em] text-[#f0dccd]/80 sm:text-sm">
           <span className="inline-block">大切な人へ、</span><span className="inline-block">花束といっしょに 言葉をとどけます</span>
         </p>
-        {gentei && <GenteiBanner g={gentei} />}
       </div>
 
       <div className="relative">
