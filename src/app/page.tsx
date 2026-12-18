@@ -19,6 +19,7 @@ import XmasCorner from "@/components/season/XmasCorner";
 import LightUp from "@/components/season/LightUp";
 import FlowerLetterCard from "@/components/sections/FlowerLetterCard";
 import Anime30enCard from "@/components/sections/Anime30enCard";
+import ObraTopCard from "@/components/sections/ObraTopCard";
 import MotionCalm from "@/components/MotionCalm";
 
 export default function Home() {
@@ -68,7 +69,13 @@ export default function Home() {
           </Reveal>
         </section>
         {/* 2026-12-18 ノブさん: トップを整理。ナンプレ・ゾンビ無双のお知らせは /games、新しい執筆の札は /writing、
-            オブラ・エテルナ(カードと思想)は /obra-eterna にまとめた(入口は「プロジェクト」の一覧に1枚) */}
+            オブラ・エテルナ(工事のようす・思想)は /obra-eterna にまとめた。トップには まとまった1枚(ObraTopCard)を置き、そこから飛ぶ */}
+        <section id="obra-eterna" className="mx-auto max-w-3xl px-6 pt-12 sm:pt-16">
+          {IS_XMAS && <XmasDivider kind="snowman" />}
+          <Reveal>
+            <ObraTopCard />
+          </Reveal>
+        </section>
         {/* クリスマス版: ツリー・プレゼント・カウントダウン・絵本の絵 */}
         {IS_SEASON && <XmasCorner />}
         <Concept />
