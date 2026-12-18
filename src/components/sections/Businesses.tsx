@@ -113,6 +113,15 @@ const BUSINESSES: Business[] = [
     products: [{ label: "ゲームで遊ぶ", url: "/games" }],
   },
   {
+    // 2026-12-18 ノブさん: トップにあったオブラ・エテルナのカードと思想は /obra-eterna にまとめた。ここが入口
+    title: "オブラ・エテルナ",
+    description:
+      "完成しない建物を、建てはじめました。中に何が生まれるのかは、まだ秘密。建っていく様子を、少しずつお見せします。",
+    icon: "cycle",
+    status: "wip",
+    products: [{ label: "オブラ・エテルナを見る", url: "/obra-eterna" }],
+  },
+  {
     title: "アパレル",
     description: "Tシャツなど、想いを乗せたプロダクトを形にして届けます。",
     icon: "shirt",

@@ -10,8 +10,6 @@ import Contact from "@/components/sections/Contact";
 import FlowingName from "@/components/FlowingName";
 import Reveal from "@/components/Reveal";
 import IzakayaComingSoon from "@/components/sections/IzakayaComingSoon";
-import ObraEternaCard from "@/components/sections/ObraEternaCard";
-import ObraShisou from "@/components/sections/ObraShisou";
 import ChristmasSpotlight from "@/components/sections/ChristmasSpotlight";
 import { IS_SEASON, IS_XMAS } from "@/lib/season";
 import XmasDivider from "@/components/season/XmasDivider";
@@ -19,11 +17,8 @@ import Snowfall from "@/components/season/Snowfall";
 import InstallGate from "@/components/InstallGate";
 import XmasCorner from "@/components/season/XmasCorner";
 import LightUp from "@/components/season/LightUp";
-import SokaiMechaUpdate from "@/components/sections/SokaiMechaUpdate";
-import NewWritingNote from "@/components/sections/NewWritingNote";
 import FlowerLetterCard from "@/components/sections/FlowerLetterCard";
 import Anime30enCard from "@/components/sections/Anime30enCard";
-import NanpureBigUpdate from "@/components/sections/NanpureBigUpdate";
 import MotionCalm from "@/components/MotionCalm";
 
 export default function Home() {
@@ -57,26 +52,11 @@ export default function Home() {
             <ChristmasSpotlight />
           </Reveal>
         </section>
-        {/* 2026-12-10 ノブさん: ナンプレの大型アップデート。キラキラ。12-13 ノブさん: ベルがなったら と入れかえて 2番目に */}
-        <section id="nanpure-update" className="mx-auto max-w-2xl px-6 pt-16 sm:pt-24">
-          {IS_XMAS && <XmasDivider kind="bauble" />}
-          <Reveal>
-            <NanpureBigUpdate />
-          </Reveal>
-        </section>
         {/* 2026-12-07 ノブさん: アニメ「30円の先生」を ホームページの一番上に。連載アニメ はじまります・超短編アニメ・主題歌つきの表紙のカード */}
         <section id="anime-30en" className="mx-auto max-w-xl px-6 pt-16 sm:pt-24">
           {IS_XMAS && <XmasDivider kind="bells" />}
           <Reveal>
             <Anime30enCard />
-          </Reveal>
-        </section>
-        {/* 2026-12-03 ノブさん: 新しい執筆2本を、ホームページのいちばん上に(小さく・可愛らしい札)。
-            いちばん新しい日付の執筆を自動で出すので、次に書いたらそれに入れ替わる。30日たつと自動で消える */}
-        <section id="new-writing" className="mx-auto max-w-3xl px-6 pt-10 sm:pt-14">
-          {IS_XMAS && <XmasDivider kind="star" words="Merry Christmas" />}
-          <Reveal>
-            <NewWritingNote />
           </Reveal>
         </section>
         {/* 2026-11-19 ノブさん: 上のほうに「居酒屋ノブ」のカード。いまは「ただいま準備中・近日公開予定」。
@@ -87,24 +67,8 @@ export default function Home() {
             <IzakayaComingSoon />
           </Reveal>
         </section>
-        {/* 2026-11-25 ノブさん:「オブラ・エテルナ 始まります」のカードを 居酒屋のカードの下に */}
-        <section id="obra-eterna" className="mx-auto max-w-3xl px-6 pt-12 sm:pt-16">
-          {IS_XMAS && <XmasDivider kind="snowman" />}
-          <Reveal>
-            <ObraEternaCard />
-          </Reveal>
-          {/* 2026-11-25 ノブさん: カードの下に「いまの段階の思想」。執筆の読み上げと同じ形(文章で読める・ノブの声で聞ける・速さ3段) */}
-          <Reveal>
-            <ObraShisou />
-          </Reveal>
-        </section>
-        {/* 2026-12-02 ノブさん: ゾンビ無双のカードを オブラ・エテルナの下に。「またまたアップデート」(召喚ロボ)の 青と赤のカード */}
-        <section id="sokai-update" className="mx-auto max-w-3xl px-6 pt-12 sm:pt-16">
-          {IS_XMAS && <XmasDivider kind="bauble" />}
-          <Reveal>
-            <SokaiMechaUpdate />
-          </Reveal>
-        </section>
+        {/* 2026-12-18 ノブさん: トップを整理。ナンプレ・ゾンビ無双のお知らせは /games、新しい執筆の札は /writing、
+            オブラ・エテルナ(カードと思想)は /obra-eterna にまとめた(入口は「プロジェクト」の一覧に1枚) */}
         {/* クリスマス版: ツリー・プレゼント・カウントダウン・絵本の絵 */}
         {IS_SEASON && <XmasCorner />}
         <Concept />

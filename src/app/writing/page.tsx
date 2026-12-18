@@ -6,6 +6,7 @@ import Reveal from "@/components/Reveal";
 import SectionHeading from "@/components/SectionHeading";
 import EntryCard from "./EntryCard";
 import WritingList from "./WritingList";
+import NewWritingNote from "@/components/sections/NewWritingNote";
 import { WRITING_ENTRIES } from "./entries";
 
 export const metadata: Metadata = {
@@ -37,6 +38,11 @@ export default function WritingPage() {
             映画を作りながら考えたことも、それ以外のことも。
           </p>
         </SectionHeading>
+
+        {/* 2026-12-18 ノブさん: トップにあった「新しい執筆」の札は、執筆のページへ移した(30日たつと自動で消える) */}
+        <div className="mt-12">
+          <NewWritingNote />
+        </div>
 
         <div id={FIRST_ENTRY.slug} className="mt-20">
           <Reveal>

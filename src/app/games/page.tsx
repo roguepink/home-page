@@ -6,6 +6,8 @@ import Footer from "@/components/Footer";
 import Reveal from "@/components/Reveal";
 import SectionHeading from "@/components/SectionHeading";
 import StoreList from "@/components/StoreList";
+import NanpureBigUpdate from "@/components/sections/NanpureBigUpdate";
+import SokaiMechaUpdate from "@/components/sections/SokaiMechaUpdate";
 import { newestFirst } from "@/lib/newest";
 import { GAME_CAUTION, GAME_ENTRIES, GAME_NOTES } from "./entries";
 
@@ -26,6 +28,16 @@ export default function GamesPage() {
             ブラウザで開けば、すぐ遊べます。
           </p>
         </SectionHeading>
+
+        {/* 2026-12-18 ノブさん: トップにあった「アップデートのお知らせ」は、ゲームのページへ移した */}
+        <section id="updates" className="mx-auto mt-16 max-w-2xl space-y-12">
+          <Reveal>
+            <NanpureBigUpdate />
+          </Reveal>
+          <Reveal>
+            <SokaiMechaUpdate />
+          </Reveal>
+        </section>
 
         {/* Google Play のように、アイコンと名前の一覧。押すと説明(ゲームの画面つき)が下から出る */}
         <Reveal className="mt-16">
