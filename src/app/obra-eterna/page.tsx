@@ -24,7 +24,9 @@ export default function ObraEternaPage() {
       <Header />
       <main className="mx-auto max-w-3xl px-6 pb-24 pt-28 sm:pt-32">
         <ObraEternaCard />
-        <ObraShisou />
+        <div id="shisou" className="scroll-mt-24">
+          <ObraShisou />
+        </div>
         <p className="mt-10 text-center text-sm">
           <Link href="/" className="text-muted underline underline-offset-4 hover:text-pink-light">
             ROGUE PINK のトップへ
