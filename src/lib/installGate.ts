@@ -66,6 +66,7 @@ export function clearGateHidden() {
 export const GATE_CONFIG = {
   id: GATE_ID,
   name: "ROGUE PINK",
+  ruby: "ローグピンク", // 名前のすぐ下の読み仮名(2026-12-19 ノブさん「初めて来た人が読み方で迷わないように」)
   dev: "NOBU", // 名前の下の「作った人」(2026-12-09 ノブさん「ROGUE PINK が2回はくどいので NOBU に」)
   icon: "/icon-192.png",
   color: "#ff2e88",

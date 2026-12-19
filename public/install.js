@@ -14,6 +14,7 @@
  * - laterLabel:'あとで(このまま見る)' で、案内の「あとで(このまま遊ぶ)」の文字を変えられる(書かなければ playLabel から作る)
  * - installLabel:'📲 ホーム画面に入れる' で、インストールのボタンの文字を変えられる
  * - note:'…' で、ボタンの下の一言(「電波がなくても使えます」)を変えられる。ネットが要るアプリ用(2026-11-07 クラッシュの小説アプリで足した)
+ * - ruby:'ローグピンク' で、名前のすぐ下に小さく読み仮名(2026-12-19 ノブさん「初めての人が読み方で迷わないように」)
  * - dev:'NOBU' で、名前の下の「作った人」の欄を変えられる(書かなければ ROGUE PINK。2026-12-09 ホームページ用に足した)
  * - large:true で、字を大きく・ボタンをたてに並べる(お年寄り向けのアプリ)
  * - color が明るい色(黄色など)のときは、ボタンの字を自動で黒にする
@@ -80,7 +81,9 @@
     '.ig-head{display:flex;gap:14px;align-items:center}' +
     '.ig-icon{width:76px;height:76px;border-radius:18px;flex:none;box-shadow:0 4px 18px rgba(0,0,0,.5);background:#222;object-fit:cover}' +
     '.ig-name{margin:0;font-size:22px;font-weight:900;line-height:1.25;color:#fff;font-family:inherit;text-shadow:none;letter-spacing:normal;text-align:left}' +
-    '.ig-dev{margin:2px 0 0;font-size:13px;color:' + col + ';font-weight:700}' +
+    '.ig-ruby{margin:1px 0 0;font-size:11px;font-weight:700;letter-spacing:.35em;color:#b9b9c6;line-height:1.3}' +
+    '.ig-large .ig-ruby{font-size:13px}' +
+    '.ig-dev{margin:4px 0 0;font-size:13px;color:' + col + ';font-weight:700}' +
     '.ig-tag{margin:2px 0 0;font-size:12px;opacity:.75}' +
     '.ig-badges{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 0}' +
     '.ig-badges span{font-size:12px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18)}' +
@@ -136,7 +139,7 @@
     var pts = (C.points || []).map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('');
     g.innerHTML = '<div class="ig-wrap">' +
       '<div class="ig-head"><img class="ig-icon" src="' + esc(C.icon || 'icon-192.png') + '" alt="">' +
-      '<div><h1 class="ig-name">' + esc(C.name || document.title) + '</h1><p class="ig-dev">' + esc(C.dev || 'ROGUE PINK') + '</p>' +
+      '<div><h1 class="ig-name">' + esc(C.name || document.title) + '</h1>' + (C.ruby ? '<p class="ig-ruby">' + esc(C.ruby) + '</p>' : '') + '<p class="ig-dev">' + esc(C.dev || 'ROGUE PINK') + '</p>' +
       (C.tagline ? '<p class="ig-tag">' + esc(C.tagline) + '</p>' : '') + '</div></div>' +
       '<div class="ig-badges">' + badges + '</div>' +
       '<div class="ig-btns"><button id="igInstall" class="ig-btn ig-main" type="button">' + esc(C.installLabel || (EN ? '📲 Install' : '📲 インストール')) + '</button>' +
