@@ -12,6 +12,7 @@ const NAV_ITEMS = [
   { href: "/#concept", label: "コンセプト" },
   { href: "/#businesses", label: "プロジェクト" },
   { href: "/#vision", label: "世界観" },
+  { href: "/weekly", label: "週刊" },
   { href: "/journal", label: "制作日誌" },
   { href: "/writing", label: "執筆" },
   { href: "/travel", label: "旅" },

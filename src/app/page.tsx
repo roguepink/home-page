@@ -21,6 +21,7 @@ import FlowerLetterCard from "@/components/sections/FlowerLetterCard";
 import Anime30enCard from "@/components/sections/Anime30enCard";
 import ObraTopCard from "@/components/sections/ObraTopCard";
 import MotionCalm from "@/components/MotionCalm";
+import WeeklyGou from "@/components/sections/WeeklyGou";
 
 export default function Home() {
   return (
@@ -37,6 +38,12 @@ export default function Home() {
       <main>
         {/* 開いた瞬間の入り方は C「一本の糸」(2026-10-22 ノブさんが選んだ) */}
         <HeroIntro scene="thread" />
+        {/* 2026-12-19 ノブさん「週刊誌のように毎週ホームページを変えていきたい」→ 週刊 ROGUE PINK の いちばん新しい号(中身は src/lib/gou.ts) */}
+        <section id="weekly" className="mx-auto max-w-2xl px-6 pt-16 sm:pt-24">
+          <Reveal>
+            <WeeklyGou />
+          </Reveal>
+        </section>
         {/* 2026-12-05 ノブさん:「フラワーレター」を ホームページの一番上に。動く小さめのカード、くわしくは /flower-letter
             2026-12-13 ノブさん: また一番上へ。「新しいサービスをはじめました・すべて無料」の見出しつき */}
         <section id="flower-letter" className="mx-auto max-w-3xl px-6 pt-16 sm:pt-24">

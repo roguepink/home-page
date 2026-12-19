@@ -1,0 +1,64 @@
+// 2026-12-19 ノブさん「ホームページを週刊誌みたいに毎週変えていきたい」(友だちに「昔の少年ジャンプを毎週買うみたい」と言われた)
+// → 毎週の更新を「週刊 ROGUE PINK 第○号」としてまとめる。トップには いちばん新しい号、/weekly に これまでの号(バックナンバー)。
+//
+// 発行日は 毎週金曜日(2026-12-19 ノブさん「金曜日がいいと思う」)。創刊号だけ 12/19(土)。
+// 新しい号の足し方: 下の GOU の いちばん上に1つ足すだけ(no を1つ増やす・date は発行日)。
+// 中身(items)は 3〜5個まで。title はやさしい言葉で、note は1行。href はサイトの中なら "/..."、外なら "https://..."。
+// 文章を書きかえるのは言葉づかいまで。ノブさんの考え・気持ちを勝手に足さない。
+
+export type GouItem = {
+  tag: string; // 「新作」「新しく」「直しました」など
+  title: string;
+  note: string;
+  href: string;
+};
+
+export type Gou = {
+  no: number;
+  date: string; // YYYY-MM-DD(発行日)
+  label?: string; // 「創刊号」など
+  items: GouItem[];
+};
+
+export const GOU: Gou[] = [
+  {
+    no: 1,
+    date: "2026-12-19",
+    label: "創刊号",
+    items: [
+      {
+        tag: "クリスマス限定",
+        title: "フラワーレターに クリスマス版",
+        note: "赤いリース・白いリース・ふちが透けるカード。12月25日まで",
+        href: "/flower-letter#gentei",
+      },
+      {
+        tag: "新しく",
+        title: "オブラ・エテルナの島で、ほかの人に会える",
+        note: "同じ時間に島にいる人の姿が見えます。浜辺のあそびも3つ",
+        href: "https://roguepink.github.io/obra-shima/",
+      },
+      {
+        tag: "新しく",
+        title: "オブラ・エテルナが 1枚のカードに",
+        note: "着工から いまも進む時間と、4つの入口",
+        href: "/#obra-eterna",
+      },
+      {
+        tag: "整理しました",
+        title: "トップを すっきり",
+        note: "ナンプレ・ゾンビ無双のお知らせは ゲームのページへ",
+        href: "/games#updates",
+      },
+    ],
+  },
+];
+
+export const LATEST = GOU[0];
+
+const YOUBI = ["日", "月", "火", "水", "木", "金", "土"];
+export function gouDate(d: string) {
+  const [y, m, day] = d.split("-").map(Number);
+  const w = new Date(Date.UTC(y, m - 1, day)).getUTCDay();
+  return `${y}年${m}月${day}日(${YOUBI[w]})`;
+}
