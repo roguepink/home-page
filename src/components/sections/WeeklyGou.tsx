@@ -50,8 +50,9 @@ function Cover({ g }: { g: Gou }) {
   const lines = g.items.slice(0, 3);
   const [lead, ...rest] = lines;
   const d = g.date.split("-").map(Number);
+  // 字の大きさは「表紙の幅」に合わせる(cqw)。小さい iPhone でも はみ出さない・重ならない(2026-12-19 SE ではみ出した直し)
   return (
-    <div className="relative aspect-[4/5] w-full overflow-hidden bg-black text-white sm:aspect-[5/4]">
+    <div className="@container relative w-full overflow-hidden bg-black text-white">
       {/* 目玉の写真 */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
@@ -63,62 +64,69 @@ function Cover({ g }: { g: Gou }) {
         style={{ objectPosition: g.coverPos ?? "50% 30%" }}
       />
       {/* 字が読めるように、上と下だけ暗く(ぼかしは使わない) */}
-      <div aria-hidden className="absolute inset-x-0 top-0 h-[42%] bg-gradient-to-b from-black/85 via-black/45 to-transparent" />
-      <div aria-hidden className="absolute inset-x-0 bottom-0 h-[58%] bg-gradient-to-t from-black/95 via-black/60 to-transparent" />
+      <div aria-hidden className="absolute inset-x-0 top-0 h-[40%] bg-gradient-to-b from-black/85 via-black/45 to-transparent" />
+      <div aria-hidden className="absolute inset-x-0 bottom-0 h-[62%] bg-gradient-to-t from-black via-black/65 to-transparent" />
 
-      {/* 題字 */}
-      <div className="absolute inset-x-0 top-0 px-4 pt-4 sm:px-6 sm:pt-5">
-        <div className="flex items-center gap-2 text-[10px] font-bold tracking-[0.35em] text-white/85 sm:text-xs">
-          <span>WEEKLY MAGAZINE</span>
-          <span className="h-px flex-1 bg-white/40" />
-          <span className="tracking-[0.15em]">{d[0]}.{String(d[1]).padStart(2, "0")}.{String(d[2]).padStart(2, "0")}</span>
-        </div>
-        <p className="mt-1.5 flex items-end gap-2 whitespace-nowrap leading-none">
-          <span className="bg-pink px-1.5 pb-1 pt-1.5 text-[min(6.4vw,2.2rem)] font-black leading-none">週刊</span>
-          <span className="text-[min(10.2vw,4.4rem)] font-black italic leading-[0.82] tracking-tight [text-shadow:0_3px_0_rgba(0,0,0,0.45)]">
-            ROGUE PINK
-          </span>
-        </p>
-      </div>
-
-      {/* 号の丸いしるし */}
-      <div className="absolute right-3 top-[28%] flex h-[4.6rem] w-[4.6rem] rotate-[-10deg] flex-col items-center justify-center rounded-full border-2 border-white bg-pink text-center shadow-[0_6px_18px_rgba(0,0,0,0.5)] sm:right-6 sm:h-24 sm:w-24">
-        {g.label && <span className="text-[11px] font-black leading-tight sm:text-sm">{g.label}</span>}
-        <span className="text-[10px] font-bold leading-none opacity-90 sm:text-xs">No.</span>
-        <span className="text-2xl font-black leading-none sm:text-3xl">{g.no}</span>
-      </div>
-
-      {/* 見出し */}
-      <div className="absolute inset-x-0 bottom-11 px-4 sm:bottom-12 sm:px-6">
-        {lead && (
-          <div>
-            <span className="inline-block bg-pink px-2 py-0.5 text-[11px] font-black tracking-widest">巻頭 ・ {lead.tag}</span>
-            <p className="mt-1.5 whitespace-pre-line text-[min(8.4vw,2.6rem)] font-black leading-[1.12] [text-shadow:0_2px_10px_rgba(0,0,0,0.8)]">
-              {lead.kao ?? lead.title}
-            </p>
+      {/* 上から順に積む(重ならない) */}
+      <div className="relative flex min-h-[125cqw] flex-col @[560px]:min-h-[80cqw]">
+        {/* 題字 */}
+        <div className="px-[5cqw] pt-[4.5cqw] @[560px]:px-[4cqw] @[560px]:pt-[3.5cqw]">
+          <div className="flex items-center gap-2 whitespace-nowrap text-[max(9px,2.9cqw)] font-bold tracking-[0.3em] text-white/85 @[560px]:text-[1.6cqw]">
+            <span>WEEKLY MAGAZINE</span>
+            <span className="h-px min-w-2 flex-1 bg-white/40" />
+            <span className="tracking-[0.12em]">{d[0]}.{String(d[1]).padStart(2, "0")}.{String(d[2]).padStart(2, "0")}</span>
           </div>
-        )}
-        {rest.length > 0 && (
-          <ul className="mt-3 space-y-1">
-            {rest.map((it, i) => (
-              <li key={i} className="flex items-baseline gap-2 text-[min(4.2vw,1.05rem)] font-bold leading-snug [text-shadow:0_1px_6px_rgba(0,0,0,0.9)]">
-                <span className="shrink-0 text-[0.75em] text-pink-light">◆ {it.tag}</span>
-                <span className="[word-break:auto-phrase]">{it.kao ?? it.title}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+          <p className="mt-[1.5cqw] flex items-end gap-[2cqw] whitespace-nowrap leading-none">
+            <span className="bg-pink px-[1.2cqw] pb-[0.8cqw] pt-[1.2cqw] text-[8cqw] font-black leading-none @[560px]:text-[5.4cqw]">週刊</span>
+            <span className="text-[11.4cqw] font-black italic pr-[1cqw] leading-[0.82] tracking-tight [text-shadow:0_3px_0_rgba(0,0,0,0.45)] @[560px]:text-[8.6cqw]">
+              ROGUE PINK
+            </span>
+          </p>
+        </div>
 
-      {/* 下の帯: 発行日・定価・バーコード */}
-      <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-3 border-t border-white/25 bg-black/70 px-4 py-1.5 sm:px-6">
-        <p className="min-w-0 text-[10px] leading-tight text-white/85 sm:text-xs">
-          <span className="inline-block">{gouDate(g.date)} 発行</span>{" "}
-          <span className="inline-block">毎週金曜日 発売</span>
-        </p>
-        <div className="flex shrink-0 items-center gap-2">
-          <span className="text-[10px] font-bold leading-tight sm:text-xs">定価 0円</span>
-          <Barcode />
+        {/* 号の丸いしるし(題字の下の右・見出しとは別の段) */}
+        <div className="flex flex-1 items-start justify-end px-[4cqw] pt-[4cqw]">
+          <div className="flex h-[21cqw] w-[21cqw] rotate-[-10deg] flex-col items-center justify-center rounded-full border-2 border-white bg-pink text-center shadow-[0_6px_18px_rgba(0,0,0,0.5)] @[560px]:h-[13cqw] @[560px]:w-[13cqw]">
+            {g.label && <span className="text-[3.4cqw] font-black leading-tight @[560px]:text-[2.2cqw]">{g.label}</span>}
+            <span className="text-[2.8cqw] font-bold leading-none opacity-90 @[560px]:text-[1.8cqw]">No.</span>
+            <span className="text-[8cqw] font-black leading-none @[560px]:text-[5cqw]">{g.no}</span>
+          </div>
+        </div>
+
+        {/* 見出し */}
+        <div className="px-[5cqw] pb-[3.5cqw] @[560px]:px-[4cqw]">
+          {lead && (
+            <div>
+              <span className="inline-block bg-pink px-2 py-0.5 text-[max(10px,3.2cqw)] font-black tracking-widest @[560px]:text-[1.9cqw]">巻頭 ・ {lead.tag}</span>
+              <p className="mt-[1.5cqw] whitespace-pre-line text-[9cqw] font-black leading-[1.12] [text-shadow:0_2px_10px_rgba(0,0,0,0.8)] @[560px]:text-[5.8cqw]">
+                {lead.kao ?? lead.title}
+              </p>
+            </div>
+          )}
+          {rest.length > 0 && (
+            <ul className="mt-[3cqw] space-y-1">
+              {rest.map((it, i) => (
+                <li key={i} className="flex items-baseline gap-2 text-[max(12px,4.4cqw)] font-bold leading-snug [text-shadow:0_1px_6px_rgba(0,0,0,0.9)] @[560px]:text-[2.6cqw]">
+                  <span className="shrink-0 text-[0.75em] text-pink-light">◆ {it.tag}</span>
+                  <span className="min-w-0 [word-break:auto-phrase]">{it.kao ?? it.title}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        {/* 下の帯: 発行日・定価・バーコード */}
+        <div className="flex items-center justify-between gap-2 border-t border-white/25 bg-black/80 px-[5cqw] py-1.5 @[560px]:px-[4cqw]">
+          <p className="min-w-0 text-[max(9px,2.8cqw)] leading-tight text-white/85 @[560px]:text-[1.7cqw]">
+            <span className="inline-block whitespace-nowrap">{gouDate(g.date)} 発行</span>{" "}
+            <span className="inline-block whitespace-nowrap">毎週金曜日 発売</span>
+          </p>
+          <div className="flex shrink-0 items-center gap-2">
+            <span className="whitespace-nowrap text-[max(9px,2.8cqw)] font-bold leading-tight @[560px]:text-[1.7cqw]">定価 0円</span>
+            <span className="hidden @[300px]:block">
+              <Barcode />
+            </span>
+          </div>
         </div>
       </div>
     </div>
