@@ -50,7 +50,7 @@ export function GouIssue({ g, top = false }: { g: Gou; top?: boolean }) {
             </p>
           </div>
         </div>
-        <p className="mt-2 text-[11px] opacity-90">{gouDate(g.date)} 発行</p>
+        <p className="mt-2 text-[11px] opacity-90">{gouDate(g.date)} 発行 ・ 毎週金曜日に新しい号</p>
       </div>
 
       <div className="px-5 pb-4 pt-2 sm:px-7">
