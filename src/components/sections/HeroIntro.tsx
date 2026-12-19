@@ -125,6 +125,19 @@ export default function HeroIntro({ scene }: { scene: IntroScene }) {
           ROGUE PINK
         </motion.h1>
 
+        {/* 2026-12-19 ノブさん「初めて来た人が読み方で迷わないように、題字の下にふりがなを」。両側に細い線をつけた かっこいい読み仮名 */}
+        <motion.p
+          aria-hidden="true"
+          className="mt-1 flex items-center gap-3 text-xs font-bold tracking-[0.5em] text-pink-light sm:text-sm"
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 0.9, y: 0 }}
+          transition={{ duration: 0.9, delay: at(t.title + 0.7), ease: EASE_GLIDE }}
+        >
+          <span className="h-px w-8 bg-current opacity-60 sm:w-12" />
+          <span className="pl-[0.5em]">ローグピンク</span>
+          <span className="h-px w-8 bg-current opacity-60 sm:w-12" />
+        </motion.p>
+
         <p className="mt-6 max-w-xl text-lg font-medium leading-relaxed text-pink-light sm:text-2xl">
           {/* 1行目は外側の帯と同じ左から、2行目は内側の帯と同じ右から */}
           <motion.span
