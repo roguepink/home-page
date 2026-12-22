@@ -22,6 +22,7 @@ import Anime30enCard from "@/components/sections/Anime30enCard";
 import ObraTopCard from "@/components/sections/ObraTopCard";
 import MotionCalm from "@/components/MotionCalm";
 import WeeklyGou from "@/components/sections/WeeklyGou";
+import HakaiCard from "@/components/sections/HakaiCard";
 
 export default function Home() {
   return (
@@ -42,6 +43,12 @@ export default function Home() {
         <section id="weekly" className="mx-auto max-w-2xl px-6 pt-16 sm:pt-24">
           <Reveal>
             <WeeklyGou />
+          </Reveal>
+        </section>
+        {/* 2026-12-22 ノブさん:「ぜんぶ壊せ!」を 一番上の部分に、新しく入荷しました的なカードで(ちょっとシュールに)。週刊の表紙のすぐ下・カードの いちばん上 */}
+        <section id="hakai" className="mx-auto max-w-3xl px-6 pt-16 sm:pt-24">
+          <Reveal>
+            <HakaiCard />
           </Reveal>
         </section>
         {/* 2026-12-05 ノブさん:「フラワーレター」を ホームページの一番上に。動く小さめのカード、くわしくは /flower-letter
