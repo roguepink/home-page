@@ -26,6 +26,41 @@ export type Gou = {
 
 export const GOU: Gou[] = [
   {
+    no: 2,
+    date: "2026-12-25",
+    cover: "/weekly/gou02.jpg",
+    coverPos: "50% 22%",
+    items: [
+      {
+        tag: "年末年始",
+        title: "オブラ・エテルナの「京の都」を ライトアップ",
+        note: "ちょうちんの坂・藤の小道・五重塔。島に入って見てください。飾りは2月末まで",
+        href: "https://roguepink.github.io/obra-shima/",
+        kao: "京の都を\nライトアップ",
+      },
+      {
+        tag: "アニメ",
+        title: "30円の先生 第⁠4話「パン屋の売れ残り 前編」",
+        note: "第⁠4話を公開しました。第⁠1話から続けて見られます",
+        href: "/#anime-30en",
+        kao: "30円の先生 第⁠4話",
+      },
+      {
+        tag: "ゲーム",
+        title: "ぜんぶ壊せ!",
+        note: "新しく入荷しました。タップして、部屋の物を壊していくゲーム",
+        href: "https://roguepink.github.io/hakai/",
+        kao: "ぜんぶ壊せ! 新入荷",
+      },
+      {
+        tag: "小説",
+        title: "『ようこそ、新しい地球へ』を 作り直しています",
+        note: "新しい版を出せるように、がんばっています。今の版も読めます",
+        href: "https://crash-novel.pages.dev/",
+      },
+    ],
+  },
+  {
     no: 1,
     date: "2026-12-19",
     label: "創刊号",
