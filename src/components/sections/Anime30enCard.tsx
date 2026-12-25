@@ -19,6 +19,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from "re
 import { Mochiy_Pop_One } from "next/font/google";
 import { ANIME30EN_LYRICS as LYRICS } from "@/lib/anime30en-lyrics";
 import { ANIME30EN_EPISODES, ANIME30EN_NEXT_COMING, anime30enChain } from "@/lib/anime30en-episodes";
+import { NENMATSU } from "@/lib/anime30en-nenmatsu";
 import { announcePlay } from "@/lib/mediaBus";
 
 // 話の一覧は src/lib/anime30en-episodes.ts(新しい話はそこに1行足す)
@@ -28,7 +29,7 @@ const CONFETTI = Array.from({ length: 22 }, (_, i) => ({
   x: Math.round(Math.cos((i / 22) * Math.PI * 2) * (110 + ((i * 37) % 70))),
   y: Math.round(Math.sin((i / 22) * Math.PI * 2) * (90 + ((i * 53) % 80)) - 30),
   rot: (i * 67) % 360,
-  color: ["#ff5aa5", "#5db7ff", "#ffe066", "#7be0a8", "#ffffff"][i % 5],
+  color: ["var(--a30-p1)", "var(--a30-s1)", "#ffe066", "#7be0a8", "#ffffff"][i % 5],
   delay: (i % 6) * 0.04,
   round: i % 3 === 0,
 }));
@@ -107,6 +108,20 @@ function Telop({ text, id }: { text: string; id: number }) {
         );
       })}
     </p>
+  );
+}
+
+/** 年末の表紙: 6人とコロンの大みそかの絵。押すと「主題歌 大みそか版」の動画(絵が曲に合わせて動く)が流れる */
+function NenmatsuTop() {
+  return (
+    <div className="relative">
+      {NENMATSU.VIDEO ? (
+        <YouTubeEmbed id={NENMATSU.VIDEO} vertical poster={NENMATSU.POSTER} label="主題歌 大みそか版を聴く" />
+      ) : (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={NENMATSU.POSTER} alt="大みそかの夜、ちょうちんの道に冬服で集まった6人とコロン" width={1080} height={1920} className="block h-auto w-full" />
+      )}
+    </div>
   );
 }
 
@@ -206,23 +221,26 @@ export default function Anime30enCard() {
   const phase = !started ? "none" : line >= 0 ? "line" : line === -3 ? "intro" : line === -4 ? "outro" : "gap";
 
   return (
-    <div className="relative">
+    <div className={`a30-iro relative ${NENMATSU.ON ? "a30-nen" : ""}`}>
       {/* うしろで ほんのり光る 朝の空の色 */}
       <div
         aria-hidden
-        className="a30-breathe pointer-events-none absolute -inset-3 -z-10 rounded-[34px] shadow-[-10px_-10px_46px_6px_rgba(125,200,255,0.45),10px_10px_46px_6px_rgba(255,140,190,0.4)]"
+        className="a30-breathe pointer-events-none absolute -inset-3 -z-10 rounded-[34px] shadow-[-10px_-10px_46px_6px_var(--a30-g1),10px_10px_46px_6px_var(--a30-g2)]"
       />
 
-      <article className="anime30-card relative overflow-hidden rounded-[26px] bg-[#fff9fc] text-[#26304f] shadow-[0_0_0_3px_#ffffff,0_0_0_6px_rgba(120,190,255,0.85),0_30px_80px_-28px_rgba(255,120,180,0.7)]">
+      <article className={`${NENMATSU.ON ? "a30-nen" : ""} anime30-card relative overflow-hidden rounded-[26px] bg-[var(--a30-bg1)] text-[var(--a30-ink)] shadow-[0_0_0_3px_#ffffff,0_0_0_6px_var(--a30-ring),0_30px_80px_-28px_var(--a30-glow)]`}>
         {/* 上の帯 */}
-        <div className="a30-band relative flex items-center justify-center gap-2 overflow-hidden whitespace-nowrap bg-gradient-to-r from-[#5db7ff] via-[#ff7ab8] to-[#5db7ff] px-3 py-2.5 text-center text-[11px] font-black tracking-[0.1em] text-white min-[360px]:text-xs min-[360px]:tracking-[0.16em] sm:text-sm sm:tracking-[0.22em]">
+        <div className="a30-band relative flex items-center justify-center gap-2 overflow-hidden whitespace-nowrap bg-gradient-to-r from-[var(--a30-b1)] via-[var(--a30-b2)] to-[var(--a30-b1)] px-3 py-2.5 text-center text-[11px] font-black tracking-[0.1em] text-white min-[360px]:text-xs min-[360px]:tracking-[0.16em] sm:text-sm sm:tracking-[0.22em]">
           <span className="a30-newbadge rounded-full bg-[#ffe066] px-2 py-0.5 text-[10px] tracking-[0.2em] text-[#7a4a00] sm:text-xs">
             NEW
           </span>
           第{EPISODES[EPISODES.length - 1].no}話 配信スタート!
         </div>
 
-        {/* 表紙(押すと主題歌が流れて、オープニングのように動く) */}
+        {NENMATSU.ON ? (
+          <NenmatsuTop />
+        ) : (
+        /* 表紙(押すと主題歌が流れて、オープニングのように動く) */
         <div className="relative overflow-hidden bg-[#9fd2f7]">
           <div ref={zoomRef} className="a30-zoom origin-[50%_62%] will-change-transform">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -247,7 +265,7 @@ export default function Anime30enCard() {
               style={{
                 fontSize: "clamp(38px, 12vw, 80px)",
                 letterSpacing: "0.04em",
-                WebkitTextStroke: "0.06em #e0207a",
+                WebkitTextStroke: "0.06em var(--a30-p3)",
                 paintOrder: "stroke fill",
                 textShadow: "0 5px 0 rgba(224,32,122,0.55), 0 10px 28px rgba(40,90,170,0.45)",
               }}
@@ -317,7 +335,7 @@ export default function Anime30enCard() {
               </p>
             )}
             {!playing && (
-              <span className="pointer-events-none inline-flex items-center gap-2 rounded-full bg-gradient-to-b from-[#ff5aa5] to-[#e0207a] px-5 py-3 text-sm font-black text-white shadow-[0_0_0_3px_#fff,0_10px_26px_-8px_rgba(224,32,122,0.8)] sm:text-base">
+              <span className="pointer-events-none inline-flex items-center gap-2 rounded-full bg-gradient-to-b from-[var(--a30-p1)] to-[var(--a30-p3)] px-5 py-3 text-sm font-black text-white shadow-[0_0_0_3px_#fff,0_10px_26px_-8px_rgba(224,32,122,0.8)] sm:text-base">
                 <svg viewBox="0 0 24 24" className="ml-0.5 h-5 w-5 fill-white" aria-hidden>
                   <path d="M8 5v14l11-7z" />
                 </svg>
@@ -328,28 +346,29 @@ export default function Anime30enCard() {
 
           {/* 進み具合(表紙の いちばん下) */}
           <div aria-hidden className="absolute inset-x-0 bottom-0 h-1.5 bg-white/30">
-            <div ref={barRef} className="h-full w-0 bg-gradient-to-r from-[#5db7ff] to-[#ff5aa5]" />
+            <div ref={barRef} className="h-full w-0 bg-gradient-to-r from-[var(--a30-s1)] to-[var(--a30-p1)]" />
           </div>
         </div>
+        )}
 
         {/* 中身 */}
-        <div className="bg-[linear-gradient(180deg,#fff9fc_0%,#eaf5ff_100%)] px-5 pb-8 pt-6 sm:px-10">
+        <div className="bg-[linear-gradient(180deg,var(--a30-bg1)_0%,var(--a30-bg2)_100%)] px-5 pb-8 pt-6 sm:px-10">
           {/* 2026-12-09 話のプレーヤー。いちばん新しい話を最初に出し、下の一覧から ほかの話も選べる。
               どの話を押しても、そこから最新話まで YouTube の中で止まらずに続けて流れる(途中の話はエンディングなしの版)。
               新しい話を出したら src/lib/anime30en-episodes.ts を直すだけ */}
           <div ref={ep2Ref} className="relative mb-8 scroll-mt-24">
             <p className="text-center">
               {isNew ? (
-                <span className="a30-newpill relative inline-block overflow-hidden rounded-full bg-gradient-to-r from-[#ff5aa5] via-[#ff7ab8] to-[#e0207a] px-4 py-1.5 text-xs font-black tracking-[0.2em] text-white shadow-[0_6px_16px_-6px_rgba(224,32,122,0.8)]">
+                <span className="a30-newpill relative inline-block overflow-hidden rounded-full bg-gradient-to-r from-[var(--a30-p1)] via-[var(--a30-p2)] to-[var(--a30-p3)] px-4 py-1.5 text-xs font-black tracking-[0.2em] text-white shadow-[0_6px_16px_-6px_rgba(224,32,122,0.8)]">
                   NEW ▶ 第{ep.no}話 配信スタート
                 </span>
               ) : (
-                <span className="inline-block rounded-full border border-[#ff7ab8]/60 bg-white px-3 py-1 text-[11px] font-black tracking-[0.2em] text-[#c2185b]">
+                <span className="inline-block rounded-full border border-[var(--a30-p2)]/60 bg-[var(--a30-chip)] px-3 py-1 text-[11px] font-black tracking-[0.2em] text-[var(--a30-p4)]">
                   ▶ 第{ep.no}話 配信中
                 </span>
               )}
             </p>
-            <h4 className={`${pop.className} mt-3 text-center text-[clamp(20px,5.8vw,30px)] leading-snug text-[#26304f]`}>
+            <h4 className={`${pop.className} mt-3 text-center text-[clamp(20px,5.8vw,30px)] leading-snug text-[var(--a30-ink)]`}>
               <span className="inline-block">第{ep.no}話</span>
               {/* 題名は空白の所でだけ折る(「前編」が途中で折れないように 2026-12-25) */}
               <span className="inline-block">
@@ -362,7 +381,7 @@ export default function Anime30enCard() {
               </span>
             </h4>
             {ep.catch && (
-              <p className="mt-1 text-center text-[13px] font-bold text-[#5b6a8c]">
+              <p className="mt-1 text-center text-[13px] font-bold text-[var(--a30-sub)]">
                 {ep.catch.map((c, i) => (
                   <span key={i} className="inline-block">
                     {c}
@@ -390,7 +409,7 @@ export default function Anime30enCard() {
                   {/* 角の NEW のリボン */}
                   <span
                     aria-hidden
-                    className={`${pop.className} a30-ribbon pointer-events-none absolute -right-3 -top-3 z-10 rounded-full bg-[#ffe066] px-3 py-1.5 text-sm text-[#c2185b] shadow-[0_0_0_3px_#fff,0_6px_14px_-4px_rgba(0,0,0,0.35)]`}
+                    className={`${pop.className} a30-ribbon pointer-events-none absolute -right-3 -top-3 z-10 rounded-full bg-[#ffe066] px-3 py-1.5 text-sm text-[#8a1626] shadow-[0_0_0_3px_#fff,0_6px_14px_-4px_rgba(0,0,0,0.35)]`}
                   >
                     NEW!
                   </span>
@@ -439,7 +458,7 @@ export default function Anime30enCard() {
             </div>
 
             {/* 続けて流れることの ひとこと */}
-            <p className="mt-4 text-center text-xs font-bold leading-relaxed text-[#5b6a8c]">
+            <p className="mt-4 text-center text-xs font-bold leading-relaxed text-[var(--a30-sub)]">
               {startIdx < EPISODES.length - 1 ? (
                 <>
                   <span className="inline-block">第{EPISODES[startIdx].no}話から 第{EPISODES[EPISODES.length - 1].no}話まで、</span>
@@ -449,15 +468,15 @@ export default function Anime30enCard() {
                 <span className="inline-block">いちばん新しい話です</span>
               )}
             </p>
-            <p className="mt-2 text-center text-xs font-bold tracking-[0.1em] text-[#4a8fe0]">
+            <p className="mt-2 text-center text-xs font-bold tracking-[0.1em] text-[var(--a30-s2)]">
               <span className="inline-block">第{ANIME30EN_NEXT_COMING.no}話「{ANIME30EN_NEXT_COMING.title}」は、</span>
               <span className="inline-block">ただいま制作中です。</span>
             </p>
 
             {/* 話の一覧(押すと上のプレーヤーで見られる) */}
-            <div className="mt-6 border-t border-[#ff7ab8]/25 pt-5">
-              <p className="text-center text-[11px] font-black tracking-[0.25em] text-[#c2185b]">EPISODES ・ 話の一覧</p>
-              <p className="mt-1 text-center text-[11px] text-[#5b6a8c]">押すと、その話から続けて流れます</p>
+            <div className="mt-6 border-t border-[var(--a30-p2)]/25 pt-5">
+              <p className="text-center text-[11px] font-black tracking-[0.25em] text-[var(--a30-p4)]">EPISODES ・ 話の一覧</p>
+              <p className="mt-1 text-center text-[11px] text-[var(--a30-sub)]">押すと、その話から続けて流れます</p>
               {/* 4つのときは 2つずつ並べる。3つ+1つ だと半端に見えるため(2026-12-25) */}
               <ol className={`mt-3 flex flex-wrap justify-center gap-3 ${EPISODES.length === 4 ? "mx-auto max-w-[270px]" : ""}`}>
                 {EPISODES.map((e, i) => {
@@ -469,7 +488,7 @@ export default function Anime30enCard() {
                         onClick={() => playFrom(i)}
                         aria-current={cur ? "true" : undefined}
                         aria-label={`第${e.no}話「${e.title}」から続けて見る`}
-                        className={`group relative block w-full cursor-pointer overflow-hidden rounded-xl text-left transition ${cur ? "ring-[3px] ring-[#ff5aa5]" : "ring-1 ring-[#9fd0ff] hover:ring-2 hover:ring-[#ff7ab8]"}`}
+                        className={`group relative block w-full cursor-pointer overflow-hidden rounded-xl text-left transition ${cur ? "ring-[3px] ring-[var(--a30-p1)]" : "ring-1 ring-[var(--a30-s3)] hover:ring-2 hover:ring-[var(--a30-p2)]"}`}
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={e.poster} alt="" loading="lazy" className="block aspect-[9/16] w-full object-cover" />
@@ -478,7 +497,7 @@ export default function Anime30enCard() {
                           <span className="mt-0.5 block text-[10px] font-bold text-[#ffe066]">{cur ? "▶ いまここ" : "▶ ここから見る"}</span>
                         </span>
                         {i === EPISODES.length - 1 && (
-                          <span className="absolute right-1 top-1 rounded-full bg-[#ffe066] px-1.5 py-0.5 text-[9px] font-black text-[#c2185b]">NEW</span>
+                          <span className="absolute right-1 top-1 rounded-full bg-[#ffe066] px-1.5 py-0.5 text-[9px] font-black text-[#8a1626]">NEW</span>
                         )}
                       </button>
                     </li>
@@ -487,7 +506,7 @@ export default function Anime30enCard() {
               </ol>
               {startIdx !== 0 && (
                 <p className="mt-3 text-center">
-                  <button type="button" onClick={() => playFrom(0)} className="cursor-pointer text-xs font-bold text-[#4a8fe0] underline underline-offset-4">
+                  <button type="button" onClick={() => playFrom(0)} className="cursor-pointer text-xs font-bold text-[var(--a30-s2)] underline underline-offset-4">
                     <span className="inline-block">はじめて見る方は 第1話から</span>
                     <span className="inline-block">(続けて流れます)</span>
                   </button>
@@ -500,14 +519,14 @@ export default function Anime30enCard() {
             {["連載アニメ", "1話 3分〜10分くらい", "主題歌つき"].map((p) => (
               <li
                 key={p}
-                className="rounded-full border border-[#ff7ab8]/60 bg-white px-3 py-1 text-xs font-bold text-[#c2185b]"
+                className="rounded-full border border-[var(--a30-p2)]/60 bg-[var(--a30-chip)] px-3 py-1 text-xs font-bold text-[var(--a30-p4)]"
               >
                 {p}
               </li>
             ))}
           </ul>
 
-          <p className="mt-5 text-center text-[15px] font-bold leading-loose text-[#26304f]">
+          <p className="mt-5 text-center text-[15px] font-bold leading-loose text-[var(--a30-ink)]">
             <span className="inline-block">「なんで?」から はじまる、</span>
             <span className="inline-block">小学生と AI の相棒の物語。</span>
             <br />
@@ -517,14 +536,14 @@ export default function Anime30enCard() {
 
           {/* 主題歌のプレーヤー(上の表紙と同じ曲・同じ再生) */}
           <div className="mx-auto mt-6 max-w-md">
-            <div className="rounded-2xl border border-[#9fd0ff]/70 bg-white/90 p-4 shadow-[0_6px_24px_-12px_rgba(60,120,200,0.45)]">
-              <p className="text-[11px] font-bold tracking-[0.25em] text-[#4a8fe0]">THEME SONG ・ 主題歌</p>
+            <div className="rounded-2xl border border-[var(--a30-s3)]/70 bg-[var(--a30-chip)] p-4 shadow-[0_6px_24px_-12px_rgba(60,120,200,0.45)]">
+              <p className="text-[11px] font-bold tracking-[0.25em] text-[var(--a30-s2)]">{NENMATSU.ON ? "いつもの主題歌" : "THEME SONG ・ 主題歌"}</p>
               <div className="mt-2 flex items-center gap-3">
                 <button
                   type="button"
                   onClick={toggle}
                   aria-label={playing ? "主題歌を止める" : "主題歌を再生する"}
-                  className="flex h-14 w-14 shrink-0 cursor-pointer items-center justify-center rounded-full bg-gradient-to-b from-[#ff5aa5] to-[#e0207a] text-white shadow-[0_0_0_3px_#fff,0_8px_20px_-6px_rgba(224,32,122,0.7)] transition-transform hover:scale-105 focus-visible:scale-105 active:scale-95 motion-reduce:transition-none"
+                  className="flex h-14 w-14 shrink-0 cursor-pointer items-center justify-center rounded-full bg-gradient-to-b from-[var(--a30-p1)] to-[var(--a30-p3)] text-white shadow-[0_0_0_3px_#fff,0_8px_20px_-6px_rgba(224,32,122,0.7)] transition-transform hover:scale-105 focus-visible:scale-105 active:scale-95 motion-reduce:transition-none"
                 >
                   {playing ? (
                     <svg viewBox="0 0 24 24" className="h-6 w-6 fill-white" aria-hidden>
@@ -537,7 +556,7 @@ export default function Anime30enCard() {
                   )}
                 </button>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-base font-black text-[#26304f]">30円の先生</p>
+                  <p className="truncate text-base font-black text-[var(--a30-ink)]">30円の先生</p>
                   <input
                     type="range"
                     min={0}
@@ -551,9 +570,9 @@ export default function Anime30enCard() {
                       paint();
                     }}
                     aria-label="主題歌の再生位置"
-                    className="mt-1 block h-5 w-full cursor-pointer accent-[#e0207a]"
+                    className="mt-1 block h-5 w-full cursor-pointer accent-[var(--a30-p3)]"
                   />
-                  <p className="flex justify-between text-[11px] tabular-nums text-[#5b6a8c]">
+                  <p className="flex justify-between text-[11px] tabular-nums text-[var(--a30-sub)]">
                     <span>{mmss(now)}</span>
                     <span>{mmss(total)}</span>
                   </p>
@@ -590,7 +609,7 @@ export default function Anime30enCard() {
             />
           </div>
 
-          <p className="mt-5 text-center text-[11px] leading-relaxed tracking-[0.1em] text-[#6b7694]">
+          <p className="mt-5 text-center text-[11px] leading-relaxed tracking-[0.1em] text-[var(--a30-sub)]">
             ROGUE PINK
             <br />
             <span className="inline-block">絵・声・曲は</span> <span className="inline-block">AI といっしょに作っています</span>
@@ -599,6 +618,13 @@ export default function Anime30enCard() {
       </article>
 
       <style>{`
+        .a30-iro { --a30-p1:#ff5aa5; --a30-p2:#ff7ab8; --a30-p3:#e0207a; --a30-p4:#c2185b; --a30-s1:#5db7ff; --a30-s2:#4a8fe0; --a30-s3:#9fd0ff;
+          --a30-ink:#26304f; --a30-sub:#5b6a8c; --a30-bg1:#fff9fc; --a30-bg2:#eaf5ff; --a30-chip:#ffffff; --a30-b1:#5db7ff; --a30-b2:#ff7ab8;
+          --a30-ring:rgba(120,190,255,0.85); --a30-glow:rgba(255,120,180,0.7); --a30-g1:rgba(125,200,255,0.45); --a30-g2:rgba(255,140,190,0.4); }
+        /* 年末: 夜空の紺・金の明かり・ちょうちんの赤 */
+        .a30-iro.a30-nen { --a30-p1:#d8434a; --a30-p2:#e8b04a; --a30-p3:#a81f2c; --a30-p4:#ffd986; --a30-s1:#e8b04a; --a30-s2:#ffd986; --a30-s3:#b98a3a;
+          --a30-ink:#fff4dc; --a30-sub:#c9c3dc; --a30-bg1:#151c47; --a30-bg2:#2a1636; --a30-chip:rgba(255,236,196,0.08); --a30-b1:#101845; --a30-b2:#a81f2c;
+          --a30-ring:#e8b04a; --a30-glow:rgba(8,12,40,0.9); --a30-g1:rgba(255,196,92,0.35); --a30-g2:rgba(200,50,50,0.3); }
         .a30-twinkle { animation: a30-tw 3.2s ease-in-out infinite; }
         @keyframes a30-tw {
           0%, 100% { opacity: 0.1; transform: scale(0.6) rotate(0deg); }
@@ -613,12 +639,12 @@ export default function Anime30enCard() {
         .a30-telop { filter: drop-shadow(0 3px 0 rgba(20, 30, 100, 0.55)) drop-shadow(0 0 14px rgba(255, 255, 255, 0.35)); }
         .a30-ch {
           display: inline-block;
-          -webkit-text-stroke: 0.2em #e0207a;
+          -webkit-text-stroke: 0.2em var(--a30-p3);
           paint-order: stroke fill;
           animation: a30-pop 0.4s cubic-bezier(0.2, 1.5, 0.4, 1) both;
           animation-delay: calc(var(--i) * 14ms);
         }
-        .a30-hi { color: #ffe066; -webkit-text-stroke-color: #c2185b; }
+        .a30-hi { color: #ffe066; -webkit-text-stroke-color: var(--a30-p4); }
         @keyframes a30-pop {
           0% { opacity: 0; transform: translateY(18px) scale(0.5) rotate(-8deg); }
           60% { opacity: 1; transform: translateY(-3px) scale(1.12) rotate(2deg); }
@@ -641,9 +667,9 @@ export default function Anime30enCard() {
         @keyframes a30-hop-r { 0%, 70%, 100% { transform: rotate(12deg) scale(1); } 80% { transform: rotate(4deg) scale(1.18); } 90% { transform: rotate(14deg) scale(0.96); } }
         .a30-ep2 .rounded-xl.border { animation: a30-glow 3s linear infinite; }
         @keyframes a30-glow {
-          0%, 100% { box-shadow: 0 0 0 3px #ff5aa5, 0 0 22px 4px rgba(255, 90, 165, 0.6); }
+          0%, 100% { box-shadow: 0 0 0 3px var(--a30-p1), 0 0 22px 4px rgba(255, 90, 165, 0.6); }
           25% { box-shadow: 0 0 0 3px #ffcf3f, 0 0 22px 4px rgba(255, 207, 63, 0.6); }
-          50% { box-shadow: 0 0 0 3px #5db7ff, 0 0 22px 4px rgba(93, 183, 255, 0.6); }
+          50% { box-shadow: 0 0 0 3px var(--a30-s1), 0 0 22px 4px rgba(93, 183, 255, 0.6); }
           75% { box-shadow: 0 0 0 3px #7be0a8, 0 0 22px 4px rgba(123, 224, 168, 0.6); }
         }
         .a30-confetti { opacity: 0; animation: a30-pop2 1.5s cubic-bezier(0.15, 0.7, 0.3, 1) both; }
@@ -659,7 +685,7 @@ export default function Anime30enCard() {
           .a30-ch, .a30-fade { animation: none; }
           .a30-zoom { transform: none !important; }
           .a30-breathe, .a30-newbadge, .a30-ribbon { animation: none; }
-          .a30-ep2 .rounded-xl.border { animation: none; box-shadow: 0 0 0 3px #ff5aa5; }
+          .a30-ep2 .rounded-xl.border { animation: none; box-shadow: 0 0 0 3px var(--a30-p1); }
           .a30-band::after, .a30-newpill::after, .a30-confetti { display: none; }
         }
       `}</style>
