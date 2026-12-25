@@ -39,15 +39,25 @@ export const ANIME30EN_EPISODES: Anime30enEpisode[] = [
   {
     no: 3,
     id: "EbxLBkXRBs4", // 2026-12-11 公開
+    tsunagi: "VPna1uiZCDo", // 2026-12-25 限定公開(エンディングを切った 3:36)
+    naka: "fWjwBCr8uPA", // 2026-12-25 限定公開(題名とエンディングを切った 3:22)
     owari: "M6W8llLKFUg", // 2026-12-11 限定公開(題名を切った 3:37)
     title: "夜のコロン",
     poster: "/anime-30en/ep03_poster.jpg",
     catch: ["寝ているあいだに、", "コロンに続きをやってほしい。", "でも お父さんは「ダメだ」"],
   },
+  {
+    no: 4,
+    id: "f0b8KofH55I", // 2026-12-25 公開
+    owari: "1q30LoSEe-I", // 2026-12-25 限定公開(題名を切った 4:25)
+    title: "パン屋の売れ残り 前編",
+    poster: "/anime-30en/ep04_poster.jpg",
+    catch: ["残ったパンを数えて、", "「作りすぎ」と言ってしまった嵐。", "数字は 合っていたのに…?"],
+  },
 ];
 
 // いま作っている次の話(一番新しい話を見終わったときに出す)
-export const ANIME30EN_NEXT_COMING = { no: 4, title: "パン屋の売れ残り" };
+export const ANIME30EN_NEXT_COMING = { no: 5, title: "パン屋の売れ残り 後編" };
 
 // i 話目から最後まで、続けて流す動画の ID の並び
 // (題名の曲は1本目だけ・エンディングは最後だけ。押した話が最新話なら本編そのまま)

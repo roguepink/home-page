@@ -351,7 +351,15 @@ export default function Anime30enCard() {
             </p>
             <h4 className={`${pop.className} mt-3 text-center text-[clamp(20px,5.8vw,30px)] leading-snug text-[#26304f]`}>
               <span className="inline-block">第{ep.no}話</span>
-              <span className="inline-block">「{ep.title}」</span>
+              {/* 題名は空白の所でだけ折る(「前編」が途中で折れないように 2026-12-25) */}
+              <span className="inline-block">
+                {`「${ep.title}」`.split(" ").map((w, i) => (
+                  <span key={i} className="inline-block whitespace-nowrap">
+                    {i > 0 ? "\u00a0" : ""}
+                    {w}
+                  </span>
+                ))}
+              </span>
             </h4>
             {ep.catch && (
               <p className="mt-1 text-center text-[13px] font-bold text-[#5b6a8c]">
@@ -442,14 +450,16 @@ export default function Anime30enCard() {
               )}
             </p>
             <p className="mt-2 text-center text-xs font-bold tracking-[0.1em] text-[#4a8fe0]">
-              第{ANIME30EN_NEXT_COMING.no}話「{ANIME30EN_NEXT_COMING.title}」は、ただいま制作中です。
+              <span className="inline-block">第{ANIME30EN_NEXT_COMING.no}話「{ANIME30EN_NEXT_COMING.title}」は、</span>
+              <span className="inline-block">ただいま制作中です。</span>
             </p>
 
             {/* 話の一覧(押すと上のプレーヤーで見られる) */}
             <div className="mt-6 border-t border-[#ff7ab8]/25 pt-5">
               <p className="text-center text-[11px] font-black tracking-[0.25em] text-[#c2185b]">EPISODES ・ 話の一覧</p>
               <p className="mt-1 text-center text-[11px] text-[#5b6a8c]">押すと、その話から続けて流れます</p>
-              <ol className="mt-3 flex flex-wrap justify-center gap-3">
+              {/* 4つのときは 2つずつ並べる。3つ+1つ だと半端に見えるため(2026-12-25) */}
+              <ol className={`mt-3 flex flex-wrap justify-center gap-3 ${EPISODES.length === 4 ? "mx-auto max-w-[270px]" : ""}`}>
                 {EPISODES.map((e, i) => {
                   const cur = i === epIdx;
                   return (
@@ -583,7 +593,7 @@ export default function Anime30enCard() {
           <p className="mt-5 text-center text-[11px] leading-relaxed tracking-[0.1em] text-[#6b7694]">
             ROGUE PINK
             <br />
-            絵・声・曲は AI といっしょに作っています
+            <span className="inline-block">絵・声・曲は</span> <span className="inline-block">AI といっしょに作っています</span>
           </p>
         </div>
       </article>

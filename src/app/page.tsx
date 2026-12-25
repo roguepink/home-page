@@ -39,6 +39,13 @@ export default function Home() {
       <main>
         {/* 開いた瞬間の入り方は C「一本の糸」(2026-10-22 ノブさんが選んだ) */}
         <HeroIntro scene="thread" />
+        {/* 2026-12-07 ノブさん: アニメ「30円の先生」を ホームページの一番上に。連載アニメ はじまります・超短編アニメ・主題歌つきの表紙のカード
+            2026-12-25 ノブさん: 第4話を公開。「今回はカードを一番上に持って行って」→ 週刊の表紙より上・開いてすぐ下に */}
+        <section id="anime-30en" className="mx-auto max-w-xl px-6 pt-16 sm:pt-24">
+          <Reveal>
+            <Anime30enCard />
+          </Reveal>
+        </section>
         {/* 2026-12-19 ノブさん「週刊誌のように毎週ホームページを変えていきたい」→ 週刊 ROGUE PINK の いちばん新しい号(中身は src/lib/gou.ts) */}
         <section id="weekly" className="mx-auto max-w-2xl px-6 pt-16 sm:pt-24">
           <Reveal>
@@ -65,13 +72,6 @@ export default function Home() {
           {IS_XMAS && <XmasDivider kind="candy" />}
           <Reveal>
             <ChristmasSpotlight />
-          </Reveal>
-        </section>
-        {/* 2026-12-07 ノブさん: アニメ「30円の先生」を ホームページの一番上に。連載アニメ はじまります・超短編アニメ・主題歌つきの表紙のカード */}
-        <section id="anime-30en" className="mx-auto max-w-xl px-6 pt-16 sm:pt-24">
-          {IS_XMAS && <XmasDivider kind="bells" />}
-          <Reveal>
-            <Anime30enCard />
           </Reveal>
         </section>
         {/* 2026-11-19 ノブさん: 上のほうに「居酒屋ノブ」のカード。いまは「ただいま準備中・近日公開予定」。
