@@ -29,7 +29,7 @@ export const GOU: Gou[] = [
     no: 2,
     date: "2026-12-25",
     cover: "/weekly/gou02.jpg",
-    coverPos: "50% 22%",
+    coverPos: "50% 0%",
     items: [
       {
         tag: "年末年始",
