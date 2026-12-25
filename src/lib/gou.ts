@@ -33,10 +33,10 @@ export const GOU: Gou[] = [
     items: [
       {
         tag: "年末年始",
-        title: "オブラ・エテルナの「京の都」を ライトアップ",
+        title: "オブラ・エテルナの「とわの都」を ライトアップ",
         note: "ちょうちんの坂・藤の小道・五重塔。島に入って見てください。飾りは2月末まで",
         href: "https://roguepink.github.io/obra-shima/",
-        kao: "京の都を\nライトアップ",
+        kao: "とわの都を\nライトアップ",
       },
       {
         tag: "アニメ",
