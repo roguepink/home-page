@@ -311,3 +311,7 @@ html[data-lit="1"] .xs-bulb {
 
 /* 2026-12-13 フラワーレターの注文フォームが画面に出ている間は、季節の BGM のベルを隠す(「次へ」ボタンに重なるため) */
 html[data-fl-form] [data-season-bgm] { opacity: 0; pointer-events: none; }
+
+/* 最初の画面のロゴが出てくる間は、上の帯をかくす(HeroStage が data-intro を付け外しする・2026-12-26) */
+header { transition: opacity 0.8s; }
+html[data-intro] header { opacity: 0 !important; pointer-events: none; }

@@ -37,8 +37,8 @@ export default function Home() {
       <InstallGate />
       <Header />
       <main>
-        {/* 開いた瞬間の入り方は C「一本の糸」(2026-10-22 ノブさんが選んだ) */}
-        <HeroIntro scene="thread" />
+        {/* 最初の画面: 立体のロゴ(2026-12-26 作りなおし。中身は intro/stage3d.js) */}
+        <HeroIntro />
         {/* 2026-12-07 ノブさん: アニメ「30円の先生」を ホームページの一番上に。連載アニメ はじまります・超短編アニメ・主題歌つきの表紙のカード
             2026-12-25 ノブさん: 第4話を公開。「今回はカードを一番上に持って行って」→ 週刊の表紙より上・開いてすぐ下に */}
         <section id="anime-30en" className="mx-auto max-w-xl px-6 pt-16 sm:pt-24">
