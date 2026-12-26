@@ -18,6 +18,7 @@ import XmasCorner from "@/components/season/XmasCorner";
 import LightUp from "@/components/season/LightUp";
 import FlowerLetterCard from "@/components/sections/FlowerLetterCard";
 import NenmatsuCard from "@/components/sections/NenmatsuCard";
+import OshougatsuCard from "@/components/sections/OshougatsuCard";
 import Anime30enCard from "@/components/sections/Anime30enCard";
 import HanabiCard from "@/components/sections/HanabiCard";
 import ObraTopCard from "@/components/sections/ObraTopCard";
@@ -43,6 +44,8 @@ export default function Home() {
         {/* 2026-12-26 ノブさん「カードは B で」: 年末だけの特別な1枚を 一番上に(主題歌 大みそか版の MV)。並びは 年末の MV → 花火 → 30円の先生。
             中身と おわる日は src/lib/anime30en-nenmatsu.ts(大みそかが終わると 自分で消える) */}
         <NenmatsuCard />
+        {/* 2026-12-26 ノブさん: お正月の特別編のカード。元日0時に 年末のカードと自分で入れかわる(src/lib/anime30en-oshougatsu.ts)。それまでは何も出ない */}
+        <OshougatsuCard />
         {/* 2026-12-26 ノブさん: 年末は「一番上に 30円の先生の年末 MV → その次に オブラ・エテルナの花火」の順にしたい。
             年末 MV は 30円の先生の会話が 上の anime-30en に入れる。花火のカードは ここ(#hanabi)。ノブさん「動画を YouTube に貼って見せる形」「1月10日まで」→ 中身は src/lib/hanabi.ts
             (YouTube の番号が入るまで・1月10日をすぎたら カードは自分で消える。section の すき間も出ないよう カードの中に入れた) */}
