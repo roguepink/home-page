@@ -6,9 +6,9 @@
 //   それだけでトップに出る(番号が null の間は 何も出ない)。縦長の動画なら vertical: true のまま。
 //   表紙の絵(縦長)があれば public/hanabi/poster.jpg に置き、poster に "/hanabi/poster.jpg" を書く(なければ YouTube の絵)。
 export const HANABI = {
-  youtubeId: null as string | null,
+  youtubeId: "dCBM4KWpHq0" as string | null,
   vertical: true,
-  poster: null as string | null,
+  poster: "/hanabi/poster.jpg" as string | null,
   // この時刻をすぎたら 自動で消える(島の 年末年始の花火と同じ 1月10日の おわりまで)
   end: "2027-01-11T00:00:00+09:00",
   // 「島で本物を見る」の行き先(歩ける島の入口)
