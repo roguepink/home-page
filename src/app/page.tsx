@@ -17,6 +17,7 @@ import InstallGate from "@/components/InstallGate";
 import XmasCorner from "@/components/season/XmasCorner";
 import LightUp from "@/components/season/LightUp";
 import FlowerLetterCard from "@/components/sections/FlowerLetterCard";
+import NenmatsuCard from "@/components/sections/NenmatsuCard";
 import Anime30enCard from "@/components/sections/Anime30enCard";
 import HanabiCard from "@/components/sections/HanabiCard";
 import ObraTopCard from "@/components/sections/ObraTopCard";
@@ -39,6 +40,13 @@ export default function Home() {
       <main>
         {/* 最初の画面: 立体のロゴ(2026-12-26 作りなおし。中身は intro/stage3d.js) */}
         <HeroIntro />
+        {/* 2026-12-26 ノブさん「カードは B で」: 年末だけの特別な1枚を 一番上に(主題歌 大みそか版の MV)。並びは 年末の MV → 花火 → 30円の先生。
+            中身と おわる日は src/lib/anime30en-nenmatsu.ts(大みそかが終わると 自分で消える) */}
+        <NenmatsuCard />
+        {/* 2026-12-26 ノブさん: 年末は「一番上に 30円の先生の年末 MV → その次に オブラ・エテルナの花火」の順にしたい。
+            年末 MV は 30円の先生の会話が 上の anime-30en に入れる。花火のカードは ここ(#hanabi)。ノブさん「動画を YouTube に貼って見せる形」「1月10日まで」→ 中身は src/lib/hanabi.ts
+            (YouTube の番号が入るまで・1月10日をすぎたら カードは自分で消える。section の すき間も出ないよう カードの中に入れた) */}
+        <HanabiSection />
         {/* 2026-12-07 ノブさん: アニメ「30円の先生」を ホームページの一番上に。連載アニメ はじまります・超短編アニメ・主題歌つきの表紙のカード
             2026-12-25 ノブさん: 第4話を公開。「今回はカードを一番上に持って行って」→ 週刊の表紙より上・開いてすぐ下に */}
         <section id="anime-30en" className="mx-auto max-w-xl px-6 pt-16 sm:pt-24">
@@ -46,10 +54,6 @@ export default function Home() {
             <Anime30enCard />
           </Reveal>
         </section>
-        {/* 2026-12-26 ノブさん: 年末は「一番上に 30円の先生の年末 MV → その次に オブラ・エテルナの花火」の順にしたい。
-            年末 MV は 30円の先生の会話が 上の anime-30en に入れる。花火のカードは ここ(#hanabi)。ノブさん「動画を YouTube に貼って見せる形」「1月10日まで」→ 中身は src/lib/hanabi.ts
-            (YouTube の番号が入るまで・1月10日をすぎたら カードは自分で消える。section の すき間も出ないよう カードの中に入れた) */}
-        <HanabiSection />
         {/* 2026-12-19 ノブさん「週刊誌のように毎週ホームページを変えていきたい」→ 週刊 ROGUE PINK の いちばん新しい号(中身は src/lib/gou.ts) */}
         <section id="weekly" className="mx-auto max-w-2xl px-6 pt-16 sm:pt-24">
           <Reveal>

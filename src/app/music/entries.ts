@@ -21,6 +21,14 @@ export type MusicEntry = {
 // 新しい曲は、どこに足しても大丈夫。画面では日付の新しい順に自動で並ぶ(page.tsx)
 export const MUSIC_ENTRIES: MusicEntry[] = [
   {
+    slug: "2026-12-26-30en-oomisoka",
+    date: "2026-12-26",
+    title: "30円の先生 主題歌 大みそか版",
+    // ⚠ 文章はまだ無い。ノブさんの言葉が入るまで空のまま(アニメ「30円の先生」の主題歌・年末だけの版)
+    youtubeId: "WUqwcr4qupw",
+    // 縦長の枠
+  },
+  {
     slug: "2026-11-27-bell-ga-nattara",
     date: "2026-11-27",
     title: "ベルがなったら",
