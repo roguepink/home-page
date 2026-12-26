@@ -53,7 +53,9 @@ export default function Reveal({
       className={className}
       initial={{ opacity: 0, x, y }}
       whileInView={{ opacity: 1, x: 0, y: 0 }}
-      viewport={{ once: true, amount: 0.15 }}
+      // ⚠「中身の○%が見えたら」で決めない。とても長いカード(30円の先生)は、小さいスマホ(高さ568)では
+      //   15%に届かず、透明のまま ずっと出てこなかった(2026-12-27 に見つけて直した)。画面の下から12%入ったら出す
+      viewport={{ once: true, amount: "some", margin: "0px 0px -12% 0px" }}
       // 下から少しだけ浮き上がる。向きはサイト全体でそろえる(左右からは入れない)。
       // 0.7秒: すっと出て、すぐ読める速さ。遅いと、速く下へ動かしたときに空っぽの画面が見える
       // (2026-10-08 ノブさんと相談。前は1.5秒で、左右交互から入っていた)
