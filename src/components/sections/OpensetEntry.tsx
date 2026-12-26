@@ -5,7 +5,11 @@
 //    ちゃんとセットから作って、物語も1から考えて、なるべく先のことまで考えながら作っています、という説明もしていきたい」
 // 町(オープンセット)は別のリポジトリ roguepink/hikarizaka(github.io)。町を直せば、ここはそのままで新しくなる。
 // 見くらべの絵: public/anime-30en/openset/ima_set.jpg(町のセット)・ima_e.jpg(第3話の絵)。同じ大きさ・同じ場所を写したもの。
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
+
+// 2026-12-26 ノブさん「年末年始版は1月10日まで」→ 1月11日0時(日本)から、町もこの入口も自分で「冬の町」に替わる(町のほうは index.html の HZ_OWARI)
+const OWARI = Date.UTC(2027, 0, 10, 15);
+const nashi = () => () => {};
 
 export const OPENSET_URL = "https://roguepink.github.io/hikarizaka/";
 
@@ -19,6 +23,7 @@ const TEJUN = [
 
 export default function OpensetEntry({ fontClass }: { fontClass: string }) {
   const [x, setX] = useState(50);
+  const owatta = useSyncExternalStore(nashi, () => Date.now() >= OWARI, () => false);
   return (
     <section
       id="openset"
@@ -28,8 +33,8 @@ export default function OpensetEntry({ fontClass }: { fontClass: string }) {
       <a href={OPENSET_URL} className="block">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/anime-30en/openset/machi.jpg"
-          alt="夕焼けの ひかり坂商店街の入口。歳末大売り出しの幕と提灯が下がっている"
+          src={owatta ? "/anime-30en/openset/machi_fuyu.jpg" : "/anime-30en/openset/machi.jpg"}
+          alt={owatta ? "夕焼けの ひかり坂商店街の入口" : "夕焼けの ひかり坂商店街の入口。歳末大売り出しの幕と提灯が下がっている"}
           width={900}
           height={603}
           loading="lazy"
@@ -38,15 +43,17 @@ export default function OpensetEntry({ fontClass }: { fontClass: string }) {
         />
       </a>
       <div className="px-5 pb-7 pt-5 sm:px-8">
-        <p className="text-center">
-          <span className="inline-block rounded-full bg-[#b5382a] px-3 py-1 text-xs font-black tracking-[0.1em]">🎍 年末年始 とくべつ版</span>
-        </p>
+        {!owatta && (
+          <p className="text-center">
+            <span className="inline-block rounded-full bg-[#b5382a] px-3 py-1 text-xs font-black">🎍 年末年始とくべつ版<span className="inline-block pl-1.5">1月10日まで</span></span>
+          </p>
+        )}
         <h4 className={`${fontClass} mt-3 text-center text-[clamp(21px,6.2vw,32px)] leading-snug text-[#ffe9ae]`}>
           <span className="inline-block">オープンセットに</span>
           <span className="inline-block">入れます</span>
         </h4>
         <p className="mx-auto mt-3 max-w-[30em] text-[15px] leading-[1.9]">
-          アニメの舞台「ひかり坂」の町を、スマホで歩けます。商店街も、学校も、嵐くんの家の中も。いまは提灯と門松の年末年始版で、神社では初詣もできます。
+          アニメの舞台「ひかり坂」の町を、スマホで歩けます。商店街も、学校も、嵐くんの家の中も。{!owatta && "いまは提灯と門松の年末年始版で、神社では初詣もできます。"}
         </p>
         <p className="mt-5 text-center">
           <a
