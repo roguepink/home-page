@@ -7,6 +7,7 @@
 import { useState, useSyncExternalStore } from "react";
 import { Mochiy_Pop_One } from "next/font/google";
 import YouTubeEmbed from "@/components/YouTubeEmbed";
+import OshougatsuYokoku from "@/components/sections/OshougatsuYokoku";
 import { NENMATSU } from "@/lib/anime30en-nenmatsu";
 
 const pop = Mochiy_Pop_One({ weight: "400", subsets: ["latin"], display: "swap", preload: false });
@@ -35,7 +36,7 @@ export default function NenmatsuCard() {
               </span>
             ))}
           </div>
-          <p className="mt-5 text-[11px] font-bold tracking-[0.34em] text-[#f0c66c]">年末だけの とくべつ版</p>
+          <p className="mt-5 text-[11px] font-bold tracking-[0.2em] text-[#f0c66c]">年末だけの 期間限定 主題歌</p>
           <h3 className={`${pop.className} mt-2 px-3 text-[clamp(23px,6.9vw,38px)] leading-snug text-[#ffe08a]`}>
             <span className="inline-block">今年も一年</span> <span className="inline-block">ありがとう</span>
           </h3>
@@ -68,6 +69,7 @@ export default function NenmatsuCard() {
               </button>
             )}
           </div>
+          <OshougatsuYokoku />
           <a href="#anime-30en" className="mt-5 inline-block text-[13px] font-bold text-[#f0c66c] underline decoration-[#f0c66c]/50 underline-offset-4">
             アニメ本編を見る(第4話まで配信中)
           </a>
