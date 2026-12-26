@@ -22,6 +22,15 @@ const V = "/flower-letter/";
 const LINE_ID = "@453qecwf";
 const PHOTO_URL = "https://flower-letter-uketsuke.roguepinkstudios.workers.dev/photo";
 const SAVE_KEY = "flower-letter-chumon-v2";
+// 2026-12-18 ノブさん「前に1回送った人は、前に作ったものが全部出てくる。新しく作りたいときに作れる仕組みに」
+// → 「LINE に送る」を押した時刻(sentAt)を覚えておき、
+//    ・送ってから 30分以内にまた開いた → 送ったあとの画面のまま(LINE に文が入っていなかった人がコピーできるように)
+//    ・それより後に開いた → まっさらから。前の内容は「前回の内容を使って作る」で呼び戻せる
+//    ・送っていない書きかけ → つづきから。上の「新しく作る」でいつでも消せる
+const SENT_KEEP_MS = 30 * 60 * 1000;
+const PREV_KEY = "flower-letter-chumon-prev"; // 前回の内容(「前回の内容を使って作る」用)
+// 写真は受付係に 7日だけ預けるので、6日より前の写真は使わない(LINE で送り直してもらう)
+const PHOTO_KEEP_MS = 6 * 24 * 3600 * 1000;
 const OMAKASE = "omakase";
 
 const FLOWERS = [
@@ -136,7 +145,7 @@ const MAX_ALBUM = 5;
 
 type Photo = { state: "none" | "busy" | "ok" | "later"; code?: string; thumb?: string; key?: string };
 type Letter = { to: string; body: string; from: string; photo: Photo };
-type State = { step: number; flower: string; katachi: string; iro: string; shotai: string; kyoku: string; letters: Letter[]; album: Photo[]; final: string; kibou: string };
+type State = { step: number; flower: string; katachi: string; iro: string; shotai: string; kyoku: string; letters: Letter[]; album: Photo[]; final: string; kibou: string; sentAt?: number; savedAt?: number };
 
 const NO_PHOTO: Photo = { state: "none" };
 const newLetter = (to = ""): Letter => ({ to, body: "", from: "", photo: { ...NO_PHOTO } });
@@ -327,6 +336,10 @@ export default function OrderForm() {
   const [showMiss, setShowMiss] = useState(false);
   const [sent, setSent] = useState("");
   const [copied, setCopied] = useState(false);
+  // 上に出す お知らせ: draft=書きかけのつづき / sent=送ったあと / fresh=前に送ったので新しく
+  const [notice, setNotice] = useState<"" | "draft" | "sent" | "fresh">("");
+  const [prev, setPrev] = useState<State | null>(null);
+  const [askNew, setAskNew] = useState(false);
   const audio = useRef<HTMLAudioElement | null>(null);
   const top = useRef<HTMLDivElement | null>(null);
   const files = useRef<(HTMLInputElement | null)[]>([]);
@@ -340,18 +353,50 @@ export default function OrderForm() {
         if (v) {
           const o = JSON.parse(v);
           if (o && Array.isArray(o.letters) && o.letters.length) {
+            const now = Date.now();
+            const sentAt = Number(o.sentAt) || 0;
+            const oldPhotos = now - (Number(o.savedAt) || sentAt || now) > PHOTO_KEEP_MS;
             const letters = o.letters.map((l: Letter) => ({
               ...newLetter(),
               ...l,
-              photo: !l.photo || l.photo.state === "busy" ? { ...NO_PHOTO } : l.photo,
+              photo: !l.photo || l.photo.state === "busy" || oldPhotos ? { ...NO_PHOTO } : l.photo,
             }));
-            const album = Array.isArray(o.album) ? o.album.filter((p: Photo) => p && p.state !== "busy" && p.state !== "none").slice(0, MAX_ALBUM) : [];
+            const album = oldPhotos ? [] : Array.isArray(o.album) ? o.album.filter((p: Photo) => p && p.state !== "busy" && p.state !== "none").slice(0, MAX_ALBUM) : [];
             // 季節の限定のもの(お花・手紙の形・曲)は、その季節が開催中のときだけ残す(おわっていたら選び直し)
             const ga = activeGentei();
             const okFlower = (id: string) => !id || id === OMAKASE || FLOWERS.some((f) => f.id === id) || !!ga?.flowers.some((f) => f.id === id);
             const okKyoku = (id: string) => !id || id === OMAKASE || KYOKU.some((g) => g.list.some((k) => k.id === id)) || !!ga?.songs.some((k) => k.id === id);
             const katachi = o.katachi === "tegami" || o.katachi === "sukeru" ? o.katachi : ga && o.katachi === ga.card.id ? ga.card.id : "ribbon";
-            setS({ ...FIRST, ...o, flower: okFlower(o.flower) ? o.flower : "", kyoku: okKyoku(o.kyoku) ? o.kyoku : "", katachi, letters, album, step: Math.min(Number(o.step) || 0, STEPS.length - 1) });
+            const back: State = { ...FIRST, ...o, flower: okFlower(o.flower) ? o.flower : "", kyoku: okKyoku(o.kyoku) ? o.kyoku : "", katachi, letters, album, step: Math.min(Number(o.step) || 0, STEPS.length - 1) };
+            if (sentAt && now - sentAt > SENT_KEEP_MS) {
+              // 前に送ったもの → まっさらから(前の内容は「前回の内容を使って作る」で戻せる)
+              setPrev({ ...back, step: 0, sentAt: undefined, savedAt: Number(o.savedAt) || sentAt });
+              setNotice("fresh");
+            } else if (sentAt) {
+              setS(back);
+              setSent(makeText(back));
+              setNotice("sent");
+            } else {
+              setS(back);
+              if (back.step > 0 || back.letters.some(filled)) setNotice("draft");
+            }
+          }
+        }
+        // 前回の内容(新しく作りはじめたあとも残しておく)
+        const pv = localStorage.getItem(PREV_KEY);
+        if (pv) {
+          const p = JSON.parse(pv);
+          if (p && Array.isArray(p.letters) && p.letters.length && Date.now() - (Number(p.savedAt) || 0) < 60 * 24 * 3600 * 1000) {
+            const oldPhotos = Date.now() - (Number(p.savedAt) || 0) > PHOTO_KEEP_MS;
+            const pr: State = {
+              ...FIRST,
+              ...p,
+              step: 0,
+              sentAt: undefined,
+              letters: p.letters.map((l: Letter) => ({ ...newLetter(), ...l, photo: oldPhotos || !l.photo || l.photo.state === "busy" ? { ...NO_PHOTO } : l.photo })),
+              album: oldPhotos || !Array.isArray(p.album) ? [] : p.album.filter((x: Photo) => x && x.state !== "busy" && x.state !== "none"),
+            };
+            setPrev((cur) => cur ?? pr);
           }
         }
       } catch {}
@@ -362,9 +407,16 @@ export default function OrderForm() {
   useEffect(() => {
     if (!loaded) return;
     try {
-      localStorage.setItem(SAVE_KEY, JSON.stringify(s));
+      localStorage.setItem(SAVE_KEY, JSON.stringify({ ...s, savedAt: Date.now() }));
     } catch {}
   }, [s, loaded]);
+  useEffect(() => {
+    if (!loaded || !prev) return;
+    try {
+      // 預けた日(savedAt)は もとの日のまま(写真の古さを正しく数えるため)
+      localStorage.setItem(PREV_KEY, JSON.stringify({ ...prev, savedAt: prev.savedAt || Date.now() }));
+    } catch {}
+  }, [prev, loaded]);
   useEffect(() => () => audio.current?.pause(), []);
   // フォームが画面に出ている間は、季節の BGM のベル(右下)を隠す(「次へ」に重なるため・globals.css)
   useEffect(() => {
@@ -387,11 +439,11 @@ export default function OrderForm() {
   };
   const set = (patch: Partial<State>) => {
     setErr("");
-    setS((o) => ({ ...o, ...patch }));
+    setS((o) => ({ ...o, sentAt: undefined, ...patch }));
   };
   const setLetter = (i: number, patch: Partial<Letter>) => {
     setErr("");
-    setS((o) => ({ ...o, letters: o.letters.map((l, j) => (j === i ? { ...l, ...patch } : l)) }));
+    setS((o) => ({ ...o, sentAt: undefined, letters: o.letters.map((l, j) => (j === i ? { ...l, ...patch } : l)) }));
   };
   const go = (step: number) => {
     stopMusic();
@@ -467,6 +519,7 @@ export default function OrderForm() {
     stopMusic();
     const text = makeText(s);
     setSent(text);
+    setS((o) => ({ ...o, sentAt: Date.now() }));
     try {
       navigator.clipboard?.writeText(text).then(() => setCopied(true)).catch(() => {});
     } catch {}
@@ -481,14 +534,70 @@ export default function OrderForm() {
     }
   };
   const reset = () => {
+    // 消す前の内容は、この画面にいる間「前回の内容を使って作る」で戻せるように取っておく
+    if (s.step > 0 || s.letters.some(filled)) setPrev({ ...s, step: 0, sentAt: undefined, savedAt: Date.now() });
     setS(FIRST);
     setSent("");
     setCopied(false);
+    setAskNew(false);
+    setNotice(s.sentAt ? "fresh" : "");
     try {
       localStorage.removeItem(SAVE_KEY);
     } catch {}
     requestAnimationFrame(() => top.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
   };
+
+  const usePrev = () => {
+    if (!prev) return;
+    setS(prev);
+    setPrev(null);
+    setNotice("");
+    setSent("");
+    requestAnimationFrame(() => top.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  };
+  const hasInput = s.step > 0 || s.letters.some(filled) || s.album.length > 0;
+
+  // いちばん上の お知らせと「新しく作る」
+  const topBar = (notice || hasInput || prev) && (
+    <div className="mx-4 mt-4 rounded-2xl bg-[#fbf4ec] px-4 py-3 text-[14px] leading-relaxed text-[#4a3832] ring-1 ring-[#c4506b]/20 sm:mx-7">
+      {askNew ? (
+        <div className="text-center">
+          <p className="font-bold text-[#8a3a4e]">いま入っている内容を消して、はじめから作りますか?</p>
+          <div className="mt-2 flex flex-wrap justify-center gap-2">
+            <button type="button" onClick={reset} className="rounded-full bg-[#c4506b] px-5 py-2 font-bold text-white">
+              はい、新しく作る
+            </button>
+            <button type="button" onClick={() => setAskNew(false)} className="rounded-full px-5 py-2 text-[#8b7570] ring-1 ring-[#8b7570]/40">
+              やめる
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="min-w-0 flex-1">
+            {notice === "sent"
+              ? "さきほど LINE に送った内容です。"
+              : notice === "fresh"
+                ? "新しい手紙を はじめから作れます。"
+                : notice === "draft"
+                  ? "書きかけの つづきです。"
+                  : "入力した内容は、このスマホに残ります。"}
+          </p>
+          {hasInput ? (
+            <button type="button" onClick={() => setAskNew(true)} className="shrink-0 rounded-full bg-white px-4 py-2 font-bold text-[#c4506b] ring-1 ring-[#c4506b]/50">
+              ＋ 新しく作る
+            </button>
+          ) : (
+            prev && (
+              <button type="button" onClick={usePrev} className="shrink-0 rounded-full bg-white px-4 py-2 text-[#8b7570] ring-1 ring-[#8b7570]/40">
+                前回の内容を使って作る
+              </button>
+            )
+          )}
+        </div>
+      )}
+    </div>
+  );
 
   const later = s.letters.filter((l) => complete(l) && l.photo.state === "later").length + s.album.filter((p) => p.state === "later").length;
   const miss = (l: Letter, v: string) => showMiss && filled(l) && !v.trim();
@@ -1048,7 +1157,7 @@ export default function OrderForm() {
               {copied ? "✓ コピーしました" : "文をコピーする"}
             </button>
             <button type="button" onClick={reset} className="rounded-full px-5 py-2.5 text-[#8b7570] ring-1 ring-[#8b7570]/40">
-              送り終わったので、入力を消す
+              送り終わったので、新しく作る
             </button>
           </div>
         </div>
@@ -1083,6 +1192,7 @@ export default function OrderForm() {
         })}
       </ol>
 
+      {topBar}
       <div className="px-4 pb-4 pt-6 sm:px-7">{body}</div>
 
       {/* もどる・次へ(画面の下にくっつく) */}
