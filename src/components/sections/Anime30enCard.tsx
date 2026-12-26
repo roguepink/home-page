@@ -15,6 +15,7 @@
 // 曲は押したときだけ鳴る(勝手には鳴らない)。「動きを減らす」設定のときは、寄る動き・きらきら・ぽんぽんは止まり、歌詞だけ出る。
 
 import YouTubeEmbed from "@/components/YouTubeEmbed";
+import OpensetEntry from "@/components/sections/OpensetEntry";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { Mochiy_Pop_One } from "next/font/google";
 import { ANIME30EN_LYRICS as LYRICS } from "@/lib/anime30en-lyrics";
@@ -495,6 +496,9 @@ export default function Anime30enCard() {
               )}
             </div>
           </div>
+
+          {/* 2026-12-26 町(オープンセット)の入口と、アニメの作り方 */}
+          <OpensetEntry fontClass={pop.className} />
 
           <ul className="flex flex-wrap justify-center gap-2">
             {["連載アニメ", "1話 3分〜10分くらい", "主題歌つき"].map((p) => (
