@@ -28,15 +28,15 @@ export const metadata: Metadata = {
 const V = "/flower-letter/";
 
 // 上に大きく出す4本(2026-12-05 ノブさん: クリスマスを一番上に・最初は「妻へ ふだんのありがとう」。子どもへの誕生日はやめる)
+// 2026-12-26 ノブさん「クリスマスの飾りを全部外して」→ クリスマスは上の4本から外し、ほかの見本の いちばん下へ
 const MAIN = [
-  { file: "00_xmas", label: "クリスマス", note: "つぼみと飾りが、豪華に変わる花束・リボンのカード" },
   { file: "01_tsuma_himawari", label: "妻へ いつもありがとう", note: "ひまわりの花束・札から出る透けるカード" },
   { file: "03_kekkon_shiro", label: "ご結婚", note: "白とグリーンの花束・札から出るリボンのカード" },
   { file: "05_okaasan_carnation", label: "お母さんへ", note: "カーネーションの花束・札から出る透けるカード" },
+  { file: "07_kinenbi_akabara", label: "結婚記念日", note: "赤いバラの花束・札から出る透けるカード" },
 ];
 // ほかの見本
 const MORE = [
-  { file: "07_kinenbi_akabara", label: "結婚記念日", note: "赤いバラの花束・札から出る透けるカード" },
   { file: "02_tanjoubi_niji", label: "お誕生日", note: "虹色の花・リボンのカード" },
   { file: "04_kekkon_jouhin", label: "ご結婚", note: "上品な花・リボンのカード" },
   { file: "06_okaasan_heart", label: "お母さんへ", note: "ハートの花・リボンのカード" },
@@ -44,6 +44,7 @@ const MORE = [
   { file: "09_itsumo_akiiro", label: "先輩へ", note: "秋色の花束・札から出るリボンのカード" },
   { file: "10_itsumo_lavender", label: "お友だちへ", note: "ラベンダー・透けるカード" },
   { file: "11_itsumo_jounetsu", label: "お父さんへ", note: "赤い花・リボンのカード" },
+  { file: "00_xmas", label: "クリスマス", note: "つぼみと飾りが、豪華に変わる花束・リボンのカード" },
 ];
 
 function Sample({ file, label, note }: { file: string; label: string; note: string }) {

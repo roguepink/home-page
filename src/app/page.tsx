@@ -10,7 +10,6 @@ import Contact from "@/components/sections/Contact";
 import FlowingName from "@/components/FlowingName";
 import Reveal from "@/components/Reveal";
 import IzakayaComingSoon from "@/components/sections/IzakayaComingSoon";
-import ChristmasSpotlight from "@/components/sections/ChristmasSpotlight";
 import { IS_SEASON, IS_XMAS } from "@/lib/season";
 import XmasDivider from "@/components/season/XmasDivider";
 import Snowfall from "@/components/season/Snowfall";
@@ -46,6 +45,8 @@ export default function Home() {
             <Anime30enCard />
           </Reveal>
         </section>
+        {/* 2026-12-26 ノブさん: 年末は「一番上に 30円の先生の年末 MV → その次に オブラ・エテルナの花火」の順にしたい。
+            年末 MV は 30円の先生の会話が 上の anime-30en に入れる。花火のカードは ここ(#hanabi)に入れる(作り方を相談中) */}
         {/* 2026-12-19 ノブさん「週刊誌のように毎週ホームページを変えていきたい」→ 週刊 ROGUE PINK の いちばん新しい号(中身は src/lib/gou.ts) */}
         <section id="weekly" className="mx-auto max-w-2xl px-6 pt-16 sm:pt-24">
           <Reveal>
@@ -65,15 +66,8 @@ export default function Home() {
             <FlowerLetterCard />
           </Reveal>
         </section>
-        {/* 2026-11-27 ノブさん: 季節もの。クリスマスのカード(MV「ベルがなったら」)。
-            2026-12-09 ノブさん: 一番上へ(12-13 ナンプレと入れかえて また一番上に)。開いたときから音なしで流れている(押すと最初から音あり)。
-            クリスマスが終わったら、この section を消すだけで下ろせる */}
-        <section id="christmas" className="mx-auto max-w-3xl px-6 pt-16 sm:pt-24">
-          {IS_XMAS && <XmasDivider kind="candy" />}
-          <Reveal>
-            <ChristmasSpotlight />
-          </Reveal>
-        </section>
+        {/* 2026-12-26 ノブさん: クリスマスが終わったので「ベルがなったら」のカード(ChristmasSpotlight)はトップから外した。MV は /music に載っている。
+            来年また出すときは ChristmasSpotlight の section を ここに もどす */}
         {/* 2026-11-19 ノブさん: 上のほうに「居酒屋ノブ」のカード。いまは「ただいま準備中・近日公開予定」。
             開店するときは IzakayaCard(news.json を読んで 次の開店日・マスターの回を出す)に差しかえる */}
         <section id="izakaya" className="mx-auto max-w-3xl px-6 pt-12 sm:pt-16">
