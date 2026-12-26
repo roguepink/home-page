@@ -57,7 +57,8 @@ export default function HanabiCard() {
           年末年始の花火
         </h3>
         <p className="mt-2 text-xs tracking-[0.2em]" style={{ fontFamily: MINCHO, color: "#cdbf9c" }}>
-          島の夜空に上がる 10分間のスターマイン
+          <span className="inline-block">島の夜空に上がる</span>{" "}
+          <span className="inline-block">10分間のスターマイン</span>
         </p>
         <div className="mt-6">
           <YouTubeEmbed
@@ -74,7 +75,8 @@ export default function HanabiCard() {
           className="mt-6 inline-block rounded-full px-6 py-3 text-sm font-bold tracking-[0.12em]"
           style={{ background: "linear-gradient(180deg,#ffe8a8,#e3c27a)", color: "#1a1206" }}
         >
-          島で本物を見る(毎晩 夜8時)
+          <span className="inline-block">島で本物を見る</span>
+          <span className="inline-block">(毎晩 夜8時)</span>
         </a>
         <p className="mt-3 text-[11px] tracking-[0.15em]" style={{ color: "#9d927a" }}>
           1月10日まで
