@@ -18,6 +18,7 @@ import XmasCorner from "@/components/season/XmasCorner";
 import LightUp from "@/components/season/LightUp";
 import FlowerLetterCard from "@/components/sections/FlowerLetterCard";
 import Anime30enCard from "@/components/sections/Anime30enCard";
+import HanabiCard from "@/components/sections/HanabiCard";
 import ObraTopCard from "@/components/sections/ObraTopCard";
 import MotionCalm from "@/components/MotionCalm";
 import WeeklyGou from "@/components/sections/WeeklyGou";
@@ -46,7 +47,9 @@ export default function Home() {
           </Reveal>
         </section>
         {/* 2026-12-26 ノブさん: 年末は「一番上に 30円の先生の年末 MV → その次に オブラ・エテルナの花火」の順にしたい。
-            年末 MV は 30円の先生の会話が 上の anime-30en に入れる。花火のカードは ここ(#hanabi)に入れる(作り方を相談中) */}
+            年末 MV は 30円の先生の会話が 上の anime-30en に入れる。花火のカードは ここ(#hanabi)。ノブさん「動画を YouTube に貼って見せる形」「1月10日まで」→ 中身は src/lib/hanabi.ts
+            (YouTube の番号が入るまで・1月10日をすぎたら カードは自分で消える。section の すき間も出ないよう カードの中に入れた) */}
+        <HanabiSection />
         {/* 2026-12-19 ノブさん「週刊誌のように毎週ホームページを変えていきたい」→ 週刊 ROGUE PINK の いちばん新しい号(中身は src/lib/gou.ts) */}
         <section id="weekly" className="mx-auto max-w-2xl px-6 pt-16 sm:pt-24">
           <Reveal>
@@ -96,5 +99,14 @@ export default function Home() {
       {/* ずっと動きつづける物を止める係(2026-12-10 軽くする) */}
       <MotionCalm />
     </>
+  );
+}
+
+// 花火のカード(#hanabi)。上のすき間はカードの中で作る(カードが出ないときは すき間も出ない。古い iPhone で動かない :has は使わない)
+function HanabiSection() {
+  return (
+    <div id="hanabi" className="mx-auto max-w-xl px-6">
+      <HanabiCard />
+    </div>
   );
 }
