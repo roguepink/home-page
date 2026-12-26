@@ -22,6 +22,9 @@ import { ANIME30EN_EPISODES, ANIME30EN_NEXT_COMING, anime30enChain } from "@/lib
 import { NENMATSU } from "@/lib/anime30en-nenmatsu";
 import { announcePlay } from "@/lib/mediaBus";
 
+// 年末の表紙・年末の色にするか。年末の MV は別のカード(NenmatsuCard)にしたので、このカードは いつものまま(2026-12-26)
+const NEN_KISEKAE = false as boolean;
+
 // 話の一覧は src/lib/anime30en-episodes.ts(新しい話はそこに1行足す)
 const EPISODES = ANIME30EN_EPISODES;
 // 第2話のまわりで はじける紙ふぶき(形・色・飛ぶ向きは決め打ち)
@@ -221,14 +224,14 @@ export default function Anime30enCard() {
   const phase = !started ? "none" : line >= 0 ? "line" : line === -3 ? "intro" : line === -4 ? "outro" : "gap";
 
   return (
-    <div className={`a30-iro relative ${NENMATSU.ON ? "a30-nen" : ""}`}>
+    <div className={`a30-iro relative ${NEN_KISEKAE ? "a30-nen" : ""}`}>
       {/* うしろで ほんのり光る 朝の空の色 */}
       <div
         aria-hidden
         className="a30-breathe pointer-events-none absolute -inset-3 -z-10 rounded-[34px] shadow-[-10px_-10px_46px_6px_var(--a30-g1),10px_10px_46px_6px_var(--a30-g2)]"
       />
 
-      <article className={`${NENMATSU.ON ? "a30-nen" : ""} anime30-card relative overflow-hidden rounded-[26px] bg-[var(--a30-bg1)] text-[var(--a30-ink)] shadow-[0_0_0_3px_#ffffff,0_0_0_6px_var(--a30-ring),0_30px_80px_-28px_var(--a30-glow)]`}>
+      <article className={`${NEN_KISEKAE ? "a30-nen" : ""} anime30-card relative overflow-hidden rounded-[26px] bg-[var(--a30-bg1)] text-[var(--a30-ink)] shadow-[0_0_0_3px_#ffffff,0_0_0_6px_var(--a30-ring),0_30px_80px_-28px_var(--a30-glow)]`}>
         {/* 上の帯 */}
         <div className="a30-band relative flex items-center justify-center gap-2 overflow-hidden whitespace-nowrap bg-gradient-to-r from-[var(--a30-b1)] via-[var(--a30-b2)] to-[var(--a30-b1)] px-3 py-2.5 text-center text-[11px] font-black tracking-[0.1em] text-white min-[360px]:text-xs min-[360px]:tracking-[0.16em] sm:text-sm sm:tracking-[0.22em]">
           <span className="a30-newbadge rounded-full bg-[#ffe066] px-2 py-0.5 text-[10px] tracking-[0.2em] text-[#7a4a00] sm:text-xs">
@@ -237,7 +240,7 @@ export default function Anime30enCard() {
           第{EPISODES[EPISODES.length - 1].no}話 配信スタート!
         </div>
 
-        {NENMATSU.ON ? (
+        {NEN_KISEKAE ? (
           <NenmatsuTop />
         ) : (
         /* 表紙(押すと主題歌が流れて、オープニングのように動く) */
@@ -537,7 +540,7 @@ export default function Anime30enCard() {
           {/* 主題歌のプレーヤー(上の表紙と同じ曲・同じ再生) */}
           <div className="mx-auto mt-6 max-w-md">
             <div className="rounded-2xl border border-[var(--a30-s3)]/70 bg-[var(--a30-chip)] p-4 shadow-[0_6px_24px_-12px_rgba(60,120,200,0.45)]">
-              <p className="text-[11px] font-bold tracking-[0.25em] text-[var(--a30-s2)]">{NENMATSU.ON ? "いつもの主題歌" : "THEME SONG ・ 主題歌"}</p>
+              <p className="text-[11px] font-bold tracking-[0.25em] text-[var(--a30-s2)]">{NEN_KISEKAE ? "いつもの主題歌" : "THEME SONG ・ 主題歌"}</p>
               <div className="mt-2 flex items-center gap-3">
                 <button
                   type="button"
