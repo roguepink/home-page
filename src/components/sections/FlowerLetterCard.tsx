@@ -299,7 +299,7 @@ export default function FlowerLetterCard() {
               </p>
 
               <ul className="mt-4 flex flex-wrap justify-center gap-2 sm:justify-start">
-                {["クリスマス", "いつもありがとう", "ご結婚", "お母さんへ", "お誕生日"].map((p) => (
+                {["いつもありがとう", "ご結婚", "お母さんへ", "お誕生日", "記念日"].map((p) => (
                   <li key={p} className="rounded-full border border-[#b08d4a]/55 bg-[#fffdf8]/80 px-3 py-1 text-xs text-[#6b2238]">
                     {p}
                   </li>

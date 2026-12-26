@@ -10,7 +10,8 @@ import { christmas } from "@/seasons/christmas";
 
 export type Season = "normal" | "christmas";
 
-export const SEASON = "christmas" as Season;
+// 2026-12-26 ノブさん「クリスマスの飾りを全部外して」→ いつもの版にもどした(クリスマスの部品は来年のために残してある)
+export const SEASON = "normal" as Season;
 
 const SEASONS: Record<Exclude<Season, "normal">, SeasonData> = {
   christmas,
