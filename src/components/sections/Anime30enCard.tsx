@@ -318,8 +318,9 @@ export default function Anime30enCard() {
               </p>
             )}
             {!playing && (
-              <span className="pointer-events-none inline-flex items-center gap-2 rounded-full bg-gradient-to-b from-[#ff5aa5] to-[#e0207a] px-5 py-3 text-sm font-black text-white shadow-[0_0_0_3px_#fff,0_10px_26px_-8px_rgba(224,32,122,0.8)] sm:text-base">
-                <svg viewBox="0 0 24 24" className="ml-0.5 h-5 w-5 fill-white" aria-hidden>
+              /* 2026-12-26 ノブさん「曲のボタンが小さすぎて目立たない」→ ひとまわり大きく */
+              <span className="pointer-events-none inline-flex min-h-[64px] items-center gap-3 rounded-full bg-gradient-to-b from-[#ff5aa5] to-[#e0207a] px-7 text-[clamp(18px,5.4vw,24px)] font-black text-white shadow-[0_0_0_4px_#fff,0_12px_30px_-8px_rgba(224,32,122,0.9)]">
+                <svg viewBox="0 0 24 24" className="-ml-1 h-9 w-9 fill-white" aria-hidden>
                   <path d="M8 5v14l11-7z" />
                 </svg>
                 {started ? "つづきを聴く" : "主題歌を聴く"}
