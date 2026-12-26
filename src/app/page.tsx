@@ -40,6 +40,8 @@ export default function Home() {
       <main>
         {/* 最初の画面: 立体のロゴ(2026-12-26 作りなおし。中身は intro/stage3d.js) */}
         <HeroIntro />
+        {/* 2026-12-26 ノブさん「カードは B で」: 年末だけの特別な1枚を 一番上に(主題歌 大みそか版の MV)。並びは 年末の MV → 花火 → 30円の先生。
+            中身と おわる日は src/lib/anime30en-nenmatsu.ts(大みそかが終わると 自分で消える) */}
         <NenmatsuCard />
         {/* 2026-12-26 ノブさん: 年末は「一番上に 30円の先生の年末 MV → その次に オブラ・エテルナの花火」の順にしたい。
             年末 MV は 30円の先生の会話が 上の anime-30en に入れる。花火のカードは ここ(#hanabi)。ノブさん「動画を YouTube に貼って見せる形」「1月10日まで」→ 中身は src/lib/hanabi.ts

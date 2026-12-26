@@ -4,7 +4,7 @@
 //   中身(YouTube の番号・表紙)は src/lib/anime30en-nenmatsu.ts。番号が空の間は 何も出ない。
 //   押すまで YouTube を読み込まない。再生ボタンは 顔に重ならないよう、足もとの空いた所に置く。
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { Mochiy_Pop_One } from "next/font/google";
 import YouTubeEmbed from "@/components/YouTubeEmbed";
 import { NENMATSU } from "@/lib/anime30en-nenmatsu";
@@ -14,7 +14,13 @@ const CHOUCHIN = Array.from({ length: 7 }, (_, i) => i);
 
 export default function NenmatsuCard() {
   const [open, setOpen] = useState(false);
-  if (!NENMATSU.ON || !NENMATSU.VIDEO) return null;
+  // 終わる時刻(NENMATSU.END)をすぎたら 自分で消える。日付は 見ている人の端末で決める
+  const over = useSyncExternalStore(
+    () => () => {},
+    () => Date.now() >= Date.parse(NENMATSU.END),
+    () => false,
+  );
+  if (!NENMATSU.ON || !NENMATSU.VIDEO || over) return null;
 
   return (
     <section id="nenmatsu" className="mx-auto max-w-xl px-6 pt-16 sm:pt-24">
@@ -33,11 +39,6 @@ export default function NenmatsuCard() {
           <h3 className={`${pop.className} mt-2 px-3 text-[clamp(23px,6.9vw,38px)] leading-snug text-[#ffe08a]`}>
             <span className="inline-block">今年も一年</span> <span className="inline-block">ありがとう</span>
           </h3>
-          <p className="mt-1 text-[13px] font-bold text-[#d9dcf0]">
-            <span className="inline-block">アニメ「30円の先生」</span>{" "}
-            <span className="inline-block">主題歌 大みそか版</span>
-          </p>
-
           <div className="mt-5 px-4 sm:px-10">
             {open ? (
               <YouTubeEmbed id={NENMATSU.VIDEO} vertical autoPlay poster={NENMATSU.POSTER} />
