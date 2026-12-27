@@ -107,7 +107,7 @@ const KUJI = [
   { na: "末吉", uta: "あとから じわじわ、良くなる年。", koto: "あせらず、あたたかい物を。" },
 ];
 
-function kamifubuki() {
+export function kamifubuki() {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const c = document.createElement("canvas");
   c.className = "pointer-events-none fixed inset-0 z-[60] h-full w-full";
@@ -179,8 +179,8 @@ export function OnengaCorner() {
     <section id="onenga" className="mx-auto max-w-3xl px-6 pt-24">
       <div className="sg-onenga relative rounded-[26px] px-5 pb-10 pt-14 text-center sm:px-12">
         <Mizuhiki className="absolute -top-[44px] left-1/2 h-[88px] w-auto -translate-x-1/2" />
-        <h2 className="sg-fude text-[min(6.5vw,2.3rem)] leading-snug text-[#ffe9b8]"><span className="inline-block">明けまして</span><span className="inline-block">おめでとうございます</span></h2>
-        <p className="mt-3 text-sm leading-loose text-[#ffe9d6]"><span className="inline-block">去年は ありがとうございました。</span><span className="inline-block">今年も よろしくお願いします。</span></p>
+        <h2 className="sg-fude text-[min(6.5vw,2.3rem)] leading-snug text-[#ffe9b8]"><span className="inline-block">お正月の</span><span className="inline-block">福を どうぞ</span></h2>
+        <p className="mt-3 text-sm leading-loose text-[#ffe9d6]"><span className="inline-block">獅子舞と おみくじで、</span><span className="inline-block">いい一年の はじまりを。</span></p>
 
         <div className="mt-9 grid gap-8 sm:grid-cols-2">
           <div>

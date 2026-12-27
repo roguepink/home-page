@@ -15,6 +15,7 @@ const L = {
   UmeMark: dynamic(() => import("./kazari").then((m) => m.UmeMark), { ssr: false }),
   Ashimoto: dynamic(() => import("./kazari").then((m) => m.Ashimoto), { ssr: false }),
   Corner: dynamic(() => import("./kazari").then((m) => m.OnengaCorner), { ssr: false }),
+  Goaisatsu: dynamic(() => import("./Goaisatsu"), { ssr: false }),
   Maku: dynamic(() => import("./kazari").then((m) => m.Maku), { ssr: false }),
 };
 
@@ -50,6 +51,8 @@ export const SgAisatsu = ({ delay }: { delay: number }) => (useShogatsu() ? <L.A
 export const SgUme = () => (useShogatsu() ? <L.UmeMark /> : null);
 export const SgKugiri = ({ e }: { e: "ume" | "tsuru" | "hitsuji" | "hane" }) => (useShogatsu() ? <L.Kugiri e={e} /> : null);
 export const SgCorner = () => (useShogatsu() ? <L.Corner /> : null);
+/** キャラクターの ごあいさつ(1画面まるごと) */
+export const SgGoaisatsu = () => (useShogatsu() ? <L.Goaisatsu /> : null);
 export const SgAshimoto = () => (useShogatsu() ? <L.Ashimoto /> : null);
 
 /** カードの着せかえ。mon = まわりの柄、kanji = 角の朱印。ふだんは ただの箱(見た目に何もしない) */

@@ -1,8 +1,7 @@
-// お正月版の「舞台」の絵の具(2026-12-27)。形と動きは いつものロゴ(intro/stage3d.js)のまま、色と柄と うしろの景色だけ差しかえる。
-//   夜明け前の空 → 紅白金の R の枠のトンネル → 初日の出(富士山の上から) → 紅(麻の葉の柄)と 白(青海波の柄)の R・ふちは金・横は松の緑
-//   止まった絵は、富士山と初日の出の前に立つ ロゴ。ページの地(和紙の色)に そのまま つながる
+// お正月版のロゴの絵の具(2026-12-27)。紅(麻の葉の柄)と 白(青海波の柄)の R・ふちは金・横は松の緑。
+//   形は いつものロゴ(intro/stage3d.js)と同じ。うしろの景色と動きは fuji.js
 import { kit } from "@/components/intro/stage3d";
-const { HEAD, SDF, f, sdfGLSL, OUTER, INNER, DEPTH, BEVEL, FLOOR, WT, range, smooth } = kit;
+const { HEAD, SDF, f, sdfGLSL, OUTER, INNER, DEPTH, BEVEL, WT } = kit;
 
 const KYOTSU = `
 float hash(vec2 p){ return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
@@ -88,77 +87,6 @@ void main(){
   o = vec4(tone(c) * uGain, 1.0);
 }`;
 
-// トンネルの枠: 紅・白・金 が 順番に来る
-const line = HEAD + `in vec3 vP; out vec4 o; uniform float uA; uniform float uD; uniform float uIro;
-void main(){ float fog = exp(min(vP.z, 0.0) / 1500.0), near = smoothstep(uD - 20.0, uD - 160.0, vP.z), k = mod(uIro, 3.0);
-  vec3 c = k < 0.5 ? vec3(1.0, 0.13, 0.12) : k < 1.5 ? vec3(1.0, 0.95, 0.88) : vec3(1.0, 0.70, 0.22); o = vec4(c * uA * fog * near, 0.0); }`;
-
-// うしろの景色: 金の空・初日の出・富士山・すやり霞・しずかな水面
-const bg = HEAD + KYOTSU + `
-in vec2 uv; out vec4 o; uniform vec4 uV; uniform vec2 uRes; uniform float uFloor; uniform float uPulse; uniform float uAsa; uniform float uT; uniform sampler2D uRef;
-const float FL = ${f(FLOOR)};
-float noise1(float x){ float i = floor(x), t = fract(x); t = t * t * (3.0 - 2.0 * t); return mix(h21(vec2(i, 7.0)), h21(vec2(i + 1.0, 7.0)), t); }
-float fujiY(float x){ float a = abs(x); return 300.0 + (noise1(x * 0.11) - 0.5) * 7.0 * smoothstep(60.0, 20.0, a) - 640.0 * (1.0 - exp(-max(a - 26.0, 0.0) / 570.0)); } // すそが ゆるく広がる
-// 霞: 横に長い 丸い帯
-float kasumi(vec2 p, vec2 c, float w, float h){ vec2 q = abs(p - c) - vec2(w - h, 0.0); return length(vec2(max(q.x, 0.0), q.y)) - h; }
-vec3 sky(vec2 p, float aa){
-  float y = clamp((p.y - FL) / 760.0, 0.0, 1.0);
-  vec3 night = mix(vec3(0.13, 0.10, 0.26), vec3(0.030, 0.040, 0.120), smoothstep(0.0, 0.7, y));
-  vec3 asayake = mix(vec3(0.98, 0.52, 0.30), vec3(0.42, 0.24, 0.46), smoothstep(0.0, 0.8, y));
-  vec3 day = mix(vec3(1.0, 0.905, 0.72), vec3(0.984, 0.945, 0.862), smoothstep(0.25, 1.0, y));
-  vec3 c = mix(night, asayake, smoothstep(0.0, 0.45, uAsa)); c = mix(c, day, smoothstep(0.40, 1.0, uAsa));
-  // 星
-  vec2 g = floor(p / 34.0), q = fract(p / 34.0) - 0.5; float r = h21(g);
-  c += vec3(1.0, 0.95, 0.85) * step(0.80, r) * smoothstep(1.7 + aa, 0.4, length((q - (vec2(h21(g + 3.1), h21(g + 9.7)) - 0.5) * 0.7) * 34.0)) * (1.0 - smoothstep(0.0, 0.4, uAsa)) * 0.8;
-  // 初日の出
-  vec2 s = p - vec2(0.0, mix(130.0, 316.0, smoothstep(0.10, 0.95, uAsa))); float d = length(s), on = smoothstep(0.05, 0.3, uAsa);
-  // ★ 放射状の光のすじは描かない(旭日旗に見えて、海外の人をふくめて いやな思いをさせることがある)。まるく にじむ光だけ
-  c = mix(c, mix(vec3(1.0, 0.70, 0.36), vec3(1.0, 0.80, 0.50), smoothstep(0.3, 1.0, uAsa)), on * 0.62 * exp(-d / 210.0));
-  c += vec3(1.0, 0.62, 0.30) * exp(-max(d - 92.0, 0.0) / 60.0) * 0.30 * on * (1.0 + uPulse);
-  c = mix(c, mix(vec3(0.91, 0.20, 0.13), vec3(0.86, 0.13, 0.11), smoothstep(60.0, -90.0, s.y)), on * (1.0 - smoothstep(92.0 - aa, 92.0 + aa, d)));
-  // 富士山
-  float fy = fujiY(p.x), inF = smoothstep(-aa, aa, fy - p.y), dep = clamp((300.0 - p.y) / 560.0, 0.0, 1.0);
-  vec3 ao = mix(vec3(0.20, 0.32, 0.56), vec3(0.42, 0.58, 0.76), smoothstep(0.1, 1.0, dep)); ao = mix(vec3(0.055, 0.065, 0.17), ao, smoothstep(0.15, 0.9, uAsa));
-  float ridge = noise1(p.x * 0.055) * 0.55 + noise1(p.x * 0.16 + 4.0) * 0.45;   // 雪の すじ
-  float yuki = smoothstep(-aa, aa, p.y - (222.0 - 74.0 * ridge));
-  vec3 sn = mix(vec3(0.30, 0.30, 0.48), mix(vec3(0.90, 0.92, 0.97), vec3(1.0, 0.992, 0.97), smoothstep(-2.0, 2.0, -p.x + 8.0 + (noise1(p.y * 0.09) - 0.5) * 46.0)), smoothstep(0.2, 0.9, uAsa));
-  c = mix(c, mix(ao, sn, yuki), inF);
-  // 山すその もや
-  c = mix(c, mix(asayake, vec3(1.0, 0.925, 0.79), smoothstep(0.4, 1.0, uAsa)), smoothstep(0.1, 0.7, uAsa) * 0.90 * exp(-pow(max(p.y - FL, 0.0) / 78.0, 2.0)));
-  // すやり霞(金)
-  float ks = smoothstep(0.45, 1.0, uAsa), sl = (1.0 - ks) * 130.0;
-  float k = min(min(kasumi(p, vec2(-330.0 - sl, 150.0), 190.0, 17.0), kasumi(p, vec2(-420.0 - sl, 112.0), 210.0, 21.0)), min(min(kasumi(p, vec2(340.0 + sl, 60.0), 175.0, 17.0), kasumi(p, vec2(400.0 + sl, 20.0), 215.0, 21.0)), min(kasumi(p, vec2(-390.0 - sl, -96.0), 220.0, 18.0), kasumi(p, vec2(330.0 + sl, 330.0), 130.0, 15.0))));
-  float kin = 0.5 + 0.5 * h21(floor(p / 9.0));
-  vec3 kc = mix(vec3(0.93, 0.72, 0.33), vec3(0.985, 0.835, 0.50), kin * 0.55 + 0.45 * smoothstep(-20.0, 0.0, k));
-  c = mix(c, kc, (1.0 - smoothstep(-aa, aa, k)) * ks * 0.92);
-  c = mix(c, vec3(0.80, 0.55, 0.20), (1.0 - smoothstep(0.6, 0.6 + aa * 1.6, abs(k + 1.0))) * ks * 0.7);
-  return c;
-}
-void main(){
-  vec2 p = (gl_FragCoord.xy - uV.xy) / uV.z; float aa = 0.8 / uV.z;
-  vec3 c;
-  if (p.y > FL) c = sky(p, aa);
-  else {
-    float dy = FL - p.y, wob = sin(dy * 0.42 + sin(p.x * 0.03) * 1.5) * min(dy * 0.05, 3.0);
-    c = sky(vec2(p.x + wob, 2.0 * FL - p.y + dy * 0.35), aa * 3.0);
-    vec3 washi = vec3(0.984, 0.961, 0.910);                           // ページの地の色 #fbf5e8
-    vec3 r = vec3(0.0); float al = 0.0, a0 = hash(gl_FragCoord.xy) * 6.2832, rad = (0.5 + dy * 0.05) * uV.z;
-    for (int i = 0; i < 12; i++) { float fi = float(i) + 0.5, a = a0 + fi * 2.39996, q = sqrt(fi / 12.0) * rad; vec4 t = texture(uRef, (gl_FragCoord.xy + vec2(cos(a) * 0.7 * q + wob * uV.z, sin(a) * q)) / uRes); r += t.rgb; al += t.a; }
-    r /= 12.0; al /= 12.0;
-    c = mix(c, r / max(al, 0.01), al * 0.62 * exp(-dy / 70.0) * uFloor);
-    c = mix(c, washi, smoothstep(0.35, 1.0, uAsa) * (1.0 - 0.72 * exp(-dy / 46.0)));
-    float hik = smoothstep(0.80, 0.98, sin(dy * 0.9 + p.x * 0.01) * 0.5 + 0.5) * smoothstep(0.35, 0.65, noise1(p.x * 0.03 + dy * 0.7));
-    c += vec3(1.0, 0.9, 0.7) * hik * 0.16 * exp(-dy / 60.0) * uAsa;
-    c *= 1.0 - 0.38 * exp(-pow(dy / 6.0, 2.0)) * (1.0 - smoothstep(215.0, 250.0, abs(p.x))) * uFloor;
-  }
-  // 金ぱく: ひらひら落ちて、止まる
-  float ha = smoothstep(0.35, 0.7, uAsa);
-  if (ha > 0.0) for (int i = 0; i < 2; i++) { float sz = i == 0 ? 74.0 : 116.0; vec2 q = p + vec2(sin(uT * 1.3 + p.y * 0.01) * 10.0, uT * (i == 0 ? 60.0 : 84.0)); vec2 g = floor(q / sz); float r = h21(g + float(i) * 17.0);
-    if (r > 0.72) { vec2 l = (fract(q / sz) - 0.5 - (vec2(h21(g + 5.0), h21(g + 11.0)) - 0.5) * 0.7) * sz; float t = r * 40.0 + uT * 2.2, cs = cos(t), sn = sin(t); l = mat2(cs, sn, -sn, cs) * l; l.y /= 0.35 + 0.65 * abs(sin(t * 1.7));
-      float e = max(abs(l.x), abs(l.y)) - (i == 0 ? 3.0 : 4.4); c = mix(c, r > 0.86 ? vec3(0.87, 0.60, 0.20) : vec3(0.98, 0.80, 0.42), (1.0 - smoothstep(-aa, aa, e)) * ha * 0.95 * smoothstep(-330.0, -200.0, p.y)); } }
-  o = vec4(c + (hash(gl_FragCoord.xy + 7.0) - 0.5) / 255.0, 1.0);
-}`;
-
 const word = HEAD + ENV + `
 in vec2 uv; in vec2 q; out vec4 o; uniform sampler2D uT; uniform float uPx; uniform float uIn; uniform float uSweep;
 void main(){
@@ -178,9 +106,4 @@ void main(){ vec3 c = texture(uT, uv).rgb, b = texture(uB1, uv).rgb * 0.55 + tex
   c = 1.0 - (1.0 - c) * (1.0 - clamp(b * uBloom, 0.0, 1.0)); c += vec3(1.0, 0.80, 0.45) * uFlash * 2.0 * exp(-dot(uv - 0.5, uv - 0.5) * 5.0);
   float a = smoothstep(uFade.x, uFade.y, uv.y); o = vec4(clamp(c, 0.0, 1.0) * a, a); }`;
 
-export const skin = { band, line, bg, word, comp };
-/** いつもの動きに「夜明け」を足す */
-export function yoake(st) {
-  const asa = smooth(range(st.e, 1.75, 4.1));
-  return { ...st, asa, bloom: st.bloom * (1 - 0.97 * range(asa, 0.25, 0.8)) };
-}
+export const nuriE = { band, word, comp };

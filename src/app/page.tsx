@@ -22,7 +22,7 @@ import OshougatsuCard from "@/components/sections/OshougatsuCard";
 import Anime30enCard from "@/components/sections/Anime30enCard";
 import HanabiCard from "@/components/sections/HanabiCard";
 import ObraTopCard from "@/components/sections/ObraTopCard";
-import { SgCorner, SgKugiri, SgWaku } from "@/components/oshougatsu";
+import { SgCorner, SgGoaisatsu, SgKugiri, SgWaku } from "@/components/oshougatsu";
 import MotionCalm from "@/components/MotionCalm";
 import WeeklyGou from "@/components/sections/WeeklyGou";
 import HakaiCard from "@/components/sections/HakaiCard";
@@ -42,6 +42,8 @@ export default function Home() {
       <main>
         {/* 最初の画面: 立体のロゴ(2026-12-26 作りなおし。中身は intro/stage3d.js) */}
         <HeroIntro />
+        {/* お正月版: キャラクターが 1画面まるごとで ごあいさつ(2026-12-27 ノブさん「今回はメインで挨拶までさせたい」) */}
+        <SgGoaisatsu />
         {/* 2026-12-26 ノブさん「カードは B で」: 年末だけの特別な1枚を 一番上に(主題歌 大みそか版の MV)。並びは 年末の MV → 花火 → 30円の先生。
             中身と おわる日は src/lib/anime30en-nenmatsu.ts(大みそかが終わると 自分で消える) */}
         <NenmatsuCard />

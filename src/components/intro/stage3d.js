@@ -382,7 +382,7 @@ export const DURATION = { long: 4.9, short: 2.3 };
 export const TEXT_AT = { long: 4.0, short: 1.6 };
 
 /** 舞台を作る。使えない端末では null */
-export function createStage(canvas, skin) {
+export function createStage(canvas) {
   let gl = null;
   try { gl = canvas.getContext("webgl2", { alpha: true, antialias: false, premultipliedAlpha: true, preserveDrawingBuffer: true, powerPreference: "high-performance" }); } catch { gl = null; }
   if (!gl) return null;
@@ -396,7 +396,7 @@ export function createStage(canvas, skin) {
     return { p, u };
   };
   let P;
-  try { P = { band: prog(VS, skin ? skin.band : bandFS()), line: prog(VS, skin ? skin.line : LINE_FS), bg: prog(FULL, skin ? skin.bg : bgFS()), word: prog(WORD_VS, skin ? skin.word : WORD_FS), blur: prog(FULL, BLUR_FS), comp: prog(FULL, skin ? skin.comp : COMP_FS) }; } catch (e) { if (typeof window !== "undefined") window.__stageError = String(e); return null; }
+  try { P = { band: prog(VS, bandFS()), line: prog(VS, LINE_FS), bg: prog(FULL, bgFS()), word: prog(WORD_VS, WORD_FS), blur: prog(FULL, BLUR_FS), comp: prog(FULL, COMP_FS) }; } catch (e) { if (typeof window !== "undefined") window.__stageError = String(e); return null; }
   const mesh = (arr) => {
     const v = gl.createVertexArray(); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12);
@@ -445,12 +445,12 @@ export function createStage(canvas, skin) {
     // 舞台
     gl.bindFramebuffer(gl.FRAMEBUFFER, R.ms); gl.viewport(0, 0, W, H); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.disable(gl.DEPTH_TEST);
-    { const { p, u } = P.bg; gl.useProgram(p); gl.uniform4f(u.uV, st.rcx, H - st.rcy, st.rs, 0); gl.uniform2f(u.uRes, W, H); gl.uniform1f(u.uHalo, st.halo); gl.uniform1f(u.uFloor, st.floor); gl.uniform1f(u.uPulse, st.flash * 3); gl.uniform1f(u.uAsa ?? null, st.asa ?? 0); gl.uniform1f(u.uT ?? null, st.e ?? 0); bindT(u.uRef, 0, R.ref.t); full(); }
+    { const { p, u } = P.bg; gl.useProgram(p); gl.uniform4f(u.uV, st.rcx, H - st.rcy, st.rs, 0); gl.uniform2f(u.uRes, W, H); gl.uniform1f(u.uHalo, st.halo); gl.uniform1f(u.uFloor, st.floor); gl.uniform1f(u.uPulse, st.flash * 3); bindT(u.uRef, 0, R.ref.t); full(); }
     gl.enable(gl.DEPTH_TEST);
     if (st.fill > 0) drawBands(st.model, 1);
     if (st.frames.length) {
       const { p, u } = P.line; gl.useProgram(p); gl.uniform4fv(u.uCam, cam); gl.uniform1f(u.uD, st.D); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); gl.bindVertexArray(wires.v);
-      for (const fr of st.frames) { gl.uniformMatrix4fv(u.uM, false, fr.m); gl.uniform1f(u.uA, fr.a); gl.uniform1f(u.uIro ?? null, fr.i ?? 0); gl.drawArrays(gl.TRIANGLES, 0, wires.n); }
+      for (const fr of st.frames) { gl.uniformMatrix4fv(u.uM, false, fr.m); gl.uniform1f(u.uA, fr.a); gl.drawArrays(gl.TRIANGLES, 0, wires.n); }
       gl.depthMask(true); gl.disable(gl.BLEND);
     }
     if (st.word.in > 0) {
@@ -469,7 +469,10 @@ export function createStage(canvas, skin) {
     { const { p, u } = P.comp; gl.useProgram(p); bindT(u.uT, 0, R.main.t); bindT(u.uB1, 1, R.b1.t); bindT(u.uB2, 2, R.b2.t); gl.uniform1f(u.uBloom, st.bloom); gl.uniform1f(u.uFlash, st.flash * 0.16); gl.uniform2f(u.uFade, 0, 0.16); full(); }
   }
   function dispose() { const e = gl.getExtension("WEBGL_lose_context"); if (e) e.loseContext(); }
-  return { draw, size, dispose, lost: () => gl.isContextLost(), get w() { return W; }, get h() { return H; } };
+  const px = new Uint8Array(4);
+  /** 描き終わるまで待つ(重さを測るとき) */
+  const wait = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+  return { draw, size, dispose, wait, lost: () => gl.isContextLost(), get w() { return W; }, get h() { return H; } };
 }
 
 /**
@@ -513,6 +516,5 @@ export function stateAt(t, short, lay, W, H) {
 /** 止まった絵 */
 export const restAt = (lay, W, H) => ({ ...stateAt(99, false, lay, W, H), fine: true });
 
-// ---------------------------------------------------------------- 季節の着せかえ(お正月版 oshougatsu/butai.js)で使う道具
-// createStage(canvas, skin) の skin = { band, line, bg, word, comp } … 絵の具(シェーダー)だけ差しかえる。形と動きは いつもと同じ
-export const kit = { HEAD, SDF, f, sdfGLSL, OUTER, INNER, DEPTH, BEVEL, FLOOR, WT, range, smooth };
+// ---------------------------------------------------------------- 季節の着せかえ(お正月版 oshougatsu/fuji.js)で使う道具
+export const kit = { HEAD, SDF, VS, FULL, WORD_VS, BLUR_FS, f, sdfGLSL, OUTER, INNER, DEPTH, BEVEL, FLOOR, FOCAL, WT, MIRROR, solid, wordField, mul, rotX, rotY, rotZ, range, smooth, inOut, out3, out5, lerp };

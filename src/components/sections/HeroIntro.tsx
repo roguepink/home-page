@@ -102,7 +102,7 @@ function Hero({ haru }: { haru: boolean }) {
     >
       {!flat && (
         <motion.div style={{ opacity: fade, y: lift }} className="absolute inset-0">
-          <HeroStage play={again ? "short" : first} runKey={again} logoRef={logoRef} wordRef={wordRef} haru={haru} onDone={() => setDone(true)} onFail={() => setFlat(true)} />
+          <HeroStage play={again ? "short" : first} runKey={again} logoRef={logoRef} wordRef={wordRef} haru={haru} onDone={() => { window.__rpHero = true; setDone(true); }} onFail={() => { window.__rpHero = true; setFlat(true); }} />
         </motion.div>
       )}
 

@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { DURATION, WORD_RATIO, createStage, restAt, stateAt, type Skin, type StageLayout, type StageState } from "./stage3d";
+import * as itsumo from "./stage3d";
+import { WORD_RATIO, type StageLayout } from "./stage3d";
 import { shogatsuNow } from "@/lib/toki";
 
 // 最初の画面の舞台(立体のロゴ・題字・黒い鏡の床)を、最初の画面いっぱいのキャンバスに描く。
@@ -16,7 +17,7 @@ type Props = {
   runKey: number;
   logoRef: React.RefObject<HTMLElement | null>;
   wordRef: React.RefObject<HTMLElement | null>;
-  /** お正月版(絵の具は oshougatsu/butai.js。期間中だけ読みこむ) */
+  /** お正月版(富士山の舞台は oshougatsu/fuji.js。期間中だけ読みこむ) */
   haru: boolean;
   onDone: () => void;
   onFail: () => void;
@@ -35,15 +36,15 @@ function place(el: HTMLElement, root: HTMLElement) {
 }
 
 export default function HeroStage({ play, runKey, logoRef, wordRef, haru, onDone, onFail }: Props) {
-  const [kise, setKise] = useState<{ skin: Skin; yoake: (st: StageState) => StageState } | null>(null);
+  const [haruButai, setHaruButai] = useState<typeof import("@/components/oshougatsu/fuji") | null>(null);
   const glRef = useRef<HTMLDivElement>(null);
   const stillRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     if (!haru) return;
     let dead = false;
-    import("@/components/oshougatsu/butai").then(
-      (m) => !dead && setKise({ skin: m.skin, yoake: m.yoake }),
+    import("@/components/oshougatsu/fuji").then(
+      (m) => !dead && setHaruButai(m),
       () => !dead && onFail(),
     );
     return () => {
@@ -54,8 +55,8 @@ export default function HeroStage({ play, runKey, logoRef, wordRef, haru, onDone
 
   useEffect(() => {
     // 開いた直後は いつもの版として始まる(組み立て済みのページのため)。お正月なら、絵の具がそろうまで待つ
-    if (haru !== shogatsuNow() || (haru && !kise)) return;
-    const mise = (st: StageState) => (kise ? kise.yoake(st) : st);
+    if (haru !== shogatsuNow() || (haru && !haruButai)) return;
+    const { DURATION, createStage, restAt, stateAt } = haruButai ?? itsumo;
     const holder = glRef.current, still = stillRef.current;
     const root = holder?.closest("section");
     if (!holder || !still || !root) return;
@@ -73,7 +74,7 @@ export default function HeroStage({ play, runKey, logoRef, wordRef, haru, onDone
     const open = () => {
       const c = document.createElement("canvas");
       c.className = "absolute inset-0 h-full w-full";
-      const stage = createStage(c, kise?.skin);
+      const stage = createStage(c);
       return stage ? { c, stage } : null;
     };
     const keep = (stage: NonNullable<ReturnType<typeof createStage>>, c: HTMLCanvasElement) => {
@@ -83,7 +84,7 @@ export default function HeroStage({ play, runKey, logoRef, wordRef, haru, onDone
       const p = layout(dpr);
       if (!p) return false;
       stage.size(p.W, p.H);
-      stage.draw(mise(restAt(p.lay, p.W, p.H)));
+      stage.draw(restAt(p.lay, p.W, p.H));
       if (stage.lost()) return false;
       const ctx = still.getContext("2d");
       if (!ctx) return false;
@@ -138,16 +139,36 @@ export default function HeroStage({ play, runKey, logoRef, wordRef, haru, onDone
         const short = play === "short", total = DURATION[play];
         const area = root.clientWidth * root.clientHeight;
         let dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(3.2e6 / area));
-        let t0 = 0, last = 0, slow = 0, n = 0;
+        let t = 0, last = 0, slow = 0, n = 0, sage = 0;
+        // 本番の前に いちばん重いコマを 見えない所で描いて、この端末に合う細かさを決める(途中で カクッとしないように)
+        const tameshi = () => {
+          for (let i = 0; i < 3; i++) {
+            const p = layout(dpr);
+            if (!p) return;
+            s.stage.size(p.W, p.H);
+            const a = performance.now();
+            s.stage.draw(stateAt(short ? 1.2 : 2.8, short, p.lay, p.W, p.H));
+            s.stage.wait();
+            const ms = performance.now() - a;
+            if (i === 0) continue; // 1回目は 準備の時間が まざる
+            if (ms > 10) dpr = Math.max(1, dpr * Math.max(0.55, Math.sqrt(9 / ms)));
+            else break;
+          }
+        };
         holder.appendChild(s.c);
         still.style.opacity = "0";
         const frame = (now: number) => {
           if (dead) return;
-          if (!t0) t0 = now;
-          // 重い端末では 細かさを落として なめらかさを守る
-          if (last && n++ < 40 && now - last > 34 && ++slow === 8) dpr = Math.max(1, dpr * 0.6);
+          // 遅れたコマがあっても、動きは とばさない(1コマで進むのは 最大 1/30 秒)
+          const dt = last ? now - last : 0;
           last = now;
-          const t = (now - t0) / 1000;
+          t += Math.min(dt, 34) / 1000;
+          // それでも重い端末では 細かさを落として なめらかさを守る(2回まで)
+          if (++n > 4 && dt > 24 && dt < 200 && ++slow > 6 && sage < 2) {
+            dpr = Math.max(0.9, dpr * 0.7);
+            slow = 0;
+            sage++;
+          }
           const p = layout(dpr);
           if (s.stage.lost() || !p || t >= total) {
             still.style.opacity = "1";
@@ -155,11 +176,15 @@ export default function HeroStage({ play, runKey, logoRef, wordRef, haru, onDone
             return;
           }
           s.stage.size(p.W, p.H);
-          s.stage.draw(mise(stateAt(t, short, p.lay, p.W, p.H)));
+          s.stage.draw(stateAt(t, short, p.lay, p.W, p.H));
           raf = requestAnimationFrame(frame);
         };
-        ready.then(() => {
-          if (!dead) raf = requestAnimationFrame(frame);
+        // ページの組み立てが 落ちついてから始める(長くても 0.5秒)
+        const hima = new Promise<void>((ok) => (typeof requestIdleCallback === "function" ? requestIdleCallback(() => ok(), { timeout: 500 }) : setTimeout(ok, 120)));
+        ready.then(() => hima).then(() => {
+          if (dead) return;
+          tameshi();
+          raf = requestAnimationFrame(frame);
         });
         return () => {
           dead = true;
@@ -183,7 +208,7 @@ export default function HeroStage({ play, runKey, logoRef, wordRef, haru, onDone
     };
     // 流しなおすのは play と runKey が変わったときだけ
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [play, runKey, haru, kise]);
+  }, [play, runKey, haru, haruButai]);
 
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0">
