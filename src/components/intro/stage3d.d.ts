@@ -1,7 +1,7 @@
 // stage3d.js の型(中身は stage3d.js。ふつうの JavaScript で書いてある)
 export type StageLayout = { logo: { cx: number; cy: number; h: number }; word: { x: number; y: number; h: number } };
-export type StageState = object;
-export type Stage = { draw(st: StageState): void; size(w: number, h: number): void; dispose(): void; lost(): boolean; readonly w: number; readonly h: number };
+export type StageState = { bloom: number; e: number };
+export type Stage = { draw(st: StageState): void; size(w: number, h: number): void; dispose(): void; wait(): void; lost(): boolean; readonly w: number; readonly h: number };
 export const LOGO_W: number;
 export const LOGO_H: number;
 export const WORD_RATIO: number;

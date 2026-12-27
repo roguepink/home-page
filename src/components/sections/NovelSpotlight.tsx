@@ -79,7 +79,7 @@ function Book() {
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/novel/cover.jpg"
+            src="/novel/cover.webp"
             alt="小説『ようこそ、新しい地球へ』の表紙。夏の谷の道を、三人が歩いていく絵"
             className="absolute inset-0 h-full w-full object-cover"
             loading="lazy"

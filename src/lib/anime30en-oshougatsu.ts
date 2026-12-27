@@ -8,7 +8,7 @@ export const OSHOUGATSU = {
   VIDEO: "" as string,
   POSTER: "/anime-30en/op/c58.jpg",
   START: "2027-01-01T00:00:00+09:00",
-  END: "2027-01-16T00:00:00+09:00",
+  END: "2027-02-01T00:00:00+09:00", // 2026-12-27 ノブさん「すごろくのカードは1月いっぱいまで表に出しといてください」。着せかえ(1/10まで)より長い
   SONG: "/anime-30en/oshougatsu_op.mp3",
   SONG_SECONDS: 157,
 };

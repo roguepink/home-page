@@ -469,7 +469,10 @@ export function createStage(canvas) {
     { const { p, u } = P.comp; gl.useProgram(p); bindT(u.uT, 0, R.main.t); bindT(u.uB1, 1, R.b1.t); bindT(u.uB2, 2, R.b2.t); gl.uniform1f(u.uBloom, st.bloom); gl.uniform1f(u.uFlash, st.flash * 0.16); gl.uniform2f(u.uFade, 0, 0.16); full(); }
   }
   function dispose() { const e = gl.getExtension("WEBGL_lose_context"); if (e) e.loseContext(); }
-  return { draw, size, dispose, lost: () => gl.isContextLost(), get w() { return W; }, get h() { return H; } };
+  const px = new Uint8Array(4);
+  /** 描き終わるまで待つ(重さを測るとき) */
+  const wait = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+  return { draw, size, dispose, wait, lost: () => gl.isContextLost(), get w() { return W; }, get h() { return H; } };
 }
 
 /**
@@ -500,11 +503,11 @@ export function stateAt(t, short, lay, W, H) {
     const D = lerp(620, FOCAL, stack);
     if (z > D - 20 || z < -7000) continue;
     const m = mul(model, mul(move(0, 0, z), rotZ((1 - stack) * (z / 250) * 0.055)));
-    frames.push({ m, a: fa * lerp(0.95, 0.10, stack) * range(e, 0, 0.35) });
+    frames.push({ i, m, a: fa * lerp(0.95, 0.10, stack) * range(e, 0, 0.35) });
   }
   const end = short ? DURATION.short + T0 : DURATION.long;
   return {
-    s, cx: lerp(W / 2, lay.logo.cx, settle), cy: lerp(H * 0.45, lay.logo.cy, settle), D: lerp(620, FOCAL, stack), rs, rcx: lay.logo.cx, rcy: lay.logo.cy,
+    e: Math.min(e, 5.2), s, cx: lerp(W / 2, lay.logo.cx, settle), cy: lerp(H * 0.45, lay.logo.cy, settle), D: lerp(620, FOCAL, stack), rs, rcx: lay.logo.cx, rcy: lay.logo.cy,
     model: mul(model, scaleZ(1)), fill: fillT <= 0 ? 0 : fillT >= 1 ? 99 : 1 + 34 * Math.pow(fillT, 1.4),
     light: (1 - out3(range(e, 2.3, end))) * 1.9, flash, halo: Math.max(smooth(range(e, 3.0, 4.6)), flash * 0.6), floor: smooth(range(e, 3.7, 4.6)), bloom: lerp(1.15, 0.5, range(e, 2.6, 4.2)),
     word: { ...lay.word, in: out3(range(e, 3.75, 4.75)), sweep: lerp(-0.2, 1.4, range(e, 3.8, end)) }, frames,
@@ -512,3 +515,6 @@ export function stateAt(t, short, lay, W, H) {
 }
 /** 止まった絵 */
 export const restAt = (lay, W, H) => ({ ...stateAt(99, false, lay, W, H), fine: true });
+
+// ---------------------------------------------------------------- 季節の着せかえ(お正月版 oshougatsu/fuji.js)で使う道具
+export const kit = { HEAD, SDF, VS, FULL, WORD_VS, BLUR_FS, f, sdfGLSL, OUTER, INNER, DEPTH, BEVEL, FLOOR, FOCAL, WT, MIRROR, solid, wordField, mul, rotX, rotY, rotZ, range, smooth, inOut, out3, out5, lerp };

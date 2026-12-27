@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import BackgroundFX from "@/components/BackgroundFX";
+import MotionCalm from "@/components/MotionCalm";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Reveal from "@/components/Reveal";
@@ -65,7 +66,7 @@ export default function GamesPage() {
               ))}
             </ul>
             {/* 音の注意。急に鳴ってびっくりしないよう、マークつきで目立たせる */}
-            <p className="mt-6 flex items-start gap-3 rounded-xl border border-amber-400/40 bg-amber-400/10 px-4 py-3 text-sm font-bold leading-loose text-amber-200">
+            <p className="mt-6 flex items-start gap-3 rounded-xl border border-amber-400/40 bg-amber-400/10 px-4 py-3 sg-kage text-sm font-bold leading-loose text-amber-200">
               <span aria-hidden="true" className="shrink-0 text-base leading-loose">
                 ⚠️
               </span>
@@ -87,6 +88,8 @@ export default function GamesPage() {
         </Reveal>
       </main>
       <Footer />
+      {/* くり返しの飾りは 見えたときに少しだけ動いて止まる(2026-12-27 軽くする) */}
+      <MotionCalm />
     </>
   );
 }

@@ -154,4 +154,5 @@ npx --no-install tsc --noEmit && npx --no-install next build && npx --no-install
 
 - 切りかえは `src/lib/season.ts` の `SEASON` 1か所(`"normal"` でいつもの版)。季節ごとの中身は `src/seasons/<名前>.ts`
 - 新しい季節(お正月・ひな祭り・バレンタイン…)の作り方は **`docs/kisetsu.md`** とスキル **`kisetsu-kisekae`**
+- **お正月版(2027-01-01 0時〜10日)は 時計で自動に切りかわる**(`src/lib/toki.ts`)。見本は `?toki=2027-01-02T10:00:00`。くわしくは `docs/kisetsu.md` の最後
 - 守ること: 開いただけで音を鳴らさない・ぼかしのフィルターを使わない(iPhone で黒い四角)・「タップしてね」は1回さわったら出さない・戻るボタンは閉じるだけ

@@ -1,4 +1,5 @@
 import Reveal from "@/components/Reveal";
+import { SgWaku } from "@/components/oshougatsu";
 import SectionHeading from "@/components/SectionHeading";
 import NovelSpotlight from "@/components/sections/NovelSpotlight";
 import NewGameSpotlight from "@/components/sections/NewGameSpotlight";
@@ -144,7 +145,9 @@ export default function Businesses() {
       <div className="mt-16 grid grid-cols-1 gap-5 sm:grid-cols-2">
         {/* 2026-11-08 ノブさん: 初めての小説を いちばん上に、ひときわ目立つ形で */}
         <Reveal className="sm:col-span-2 mb-6">
-          <NovelSpotlight />
+          <SgWaku mon="kikko" kanji="初">
+            <NovelSpotlight />
+          </SgWaku>
         </Reveal>
 
         {/* 2026-11-13〜11-27 ここにニューシングル「心上等」の大きなカード(NewSingleSpotlight)があった。
@@ -152,7 +155,9 @@ export default function Businesses() {
 
         {/* 2026-11-14 ノブさん: ニューシングルの1つ下に、ニューゲーム(新入荷)。2026-11-17 いまは爽快ゾンビ無双の「大型アップデート」のカード */}
         <Reveal className="sm:col-span-2 mb-6">
-          <NewGameSpotlight />
+          <SgWaku mon="yagasuri" kanji="遊">
+            <NewGameSpotlight />
+          </SgWaku>
         </Reveal>
 
         {/* 2026-11-15〜12-03 ここに執筆の新しいのを知らせる小さな札(NewWritingNote)があった。

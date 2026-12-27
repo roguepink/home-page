@@ -1,12 +1,10 @@
 "use client";
 // 季節の限定版の見本(2026-12-14 ノブさん「クリスマス限定 はじまりました、で限定を選べる形に」)
 // 開催中のときだけ、見本の上に出る。中身は src/lib/flower-letter-gentei.json(digital-bouquet の tools/gentei.py publish が書く)。
-import { Zen_Maru_Gothic, Great_Vibes } from "next/font/google";
+import { maru, script } from "@/lib/fonts";
 import { useGentei, untilText } from "@/lib/flower-letter-gentei";
 import SampleVideo from "./SampleVideo";
 
-const maru = Zen_Maru_Gothic({ weight: ["500", "700"], subsets: ["latin"], display: "swap", preload: false });
-const script = Great_Vibes({ weight: "400", subsets: ["latin"], display: "swap", preload: false });
 
 export default function GenteiSection() {
   const g = useGentei();

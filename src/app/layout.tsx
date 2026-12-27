@@ -3,6 +3,9 @@ import { Noto_Sans_JP } from "next/font/google";
 import { Analytics } from "@vercel/analytics/react";
 import MotionProvider from "@/components/MotionProvider";
 import "./globals.css";
+import "@/components/oshougatsu/shogatsu.css";
+import { ShogatsuMain } from "@/components/oshougatsu";
+import { TOKI_HEAD } from "@/lib/toki-head";
 import { ACTIVE, IS_XMAS, SEASON } from "@/lib/season";
 import BgmButton from "@/components/season/BgmButton";
 import SoundGuard from "@/components/SoundGuard";
@@ -52,11 +55,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ja" data-season={SEASON} className={`${notoSansJP.variable} h-full`}>
+    <html lang="ja" suppressHydrationWarning data-season={SEASON} className={`${notoSansJP.variable} h-full`}>
+      <head>
+        {/* お正月版(1月1日0時〜1月10日)の色に、最初の絵が出る前に切りかえる(src/lib/toki-head.ts) */}
+        <script dangerouslySetInnerHTML={{ __html: TOKI_HEAD }} />
+      </head>
       <body className="min-h-full bg-background text-foreground antialiased">
         <MotionProvider>{children}</MotionProvider>
         {/* クリスマスの期間だけ、右下に BGM ボタン(押したときだけ鳴る) */}
         {ACTIVE?.bgm.src && <BgmButton />}
+        <ShogatsuMain futsuu={SEASON} />
         {/* 音の見張り: ホームページが見えなくなったら音を全部止める(うしろで鳴らさない) */}
         <SoundGuard />
         <Analytics />

@@ -6,10 +6,10 @@
 //   残り時間は 見ている人の端末の時計で数える。0になると カードごと消える(NENMATSU.END)。
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Mochiy_Pop_One } from "next/font/google";
+import { tokiNow } from "@/lib/toki";
+import { pop } from "@/lib/fonts";
 import { NENMATSU } from "@/lib/anime30en-nenmatsu";
 
-const pop = Mochiy_Pop_One({ weight: "400", subsets: ["latin"], display: "swap", preload: false });
 const START = Date.parse(NENMATSU.END);
 const everyTick = (cb: () => void) => {
   const t = window.setInterval(cb, 5000);
@@ -20,7 +20,7 @@ const two = (n: number) => String(n).padStart(2, "0");
 export default function OshougatsuYokoku() {
   const left = useSyncExternalStore(
     everyTick,
-    () => Math.max(0, Math.ceil((START - Date.now()) / 60000)),
+    () => Math.max(0, Math.ceil((START - tokiNow()) / 60000)),
     () => -1,
   );
   const ready = left >= 0;

@@ -17,7 +17,7 @@
 import YouTubeEmbed from "@/components/YouTubeEmbed";
 import OpensetEntry from "@/components/sections/OpensetEntry";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
-import { Mochiy_Pop_One } from "next/font/google";
+import { pop } from "@/lib/fonts";
 import { ANIME30EN_LYRICS as LYRICS } from "@/lib/anime30en-lyrics";
 import { ANIME30EN_EPISODES, ANIME30EN_NEXT_COMING, anime30enChain } from "@/lib/anime30en-episodes";
 import { announcePlay } from "@/lib/mediaBus";
@@ -33,9 +33,8 @@ const CONFETTI = Array.from({ length: 22 }, (_, i) => ({
   delay: (i % 6) * 0.04,
   round: i % 3 === 0,
 }));
-const pop = Mochiy_Pop_One({ weight: "400", subsets: ["latin"], display: "swap", preload: false });
 
-const COVER = "/anime-30en/cover.jpg";
+const COVER = "/anime-30en/cover.webp";
 const SONG = "/anime-30en/shudaika.mp3";
 const SONG_SECONDS = 130; // 2分10秒(読みこむ前の表示用)
 
@@ -233,7 +232,7 @@ export default function Anime30enCard() {
               width={1400}
               height={2015}
               className="block h-auto w-full"
-              loading="eager"
+              loading="lazy"
               decoding="async"
             />
           </div>

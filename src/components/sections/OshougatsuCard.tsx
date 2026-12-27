@@ -6,17 +6,14 @@
 //   中身(曲・絵の順番・歌詞の時刻・YouTube の番号・出す日)は src/lib/anime30en-oshougatsu.ts。
 //   曲は押したときだけ鳴る。「動きを減らす」設定では 絵の寄り・ぽんぽんは止まる。
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
-import { Mochiy_Pop_One } from "next/font/google";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { SgWaku } from "@/components/oshougatsu";
+import { useAida } from "@/lib/toki";
+import { pop } from "@/lib/fonts";
 import YouTubeEmbed from "@/components/YouTubeEmbed";
 import { announcePlay, onOtherPlay } from "@/lib/mediaBus";
 import { OSHOUGATSU as O, OSHOUGATSU_LYRICS as LYRICS, OSHOUGATSU_SCENES as SCENES } from "@/lib/anime30en-oshougatsu";
 
-const pop = Mochiy_Pop_One({ weight: "400", subsets: ["latin"], display: "swap", preload: false });
-const everyTick = (cb: () => void) => {
-  const t = window.setInterval(cb, 5000);
-  return () => window.clearInterval(t);
-};
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 const LEAD = 0.25;
 const HIGHLIGHT = ["30円", "先生", "ひかり坂", "初日の出", "「なんで?」", "おめでとう"];
@@ -39,11 +36,7 @@ function PlayIcon({ className }: { className: string }) {
 }
 
 export default function OshougatsuCard() {
-  const show = useSyncExternalStore(
-    everyTick,
-    () => Date.now() >= Date.parse(O.START) && Date.now() < Date.parse(O.END),
-    () => false,
-  );
+  const show = useAida(O.START, O.END);
   const audio = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
   const [started, setStarted] = useState(false);
@@ -93,6 +86,7 @@ export default function OshougatsuCard() {
 
   return (
     <section id="oshougatsu" className="mx-auto max-w-xl px-6 pt-16 sm:pt-24">
+      <SgWaku mon="shippo" kanji="寿">
       <div className="osc-card relative overflow-hidden rounded-[26px] p-[3px]">
         <div className="overflow-hidden rounded-[23px] bg-[linear-gradient(180deg,#a3162a_0%,#c8202c_34%,#8d1226_100%)] pb-7 text-center text-[#fff6df]">
           <p className="pt-6 text-[12px] font-bold tracking-[0.2em] text-[#ffe08a]">アニメ「30円の先生」年末年始 特別編</p>
@@ -226,6 +220,7 @@ export default function OshougatsuCard() {
           </a>
         </div>
       </div>
+      </SgWaku>
       <style>{`
         .osc-card { background: linear-gradient(160deg,#fff1b8,#e8b85a 40%,#fff1b8 60%,#c98a1e); box-shadow: 0 0 60px -6px rgba(255,190,90,.5), 0 30px 70px -30px rgba(200,32,44,.7); }
         .osc-frame { box-shadow: 0 0 0 3px #ffe08a; }
