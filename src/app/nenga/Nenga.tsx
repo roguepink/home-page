@@ -3,12 +3,16 @@
 // /nenga … 作る画面(デザイン → あいさつ → ひとこと → 名前 → LINE で送る / はがきの画像で保存)
 // /nenga#<中身> … 受け取った人の画面(「ひらく」を押すと、花が咲いて ひつじが出て、あいさつが書かれる)
 //
+// 同じ日の2回目「写真を入れて そのまま LINE で送れる形・言葉をたくさん・花が咲くものを何種類も」→ デザイン9つ・写真・ひとこと約40。
+//   写真は フラワーレターの受付係(Cloudflare)に60日だけ預けて、リンクには その番号だけ入れる。
+//   預けられないとき(受付係が古い・混んでいる)は、写真入りの「はがきの画像」を LINE などに そのまま送る。
+//
 // 中身(あいさつ・ひとこと・名前)は リンクの # のうしろにだけ入れる。# のうしろは どこのサーバーにも送られないので、
 // こちらにも 記録が残らない(ノブさんが受け取りの作業をしなくてよい)。
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { Yuji_Syuku, Shippori_Mincho, Zen_Maru_Gothic, Great_Vibes } from "next/font/google";
-import { CardArt, DESIGNS, GREETS, MESSAGES, NB_CSS, layoutTexts, W, H, type Card, type DesignId, type Fonts, type GreetId } from "./designs";
+import { CardArt, DESIGNS, GREETS, MESSAGES, MESSAGE_GROUPS, NB_CSS, PHOTO_BOX, layoutTexts, W, H, type Card, type DesignId, type Fonts, type GreetId } from "./designs";
 
 const brush = Yuji_Syuku({ weight: "400", subsets: ["latin"], display: "swap", preload: false });
 const min = Shippori_Mincho({ weight: ["500", "600", "800"], subsets: ["latin"], display: "swap", preload: false });
@@ -21,6 +25,10 @@ const MAX_M = 60;
 const MAX_F = 16;
 const MAX_T = 14;
 const BASE_URL = "https://www.roguepink.com/nenga";
+const WORKER = "https://flower-letter-uketsuke.roguepinkstudios.workers.dev";
+const PHOTO_KEY = "nenga-2027-photo";
+const photoUrl = (p: string) => `${WORKER}/n/${p}.jpg`;
+const isPhotoDesign = (d: DesignId) => !!DESIGNS.find((x) => x.id === d)?.photo;
 const FIRST: Card = { d: "ume", g: "kinga", m: MESSAGES[0], f: "", t: "" };
 
 // ---------- リンクの中身 ----------
@@ -39,11 +47,13 @@ const clip = (v: unknown, n: number) => (typeof v === "string" ? Array.from(v.re
 function clean(o: Partial<Card> | null | undefined): Card {
   const d: DesignId = DESIGNS.some((x) => x.id === o?.d) ? (o!.d as DesignId) : "ume";
   const greets = DESIGNS.find((x) => x.id === d)!.greets;
-  const g: GreetId = greets.includes(o?.g as GreetId) ? (o!.g as GreetId) : greets[0];
-  return { d, g, m: clip(o?.m, MAX_M), f: clip(o?.f, MAX_F), t: clip(o?.t, MAX_T) };
+  let g = o?.g as GreetId;
+  if (!greets.includes(g)) g = g === "akeome" && greets.includes("akeome2") ? "akeome2" : g === "akeome2" && greets.includes("akeome") ? "akeome" : greets[0];
+  const p = isPhotoDesign(d) && typeof o?.p === "string" && /^[0-9a-f]{32}$/.test(o.p) ? o.p : undefined;
+  return { d, g, m: clip(o?.m, MAX_M), f: clip(o?.f, MAX_F), t: clip(o?.t, MAX_T), ...(p ? { p } : {}) };
 }
 export function encodeCard(c: Card) {
-  return "c1." + toB64Url(JSON.stringify({ d: c.d, g: c.g, m: c.m, f: c.f, t: c.t }));
+  return "c1." + toB64Url(JSON.stringify({ d: c.d, g: c.g, m: c.m, f: c.f, t: c.t, ...(c.p ? { p: c.p } : {}) }));
 }
 function decodeCard(hash: string): Card | null {
   const h = hash.replace(/^#/, "");
@@ -58,11 +68,31 @@ function decodeCard(hash: string): Card | null {
 // ---------- はがきの画像(1200×1776 = はがき 100×148mm を約300dpi)----------
 const PX_W = 1200;
 const PX_H = Math.round((PX_W * H) / W);
-async function makePng(svg: SVGSVGElement, card: Card): Promise<string> {
+function loadImg(src: string, cors: boolean) {
+  return new Promise<HTMLImageElement>((ok, ng) => {
+    const im = new Image();
+    if (cors) im.crossOrigin = "anonymous";
+    im.onload = () => ok(im);
+    im.onerror = () => ng(new Error("img"));
+    im.src = src;
+  });
+}
+/** 角の丸い四角(古い iPhone には roundRect がないので、自分で描く) */
+function rrPath(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+async function makePng(svg: SVGSVGElement, card: Card, photo?: string): Promise<Blob> {
   const k = PX_W / W;
   // 絵: 文字をのぞいて、動きのない形のまま画像にする(CSS を持たないので、咲き終わった見た目になる)
   const clone = svg.cloneNode(true) as SVGSVGElement;
   clone.querySelector("[data-texts]")?.remove();
+  clone.querySelectorAll("[data-photo]").forEach((el) => el.remove()); // 写真は あとで canvas に直接描く(iPhone で画像が描けなくなるのをさける)
   clone.setAttribute("width", String(PX_W));
   clone.setAttribute("height", String(PX_H));
   clone.querySelectorAll("[style]").forEach((el) => el.removeAttribute("style"));
@@ -80,6 +110,25 @@ async function makePng(svg: SVGSVGElement, card: Card): Promise<string> {
   cv.height = PX_H;
   const ctx = cv.getContext("2d")!;
   ctx.drawImage(img, 0, 0, PX_W, PX_H);
+  const box = PHOTO_BOX[card.d];
+  if (box && photo) {
+    try {
+      const im = await loadImg(photo, !photo.startsWith("data:"));
+      const bx = box.x * k, by = box.y * k, bw = box.w * k, bh = box.h * k;
+      const s = Math.max(bw / im.naturalWidth, bh / im.naturalHeight);
+      const sw = bw / s, sh = bh / s;
+      const rr = (card.d === "shashin_hana" ? 26 : 4) * k;
+      ctx.save();
+      rrPath(ctx, bx, by, bw, bh, rr);
+      ctx.clip();
+      ctx.drawImage(im, (im.naturalWidth - sw) / 2, (im.naturalHeight - sh) / 2, sw, sh, bx, by, bw, bh);
+      ctx.restore();
+      ctx.strokeStyle = "#d9c79a";
+      ctx.lineWidth = 2 * k;
+      rrPath(ctx, bx, by, bw, bh, rr);
+      ctx.stroke();
+    } catch {}
+  }
   // 文字: 画面と同じ並びで、書体を読みこんでから描く
   const texts = layoutTexts(card);
   await Promise.all(texts.map((t) => document.fonts.load(`${t.weight ?? 400} ${Math.round(t.size * k)}px ${FONTS[t.font]}`, t.s).catch(() => [])));
@@ -92,7 +141,48 @@ async function makePng(svg: SVGSVGElement, card: Card): Promise<string> {
     if ("letterSpacing" in c2) c2.letterSpacing = `${(t.spacing ?? 0) * k}px`;
     ctx.fillText(t.s, t.x * k, t.y * k);
   }
-  return cv.toDataURL("image/png");
+  return await new Promise<Blob>((ok, ng) => cv.toBlob((b) => (b ? ok(b) : ng(new Error("png"))), "image/png"));
+}
+
+/** 選んだ写真を、額の形(横4:縦3)に切って 1200×900 にする。y = 縦の位置(0=上 100=下) */
+async function cropPhoto(src: string, y: number): Promise<string> {
+  const im = await loadImg(src, false);
+  const OW = 1200, OH = 900;
+  const s = Math.max(OW / im.naturalWidth, OH / im.naturalHeight);
+  const sw = OW / s, sh = OH / s;
+  const sx = (im.naturalWidth - sw) / 2;
+  const sy = (im.naturalHeight - sh) * (y / 100);
+  const cv = document.createElement("canvas");
+  cv.width = OW;
+  cv.height = OH;
+  cv.getContext("2d")!.drawImage(im, sx, sy, sw, sh, 0, 0, OW, OH);
+  let q = 0.85;
+  let out = cv.toDataURL("image/jpeg", q);
+  while (out.length * 0.75 > 600 * 1024 && q > 0.5) out = cv.toDataURL("image/jpeg", (q -= 0.1));
+  return out;
+}
+/** スマホの写真は大きいので、長いほうを 1600 にちぢめて持っておく */
+async function shrinkPhoto(file: File): Promise<string> {
+  const url = URL.createObjectURL(file);
+  try {
+    const im = await loadImg(url, false);
+    const s = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight));
+    const cv = document.createElement("canvas");
+    cv.width = Math.round(im.naturalWidth * s);
+    cv.height = Math.round(im.naturalHeight * s);
+    cv.getContext("2d")!.drawImage(im, 0, 0, cv.width, cv.height);
+    return cv.toDataURL("image/jpeg", 0.9);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+async function uploadPhoto(dataUrl: string): Promise<string> {
+  const blob = await (await fetch(dataUrl)).blob();
+  const res = await fetch(`${WORKER}/nenga-photo`, { method: "POST", headers: { "content-type": "image/jpeg" }, body: blob });
+  if (!res.ok) throw new Error(String(res.status));
+  const j = (await res.json()) as { id?: string };
+  if (!j.id || !/^[0-9a-f]{32}$/.test(j.id)) throw new Error("id");
+  return j.id;
 }
 
 // ---------- 画面の部品 ----------
@@ -105,11 +195,27 @@ function useMounted() {
   return m;
 }
 
-function SaveSheet({ url, onClose }: { url: string; onClose: () => void }) {
+type Png = { url: string; file: File };
+async function toPng(blob: Blob): Promise<Png> {
+  return { url: URL.createObjectURL(blob), file: new File([blob], "nengajo-2027.png", { type: "image/png" }) };
+}
+function SaveSheet({ png, note, onClose }: { png: Png; note?: string; onClose: () => void }) {
+  const url = png.url;
+  const nav = typeof navigator !== "undefined" ? (navigator as Navigator & { canShare?: (d: ShareData) => boolean }) : null;
+  const canShareFile = !!(nav && typeof nav.canShare === "function" && typeof nav.share === "function" && nav.canShare({ files: [png.file] }));
+  const [msg, setMsg] = useState("");
+  const shareFile = async () => {
+    try {
+      await navigator.share({ files: [png.file], title: "年賀状" });
+    } catch (e) {
+      if ((e as Error)?.name !== "AbortError") setMsg("送れませんでした。画像を長押しして保存してから、LINE で送ってください。");
+    }
+  };
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" onClick={onClose}>
       <div className="w-full max-w-sm rounded-2xl bg-white p-4 text-center" onClick={(e) => e.stopPropagation()}>
         <p className="text-[15px] font-bold text-[#7a1f33]">はがきの大きさの画像ができました</p>
+        {note && <p className="mt-2 rounded-lg bg-[#fff4e0] px-3 py-2 text-[12px] leading-relaxed text-[#7a5a2a]">{note}</p>}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={url} alt="年賀状の画像" className="mx-auto mt-3 max-h-[58vh] w-auto rounded-md shadow" />
         <p className="mt-3 text-[13px] leading-relaxed text-[#5a4a44]">
@@ -117,6 +223,12 @@ function SaveSheet({ url, onClose }: { url: string; onClose: () => void }) {
           <br />
           そのまま印刷すれば、はがき(100×148mm)にぴったりです。
         </p>
+        {msg && <p className="mt-2 text-[12px] font-bold text-[#a3243a]">{msg}</p>}
+        {canShareFile && (
+          <button type="button" onClick={shareFile} className="mt-3 w-full rounded-full bg-[#06c755] px-5 py-3 text-[15px] font-bold text-white">
+            この画像を LINE などで送る
+          </button>
+        )}
         <div className="mt-3 flex justify-center gap-2">
           <a href={url} download="nengajo-2027.png" className="rounded-full bg-[#c8283f] px-5 py-2.5 text-sm font-bold text-white">
             画像を保存
@@ -131,26 +243,36 @@ function SaveSheet({ url, onClose }: { url: string; onClose: () => void }) {
 }
 
 // ---------- 受け取った人の画面 ----------
+const PAGE_BG: Partial<Record<DesignId, string>> = {
+  tsubaki: "#0c1631",
+  hinode: "#1d2a5c",
+  botan: "#efe0b8",
+  fukujuso: "#e8f1f9",
+  suisen: "#eef1ea",
+  hanawa: "#fdeef3",
+  shashin_hana: "#fdeef3",
+};
 function Receive({ card }: { card: Card }) {
   const [open, setOpen] = useState(false);
   const [play, setPlay] = useState(0);
-  const [png, setPng] = useState("");
+  const [png, setPng] = useState<Png | null>(null);
   const [busy, setBusy] = useState(false);
   const svg = useRef<SVGSVGElement | null>(null);
   const id = useId().replace(/:/g, "");
-  const dark = card.d === "tsubaki";
+  const dark = card.d === "tsubaki" || card.d === "hinode";
+  const photo = card.p ? photoUrl(card.p) : undefined;
   const save = async () => {
     if (!svg.current) return;
     setBusy(true);
     try {
-      setPng(await makePng(svg.current, card));
+      setPng(await toPng(await makePng(svg.current, card, photo)));
     } catch {
-      setPng("");
+      setPng(null);
     }
     setBusy(false);
   };
   return (
-    <main className={`min-h-[100svh] ${dark ? "bg-[#0c1631]" : card.d === "hanawa" ? "bg-[#fdeef3]" : "bg-[#f3e9d8]"} px-4 py-6`}>
+    <main className="min-h-[100svh] px-4 py-6" style={{ background: PAGE_BG[card.d] ?? "#f3e9d8" }}>
       {!open ? (
         <div className="mx-auto flex min-h-[85svh] max-w-md flex-col items-center justify-center text-center">
           <div className="relative w-64 rounded-xl bg-[#c8283f] px-6 pb-8 pt-10 shadow-xl">
@@ -175,7 +297,7 @@ function Receive({ card }: { card: Card }) {
       ) : (
         <div className="mx-auto max-w-md">
           <div className="overflow-hidden rounded-lg shadow-2xl">
-            <CardArt key={play} card={card} fonts={FONTS} id={`r${id}`} svgRef={svg} className="block h-auto w-full" />
+            <CardArt key={play} card={card} fonts={FONTS} id={`r${id}`} svgRef={svg} photo={photo} className="block h-auto w-full" />
           </div>
           <div className="mt-5 grid gap-3 pb-6">
             <div className="flex justify-center gap-2">
@@ -193,7 +315,7 @@ function Receive({ card }: { card: Card }) {
           </div>
         </div>
       )}
-      {png && <SaveSheet url={png} onClose={() => setPng("")} />}
+      {png && <SaveSheet png={png} onClose={() => setPng(null)} />}
     </main>
   );
 }
@@ -208,12 +330,22 @@ function Maker() {
   const [loaded, setLoaded] = useState(false);
   const [play, setPlay] = useState(0);
   const [free, setFree] = useState(false);
-  const [png, setPng] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [group, setGroup] = useState(0);
+  const [png, setPng] = useState<Png | null>(null);
+  const [pngNote, setPngNote] = useState("");
+  const [busy, setBusy] = useState("");
   const [copied, setCopied] = useState(false);
   const [err, setErr] = useState("");
+  // 写真: もと(ちぢめたもの)・縦の位置・額の形に切ったもの・預けた番号
+  const [photoSrc, setPhotoSrc] = useState("");
+  const [photoY, setPhotoY] = useState(30);
+  const [photo, setPhoto] = useState("");
+  const [tall, setTall] = useState(false);
+  const sent = useRef<{ data: string; id: string } | null>(null);
   const svg = useRef<SVGSVGElement | null>(null);
+  const fileRef = useRef<HTMLInputElement | null>(null);
   const id = useId().replace(/:/g, "");
+  const design = DESIGNS.find((x) => x.id === c.d)!;
 
   // 名前・デザインなどは このスマホに覚えておく(送る相手の名前は毎回 空から)
   useEffect(() => {
@@ -221,10 +353,15 @@ function Maker() {
       try {
         const o = JSON.parse(localStorage.getItem(SAVE_KEY) || "null");
         if (o) {
-          const v = clean({ ...o, t: "" });
+          const v = clean({ ...o, t: "", p: undefined });
           setC(v);
           setFree(!MESSAGES.includes(v.m));
+          const gi = MESSAGE_GROUPS.findIndex((g) => g.list.includes(v.m));
+          if (gi >= 0) setGroup(gi);
+          if (typeof o.py === "number") setPhotoY(Math.max(0, Math.min(100, o.py)));
         }
+        const ph = localStorage.getItem(PHOTO_KEY);
+        if (ph && ph.startsWith("data:image/")) setPhotoSrc(ph);
       } catch {}
       setLoaded(true);
     }, 0);
@@ -233,9 +370,23 @@ function Maker() {
   useEffect(() => {
     if (!loaded) return;
     try {
-      localStorage.setItem(SAVE_KEY, JSON.stringify({ ...c, t: "" }));
+      localStorage.setItem(SAVE_KEY, JSON.stringify({ d: c.d, g: c.g, m: c.m, f: c.f, py: photoY }));
     } catch {}
-  }, [c, loaded]);
+  }, [c, loaded, photoY]);
+  // 写真を額の形に切る
+  useEffect(() => {
+    if (!photoSrc) return;
+    let alive = true;
+    loadImg(photoSrc, false)
+      .then((im) => alive && setTall(im.naturalHeight / im.naturalWidth > 0.76))
+      .catch(() => {});
+    cropPhoto(photoSrc, photoY)
+      .then((d) => alive && setPhoto(d))
+      .catch(() => alive && setErr("写真を読みこめませんでした。べつの写真でお試しください。"));
+    return () => {
+      alive = false;
+    };
+  }, [photoSrc, photoY]);
 
   const set = (p: Partial<Card>) => {
     setErr("");
@@ -245,10 +396,32 @@ function Maker() {
   const pickDesign = (d: DesignId) => {
     set({ d });
     setPlay((n) => n + 1);
+    if (isPhotoDesign(d) && !photoSrc) setTimeout(() => document.getElementById("nb-photo")?.scrollIntoView({ behavior: "smooth", block: "center" }), 50);
   };
-  const url = useMemo(() => `${BASE_URL}#${encodeCard(c)}`, [c]);
-  const shareText = `${c.t ? `${c.t}へ\n` : ""}あけましておめでとうございます。\n${c.f ? `${c.f}より、` : ""}動く年賀状をお送りします。ひらいてみてください。\n${url}`;
+  const onFile = async (f: File | undefined) => {
+    if (!f) return;
+    setErr("");
+    try {
+      const d = await shrinkPhoto(f);
+      setPhotoY(30);
+      setPhotoSrc(d);
+      sent.current = null;
+      try {
+        localStorage.setItem(PHOTO_KEY, d);
+      } catch {}
+      setPlay((n) => n + 1);
+    } catch {
+      setErr("写真を読みこめませんでした。べつの写真でお試しください。");
+    }
+  };
+  const needPhoto = design.photo && !photo;
+  const shareTextOf = (u: string) => `${c.t ? `${c.t}へ\n` : ""}あけましておめでとうございます。\n${c.f ? `${c.f}より、` : ""}動く年賀状をお送りします。ひらいてみてください。\n${u}`;
   const ready = () => {
+    if (needPhoto) {
+      setErr("写真を選んでください(写真のデザインです)。");
+      document.getElementById("nb-photo")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return false;
+    }
     if (!c.f.trim()) {
       setErr("「あなたのお名前」を書いてください(年賀状のいちばん下に入ります)。");
       document.getElementById("nb-f")?.focus();
@@ -256,43 +429,65 @@ function Maker() {
     }
     return true;
   };
-  const sendLine = () => {
+  /** 送るリンクを作る(写真のデザインは、写真を預けてから) */
+  const makeUrl = async (): Promise<string | null> => {
+    if (!design.photo) return `${BASE_URL}#${encodeCard(c)}`;
+    if (sent.current?.data !== photo) {
+      setBusy("写真を送っています…");
+      try {
+        sent.current = { data: photo, id: await uploadPhoto(photo) };
+      } catch {
+        setBusy("");
+        return null;
+      } finally {
+        setBusy("");
+      }
+    }
+    return `${BASE_URL}#${encodeCard({ ...c, p: sent.current!.id })}`;
+  };
+  const photoFallback = async () => {
+    setPngNote("いま 写真つきの「動く年賀状」のリンクを作れませんでした。かわりに、写真入りの はがきの画像で送れます。");
+    await save();
+  };
+  const sendLine = async () => {
     if (!ready()) return;
-    window.location.assign(`https://line.me/R/share?text=${encodeURIComponent(shareText)}`);
+    const u = await makeUrl();
+    if (!u) return photoFallback();
+    window.location.assign(`https://line.me/R/share?text=${encodeURIComponent(shareTextOf(u))}`);
   };
   const shareOther = async () => {
     if (!ready()) return;
+    const u = await makeUrl();
+    if (!u) return photoFallback();
     const nav = navigator as Navigator & { share?: (d: ShareData) => Promise<void> };
     if (nav.share) {
       try {
-        await nav.share({ title: "年賀状", text: shareText.replace(url, "").trim(), url });
-        return;
-      } catch {
-        return;
-      }
+        await nav.share({ title: "年賀状", text: shareTextOf("").trim(), url: u });
+      } catch {}
+      return;
     }
-    copy();
-  };
-  const copy = async () => {
-    if (!ready()) return;
     try {
-      await navigator.clipboard.writeText(shareText);
+      await navigator.clipboard.writeText(shareTextOf(u));
       setCopied(true);
     } catch {
-      setErr("コピーできませんでした。下の「LINE で送る」をお使いください。");
+      setErr("コピーできませんでした。「LINE で送る」をお使いください。");
     }
   };
   const save = async () => {
     if (!svg.current) return;
-    setBusy(true);
+    if (needPhoto) {
+      ready();
+      return;
+    }
+    setBusy("画像をつくっています…");
     try {
-      setPng(await makePng(svg.current, c));
+      setPng(await toPng(await makePng(svg.current, c, design.photo ? photo : undefined)));
     } catch {
       setErr("画像を作れませんでした。もう一度お試しください。");
     }
-    setBusy(false);
+    setBusy("");
   };
-  const design = DESIGNS.find((x) => x.id === c.d)!;
+  const curGroup = MESSAGE_GROUPS[group] ?? MESSAGE_GROUPS[0];
 
   return (
     <main className="min-h-[100svh] bg-[#f6efe4] text-[#2a1f1c]">
@@ -308,7 +503,7 @@ function Maker() {
           <p className="mx-auto mt-2 max-w-md text-[14px] leading-relaxed text-[#5a4a44]">
             ひつじ年の年賀状を、この場で つくれます。
             <br />
-            LINE で送れて、はがきの画像にもなります。無料です。
+            写真も入れられて、LINE で送れて、はがきの画像にもなります。無料です。
           </p>
         </header>
 
@@ -316,7 +511,7 @@ function Maker() {
           {/* できあがり(動く) */}
           <section className="md:sticky md:top-4">
             <div className="mx-auto w-full max-w-[340px] overflow-hidden rounded-lg shadow-xl md:max-w-[420px]">
-              <CardArt key={`${play}-${c.d}`} card={c} fonts={FONTS} id={`m${id}`} svgRef={svg} className="block h-auto w-full" />
+              <CardArt key={`${play}-${c.d}`} card={c} fonts={FONTS} id={`m${id}`} svgRef={svg} photo={design.photo ? photo || undefined : undefined} className="block h-auto w-full" />
             </div>
             <div className="mt-3 text-center">
               <button type="button" onClick={() => setPlay((n) => n + 1)} className="rounded-full px-4 py-2 text-[13px] text-[#7a1f33] ring-1 ring-[#7a1f33]/30">
@@ -331,14 +526,38 @@ function Maker() {
               <h2 className="text-[15px] font-bold text-[#7a1f33]">① デザイン</h2>
               <div className="mt-2 grid grid-cols-3 gap-2">
                 {DESIGNS.map((d) => (
-                  <button key={d.id} type="button" onClick={() => pickDesign(d.id)} className={`overflow-hidden rounded-xl bg-white text-left ring-2 ${c.d === d.id ? "ring-[#c8283f]" : "ring-transparent"}`}>
-                    <CardArt card={{ ...c, d: d.id, g: d.greets[0], m: "", f: "", t: "" }} fonts={FONTS} id={`t${d.id}${id}`} still className="block h-auto w-full" />
+                  <button key={d.id} type="button" onClick={() => pickDesign(d.id)} className={`relative overflow-hidden rounded-xl bg-white text-left ring-2 ${c.d === d.id ? "ring-[#c8283f]" : "ring-transparent"}`}>
+                    <CardArt card={{ ...c, d: d.id, g: d.greets[0], m: "", f: "", t: "" }} fonts={FONTS} id={`t${d.id}${id}`} still photo={d.photo ? photo || undefined : undefined} className="block h-auto w-full" />
+                    {d.photo && <span className="absolute left-1.5 top-1.5 rounded-full bg-[#c8283f] px-2 py-0.5 text-[10px] font-bold text-white">写真</span>}
                     <span className="block px-2 pb-2 pt-1.5 text-[12px] font-bold leading-snug text-[#4a3832]">{d.name}</span>
                   </button>
                 ))}
               </div>
               <p className="mt-1.5 text-[12px] text-[#8a7a70]">{design.note}</p>
             </div>
+
+            {design.photo && (
+              <div id="nb-photo" className="rounded-2xl bg-white p-4 ring-1 ring-[#e0d2c4]">
+                <h2 className="text-[15px] font-bold text-[#7a1f33]">📷 写真</h2>
+                <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => (onFile(e.target.files?.[0]), (e.target.value = ""))} />
+                <button type="button" onClick={() => fileRef.current?.click()} className="mt-2 w-full rounded-full bg-[#c8283f] px-5 py-3 text-[15px] font-bold text-white">
+                  {photoSrc ? "写真を えらびなおす" : "写真を えらぶ"}
+                </button>
+                {photoSrc && tall && (
+                  <label className="mt-3 block">
+                    <span className="text-[13px] font-bold text-[#4a3832]">写真の上下の位置</span>
+                    <input type="range" min={0} max={100} value={photoY} onChange={(e) => setPhotoY(Number(e.target.value))} className="mt-1 w-full accent-[#c8283f]" />
+                    <span className="flex justify-between text-[11px] text-[#9a8a80]">
+                      <span>上のほう</span>
+                      <span>下のほう</span>
+                    </span>
+                  </label>
+                )}
+                <p className="mt-2 text-[12px] leading-relaxed text-[#8a7a70]">
+                  横長の写真がきれいに入ります。送るときに、写真は 受け取った人が見られるように60日だけ預かり、そのあと自動で消えます。
+                </p>
+              </div>
+            )}
 
             <div>
               <h2 className="text-[15px] font-bold text-[#7a1f33]">② あいさつ</h2>
@@ -354,8 +573,15 @@ function Maker() {
 
             <div>
               <h2 className="text-[15px] font-bold text-[#7a1f33]">③ ひとこと</h2>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {MESSAGE_GROUPS.map((g, i) => (
+                  <button key={g.name} type="button" onClick={() => setGroup(i)} className={`rounded-full px-3 py-1.5 text-[13px] ring-1 ${group === i ? "bg-[#7a1f33] font-bold text-white ring-[#7a1f33]" : "bg-white text-[#5a4a44] ring-[#d8c8b8]"}`}>
+                    {g.name}
+                  </button>
+                ))}
+              </div>
               <div className="mt-2 grid gap-2">
-                {MESSAGES.map((m) => (
+                {curGroup.list.map((m) => (
                   <button key={m} type="button" onClick={() => (setFree(false), set({ m }))} className={`rounded-xl px-3 py-2.5 text-left text-[14px] leading-relaxed ring-1 ${!free && c.m === m ? "bg-[#fbe9ec] font-bold text-[#7a1f33] ring-[#c8283f]" : "bg-white text-[#4a3832] ring-[#e0d2c4]"}`}>
                     {m}
                   </button>
@@ -390,19 +616,19 @@ function Maker() {
 
             <div className="rounded-2xl bg-white p-4 shadow-[0_0_0_1px_rgba(200,40,63,0.18)]">
               {err && <p className="mb-3 rounded-xl bg-[#fbe6ea] px-3 py-2 text-center text-[13px] font-bold text-[#a3243a]">{err}</p>}
-              <button type="button" onClick={sendLine} className="w-full rounded-full bg-[#06c755] px-6 py-4 text-lg font-bold text-white shadow-md">
-                LINE で送る
+              <button type="button" onClick={sendLine} disabled={!!busy} className="w-full rounded-full bg-[#06c755] px-6 py-4 text-lg font-bold text-white shadow-md disabled:opacity-60">
+                {busy || "LINE で送る"}
               </button>
               <div className="mt-3 grid grid-cols-2 gap-2">
-                <button type="button" onClick={save} disabled={busy} className="rounded-full px-3 py-3 text-[14px] font-bold text-[#7a1f33] ring-1 ring-[#c8283f]/50">
-                  {busy ? "つくっています…" : "はがきの画像で保存"}
+                <button type="button" onClick={() => (setPngNote(""), save())} disabled={!!busy} className="rounded-full px-3 py-3 text-[14px] font-bold text-[#7a1f33] ring-1 ring-[#c8283f]/50">
+                  はがきの画像にする
                 </button>
-                <button type="button" onClick={shareOther} className="rounded-full px-3 py-3 text-[14px] text-[#5a4a44] ring-1 ring-[#c8b8a8]">
+                <button type="button" onClick={shareOther} disabled={!!busy} className="rounded-full px-3 py-3 text-[14px] text-[#5a4a44] ring-1 ring-[#c8b8a8]">
                   {copied ? "✓ コピーしました" : "ほかの方法で送る"}
                 </button>
               </div>
               <p className="mt-3 text-[12px] leading-relaxed text-[#8a7a70]">
-                送った相手がリンクをひらくと、花が咲いて ひつじが出てくる年賀状が見られます。書いた言葉はリンクの中にだけ入り、どこにも保存されません。
+                送った相手がリンクをひらくと、花が咲いて ひつじが出てくる年賀状が見られます。「はがきの画像にする」は、画像のまま LINE で送ったり、印刷したりできます。書いた言葉はリンクの中にだけ入り、どこにも保存されません。
               </p>
             </div>
 
@@ -417,7 +643,7 @@ function Maker() {
           </section>
         </div>
       </div>
-      {png && <SaveSheet url={png} onClose={() => setPng("")} />}
+      {png && <SaveSheet png={png} note={pngNote} onClose={() => (setPng(null), setPngNote(""))} />}
     </main>
   );
 }
