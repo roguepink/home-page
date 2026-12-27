@@ -26,6 +26,7 @@ import { SgCorner, SgGoaisatsu, SgKugiri, SgWaku } from "@/components/oshougatsu
 import MotionCalm from "@/components/MotionCalm";
 import WeeklyGou from "@/components/sections/WeeklyGou";
 import HakaiCard from "@/components/sections/HakaiCard";
+import NengaCard from "@/components/sections/NengaCard";
 
 export default function Home() {
   return (
@@ -44,6 +45,8 @@ export default function Home() {
         <HeroIntro />
         {/* お正月版: キャラクターが 1画面まるごとで ごあいさつ(2026-12-27 ノブさん「今回はメインで挨拶までさせたい」) */}
         <SgGoaisatsu />
+        {/* 2026-12-27 ノブさん「ホームページの一番上に 年賀状を作る の入り口を」→ 動く年賀状(/nenga)のカード。1月15日がすぎると自分で消える */}
+        <NengaCard />
         {/* 2026-12-26 ノブさん「カードは B で」: 年末だけの特別な1枚を 一番上に(主題歌 大みそか版の MV)。並びは 年末の MV → 花火 → 30円の先生。
             中身と おわる日は src/lib/anime30en-nenmatsu.ts(大みそかが終わると 自分で消える) */}
         <NenmatsuCard />
