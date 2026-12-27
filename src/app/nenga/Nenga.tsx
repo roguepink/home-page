@@ -635,7 +635,7 @@ function Maker() {
 
             <div id="nb-bgm">
               <h2 className="text-[15px] font-bold text-[#7a1f33]">④ お正月の音楽</h2>
-              <p className="mt-1 text-[12px] text-[#8a7a70]">受け取った人が「ひらく」を押すと流れます。押すと試しに聞けます(もう一度押すと止まります)。歌のない曲で、AI(Google の Flow Music)で作りました。</p>
+              <p className="mt-1 text-[12px] text-[#8a7a70]">受け取った人が「ひらく」を押すと流れます。押すと試しに聞けます(もう一度押すと止まります)。歌のない曲です。</p>
               <div className="mt-2 grid gap-1.5 sm:grid-cols-2">
                 {BGMS.map((m) => {
                   const on = c.b === m.n;
