@@ -86,7 +86,7 @@ export default function FlowerLetterPage() {
           </p>
           <p className="mx-auto mt-5 max-w-xl text-center text-[15px] leading-relaxed text-[#4a3832]">
             花束のつぼみが、ゆっくり咲いていきます。満開になると、リボンの札から手紙が出てきて、
-            あなたの言葉と写真がひらきます。できあがった動画は、LINE でお届けします。
+            あなたの言葉と写真がひらきます。できあがったら、そのまま LINE で送れます。
           </p>
 
           <div className="mx-auto mt-7 max-w-xl rounded-2xl bg-white px-5 py-4 text-center shadow-[0_0_0_1px_rgba(196,80,107,0.3)]">
@@ -101,11 +101,20 @@ export default function FlowerLetterPage() {
             </p>
           </div>
 
-          <p className="mt-6 text-center">
-            <a href="#chumon" className="inline-flex items-center gap-2 rounded-full bg-[#c4506b] px-7 py-3 font-bold text-white shadow-md">
-              注文フォームへ
+          {/* 2026-12-28 ノブさん「全部この中で完結して LINE で貼れる形に」「オーダーメイドは残したい」 */}
+          <div className="mt-6 flex flex-col items-center gap-3">
+            <Link href="/hana" className="inline-flex items-center gap-2 rounded-full bg-[#c4506b] px-8 py-4 text-lg font-bold text-white shadow-md">
+              この場でつくる(無料)
+            </Link>
+            <p className="text-center text-[13px] leading-relaxed text-[#5a4640]">
+              お花をえらんで手紙を書くと、すぐに LINE で送れます。
+              <br />
+              受け取った人は、一輪のお花でお返しもできます。
+            </p>
+            <a href="#chumon" className="text-sm font-bold text-[#c4506b] underline underline-offset-4">
+              オーダーメイドで頼む
             </a>
-          </p>
+          </div>
 
           {/* 季節の限定版(開催中のときだけ出る) */}
           <GenteiSection />
@@ -127,7 +136,7 @@ export default function FlowerLetterPage() {
           </Box>
 
           {/* たのみかた */}
-          <Box title="たのみかた">
+          <Box title="オーダーメイドの たのみかた">
             <ol className="grid gap-3 sm:grid-cols-3">
               {[
                 ["1", "フォームで えらぶ", "下の注文フォームで、お花・手紙の形・曲を1つずつ えらび、手紙を書きます。写真も入れられます。"],
@@ -200,8 +209,14 @@ export default function FlowerLetterPage() {
           <section id="chumon" className="mx-[calc(50%-50vw)] mt-16 scroll-mt-16 bg-[#f2d9df] pb-12 pt-10">
             <div className="mx-auto max-w-3xl px-4 sm:px-6">
               <div className="mb-6 text-center">
-                <p className="text-xs font-bold tracking-[0.25em] text-[#a3405a]">ORDER</p>
-                <h2 className={`${maru.className} mt-1 text-[min(8vw,2rem)] font-bold text-[#a3405a] [text-wrap:balance]`}>ここから ご注文</h2>
+                <p className="text-xs font-bold tracking-[0.25em] text-[#a3405a]">ORDER MADE</p>
+                <h2 className={`${maru.className} mt-1 text-[min(8vw,2rem)] font-bold text-[#a3405a] [text-wrap:balance]`}>オーダーメイドの ご注文</h2>
+                <p className="mt-2 text-[13px] leading-relaxed text-[#4a3832]">
+                  <span className="inline-block">こちらでお作りして、</span>
+                  <span className="inline-block">動画のファイルで LINE にお届けします。</span>
+                  <br />
+                  すぐに送りたいときは <Link href="/hana" className="font-bold text-[#a3405a] underline underline-offset-4">この場でつくる</Link> が便利です。
+                </p>
                 <p className="mt-2 text-[15px] leading-relaxed text-[#4a3832]">
                   6つの手順で、えらんで 書くだけです。
                   <br />

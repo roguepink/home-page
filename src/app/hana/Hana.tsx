@@ -2,6 +2,7 @@
 // 2026-12-27 ノブさん「フラワーレターも、送ってもらって こちらで作って送り返すのではなく、全てこの中で完結して LINE で貼り付けられる形に」
 // /hana … 作る画面(お花 → 手紙の形・色・書体 → 曲 → 手紙(5通まで・写真つき) → 最後のひとこと → 最後の写真 → LINE で送る)
 // /hana#h1.〜 … 受け取った画面(「ひらく」を押すと、つぼみが咲いて、手紙のカードが1通ずつ出てくる。曲つき)
+// /hana#r1.〜 … お返しの一輪(2026-12-28)。受け取った画面の「一輪 お返しする」や、作る画面の「一輪だけ送る」から
 //
 // しくみ:
 //   ・花の動画(つぼみ→満開 10秒)は public/flower-letter/jibun/hana/。注文の動画と同じ、AI で作った花束の スマホ用(720x1288)
@@ -123,6 +124,41 @@ function b64d(str: string) {
   const bin = atob(str.replace(/-/g, "+").replace(/_/g, "/"));
   return new TextDecoder().decode(Uint8Array.from(bin, (ch) => ch.charCodeAt(0)));
 }
+// ---------- お返しの一輪(2026-12-28 ノブさん「一輪だけ返す みたいなやつも」) ----------
+// /hana#r1.〜 … 一輪のお花が咲いて、小さなカードが1枚出る。花の動画は Google Flow で作った(つぼみ→満開)
+type RinFlower = { id: string; name: string; accent: string; paper: string };
+const RIN: RinFlower[] = [
+  { id: "akabara", name: "赤いバラ", accent: "#c9505b", paper: "#fff8f4" },
+  { id: "gerbera", name: "ガーベラ", accent: "#e07a96", paper: "#fffafa" },
+  { id: "himawari", name: "ひまわり", accent: "#c7a04c", paper: "#fffcf3" },
+  { id: "tulip", name: "チューリップ", accent: "#d98aa2", paper: "#fffafb" },
+];
+const rinOf = (id: string) => RIN.find((r) => r.id === id) ?? RIN[0];
+const RIN_WORDS = ["ありがとう", "うれしかった!", "大切にするね", "わたしも\n大好きだよ", "また会おうね"];
+type Rin = { r: string; t: string; b: string; f: string }; // お花・だれへ・ひとこと・だれから
+const cleanRin = (o: Partial<Rin>): Rin => ({
+  r: RIN.some((x) => x.id === o.r) ? (o.r as string) : RIN[0].id,
+  t: s(o.t, 40),
+  b: s(o.b, 60),
+  f: s(o.f, 40),
+});
+const encodeRin = (r: Rin) => "r1." + b64e(JSON.stringify(r));
+function decodeRin(hash: string): Rin | null {
+  const h = hash.replace(/^#/, "");
+  if (!h.startsWith("r1.")) return null;
+  try {
+    const r = cleanRin(JSON.parse(b64d(h.slice(3))));
+    return r.b.trim() ? r : null;
+  } catch {
+    return null;
+  }
+}
+/** 「ゆうたより」→「ゆうたへ」(お返しの宛名に) */
+const heOf = (f: string) => {
+  const n = f.trim().replace(/より$/, "").trim();
+  return n ? (/へ$/.test(n) ? n : `${n}へ`) : "";
+};
+
 const encodeCard = (c: Card) => "h1." + b64e(JSON.stringify(c));
 function decodeCard(hash: string): Card | null {
   const h = hash.replace(/^#/, "");
@@ -317,11 +353,303 @@ function Player({ card, photoOf, album, autoStart, onDone, compact }: {
   );
 }
 
+// ---------- お返しの一輪: 再生する部品(一輪の動画 + 小さなカード) ----------
+function RinPlayer({ rin, go, onDone, music }: { rin: Rin; go: number; onDone?: () => void; music?: boolean }) {
+  const box = useRef<HTMLDivElement | null>(null);
+  const vid = useRef<HTMLVideoElement | null>(null);
+  const audio = useRef<HTMLAudioElement | null>(null);
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const doneRef = useRef(onDone);
+  const [w, setW] = useState(0);
+  const [card, setCard] = useState(false);
+  const fl = rinOf(rin.r);
+  useEffect(() => {
+    doneRef.current = onDone;
+  }, [onDone]);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setW(el.clientWidth));
+    ro.observe(el);
+    setW(el.clientWidth);
+    return () => ro.disconnect();
+  }, []);
+  useEffect(() => () => {
+    timers.current.forEach(clearTimeout);
+    audio.current?.pause();
+  }, []);
+  // go の数が変わったら はじめから(「ひらく」「もう一度」「見てみる」)
+  useEffect(() => {
+    const v = vid.current;
+    if (!go || !v) return;
+    timers.current.forEach(clearTimeout);
+    timers.current = [];
+    audio.current?.pause();
+    let finished = false;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      setCard(true);
+      timers.current.push(setTimeout(() => doneRef.current?.(), 2800));
+    };
+    timers.current.push(setTimeout(() => setCard(false), 0));
+    v.currentTime = 0;
+    v.play().catch(() => {
+      // 動画が流せないとき(省電力など)は、咲いた絵にしてカードを出す
+      v.poster = `${J}rin/${fl.id}_hiraki.jpg`;
+      timers.current.push(setTimeout(finish, 400));
+    });
+    v.addEventListener("ended", finish);
+    timers.current.push(setTimeout(finish, 12000)); // 予備
+    if (music) {
+      const a = new Audio(`${J}kyoku/k02.m4a`); // オルゴール
+      a.play().catch(() => {});
+      audio.current = a;
+      timers.current.push(setTimeout(() => a.pause(), 40000));
+    }
+    return () => v.removeEventListener("ended", finish);
+  }, [go, music, fl.id]);
+
+  const long = rin.b.replace(/\n/g, "").length > 12;
+  return (
+    <div ref={box} className="relative mx-auto w-full overflow-hidden bg-[#f3ece2]" style={{ aspectRatio: "9 / 16" }}>
+      <video
+        ref={vid}
+        key={fl.id}
+        src={`${J}rin/${fl.id}.mp4`}
+        poster={`${J}rin/${fl.id}.jpg`}
+        muted
+        playsInline
+        preload="auto"
+        className="absolute inset-0 h-full w-full object-cover"
+        style={{ transformOrigin: "50% 30%", transform: card ? "scale(1.05)" : "scale(1)", transition: card ? "transform 9s ease-out" : "none" }}
+      />
+      {w > 0 && (
+        <div
+          className="absolute left-1/2"
+          style={{
+            bottom: w * 0.1,
+            width: w * 0.8,
+            opacity: card ? 1 : 0,
+            transform: `translate(-50%, ${card ? 0 : w * 0.06}px)`,
+            transition: "opacity 1.2s ease, transform 1.4s ease",
+          }}
+        >
+          <div
+            className={fKlee.className}
+            style={{
+              background: fl.paper,
+              borderRadius: w * 0.035,
+              padding: `${w * 0.05}px ${w * 0.065}px`,
+              boxShadow: "0 8px 28px rgba(60,30,20,0.28)",
+              outline: `${Math.max(1, w * 0.004)}px solid ${fl.accent}66`,
+              outlineOffset: -w * 0.02,
+            }}
+          >
+            {rin.t && <p style={{ fontSize: w * 0.042, color: fl.accent, fontWeight: 600 }}>{rin.t}</p>}
+            <p style={{ fontSize: w * (long ? 0.056 : 0.072), color: "#4a3530", textAlign: "center", whiteSpace: "pre-line", lineHeight: 1.45, margin: `${w * 0.025}px 0`, fontWeight: 600 }}>
+              {rin.b}
+            </p>
+            {rin.f && <p style={{ fontSize: w * 0.042, color: "#6a5048", textAlign: "right", fontWeight: 600 }}>{yori(rin.f)}</p>}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ---------- お返しの一輪: 作る画面(下から出る全画面のシート) ----------
+const RIN_FROM_KEY = "hana-rin-from";
+function RinSheet({ to, onClose }: { to: string; onClose: () => void }) {
+  const [r, setR] = useState<Rin>(() => cleanRin({ t: to, b: RIN_WORDS[0] }));
+  const [free, setFree] = useState(false);
+  const [go, setGo] = useState(0);
+  const [err, setErr] = useState("");
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => {
+      try {
+        const f = localStorage.getItem(RIN_FROM_KEY);
+        if (f) setR((o) => (o.f ? o : cleanRin({ ...o, f })));
+      } catch {}
+    }, 0);
+    return () => clearTimeout(t);
+  }, []);
+  const set = (p: Partial<Rin>) => {
+    setErr("");
+    setCopied(false);
+    setR((o) => cleanRin({ ...o, ...p }));
+  };
+  const ok = () => {
+    if (!r.b.trim()) {
+      setErr("ひとことを えらぶか、書いてください。");
+      return false;
+    }
+    try {
+      if (r.f.trim()) localStorage.setItem(RIN_FROM_KEY, r.f.trim());
+    } catch {}
+    return true;
+  };
+  const url = () => `${BASE_URL}#${encodeRin(r)}`;
+  const textOf = (u: string) => `${r.f ? `${yori(r.f)}\n` : ""}一輪のお花をお返しします。ひらいてみてください。\n${u}`;
+  const sendLine = () => {
+    if (ok()) window.location.assign(`https://line.me/R/share?text=${encodeURIComponent(textOf(url()))}`);
+  };
+  const shareOther = async () => {
+    if (!ok()) return;
+    const nav = navigator as Navigator & { share?: (d: ShareData) => Promise<void> };
+    if (nav.share) {
+      try {
+        await nav.share({ title: "一輪のお花", text: textOf("").trim(), url: url() });
+      } catch {}
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(textOf(url()));
+      setCopied(true);
+    } catch {
+      setErr("コピーできませんでした。「LINE で送る」をお使いください。");
+    }
+  };
+  return (
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-[#f7f1e8] text-[#4a3832]" role="dialog" aria-modal="true" aria-label="一輪 お返しする">
+      <div className="mx-auto max-w-md px-4 pb-14 pt-4">
+        <div className="flex justify-end">
+          <button type="button" onClick={onClose} className="rounded-full bg-white px-4 py-2 text-[13px] text-[#5a4a44] ring-1 ring-[#e0d2c4]">
+            ✕ とじる
+          </button>
+        </div>
+        <div className="text-center">
+          <p className="text-[11px] tracking-[0.3em] text-[#b0894a]">FLOWER LETTER</p>
+          <h2 className={`mt-1 text-[24px] font-bold text-[#6a3a2e] ${fShippori.className}`}>一輪 お返しする</h2>
+          <p className="mt-1 text-[13px] leading-relaxed text-[#6a5a52]">お花を1本えらんで、ひとこと添えて送れます。無料です。</p>
+        </div>
+
+        <div className="mx-auto mt-4 w-[62%]">
+          <RinPlayer rin={r} go={go} />
+        </div>
+        <div className="mt-3 flex justify-center">
+          <button type="button" onClick={() => setGo((n) => n + 1)} className="rounded-full bg-[#7a4a3a] px-6 py-2.5 text-[14px] font-bold text-white">
+            ▶ 見てみる
+          </button>
+        </div>
+
+        <section className="mt-7">
+          <H2 n="①">お花</H2>
+          <div className="grid grid-cols-4 gap-2">
+            {RIN.map((x) => (
+              <button key={x.id} type="button" onClick={() => set({ r: x.id })} className={`overflow-hidden rounded-xl bg-white text-center ring-2 ${r.r === x.id ? "ring-[#c8a24c]" : "ring-transparent"}`}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`${J}rin/${x.id}_mini.jpg`} alt="" className="aspect-[3/4] w-full object-cover" loading="lazy" />
+                <span className={`block py-1 text-[11px] ${r.r === x.id ? "font-bold text-[#7a4a3a]" : ""}`}>{x.name}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <section className="mt-6">
+          <H2 n="②">ひとこと</H2>
+          <div className="flex flex-wrap gap-2">
+            {RIN_WORDS.map((b) => (
+              <button key={b} type="button" onClick={() => (setFree(false), set({ b }))} className={chip(!free && r.b === b)}>
+                {b.replace("\n", "")}
+              </button>
+            ))}
+            <button type="button" onClick={() => setFree(true)} className={chip(free)}>
+              自分で書く
+            </button>
+          </div>
+          {free && (
+            <textarea value={r.b} onChange={(e) => set({ b: e.target.value })} maxLength={60} rows={2} placeholder={"例: お花 ありがとう。\nとっても うれしかったよ"} className="mt-2 w-full rounded-lg bg-white px-3 py-2.5 text-[15px] leading-relaxed ring-1 ring-[#e8dccb]" />
+          )}
+        </section>
+
+        <section className="mt-6 grid gap-2">
+          <H2 n="③">名前(なくても大丈夫)</H2>
+          <input value={r.t} onChange={(e) => set({ t: e.target.value })} maxLength={40} placeholder="だれへ(例: ゆうたへ)" className="w-full rounded-lg bg-white px-3 py-2.5 text-[15px] ring-1 ring-[#e8dccb]" />
+          <input value={r.f} onChange={(e) => set({ f: e.target.value })} maxLength={40} placeholder="だれから(例: おばあちゃんより)" className="w-full rounded-lg bg-white px-3 py-2.5 text-[15px] ring-1 ring-[#e8dccb]" />
+        </section>
+
+        <section className="mt-8 grid gap-3">
+          <button type="button" onClick={sendLine} className="w-full rounded-full bg-[#06c755] px-6 py-4 text-lg font-bold text-white shadow-md">
+            LINE で送る
+          </button>
+          <button type="button" onClick={shareOther} className="w-full rounded-full py-3 text-[14px] text-[#5a4a44] ring-1 ring-[#c8b8a8]">
+            {copied ? "✓ コピーしました" : "ほかの方法で送る(リンクをコピー)"}
+          </button>
+          {err && <p className="text-center text-[13px] font-bold text-[#c8283f]">{err}</p>}
+        </section>
+      </div>
+    </div>
+  );
+}
+
+/** 同じ /hana の中で # だけ消えるので、自分で知らせる(年賀状と同じ) */
+function goMaker(e: React.MouseEvent) {
+  e.preventDefault();
+  window.history.pushState(null, "", "/hana");
+  window.dispatchEvent(new HashChangeEvent("hashchange"));
+  window.scrollTo(0, 0);
+}
+
+// ---------- お返しの一輪: 受け取った画面 ----------
+function RinReceive({ rin }: { rin: Rin }) {
+  const [opened, setOpened] = useState(false);
+  const [go, setGo] = useState(0);
+  const [done, setDone] = useState(false);
+  const [sheet, setSheet] = useState(false);
+  const fl = rinOf(rin.r);
+  const open = () => {
+    setOpened(true);
+    setDone(false);
+    setGo((n) => n + 1);
+  };
+  return (
+    <main className="flex min-h-[100svh] items-center bg-[#1d1714]">
+      <div className="relative mx-auto" style={{ width: "min(100vw, calc(100svh * 9 / 16))" }}>
+        <RinPlayer rin={rin} go={go} onDone={() => setDone(true)} music />
+        {!opened && (
+          <div className="absolute inset-0 flex flex-col items-center justify-end bg-gradient-to-t from-black/70 via-black/10 to-transparent px-6 pb-[12%] text-center">
+            <p className="text-[12px] tracking-[0.35em] text-[#f1d9a0]">FLOWER LETTER</p>
+            <p className={`mt-2 text-[22px] font-bold leading-snug text-white ${fShippori.className}`}>
+              {yori(rin.f)}
+              {rin.f && <br />}
+              一輪のお花が とどきました
+            </p>
+            <p className="mt-2 text-[13px] leading-relaxed text-white/80">ひらくと {fl.name}が咲きます<br />♪ 音楽が流れます</p>
+            <button type="button" onClick={open} className="mt-6 rounded-full bg-[#c8a24c] px-14 py-4 text-lg font-bold text-white shadow-lg ring-2 ring-[#f6e3b0]">
+              ひらく
+            </button>
+          </div>
+        )}
+        {/* カードが下に出るので、ボタンは上に */}
+        {done && (
+          <div className="absolute inset-x-0 top-0 flex flex-col items-center gap-2 bg-gradient-to-b from-black/60 to-transparent px-4 pb-14 pt-4">
+            <div className="flex gap-2">
+              <button type="button" onClick={open} className="rounded-full bg-white/90 px-4 py-2.5 text-[13px] font-bold text-[#5a3b2e]">
+                もう一度 見る
+              </button>
+              <button type="button" onClick={() => setSheet(true)} className="rounded-full bg-white/90 px-4 py-2.5 text-[13px] font-bold text-[#5a3b2e]">
+                一輪 お返しする
+              </button>
+            </div>
+            <a href="/hana" onClick={goMaker} className="rounded-full bg-[#c8a24c] px-5 py-2.5 text-center text-[14px] font-bold text-white shadow-md">
+              わたしも フラワーレターを送る(無料)
+            </a>
+          </div>
+        )}
+      </div>
+      {sheet && <RinSheet to={heOf(rin.f)} onClose={() => setSheet(false)} />}
+    </main>
+  );
+}
+
 // ---------- 受け取った画面 ----------
 function Receive({ card }: { card: Card }) {
   const [opened, setOpened] = useState(false);
   const [go, setGo] = useState(0);
   const [done, setDone] = useState(false);
+  const [sheet, setSheet] = useState(false);
   const fl = flowerOf(card.h);
   const from = card.L.map((x) => x.f).filter(Boolean)[0] ?? "";
   const album = (card.a ?? []).map(photoUrl);
@@ -354,27 +682,21 @@ function Receive({ card }: { card: Card }) {
         )}
         {done && (
           <div className="absolute inset-x-0 bottom-0 flex flex-col items-center gap-2 bg-gradient-to-t from-black/75 to-transparent px-4 pb-5 pt-16">
+            <button type="button" onClick={() => setSheet(true)} className="rounded-full bg-white px-7 py-3 text-[15px] font-bold text-[#7a3a3a] shadow-md ring-2 ring-[#f1d9a0]">
+              🌹 一輪 お返しする
+            </button>
             <div className="flex gap-2">
-              <button type="button" onClick={open} className="rounded-full bg-white/90 px-5 py-2.5 text-sm font-bold text-[#5a3b2e]">
+              <button type="button" onClick={open} className="rounded-full bg-white/80 px-4 py-2 text-[13px] font-bold text-[#5a3b2e]">
                 もう一度 見る
               </button>
+              <a href="/hana" onClick={goMaker} className="rounded-full bg-[#c8a24c] px-4 py-2 text-center text-[13px] font-bold text-white shadow-md">
+                わたしも つくる(無料)
+              </a>
             </div>
-            {/* 同じ /hana の中で # だけ消えるので、自分で知らせる(年賀状と同じ) */}
-            <a
-              href="/hana"
-              onClick={(e) => {
-                e.preventDefault();
-                window.history.pushState(null, "", "/hana");
-                window.dispatchEvent(new HashChangeEvent("hashchange"));
-                window.scrollTo(0, 0);
-              }}
-              className="rounded-full bg-[#c8a24c] px-6 py-3 text-center text-[15px] font-bold text-white shadow-md"
-            >
-              わたしも フラワーレターを送る(無料)
-            </a>
           </div>
         )}
       </div>
+      {sheet && <RinSheet to={heOf(from)} onClose={() => setSheet(false)} />}
     </main>
   );
 }
@@ -400,6 +722,7 @@ function Maker() {
   const [err, setErr] = useState("");
   const [copied, setCopied] = useState(false);
   const [hear, setHear] = useState("");
+  const [rinOpen, setRinOpen] = useState(false);
   const hearA = useRef<HTMLAudioElement | null>(null);
   const sentIds = useRef(new Map<Blob, string>());
   const fileFor = useRef<number>(-1);
@@ -742,7 +1065,36 @@ function Maker() {
             {fl.name}・{KATACHI.find((k) => k.id === c.k)?.name}・{c.m ? kyokuName(c.m) : "音楽なし"}
           </p>
         </section>
+
+        {/* 2026-12-28 ノブさん「一輪だけ返すみたいなやつも」「オーダーメイドは残したい」 */}
+        <section className="mt-12 rounded-2xl bg-white p-5 ring-1 ring-[#eadfce]">
+          <div className="flex items-center gap-4">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`${J}rin/akabara_mini.jpg`} alt="" className="h-20 w-[60px] shrink-0 rounded-lg object-cover" loading="lazy" />
+            <div className="min-w-0">
+              <p className="text-[15px] font-bold text-[#6a3a2e]">一輪だけ送る</p>
+              <p className="mt-1 text-[12px] leading-relaxed text-[#8a7a70]">お手紙を書くほどでもないときや、お礼のお返しに。お花が1本咲いて、ひとことのカードが出ます。</p>
+            </div>
+          </div>
+          <button type="button" onClick={() => setRinOpen(true)} className="mt-3 w-full rounded-full py-2.5 text-[14px] font-bold text-[#7a4a3a] ring-1 ring-[#c8a24c]/70">
+            一輪をえらぶ
+          </button>
+        </section>
+
+        <section className="mt-4 rounded-2xl bg-[#f2e6da] p-5">
+          <p className="text-[15px] font-bold text-[#6a3a2e]">オーダーメイドも 承ります</p>
+          <ul className="mt-2 list-disc space-y-1 pl-5 text-[12px] leading-relaxed text-[#6a5a52]">
+            <li>動画のファイルにして、ずっと残したい</li>
+            <li>お手紙が6通以上・大勢からの寄せ書きにしたい</li>
+            <li>ここにないお花・色・演出にしたい</li>
+          </ul>
+          <p className="mt-2 text-[12px] leading-relaxed text-[#6a5a52]">こちらでお作りして、LINE でお届けします。</p>
+          <Link href="/flower-letter#chumon" className="mt-3 block w-full rounded-full bg-white py-2.5 text-center text-[14px] font-bold text-[#7a4a3a] ring-1 ring-[#7a4a3a]/30">
+            オーダーメイドで頼む
+          </Link>
+        </section>
       </div>
+      {rinOpen && <RinSheet to="" onClose={() => setRinOpen(false)} />}
       <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => (onFile(e.target.files?.[0]), (e.target.value = ""))} />
       <input ref={albumRef} type="file" accept="image/*" hidden onChange={(e) => (onFile(e.target.files?.[0]), (e.target.value = ""))} />
     </main>
@@ -761,11 +1113,13 @@ function useMounted() {
 export default function Hana() {
   const mounted = useMounted();
   const [card, setCard] = useState<Card | null>(null);
+  const [rin, setRin] = useState<Rin | null>(null);
   const [checked, setChecked] = useState(false);
   useEffect(() => {
     if (!mounted) return;
     const read = () => {
       setCard(decodeCard(window.location.hash));
+      setRin(decodeRin(window.location.hash));
       setChecked(true);
     };
     read();
@@ -773,5 +1127,6 @@ export default function Hana() {
     return () => window.removeEventListener("hashchange", read);
   }, [mounted]);
   if (!checked) return <main className="min-h-[100svh] bg-[#f7f1e8]" />;
+  if (rin) return <RinReceive rin={rin} />;
   return card ? <Receive card={card} /> : <Maker />;
 }
