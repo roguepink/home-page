@@ -265,18 +265,18 @@ export function matsu(t) {
 }
 /** ごあいさつ(t = 声の時刻)。mae = 話しだす前の かまえ */
 export function hanasu(t, oto) {
-  const i = iki(t), P = [pyon(t, -0.28, 0.42, 1.3), pyon(t, 5.18, 0.30, 0.8), pyon(t, 6.10, 0.26, 0.8), pyon(t, 6.62, 0.30, 0.9), pyon(t, 13.4, 0.27, 1.0), pyon(t, 13.78, 0.27, 1.0), pyon(t, 14.5, 0.36, 1.6), pyon(t, 18.24, 0.42, 1.0), pyon(t, 22.75, 0.4, 0.6)], g = awase(...P);
-  const ban = yama(t, 0.0, 2.35, 0.22), arigato = yama(t, 9.9, 11.8, 0.42), yoro = yama(t, 20.95, 22.7, 0.45), waku = yama(t, 13.1, 15.7), idomu = yama(t, 18.0, 19.9, 0.2), na = yama(t, 2.7, 4.2), kyo = yama(t, 4.9, 7.6), owari = yama(t, 22.8, 25.4), rei = Math.max(arigato, yoro), hitsu = yama(t, 12.0, 13.5, 0.3);
+  const i = iki(t), P = [pyon(t, -0.28, 0.42, 1.3), pyon(t, 4.68, 0.30, 0.8), pyon(t, 5.44, 0.26, 0.8), pyon(t, 5.96, 0.30, 0.9), pyon(t, 13.6, 0.25, 1.0), pyon(t, 13.9, 0.25, 1.0), pyon(t, 14.78, 0.36, 1.6), pyon(t, 18.24, 0.42, 1.0), pyon(t, 23.0, 0.4, 0.6)], g = awase(...P);
+  const ban = yama(t, 0.0, 2.35, 0.22), arigato = yama(t, 9.0, 10.95, 0.42), yoro = yama(t, 21.25, 22.95, 0.45), waku = yama(t, 13.35, 16.0), idomu = yama(t, 18.0, 19.9, 0.2), na = yama(t, 2.4, 3.85), kyo = yama(t, 4.35, 7.2), owari = yama(t, 23.0, 25.7), rei = Math.max(arigato, yoro), hitsu = yama(t, 11.65, 13.3, 0.3);
   const chikai = 5.5 * yama(t, -0.12, 0.62, 0.24) + 0.8 * yama(t, 0.8, 2.6, 0.4) + 0.8 * idomu + 1.6 * waku + 2.0 * owari;
   let r = [0.5, 0.15, 0], l = [0.5, 0.1, 0];
   r = mazeru(r, [2.35 + 0.10 * Math.sin(t * 16), 0.35, 0], ban); l = mazeru(l, [2.1 + 0.10 * Math.sin(t * 16 + 1), 0.35, 0], ban);
   r = mazeru(r, [1.95 + 0.2 * Math.sin(t * 9), 0.35, 0], na);
-  r = mazeru(r, [1.75 + 0.45 * Math.sin((t - 5.1) * 6.2), 0.5, 0], kyo);
+  r = mazeru(r, [1.75 + 0.45 * Math.sin((t - 4.6) * 6.2), 0.5, 0], kyo);
   r = mazeru(r, [0.25, 0.35, 0.3], rei); l = mazeru(l, [0.35, 0.35, 0.3], rei);
   r = mazeru(r, [2.2 + 0.25 * Math.sin(t * 15), 0.3, 0], waku); l = mazeru(l, [1.9 + 0.25 * Math.sin(t * 15), 0.3, 0], waku);
   r = mazeru(r, [2.75, 0.55, 0], idomu); r = mazeru(r, furi(t), owari);
-  const hoho = Math.max(yama(t, 1.2, 2.2, 0.15), yama(t, 14.4, 15.5, 0.15), owari * 0.9);
-  return { ...TATSU, ...i, z: chikai, y: g[0], nobi: g[1] * i.nobi, r, l, ojigi: 0.62 * rei, unazuki: 0.22 * rei - 0.10 * idomu + 0.05 * oto * (1 - rei), kashige: 0.10 * Math.sin(t * 1.9) * (1 - rei), furi: 0.16 * Math.sin(t * 1.25) * (1 - rei), yoko: 0.05 * Math.sin(t * 3.1) * (1 - rei), me: rei > 0.5 || hoho > 0.6 ? 0.1 : mabataki(t + 0.6), kuchi: oto, haba: 1.0 + 0.14 * Math.sin(t * 13), ...hitsuji(t, awase(pyon(t, 0.16, 0.36, 1.5), pyon(t, 0.95, 0.3, 0.9), pyon(t, 5.42, 0.26, 0.6), pyon(t, 6.72, 0.28, 0.7), pyon(t, 12.2, 0.42, 2.3), pyon(t, 12.7, 0.30, 1.3), pyon(t, 13.55, 0.25, 0.9), pyon(t, 13.9, 0.25, 0.9), pyon(t, 14.62, 0.34, 1.4), pyon(t, 18.36, 0.38, 1.5), pyon(t, 22.9, 0.36, 1.3), pyon(t, 23.6, 0.3, 0.9)), rei, { hz: 2.6 + 4.2 * hitsu, hx: 2.15 - 1.5 * hitsu, hs: 1 + 0.10 * hitsu }), x: TATSU.x * (1 - 0.95 * cl(chikai / 8, 0, 1)) - 0.5 * hitsu, ema: 0.12 * Math.sin(t * 5) * (0.4 + waku + ban) };
+  const hoho = Math.max(yama(t, 1.2, 2.2, 0.15), yama(t, 14.7, 15.9, 0.15), owari * 0.9);
+  return { ...TATSU, ...i, z: chikai, y: g[0], nobi: g[1] * i.nobi, r, l, ojigi: 0.62 * rei, unazuki: 0.22 * rei - 0.10 * idomu + 0.05 * oto * (1 - rei), kashige: 0.10 * Math.sin(t * 1.9) * (1 - rei), furi: 0.16 * Math.sin(t * 1.25) * (1 - rei), yoko: 0.05 * Math.sin(t * 3.1) * (1 - rei), me: rei > 0.5 || hoho > 0.6 ? 0.1 : mabataki(t + 0.6), kuchi: oto, haba: 1.0 + 0.14 * Math.sin(t * 13), ...hitsuji(t, awase(pyon(t, 0.16, 0.36, 1.5), pyon(t, 0.95, 0.3, 0.9), pyon(t, 4.9, 0.26, 0.6), pyon(t, 6.1, 0.28, 0.7), pyon(t, 11.9, 0.42, 2.3), pyon(t, 12.5, 0.30, 1.3), pyon(t, 13.75, 0.25, 0.9), pyon(t, 14.08, 0.25, 0.9), pyon(t, 14.9, 0.34, 1.4), pyon(t, 18.36, 0.38, 1.5), pyon(t, 23.15, 0.36, 1.3), pyon(t, 23.85, 0.3, 0.9)), rei, { hz: 2.6 + 4.2 * hitsu, hx: 2.15 - 1.5 * hitsu, hs: 1 + 0.10 * hitsu }), x: TATSU.x * (1 - 0.95 * cl(chikai / 8, 0, 1)) - 0.5 * hitsu, ema: 0.12 * Math.sin(t * 5) * (0.4 + waku + ban) };
 }
 const mazeru = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
 /** 2つの形の あいだ */
