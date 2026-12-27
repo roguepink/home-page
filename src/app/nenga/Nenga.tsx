@@ -9,10 +9,11 @@
 //
 // 中身(あいさつ・ひとこと・名前)は リンクの # のうしろにだけ入れる。# のうしろは どこのサーバーにも送られないので、
 // こちらにも 記録が残らない(ノブさんが受け取りの作業をしなくてよい)。
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { Yuji_Syuku, Shippori_Mincho, Zen_Maru_Gothic, Great_Vibes } from "next/font/google";
 import { CardArt, DESIGNS, GREETS, MESSAGES, MESSAGE_GROUPS, NB_CSS, PHOTO_BOX, layoutTexts, W, H, type Card, type DesignId, type Fonts, type GreetId } from "./designs";
+import { BGMS, DEFAULT_BGM, bgmPlay, bgmPlaying, bgmStop, bgmSubscribe, isBgm } from "./bgm";
 
 const brush = Yuji_Syuku({ weight: "400", subsets: ["latin"], display: "swap", preload: false });
 const min = Shippori_Mincho({ weight: ["500", "600", "800"], subsets: ["latin"], display: "swap", preload: false });
@@ -29,7 +30,8 @@ const WORKER = "https://flower-letter-uketsuke.roguepinkstudios.workers.dev";
 const PHOTO_KEY = "nenga-2027-photo";
 const photoUrl = (p: string) => `${WORKER}/n/${p}.jpg`;
 const isPhotoDesign = (d: DesignId) => !!DESIGNS.find((x) => x.id === d)?.photo;
-const FIRST: Card = { d: "ume", g: "kinga", m: MESSAGES[0], f: "", t: "" };
+const FIRST: Card = { d: "ume", g: "kinga", m: MESSAGES[0], f: "", t: "", b: DEFAULT_BGM };
+const useBgmNow = () => useSyncExternalStore(bgmSubscribe, bgmPlaying, () => 0);
 
 // ---------- リンクの中身 ----------
 function toB64Url(s: string) {
@@ -50,10 +52,11 @@ function clean(o: Partial<Card> | null | undefined): Card {
   let g = o?.g as GreetId;
   if (!greets.includes(g)) g = g === "akeome" && greets.includes("akeome2") ? "akeome2" : g === "akeome2" && greets.includes("akeome") ? "akeome" : greets[0];
   const p = isPhotoDesign(d) && typeof o?.p === "string" && /^[0-9a-f]{32}$/.test(o.p) ? o.p : undefined;
-  return { d, g, m: clip(o?.m, MAX_M), f: clip(o?.f, MAX_F), t: clip(o?.t, MAX_T), ...(p ? { p } : {}) };
+  const b = isBgm(o?.b) ? o!.b : 0;
+  return { d, g, m: clip(o?.m, MAX_M), f: clip(o?.f, MAX_F), t: clip(o?.t, MAX_T), ...(p ? { p } : {}), ...(b ? { b } : {}) };
 }
 export function encodeCard(c: Card) {
-  return "c1." + toB64Url(JSON.stringify({ d: c.d, g: c.g, m: c.m, f: c.f, t: c.t, ...(c.p ? { p: c.p } : {}) }));
+  return "c1." + toB64Url(JSON.stringify({ d: c.d, g: c.g, m: c.m, f: c.f, t: c.t, ...(c.p ? { p: c.p } : {}), ...(c.b ? { b: c.b } : {}) }));
 }
 function decodeCard(hash: string): Card | null {
   const h = hash.replace(/^#/, "");
@@ -261,6 +264,14 @@ function Receive({ card }: { card: Card }) {
   const id = useId().replace(/:/g, "");
   const dark = card.d === "tsubaki" || card.d === "hinode";
   const photo = card.p ? photoUrl(card.p) : undefined;
+  const now = useBgmNow();
+  const song = BGMS.find((x) => x.n === card.b);
+  useEffect(() => () => bgmStop(), []);
+  // 「ひらく」を押したときに 曲も流す(押したときなので iPhone でも鳴る)
+  const openCard = () => {
+    setOpen(true);
+    if (song) bgmPlay(song.n);
+  };
   const save = async () => {
     if (!svg.current) return;
     setBusy(true);
@@ -290,12 +301,26 @@ function Receive({ card }: { card: Card }) {
               年賀状が とどきました
             </p>
           </div>
-          <button type="button" onClick={() => setOpen(true)} className="mt-8 rounded-full bg-[#c8283f] px-12 py-4 text-lg font-bold text-white shadow-lg ring-2 ring-[#f1d38a]">
+          <button type="button" onClick={openCard} className="mt-8 rounded-full bg-[#c8283f] px-12 py-4 text-lg font-bold text-white shadow-lg ring-2 ring-[#f1d38a]">
             ひらく
           </button>
+          {song && <p className={`mt-3 text-[12px] ${dark ? "text-[#c9bfa8]" : "text-[#8a7a70]"}`}>♪ ひらくと お正月の音楽が流れます</p>}
         </div>
       ) : (
         <div className="mx-auto max-w-md">
+          {song && (
+            <div className="mb-3 flex justify-end">
+              <button
+                type="button"
+                onClick={() => (now ? bgmStop() : bgmPlay(song.n))}
+                aria-label={now ? "音楽を止める" : "音楽を流す"}
+                className={`flex items-center gap-1.5 rounded-full px-4 py-2 text-[13px] font-bold ring-1 ${dark ? "text-[#f1d38a] ring-[#f1d38a]/60" : "text-[#7a1f33] ring-[#7a1f33]/40"}`}
+              >
+                <span aria-hidden>{now ? "♪" : "🔇"}</span>
+                {now ? `${song.name}(止める)` : "音楽を流す"}
+              </button>
+            </div>
+          )}
           <div className="overflow-hidden rounded-lg shadow-2xl">
             <CardArt key={play} card={card} fonts={FONTS} id={`r${id}`} svgRef={svg} photo={photo} className="block h-auto w-full" />
           </div>
@@ -353,7 +378,7 @@ function Maker() {
       try {
         const o = JSON.parse(localStorage.getItem(SAVE_KEY) || "null");
         if (o) {
-          const v = clean({ ...o, t: "", p: undefined });
+          const v = clean({ ...o, t: "", p: undefined, b: o.b === undefined ? DEFAULT_BGM : o.b });
           setC(v);
           setFree(!MESSAGES.includes(v.m));
           const gi = MESSAGE_GROUPS.findIndex((g) => g.list.includes(v.m));
@@ -370,7 +395,7 @@ function Maker() {
   useEffect(() => {
     if (!loaded) return;
     try {
-      localStorage.setItem(SAVE_KEY, JSON.stringify({ d: c.d, g: c.g, m: c.m, f: c.f, py: photoY }));
+      localStorage.setItem(SAVE_KEY, JSON.stringify({ d: c.d, g: c.g, m: c.m, f: c.f, b: c.b ?? 0, py: photoY }));
     } catch {}
   }, [c, loaded, photoY]);
   // 写真を額の形に切る
@@ -488,6 +513,14 @@ function Maker() {
     setBusy("");
   };
   const curGroup = MESSAGE_GROUPS[group] ?? MESSAGE_GROUPS[0];
+  const now = useBgmNow();
+  useEffect(() => () => bgmStop(), []);
+  // 曲を選ぶと そのまま試しに流れる。同じ曲をもう一度押すと止まる
+  const pickBgm = (n: number) => {
+    set({ b: n });
+    if (!n || now === n) bgmStop();
+    else bgmPlay(n, false);
+  };
 
   return (
     <main className="min-h-[100svh] bg-[#f6efe4] text-[#2a1f1c]">
@@ -600,8 +633,33 @@ function Maker() {
               </div>
             </div>
 
+            <div id="nb-bgm">
+              <h2 className="text-[15px] font-bold text-[#7a1f33]">④ お正月の音楽</h2>
+              <p className="mt-1 text-[12px] text-[#8a7a70]">受け取った人が「ひらく」を押すと流れます。押すと試しに聞けます(もう一度押すと止まります)。歌のない曲で、AI(Google の Flow Music)で作りました。</p>
+              <div className="mt-2 grid gap-1.5 sm:grid-cols-2">
+                {BGMS.map((m) => {
+                  const on = c.b === m.n;
+                  const playing = now === m.n;
+                  return (
+                    <button key={m.n} type="button" onClick={() => pickBgm(m.n)} aria-pressed={on} className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-left ring-1 ${on ? "bg-[#fbe9ec] ring-[#c8283f]" : "bg-white ring-[#e0d2c4]"}`}>
+                      <span aria-hidden className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[13px] ${playing ? "bg-[#c8283f] text-white" : "bg-[#f3e6d6] text-[#7a1f33]"}`}>
+                        {playing ? "❚❚" : "▶"}
+                      </span>
+                      <span className="min-w-0">
+                        <span className={`block text-[14px] ${on ? "font-bold text-[#7a1f33]" : "text-[#4a3832]"}`}>{m.name}</span>
+                        <span className="block text-[11px] leading-snug text-[#9a8a80]">{m.note}</span>
+                      </span>
+                    </button>
+                  );
+                })}
+                <button type="button" onClick={() => pickBgm(0)} aria-pressed={!c.b} className={`rounded-xl px-3 py-2.5 text-left text-[14px] ring-1 ${!c.b ? "bg-[#fbe9ec] font-bold text-[#7a1f33] ring-[#c8283f]" : "bg-white text-[#4a3832] ring-[#e0d2c4]"}`}>
+                  🔇 音楽なし
+                </button>
+              </div>
+            </div>
+
             <div className="grid gap-3">
-              <h2 className="text-[15px] font-bold text-[#7a1f33]">④ お名前</h2>
+              <h2 className="text-[15px] font-bold text-[#7a1f33]">⑤ お名前</h2>
               <label className="block">
                 <span className="text-[13px] font-bold text-[#4a3832]">あなたのお名前</span>
                 <input id="nb-f" value={c.f} onChange={(e) => set({ f: e.target.value })} maxLength={MAX_F} placeholder="例)中村 花子 ・ 田中家一同" className={`${inputCls} mt-1`} />
