@@ -46,6 +46,16 @@ const SPECKS = [
   { x: 31, y: 52, s: 2, d: 13, t: 9 },
 ];
 
+// 「新版を制作中」のまわりの星。字の上に重ならないよう、角と上下のふちだけに置く
+const STARS = [
+  { x: 2, y: 12, s: 15, d: 2.6, t: 0 },
+  { x: 99, y: 88, s: 14, d: 2.9, t: 0.7 },
+  { x: 97, y: 4, s: 11, d: 2.3, t: 1.5 },
+  { x: 5, y: 98, s: 9, d: 2.7, t: 1.9 },
+  { x: 38, y: -8, s: 8, d: 3.1, t: 1.1 },
+  { x: 66, y: 106, s: 9, d: 2.5, t: 2.2 },
+];
+
 function Book() {
   return (
     <div className="relative mx-auto w-[220px] shrink-0 sm:w-[260px] [perspective:1400px]">
@@ -182,7 +192,22 @@ export default function NovelSpotlight() {
           15% { opacity: .9; }
           100% { transform: translateY(-90px); opacity: 0; }
         }
-        @media (prefers-reduced-motion: reduce) { .novel-speck { animation: none !important; opacity: .5 !important; } }
+        .novel-kira {
+          color: #f3d58a;
+          background: linear-gradient(105deg, #e9c56c 0%, #f3d58a 38%, #fffdf2 50%, #f3d58a 62%, #e9c56c 100%) 50% 0 / 300% 100%;
+          -webkit-background-clip: text; background-clip: text;
+          -webkit-text-fill-color: transparent;
+          filter: drop-shadow(0 0 9px rgba(255,205,100,.55));
+          animation: novel-kira 3.6s ease-in-out infinite;
+        }
+        @keyframes novel-kira { 0% { background-position: 100% 0 } 65%, 100% { background-position: 0% 0 } }
+        .novel-star { opacity: .95; filter: drop-shadow(0 0 4px #ffd77a); animation: novel-star 2.4s ease-in-out infinite; }
+        @keyframes novel-star { 0%, 100% { opacity: 0; transform: scale(.2) rotate(-20deg) } 45% { opacity: 1; transform: scale(1) rotate(0deg) } 75% { opacity: 0; transform: scale(.4) rotate(15deg) } }
+        @media (prefers-reduced-motion: reduce) {
+          .novel-speck { animation: none !important; opacity: .5 !important; }
+          .novel-kira { animation: none; }
+          .novel-star { animation: none; }
+        }
       `}</style>
 
       {/* 光の粒 */}
@@ -205,15 +230,45 @@ export default function NovelSpotlight() {
         ))}
       </div>
 
-      {/* 上の細い札 */}
-      <div
-        className="flex items-center justify-center gap-3 border-b px-4 py-2.5 text-[11px] tracking-[0.3em] sm:text-xs"
-        style={{ borderColor: "rgba(201,178,124,0.25)", color: GOLD, fontFamily: MINCHO }}
+      {/* 上の札。「新版を制作中」だけ、金の光が字の上をすべり、まわりで星がまたたく(2026-12-27 ノブさん「キラキラさせて目立たせて」)。
+          動くのは 見えたときと さわったときだけ(MotionCalm)。止まったあとは、星がともったままの形で残る。
+          header にしてあるのは、MotionCalm が この札だけで「見えた」を見分けるため(div だと 長い区切り全体で見てしまい、小さい画面で動かない) */}
+      <header
+        className="flex items-center justify-center gap-3 border-b px-3 py-4 sm:py-5"
+        style={{
+          borderColor: "rgba(201,178,124,0.35)",
+          color: GOLD,
+          fontFamily: MINCHO,
+          background: "radial-gradient(60% 130% at 50% 0%, rgba(255,214,120,0.2), transparent 75%)",
+        }}
       >
-        <span className="h-px w-8" style={{ background: GOLD, opacity: 0.6 }} />
-        公開中 ／ 新版を制作中
-        <span className="h-px w-8" style={{ background: GOLD, opacity: 0.6 }} />
-      </div>
+        <span className="hidden h-px w-10 sm:block" style={{ background: GOLD, opacity: 0.6 }} />
+        <span className="whitespace-nowrap text-[11px] tracking-[0.2em] sm:text-[13px]">公開中 ／</span>
+        <span className="relative whitespace-nowrap px-3 sm:px-4">
+          <span className="novel-kira text-[20px] font-bold tracking-[0.12em] sm:text-[27px]">新版を制作中</span>
+          {STARS.map((h, i) => (
+            <svg
+              key={i}
+              aria-hidden
+              viewBox="0 0 24 24"
+              className="novel-star pointer-events-none absolute"
+              style={{
+                left: `${h.x}%`,
+                top: `${h.y}%`,
+                width: h.s,
+                height: h.s,
+                marginLeft: -h.s / 2,
+                marginTop: -h.s / 2,
+                animationDuration: `${h.d}s`,
+                animationDelay: `-${h.t}s`,
+              }}
+            >
+              <path d="M12 0C12.9 7.6 15.4 11.1 24 12C15.4 12.9 12.9 16.4 12 24C11.1 16.4 8.6 12.9 0 12C8.6 11.1 11.1 7.6 12 0Z" fill="#fff3cf" />
+            </svg>
+          ))}
+        </span>
+        <span className="hidden h-px w-10 sm:block" style={{ background: GOLD, opacity: 0.6 }} />
+      </header>
 
       <div className="flex flex-col items-center gap-12 px-6 py-12 sm:flex-row sm:items-center sm:gap-14 sm:px-14 sm:py-16">
         <Book />
