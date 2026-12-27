@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import BackgroundFX from "@/components/BackgroundFX";
+import MotionCalm from "@/components/MotionCalm";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Reveal from "@/components/Reveal";
@@ -87,6 +88,8 @@ export default function GamesPage() {
         </Reveal>
       </main>
       <Footer />
+      {/* くり返しの飾りは 見えたときに少しだけ動いて止まる(2026-12-27 軽くする) */}
+      <MotionCalm />
     </>
   );
 }

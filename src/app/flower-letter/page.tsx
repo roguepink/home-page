@@ -5,7 +5,7 @@
 // 見本の写真は AI で作ったアニメ風の絵(本物の人の写真ではない)。
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Zen_Maru_Gothic } from "next/font/google";
+import { maru } from "@/lib/fonts";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { FLOWER_LETTER_LINE_URL } from "@/lib/flower-letter";
@@ -13,7 +13,6 @@ import OrderForm from "./OrderForm";
 import SampleVideo from "./SampleVideo";
 import GenteiSection from "./GenteiSection";
 
-const maru = Zen_Maru_Gothic({ weight: ["500", "700"], subsets: ["latin"], display: "swap", preload: false });
 
 const TITLE = "フラワーレター | ROGUE PINK";
 const DESCRIPTION = "つぼみが咲いて、手紙がひらく。LINE でとどく、動く花束のお手紙です。無料でお作りしています。オーダーメイドのご相談も承ります。";

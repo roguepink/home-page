@@ -8,9 +8,8 @@
 import FullscreenFrame from "@/components/FullscreenFrame";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { announcePlay, onOtherPlay } from "@/lib/mediaBus";
-import { Mochiy_Pop_One } from "next/font/google";
+import { pop } from "@/lib/fonts";
 
-const pop = Mochiy_Pop_One({ weight: "400", subsets: ["latin"], display: "swap", preload: false });
 
 // YouTube(ROGUE PINK)2026-11-27 公開
 const YOUTUBE_ID = "6_Zv_U4Av5Y";

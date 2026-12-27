@@ -12,12 +12,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Shippori_Mincho, Great_Vibes, Zen_Maru_Gothic } from "next/font/google";
+import { mincho, script, maru } from "@/lib/fonts";
 import { useGentei, untilText, type Gentei } from "@/lib/flower-letter-gentei";
 
-const mincho = Shippori_Mincho({ weight: ["600", "700"], subsets: ["latin"], display: "swap", preload: false });
-const script = Great_Vibes({ weight: "400", subsets: ["latin"], display: "swap", preload: false });
-const maru = Zen_Maru_Gothic({ weight: ["500", "700"], subsets: ["latin"], display: "swap", preload: false });
 
 const TEASER = "/flower-letter/teaser.mp4";
 const POSTER = "/flower-letter/teaser.jpg";
@@ -143,6 +140,23 @@ function GenteiBanner({ g, still }: { g: Gentei; still: boolean }) {
 export default function FlowerLetterCard() {
   const ref = useRef<HTMLVideoElement>(null);
   const [still, setStill] = useState(false);
+  // 2026-12-27 軽くする: 動画(2MB)は 画面に近づいてから読む。それまでは表紙の絵
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const v = ref.current;
+    if (!v || typeof IntersectionObserver === "undefined") {
+      const t = setTimeout(() => setNear(true), 0);
+      return () => clearTimeout(t);
+    }
+    const io = new IntersectionObserver((es) => {
+      if (es.some((e) => e.isIntersecting)) {
+        setNear(true);
+        io.disconnect();
+      }
+    }, { rootMargin: "500px 0px" });
+    io.observe(v);
+    return () => io.disconnect();
+  }, []);
   const gentei = useGentei();
 
   // 動きをへらす設定の人には、動画を流さず絵だけ見せる
@@ -270,7 +284,7 @@ export default function FlowerLetterCard() {
                 <div className="relative aspect-[9/16] overflow-hidden rounded-[3px] bg-[#efe3d6]">
                   <video
                     ref={ref}
-                    src={TEASER}
+                    src={near ? TEASER : undefined}
                     poster={POSTER}
                     muted
                     loop

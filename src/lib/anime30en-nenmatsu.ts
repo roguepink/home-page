@@ -5,6 +5,6 @@ export const NENMATSU = {
   ON: true as boolean,
   /** YouTube に置いた「主題歌 大みそか版」の動画(縦長)。空の間は カードごと出ない */
   VIDEO: "WUqwcr4qupw" as string,
-  POSTER: "/anime-30en/oomisoka_poster.jpg",
+  POSTER: "/anime-30en/oomisoka_poster.webp",
   END: "2027-01-01T00:00:00+09:00",
 };

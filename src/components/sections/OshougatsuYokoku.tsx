@@ -6,10 +6,9 @@
 //   残り時間は 見ている人の端末の時計で数える。0になると カードごと消える(NENMATSU.END)。
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Mochiy_Pop_One } from "next/font/google";
+import { pop } from "@/lib/fonts";
 import { NENMATSU } from "@/lib/anime30en-nenmatsu";
 
-const pop = Mochiy_Pop_One({ weight: "400", subsets: ["latin"], display: "swap", preload: false });
 const START = Date.parse(NENMATSU.END);
 const everyTick = (cb: () => void) => {
   const t = window.setInterval(cb, 5000);

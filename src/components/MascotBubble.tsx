@@ -77,7 +77,7 @@ export default function MascotBubble({
         className="relative shrink-0 appearance-none border-none bg-transparent p-0"
       >
         <motion.img
-          src={ACTIVE ? ACTIVE.mascot.src : "/mascot.png"}
+          src={ACTIVE ? ACTIVE.mascot.src : "/mascot.webp"}
           alt={ACTIVE ? ACTIVE.mascot.alt : "ROGUE PINKのマスコット"}
           className={IS_XMAS ? "h-32 w-auto drop-shadow-[0_0_25px_rgba(255,207,90,0.35)] sm:h-40" : "h-24 w-auto drop-shadow-[0_0_25px_rgba(255,46,136,0.25)] sm:h-28"}
           variants={{

@@ -5,12 +5,11 @@
 //   押すまで YouTube を読み込まない。再生ボタンは 顔に重ならないよう、足もとの空いた所に置く。
 
 import { useState, useSyncExternalStore } from "react";
-import { Mochiy_Pop_One } from "next/font/google";
+import { pop } from "@/lib/fonts";
 import YouTubeEmbed from "@/components/YouTubeEmbed";
 import OshougatsuYokoku from "@/components/sections/OshougatsuYokoku";
 import { NENMATSU } from "@/lib/anime30en-nenmatsu";
 
-const pop = Mochiy_Pop_One({ weight: "400", subsets: ["latin"], display: "swap", preload: false });
 const CHOUCHIN = Array.from({ length: 7 }, (_, i) => i);
 
 export default function NenmatsuCard() {

@@ -7,12 +7,11 @@
 //   曲は押したときだけ鳴る。「動きを減らす」設定では 絵の寄り・ぽんぽんは止まる。
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
-import { Mochiy_Pop_One } from "next/font/google";
+import { pop } from "@/lib/fonts";
 import YouTubeEmbed from "@/components/YouTubeEmbed";
 import { announcePlay, onOtherPlay } from "@/lib/mediaBus";
 import { OSHOUGATSU as O, OSHOUGATSU_LYRICS as LYRICS, OSHOUGATSU_SCENES as SCENES } from "@/lib/anime30en-oshougatsu";
 
-const pop = Mochiy_Pop_One({ weight: "400", subsets: ["latin"], display: "swap", preload: false });
 const everyTick = (cb: () => void) => {
   const t = window.setInterval(cb, 5000);
   return () => window.clearInterval(t);
