@@ -16,7 +16,7 @@ export type FontKey = "brush" | "min" | "maru" | "script";
 export type Fonts = Record<FontKey, string>;
 
 /** p = 預けた写真の番号(写真のデザインだけ) */
-export type Card = { d: DesignId; g: GreetId; m: string; f: string; t: string; p?: string };
+export type Card = { d: DesignId; g: GreetId; m: string; f: string; t: string; p?: string; b?: number };
 
 const TATE: GreetId[] = ["kinga", "kyoga", "akeome", "geishun", "shoshun", "hatsuharu", "gasho"];
 const YOKO: GreetId[] = ["kinga", "kyoga", "akeome2", "geishun", "shoshun", "hatsuharu", "gasho", "happy"];
@@ -686,6 +686,70 @@ function Hira({ seed, n, box, fill }: { seed: number; n: number; box: [number, n
   );
 }
 
+// ---------- 背景の部品(2026-12-27 3回目「全体的に作り込んで」) ----------
+/** 青海波(せいがいは)の帯。下の段ほど手前に重なる */
+function Seigaiha({ y0, y1, r, bg, line, op = 1, delay = 0.2, x0 = 0, x1 = W }: { y0: number; y1: number; r: number; bg: string; line: string; op?: number; delay?: number; x0?: number; x1?: number }) {
+  const waves: ReactNode[] = [];
+  let row = 0;
+  for (let y = y0 + r; y <= y1 + r; y += r / 2, row++) {
+    for (let x = x0 + (row % 2 ? r : 0); x <= x1 + r; x += r * 2) {
+      waves.push(
+        <g key={`${x}-${y}`}>
+          <circle cx={x} cy={y} r={r} fill={bg} />
+          <path d={[0.92, 0.7, 0.48, 0.26].map((k) => `M${x - r * k} ${y} a ${r * k} ${r * k} 0 0 1 ${r * k * 2} 0`).join(" ")} stroke={line} strokeWidth={2} fill="none" />
+        </g>,
+      );
+    }
+  }
+  return (
+    <g opacity={op}>
+     <g className="nb-fade" style={dl(delay)}>
+      <clipPath id={`sgh-${y0}-${y1}-${x0}`}>
+        <rect x={x0} y={y0} width={x1 - x0} height={y1 - y0} />
+      </clipPath>
+      <g clipPath={`url(#sgh-${y0}-${y1}-${x0})`}>{waves}</g>
+     </g>
+    </g>
+  );
+}
+
+/** 雪の結晶 */
+function Kessho({ x, y, s, color, delay, op = 1 }: { x: number; y: number; s: number; color: string; delay: number; op?: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`} opacity={op}>
+      <g className="nb-pop" style={dl(delay)} stroke={color} strokeWidth={4} strokeLinecap="round" fill="none">
+        {[0, 60, 120, 180, 240, 300].map((a) => (
+          <g key={a} transform={`rotate(${a})`}>
+            <path d="M0 0 L 0 -50 M0 -22 L -12 -34 M0 -22 L 12 -34 M0 -38 L -9 -47 M0 -38 L 9 -47" />
+          </g>
+        ))}
+        <circle r={6} fill={color} stroke="none" />
+      </g>
+    </g>
+  );
+}
+
+/** ぼんやり光る玉(ぼかしは使わず、うすい丸を重ねる) */
+function Tama({ seed, n, box, colors, delay }: { seed: number; n: number; box: [number, number, number, number]; colors: string[]; delay: number }) {
+  const r = rnd(seed);
+  return (
+    <g className="nb-fade" style={dl(delay)}>
+      {Array.from({ length: n }, (_, i) => {
+        const x = box[0] + r() * (box[2] - box[0]);
+        const y = box[1] + r() * (box[3] - box[1]);
+        const rr = 18 + r() * 46;
+        const c = colors[i % colors.length];
+        return (
+          <g key={i}>
+            <circle cx={x} cy={y} r={rr} fill={c} opacity={0.16} />
+            <circle cx={x} cy={y} r={rr * 0.62} fill={c} opacity={0.14} />
+          </g>
+        );
+      })}
+    </g>
+  );
+}
+
 // ---------- デザインの絵 ----------
 function ArtUme({ id }: { id: string }) {
   const kou = `url(#${id}-kou)`;
@@ -699,7 +763,16 @@ function ArtUme({ id }: { id: string }) {
   return (
     <>
       <rect width={W} height={H} fill={`url(#${id}-washi)`} />
+      <g className="nb-fade" style={dl(0.2)}>
+        <circle cx={250} cy={330} r={150} fill="#e8604c" opacity={0.1} />
+        <circle cx={250} cy={330} r={118} fill="#e8604c" opacity={0.1} />
+      </g>
+      <Seigaiha y0={1290} y1={1480} r={44} bg="#f7eedd" line="#d9bd7a" op={0.55} delay={0.3} />
+      <rect x={0} y={1286} width={W} height={70} fill={`url(#${id}-washiFade)`} />
       <Sprinkles seed={7} n={70} box={[40, 40, 960, 1440]} colors={["#d6b25e", "#e8cf8a", "#c79a3a"]} delay={0.2} />
+      <KinKumo x={-40} y={655} w={330} h={30} delay={0.5} id={id} />
+      <KinKumo x={560} y={1045} w={480} h={30} delay={0.6} id={id} />
+      <KinKumo x={-40} y={110} w={260} h={26} delay={0.7} id={id} />
       <Frame color="#c9a24f" />
       {/* 枝 */}
       <g stroke="#4a2f27" fill="none" strokeLinecap="round">
@@ -737,7 +810,17 @@ function ArtTsubaki({ id }: { id: string }) {
   return (
     <>
       <rect width={W} height={H} fill={`url(#${id}-kon)`} />
+      <Seigaiha y0={1270} y1={1480} r={48} bg="#0e1834" line="#c9a24f" op={0.22} delay={0.3} />
+      <rect x={0} y={1266} width={W} height={80} fill={`url(#${id}-konFade)`} />
+      <g className="nb-fade" style={dl(0.3)}>
+        <circle cx={500} cy={640} r={300} fill="#e9c46a" opacity={0.07} />
+        <circle cx={500} cy={640} r={240} fill="#e9c46a" opacity={0.07} />
+        <circle cx={500} cy={640} r={300} fill="none" stroke="#d9b25c" strokeWidth={2} opacity={0.5} />
+        <circle cx={500} cy={640} r={288} fill="none" stroke="#d9b25c" strokeWidth={1} opacity={0.4} />
+      </g>
       <Sprinkles seed={11} n={90} box={[40, 40, 960, 1440]} colors={["#e9c46a", "#f6dc8f", "#b98b2e"]} delay={0.2} />
+      <KinKumo x={-40} y={420} w={320} h={28} delay={0.5} id={id} />
+      <KinKumo x={700} y={880} w={340} h={28} delay={0.6} id={id} />
       <rect x={34} y={34} width={W - 68} height={H - 68} fill="none" stroke="#d9b25c" strokeWidth={3} className="nb-fade" style={dl(0.1)} />
       <rect x={48} y={48} width={W - 96} height={H - 96} fill="none" stroke="#d9b25c" strokeWidth={1.2} className="nb-fade" style={dl(0.2)} />
       {/* 右上 */}
@@ -778,6 +861,8 @@ function ArtBotan({ id }: { id: string }) {
       {kumo(600, 110, 460, 0.35)}
       {kumo(640, 1010, 420, 0.5)}
       {kumo(-40, 1330, 330, 0.45)}
+      <Seigaiha y0={1280} y1={1480} r={46} bg="#ecd08a" line="#b8902f" op={0.32} delay={0.3} />
+      <rect x={0} y={1276} width={W} height={80} fill={`url(#${id}-kinFade)`} />
       <Sprinkles seed={13} n={50} box={[40, 40, 960, 1440]} colors={["#fff3c4", "#c79a3a"]} delay={0.3} />
       <Frame color="#8a6418" inset={30} />
       {/* 葉 */}
@@ -797,43 +882,210 @@ function ArtBotan({ id }: { id: string }) {
   );
 }
 
-function ArtHinode({ id }: { id: string }) {
+/** 屏風の金の雲(すやり霞): 長い帯の上に 短い段がのる形 */
+function KinKumo({ x, y, w, h, delay, id }: { x: number; y: number; w: number; h: number; delay: number; id: string }) {
   return (
-    <>
-      <rect width={W} height={H} fill={`url(#${id}-washi)`} />
-      <rect width={W} height={900} fill={`url(#${id}-sora)`} />
-      <Sprinkles seed={21} n={40} box={[60, 60, 940, 400]} colors={["#fff7d6", "#ffe9a8"]} delay={0.1} />
-      {/* 初日 */}
-      <g transform="translate(500 470)">
-        <g className="nb-rise" style={dl(0.3)}>
-          <circle r={190} fill={`url(#${id}-hikari)`} />
-          <circle r={82} fill="#fff1bf" />
-          <circle r={70} fill="#ffe08a" />
+    <g className="nb-fade" style={dl(delay)}>
+      <rect x={x + w * 0.16} y={y - h * 0.62} width={w * 0.52} height={h} rx={h / 2} fill={`url(#${id}-kinkumo)`} stroke="#c9993a" strokeWidth={1.4} />
+      <rect x={x} y={y} width={w} height={h} rx={h / 2} fill={`url(#${id}-kinkumo)`} stroke="#c9993a" strokeWidth={1.4} />
+      <rect x={x + w * 0.16 + h * 0.35} y={y + 1} width={w * 0.52 - h * 0.7} height={h * 0.34} rx={h * 0.17} fill={`url(#${id}-kinkumo)`} />
+      <path d={`M${x + h * 0.6} ${y + h * 0.32} L ${x + w * 0.55} ${y + h * 0.32}`} stroke="#fff8dc" strokeWidth={2} strokeLinecap="round" opacity={0.8} />
+    </g>
+  );
+}
+
+/** 空を飛ぶ鶴(左へ飛ぶ・横から見たすがた) */
+function Tsuru({ x, y, s, delay }: { x: number; y: number; s: number; delay: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <g className="nb-fly" style={dl(delay)}>
+        {/* 向こう側の翼 */}
+        <g className="nb-flap" style={{ animationDelay: `${(delay + 0.4).toFixed(2)}s` }}>
+          <path d="M-4 -4 C 14 -44 52 -70 96 -80 C 70 -52 40 -22 12 -2Z" fill="#e6e7f0" />
+          <path d="M96 -80 C 84 -68 74 -58 64 -48 L 56 -54 C 66 -64 80 -74 96 -80Z" fill="#2a2a33" />
+        </g>
+        {/* 足 */}
+        <path d="M26 2 L 98 12 M24 5 L 96 18" stroke="#3b3640" strokeWidth={3} strokeLinecap="round" />
+        {/* 首と頭 */}
+        <path d="M-26 -2 C -50 -6 -66 -12 -82 -12" stroke="#fdfdfb" strokeWidth={7} fill="none" strokeLinecap="round" />
+        <path d="M-40 -4 C -56 -8 -70 -12 -82 -12" stroke="#2a2a33" strokeWidth={6} fill="none" strokeLinecap="round" />
+        <circle cx={-84} cy={-12} r={6.5} fill="#fdfdfb" />
+        <circle cx={-85} cy={-16} r={3.6} fill="#d8262f" />
+        <path d="M-90 -11 L -108 -8" stroke="#cfb57a" strokeWidth={3.2} strokeLinecap="round" />
+        {/* からだ・しっぽ */}
+        <ellipse cx={2} cy={0} rx={36} ry={12.5} fill="#fdfdfb" />
+        <path d="M26 -6 C 40 -10 50 -6 56 0 C 46 2 36 4 26 4Z" fill="#2a2a33" />
+        {/* 手前の翼 */}
+        <g className="nb-flap" style={{ animationDelay: `${delay.toFixed(2)}s` }}>
+          <path d="M-12 -6 C -24 -62 4 -100 50 -118 C 40 -84 30 -42 14 -4Z" fill="#ffffff" stroke="#d9dbe6" strokeWidth={1.2} />
+          <path d="M50 -118 C 44 -96 38 -76 34 -60 L 24 -66 C 30 -86 40 -104 50 -118Z" fill="#2a2a33" />
+          <path d="M-2 -20 C 6 -50 20 -76 40 -96" stroke="#d9dbe6" strokeWidth={1.6} fill="none" />
         </g>
       </g>
+    </g>
+  );
+}
+
+/** 富士のすそに並ぶ 遠くの杉の森 */
+function Mori({ seed, x0, x1, base, delay }: { seed: number; x0: number; x1: number; base: number; delay: number }) {
+  const r = rnd(seed);
+  const trees: string[] = [];
+  for (let x = x0; x < x1; ) {
+    const h = 16 + r() * 30;
+    const w = 6 + r() * 5;
+    const b = base + r() * 4;
+    trees.push(`M${(x - w).toFixed(1)} ${b.toFixed(1)} L ${x.toFixed(1)} ${(b - h).toFixed(1)} L ${(x + w).toFixed(1)} ${b.toFixed(1)}Z`);
+    x += 9 + r() * 10;
+  }
+  return (
+    <g className="nb-fade" style={dl(delay)}>
+      <path d={trees.join(" ")} fill="#24364d" />
+      <rect x={x0 - 12} y={base} width={x1 - x0 + 24} height={8} fill="#24364d" />
+    </g>
+  );
+}
+
+const FUJI_D = "M-60 905 C 40 890 140 850 220 790 C 330 700 400 600 440 544 L 458 537 L 474 543 L 492 534 L 510 541 L 528 535 L 545 542 L 560 544 C 600 600 670 700 780 790 C 860 850 960 890 1060 905 Z";
+// 雪: ふちは大きく波打ち、谷すじにそって細い雪の筋が流れる
+function smoothPath(pts: [number, number][]) {
+  let d = "";
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
+    const c1x = p1[0] + (p2[0] - p0[0]) / 6, c1y = p1[1] + (p2[1] - p0[1]) / 6;
+    const c2x = p2[0] - (p3[0] - p1[0]) / 6, c2y = p2[1] - (p3[1] - p1[1]) / 6;
+    d += ` C ${c1x.toFixed(1)} ${c1y.toFixed(1)} ${c2x.toFixed(1)} ${c2y.toFixed(1)} ${p2[0]} ${p2[1]}`;
+  }
+  return d;
+}
+const SNOW_EDGE: [number, number][] = [
+  [710, 606], [684, 628], [662, 616], [640, 650], [618, 628], [596, 672], [574, 640], [552, 690], [532, 652], [512, 704],
+  [492, 662], [470, 700], [450, 650], [428, 682], [408, 640], [386, 664], [362, 626], [330, 618], [290, 610],
+];
+const FUJI_SNOW = `M290 500 L 710 500 L 710 606${smoothPath(SNOW_EDGE)} Z`;
+/** 谷の雪の筋(根もとは太く、先は細く) */
+const SNOW_STREAKS: [number, number, number, number, number][] = [
+  // 根もと x, y, 先 x, y, 太さ
+  [512, 696, 534, 800, 9], [470, 692, 448, 790, 8], [552, 682, 590, 768, 7], [428, 674, 398, 748, 6],
+  [596, 664, 640, 730, 6], [386, 656, 352, 706, 5], [640, 642, 680, 690, 5], [492, 660, 486, 735, 5],
+];
+
+function ArtHinode({ id }: { id: string }) {
+  const clip = `url(#${id}-fujiclip)`;
+  const rays = Array.from({ length: 22 }, (_, i) => {
+    const a = (-180 + (i * 180) / 21) * (Math.PI / 180);
+    const da = (i % 2 ? 1.6 : 2.6) * (Math.PI / 180);
+    const R = i % 2 ? 560 : 720;
+    return `M0 0 L ${(Math.cos(a - da) * R).toFixed(1)} ${(Math.sin(a - da) * R).toFixed(1)} L ${(Math.cos(a + da) * R).toFixed(1)} ${(Math.sin(a + da) * R).toFixed(1)}Z`;
+  });
+  const r = rnd(31);
+  const glitter = Array.from({ length: 14 }, (_, i) => {
+    const y = 890 + i * 2.2 + r() * 1.5;
+    const w = 46 - i * 2.4 + r() * 10;
+    return <rect key={i} x={500 - w / 2 + (r() - 0.5) * 10} y={y} width={w} height={1.4} rx={0.7} fill="#fff4c8" opacity={0.85 - i * 0.04} />;
+  });
+  return (
+    <>
+      <defs>
+        <clipPath id={`${id}-fujiclip`}>
+          <path d={FUJI_D} />
+        </clipPath>
+        <clipPath id={`${id}-lakeclip`}>
+          <rect x={0} y={886} width={W} height={40} />
+        </clipPath>
+      </defs>
+      <rect width={W} height={H} fill={`url(#${id}-washi)`} />
+      <rect width={W} height={940} fill={`url(#${id}-sora)`} />
+      <Sprinkles seed={21} n={46} box={[60, 60, 940, 380]} colors={["#fff7d6", "#ffe9a8", "#ffffff"]} delay={0.1} />
+      {/* 光の筋 */}
+      <g transform="translate(500 505)" className="nb-fade" style={dl(1.3)}>
+        {rays.map((d, i) => (
+          <path key={i} d={d} fill="#fff1c4" opacity={i % 2 ? 0.05 : 0.1} />
+        ))}
+      </g>
+      {/* 初日(富士の うしろから のぼる) */}
+      <g transform="translate(500 505)">
+        <g className="nb-rise" style={dl(0.3)}>
+          <circle r={250} fill={`url(#${id}-hikari)`} />
+          <circle r={96} fill="#fff4cf" opacity={0.75} />
+          <circle r={80} fill={`url(#${id}-hi)`} />
+        </g>
+      </g>
+      {/* 遠くの山なみ */}
+      <g className="nb-fade" style={dl(0.15)}><path d="M0 820 C 90 790 160 800 230 815 C 300 780 380 790 430 812 L 430 900 L 0 900Z M560 815 C 640 782 720 790 800 810 C 870 780 940 786 1000 800 L 1000 900 L 560 900Z" fill="#8e7aa8" opacity={0.55} /></g>
       {/* 富士 */}
       <g className="nb-fade" style={dl(0.1)}>
-        <path d="M60 920 L 380 565 Q 500 505 620 565 L 940 920 Z" fill={`url(#${id}-fuji)`} />
-        <path d="M380 565 Q 500 505 620 565 L 596 598 L 566 584 L 536 616 L 502 588 L 470 620 L 438 590 L 408 606 Z" fill="#fbfdff" />
+        <path d={FUJI_D} fill={`url(#${id}-fuji)`} />
+        <g clipPath={clip}>
+          {/* 朝日の当たる左の面・影になる右の面 */}
+          <path d="M492 520 L 380 520 L -80 930 L 430 930 C 450 780 470 640 492 520Z" fill={`url(#${id}-fujiL)`} />
+          <path d="M520 520 C 560 640 640 780 720 930 L 1080 930 L 600 520Z" fill="#141c45" opacity={0.32} />
+          {/* 谷すじ */}
+          <g fill="none" strokeLinecap="round">
+            {["M462 545 C 430 640 360 770 270 900", "M484 540 C 468 650 432 790 395 905", "M503 541 C 503 660 506 790 512 905", "M524 537 C 552 650 600 780 655 900", "M546 543 C 600 640 690 770 800 895", "M452 548 C 400 630 300 760 150 890"].map((d, i) => (
+              <path key={i} d={d} stroke="#1a2450" strokeWidth={3} opacity={0.22} />
+            ))}
+            {["M466 548 C 436 640 368 770 280 900", "M488 544 C 474 650 440 790 405 905", "M456 552 C 406 632 310 762 162 890"].map((d, i) => (
+              <path key={i} d={d} stroke="#ffd3c4" strokeWidth={2} opacity={0.22} />
+            ))}
+          </g>
+          {/* 雪 */}
+          <path d={FUJI_SNOW} fill={`url(#${id}-yukiF)`} />
+          {SNOW_STREAKS.map(([x0, y0, x1, y1, w], i) => {
+            const mx = (x0 + x1) / 2 + (x1 - x0) * 0.15, my = (y0 + y1) / 2;
+            return <path key={i} d={`M${x0 - w} ${y0 - 8} Q ${mx - w * 0.5} ${my} ${x1} ${y1} Q ${mx + w * 0.5} ${my} ${x0 + w} ${y0 - 8}Z`} fill={x0 < 500 ? "#fff1ec" : "#d3ddf1"} opacity={0.9} />;
+          })}
+          <g stroke="#9db0d6" strokeWidth={2.2} fill="none" opacity={0.55} strokeLinecap="round">
+            <path d="M496 548 L 496 700" />
+            <path d="M520 545 C 530 590 545 620 556 646" />
+            <path d="M474 548 C 466 590 456 620 446 640" />
+            <path d="M540 548 C 560 590 580 620 596 640" />
+          </g>
+          {/* 火口のふちの光 */}
+          <path d="M440 544 L 458 537 L 474 543 L 492 534 L 510 541 L 528 535 L 545 542 L 560 544" stroke="#fff6e6" strokeWidth={4} fill="none" strokeLinejoin="round" />
+        </g>
+        {/* 稜線にさす朝の光 */}
+        <path d="M440 544 C 400 600 330 700 220 790" stroke="#ffcfb0" strokeWidth={4} fill="none" opacity={0.55} strokeLinecap="round" />
+        <path d="M560 544 C 600 600 670 700 780 790" stroke="#ffcfb0" strokeWidth={3} fill="none" opacity={0.3} strokeLinecap="round" />
       </g>
-      {/* 金の雲 */}
-      <rect x={-40} y={690} width={420} height={40} rx={20} fill="#f3d48a" opacity={0.85} className="nb-fade" style={dl(0.9)} />
-      <rect x={560} y={740} width={480} height={40} rx={20} fill="#f3d48a" opacity={0.85} className="nb-fade" style={dl(1.0)} />
-      <rect x={120} y={780} width={300} height={34} rx={17} fill="#f7e2a8" opacity={0.85} className="nb-fade" style={dl(1.1)} />
+      {/* かすみ */}
+      <g className="nb-fade" style={dl(0.7)}><rect x={0} y={700} width={W} height={70} fill={`url(#${id}-kasumi)`} opacity={0.55} /></g>
+      <rect x={0} y={795} width={W} height={100} fill={`url(#${id}-kasumi)`} className="nb-fade" style={dl(0.8)} />
+      {/* すその森 */}
+      <Mori seed={41} x0={150} x1={1010} base={884} delay={0.9} />
+      {/* 湖(初日の光と さかさ富士が うつる) */}
+      <rect x={0} y={886} width={W} height={50} fill={`url(#${id}-mizu)`} />
+      <g className="nb-fade" style={dl(1.2)}>
+        <g clipPath={`url(#${id}-lakeclip)`} opacity={0.22}>
+          <path d={FUJI_D} fill="#3a3f7a" transform="translate(0 1790) scale(1 -1)" />
+        </g>
+      </g>
+      <g className="nb-fade" style={dl(1.6)}>{glitter}</g>
       {/* 地面 */}
-      <path d="M0 870 Q 250 840 500 868 T 1000 860 L 1000 1480 L 0 1480 Z" fill={`url(#${id}-washi)`} />
-      <Sprinkles seed={22} n={30} box={[60, 900, 940, 1440]} colors={["#d6b25e", "#e8cf8a"]} delay={0.4} />
+      <path d="M0 925 Q 250 908 500 928 T 1000 918 L 1000 1480 L 0 1480 Z" fill={`url(#${id}-washi)`} />
+      <path d="M0 925 Q 250 908 500 928 T 1000 918" stroke="#e7d3a8" strokeWidth={2} fill="none" opacity={0.7} />
+      <Sprinkles seed={22} n={34} box={[60, 950, 940, 1440]} colors={["#d6b25e", "#e8cf8a"]} delay={0.4} />
+      {/* 金の雲 */}
+      <KinKumo x={-40} y={712} w={400} h={34} delay={0.95} id={id} />
+      <KinKumo x={590} y={748} w={450} h={34} delay={1.05} id={id} />
+      <KinKumo x={150} y={806} w={270} h={26} delay={1.15} id={id} />
+      <KinKumo x={720} y={842} w={300} h={24} delay={1.2} id={id} />
+      {/* 鶴 */}
+      <Tsuru x={250} y={245} s={0.95} delay={1.9} />
+      <Tsuru x={365} y={318} s={0.66} delay={2.2} />
       <Frame color="#c9a24f" />
       {/* 竹 */}
       <Take x={58} top={600} w={24} delay={0.8} id={id} />
       <Take x={108} top={700} w={18} delay={0.95} id={id} />
       <TakeLeaf x={70} y={640} len={120} rot={-35} delay={1.5} />
       <TakeLeaf x={70} y={650} len={110} rot={-10} delay={1.6} />
+      <TakeLeaf x={66} y={660} len={92} rot={18} delay={1.65} />
       <TakeLeaf x={115} y={740} len={100} rot={-40} delay={1.7} />
       <TakeLeaf x={115} y={760} len={95} rot={5} delay={1.8} />
       <TakeLeaf x={58} y={620} len={90} rot={-75} delay={1.6} />
+      <TakeLeaf x={112} y={720} len={80} rot={-62} delay={1.75} />
       {/* 松 */}
       <path d="M-10 820 C 90 800 190 770 330 745" stroke="#5a3a2a" strokeWidth={14} fill="none" strokeLinecap="round" pathLength={1} className="nb-draw" style={dl(1.0)} />
+      <path d="M-10 820 C 90 800 190 770 330 745" stroke="#8a6248" strokeWidth={3} fill="none" strokeLinecap="round" strokeDasharray="14 22" opacity={0.6} />
       <path d="M180 785 C 210 760 240 735 260 705" stroke="#5a3a2a" strokeWidth={8} fill="none" strokeLinecap="round" pathLength={1} className="nb-draw" style={dl(1.3)} />
       <Matsu x={120} y={790} r={52} rot={-8} delay={1.6} />
       <Matsu x={262} y={700} r={46} rot={6} delay={1.8} />
@@ -841,10 +1093,13 @@ function ArtHinode({ id }: { id: string }) {
       <Matsu x={200} y={760} r={40} rot={10} delay={2.0} />
       {/* 梅 */}
       <path d="M150 960 C 200 920 260 900 330 890" stroke="#4a2f27" strokeWidth={7} fill="none" strokeLinecap="round" pathLength={1} className="nb-draw" style={dl(1.5)} />
+      <path d="M250 905 C 262 880 270 866 284 858" stroke="#4a2f27" strokeWidth={4} fill="none" strokeLinecap="round" pathLength={1} className="nb-draw" style={dl(1.8)} />
       <Ume x={205} y={925} r={34} delay={2.1} fill={`url(#${id}-kou)`} />
       <Ume x={290} y={895} r={28} delay={2.3} fill={`url(#${id}-kou)`} rot={30} />
       <Ume x={150} y={960} r={24} delay={2.4} fill={`url(#${id}-shiro)`} />
+      <Ume x={284} y={856} r={18} delay={2.5} fill={`url(#${id}-shiro)`} rot={12} />
       <Bud x={335} y={880} r={8} fill="#c92c4e" delay={2.5} />
+      <Bud x={252} y={892} r={7} fill="#c92c4e" delay={2.6} />
       <Sheep x={715} y={1085} s={0.8} kind="cream" delay={2.8} id={id} />
     </>
   );
@@ -879,6 +1134,21 @@ function ArtFukujuso({ id }: { id: string }) {
   return (
     <>
       <rect width={W} height={H} fill={`url(#${id}-yuki)`} />
+      <rect width={W} height={560} fill={`url(#${id}-asa)`} className="nb-fade" style={dl(0.1)} />
+      <g className="nb-fade" style={dl(0.3)}>
+        <circle cx={500} cy={420} r={110} fill="#fff3d6" opacity={0.5} />
+        <circle cx={500} cy={420} r={70} fill="#ffe3a8" opacity={0.55} />
+      </g>
+      {/* 遠くの雪山 */}
+      <g className="nb-fade" style={dl(0.4)}>
+        <path d="M0 900 L 140 760 L 230 820 L 360 690 L 470 800 L 560 740 L 700 650 L 830 780 L 920 730 L 1000 780 L 1000 1010 L 0 1010Z" fill="#c9daea" />
+        <path d="M360 690 L 330 720 L 352 716 L 372 734 L 392 712 L 410 728Z M700 650 L 668 684 L 690 680 L 712 700 L 732 676 L 752 694Z M140 760 L 118 784 L 140 780 L 158 794 L 176 784Z" fill="#ffffff" />
+        <path d="M0 960 L 120 880 L 260 930 L 420 860 L 560 920 L 720 870 L 860 925 L 1000 890 L 1000 1010 L 0 1010Z" fill="#dfeaf5" />
+      </g>
+      {[[110, 120, 0.7], [890, 120, 0.7], [90, 600, 0.55], [910, 600, 0.6], [300, 470, 0.45], [700, 470, 0.5]].map(([x, y, sc], i) => (
+        <Kessho key={i} x={x} y={y} s={sc} color="#ffffff" op={0.9} delay={0.5 + i * 0.1} />
+      ))}
+      <Seigaiha y0={1290} y1={1480} r={42} bg="#ffffff" line="#d6e4f1" op={0.8} delay={0.3} />
       <Frame color="#a9c2d8" />
       {/* 南天(難を転ずる)・左上と右上 */}
       {[[150, 470, 1], [850, 470, -1]].map(([nx, ny, f], k) => (
@@ -928,7 +1198,27 @@ function ArtSuisen({ id }: { id: string }) {
   return (
     <>
       <rect width={W} height={H} fill={`url(#${id}-gin)`} />
+      {/* 丸窓(月明かりの障子と、遠くの山) */}
+      <g className="nb-fade" style={dl(0.15)}>
+        <clipPath id={`${id}-mado`}>
+          <circle cx={370} cy={650} r={290} />
+        </clipPath>
+        <circle cx={370} cy={650} r={306} fill="#cbbd92" />
+        <circle cx={370} cy={650} r={297} fill="#8a7650" />
+        <g clipPath={`url(#${id}-mado)`}>
+          <rect x={90} y={310} width={680} height={680} fill={`url(#${id}-madoSora)`} />
+          <circle cx={480} cy={500} r={56} fill="#fffbea" />
+          <circle cx={480} cy={500} r={84} fill="#fffbea" opacity={0.25} />
+          <path d="M90 860 C 180 800 240 760 320 790 C 400 730 470 700 560 760 C 640 720 700 740 770 780 L 770 990 L 90 990Z" fill="#b9c4c0" opacity={0.75} />
+          <path d="M90 920 C 200 870 300 880 400 900 C 500 860 620 870 770 900 L 770 990 L 90 990Z" fill="#a3b0ab" opacity={0.7} />
+          <g stroke="#e9e3cf" strokeWidth={5} opacity={0.6}>
+            {[200, 316, 432, 548, 664].map((x) => <line key={x} x1={x} y1={300} x2={x} y2={1000} />)}
+            {[430, 560, 690, 820].map((y) => <line key={y} x1={80} y1={y} x2={780} y2={y} />)}
+          </g>
+        </g>
+      </g>
       <Sprinkles seed={41} n={45} box={[40, 40, 960, 1440]} colors={["#c8c2a0", "#d9d4b8", "#b7ae86"]} delay={0.2} />
+      <Seigaiha y0={1290} y1={1480} r={42} bg="#eef1ea" line="#cfd4c2" op={0.8} delay={0.3} />
       <Frame color="#b3a878" />
       {leaves.map((d, i) => (
         <path key={i} d={d} fill={`url(#${id}-ha)`} className="nb-grow" style={dl(0.4 + i * 0.12)} />
@@ -959,7 +1249,16 @@ function ArtHanawa({ id }: { id: string }) {
   return (
     <>
       <rect width={W} height={H} fill={`url(#${id}-pastel)`} />
+      <Tama seed={17} n={16} box={[40, 60, 960, 1420]} colors={["#f7a8c4", "#ffd0a6", "#c9b6f2", "#a8e0c8", "#ffe08a"]} delay={0.2} />
       <Sprinkles seed={3} n={60} box={[30, 30, 970, 1450]} colors={["#f6c3d4", "#fbe1a6", "#d7cbf4", "#bfe8d6"]} delay={0.2} />
+      {/* レースのふち */}
+      <g className="nb-fade" style={dl(0.3)} fill="#ffffff" opacity={0.9}>
+        {Array.from({ length: 24 }, (_, i) => <circle key={`t${i}`} cx={42 + i * 40} cy={34} r={16} />)}
+        {Array.from({ length: 24 }, (_, i) => <circle key={`b${i}`} cx={42 + i * 40} cy={H - 34} r={16} />)}
+        {Array.from({ length: 36 }, (_, i) => <circle key={`l${i}`} cx={34} cy={50 + i * 40} r={16} />)}
+        {Array.from({ length: 36 }, (_, i) => <circle key={`r${i}`} cx={W - 34} cy={50 + i * 40} r={16} />)}
+      </g>
+      <rect x={58} y={58} width={W - 116} height={H - 116} rx={18} fill="none" stroke="#f3b6cb" strokeWidth={2} strokeDasharray="2 10" strokeLinecap="round" className="nb-fade" style={dl(0.35)} />
       {/* 輪のつる */}
       <circle cx={cx} cy={cy} r={R} fill="none" stroke="#9cc9a2" strokeWidth={6} pathLength={1} className="nb-draw" style={dl(0.3)} transform={`rotate(-90 ${cx} ${cy})`} />
       {Array.from({ length: N }, (_, i) => {
@@ -991,10 +1290,24 @@ function PhotoFrame({ id, box, photo, round }: { id: string; box: { x: number; y
         <rect x={box.x} y={box.y} width={box.w} height={box.h} rx={rx} />
       </clipPath>
       <g clipPath={`url(#${id}-pclip)`}>
-        <rect x={box.x} y={box.y} width={box.w} height={box.h} fill="#efe6d4" />
-        {/* 写真がまだないときの絵 */}
-        <circle cx={box.x + box.w * 0.7} cy={box.y + box.h * 0.32} r={box.h * 0.1} fill="#f6d27a" />
-        <path d={`M${box.x} ${box.y + box.h} L ${box.x + box.w * 0.32} ${box.y + box.h * 0.5} L ${box.x + box.w * 0.55} ${box.y + box.h * 0.78} L ${box.x + box.w * 0.72} ${box.y + box.h * 0.6} L ${box.x + box.w} ${box.y + box.h} Z`} fill="#d8c8a8" />
+        {/* 写真がまだないとき: うすい市松と、カメラの印・「写真が入ります」 */}
+        <rect x={box.x} y={box.y} width={box.w} height={box.h} fill="#f3ebdc" />
+        <g fill="#ebe0cb">
+          {Array.from({ length: Math.ceil(box.w / 60) * Math.ceil(box.h / 60) }, (_, i) => {
+            const cols = Math.ceil(box.w / 60);
+            const cx = i % cols, cy = Math.floor(i / cols);
+            return (cx + cy) % 2 ? <rect key={i} x={box.x + cx * 60} y={box.y + cy * 60} width={60} height={60} /> : null;
+          })}
+        </g>
+        <g transform={`translate(${box.x + box.w / 2} ${box.y + box.h / 2 - 30})`} fill="none" stroke="#b89a6a" strokeWidth={7} strokeLinejoin="round">
+          <rect x={-70} y={-44} width={140} height={98} rx={16} />
+          <path d="M-30 -44 L -20 -64 L 20 -64 L 30 -44" />
+          <circle cx={0} cy={6} r={30} />
+          <circle cx={46} cy={-26} r={4} fill="#b89a6a" stroke="none" />
+        </g>
+        <text x={box.x + box.w / 2} y={box.y + box.h / 2 + 84} textAnchor="middle" fontSize={34} fill="#a88a5a" fontWeight={700} letterSpacing={4}>
+          ここに 写真が入ります
+        </text>
         {photo && <image data-photo="1" href={photo} x={box.x} y={box.y} width={box.w} height={box.h} preserveAspectRatio="xMidYMid slice" />}
       </g>
       <rect x={box.x} y={box.y} width={box.w} height={box.h} rx={rx} fill="none" stroke="#d9c79a" strokeWidth={2} />
@@ -1009,7 +1322,11 @@ function ArtShashinUme({ id, photo }: { id: string; photo?: string }) {
   return (
     <>
       <rect width={W} height={H} fill={`url(#${id}-washi)`} />
+      <Seigaiha y0={1180} y1={1480} r={44} bg="#f7eedd" line="#d9bd7a" op={0.5} delay={0.3} />
+      <rect x={0} y={1176} width={W} height={90} fill={`url(#${id}-washiFade)`} />
       <Sprinkles seed={17} n={60} box={[40, 40, 960, 1440]} colors={["#d6b25e", "#e8cf8a", "#c79a3a"]} delay={0.2} />
+      <KinKumo x={-40} y={1150} w={280} h={26} delay={0.5} id={id} />
+      <KinKumo x={740} y={1125} w={320} h={26} delay={0.6} id={id} />
       <Frame color="#c9a24f" />
       <PhotoFrame id={id} box={box} photo={photo} />
       {/* 右上の枝(写真の外) */}
@@ -1052,7 +1369,14 @@ function ArtShashinHana({ id, photo }: { id: string; photo?: string }) {
   return (
     <>
       <rect width={W} height={H} fill={`url(#${id}-pastel)`} />
+      <Tama seed={29} n={14} box={[40, 60, 960, 1420]} colors={["#f7a8c4", "#ffd0a6", "#c9b6f2", "#a8e0c8", "#ffe08a"]} delay={0.2} />
       <Sprinkles seed={19} n={50} box={[30, 30, 970, 1450]} colors={["#f6c3d4", "#fbe1a6", "#d7cbf4", "#bfe8d6"]} delay={0.2} />
+      <g className="nb-fade" style={dl(0.3)} fill="#ffffff" opacity={0.9}>
+        {Array.from({ length: 24 }, (_, i) => <circle key={`t${i}`} cx={42 + i * 40} cy={34} r={16} />)}
+        {Array.from({ length: 24 }, (_, i) => <circle key={`b${i}`} cx={42 + i * 40} cy={H - 34} r={16} />)}
+        {Array.from({ length: 36 }, (_, i) => <circle key={`l${i}`} cx={34} cy={50 + i * 40} r={16} />)}
+        {Array.from({ length: 36 }, (_, i) => <circle key={`r${i}`} cx={W - 34} cy={50 + i * 40} r={16} />)}
+      </g>
       <PhotoFrame id={id} box={box} photo={photo} round />
       {pts.map(([x, y], i) => (
         <Leaf key={`l${i}`} x={x} y={y} len={40} rot={i * 47} delay={0.6 + i * 0.03} fill="#8cc49a" vein="#d8f0dc" />
@@ -1123,20 +1447,76 @@ function Defs({ id }: { id: string }) {
         <stop offset="0" stopColor="#fff4cf" />
         <stop offset="1" stopColor="#f0d37f" />
       </linearGradient>
+      {/* 背景の部品 */}
+      <linearGradient id={`${id}-washiFade`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#f8efdf" stopOpacity="1" />
+        <stop offset="1" stopColor="#f8efdf" stopOpacity="0" />
+      </linearGradient>
+      <linearGradient id={`${id}-konFade`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#0e1834" stopOpacity="1" />
+        <stop offset="1" stopColor="#0e1834" stopOpacity="0" />
+      </linearGradient>
+      <linearGradient id={`${id}-kinFade`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#efd48e" stopOpacity="1" />
+        <stop offset="1" stopColor="#efd48e" stopOpacity="0" />
+      </linearGradient>
+      <linearGradient id={`${id}-asa`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#bcd3ec" />
+        <stop offset="0.6" stopColor="#f7dfd2" />
+        <stop offset="1" stopColor="#e6f0fa" stopOpacity="0" />
+      </linearGradient>
+      <linearGradient id={`${id}-madoSora`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#d9dfe6" />
+        <stop offset="1" stopColor="#f4f1e4" />
+      </linearGradient>
       {/* 初日の出 */}
       <linearGradient id={`${id}-sora`} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="#1d2a5c" />
-        <stop offset="0.45" stopColor="#7a3f7a" />
-        <stop offset="0.72" stopColor="#e7736a" />
-        <stop offset="1" stopColor="#fbd28f" />
+        <stop offset="0" stopColor="#141d47" />
+        <stop offset="0.28" stopColor="#3a2f6f" />
+        <stop offset="0.48" stopColor="#87497f" />
+        <stop offset="0.66" stopColor="#df6f6a" />
+        <stop offset="0.82" stopColor="#f8a974" />
+        <stop offset="1" stopColor="#fde0a6" />
       </linearGradient>
       <radialGradient id={`${id}-hikari`}>
-        <stop offset="0.35" stopColor="#fff3c4" stopOpacity="0.9" />
-        <stop offset="1" stopColor="#ffb36b" stopOpacity="0" />
+        <stop offset="0.3" stopColor="#fff3c4" stopOpacity="0.95" />
+        <stop offset="0.6" stopColor="#ffc983" stopOpacity="0.45" />
+        <stop offset="1" stopColor="#ff9f6b" stopOpacity="0" />
+      </radialGradient>
+      <radialGradient id={`${id}-hi`} cx="0.45" cy="0.4">
+        <stop offset="0" stopColor="#fffbe8" />
+        <stop offset="0.6" stopColor="#ffe48f" />
+        <stop offset="1" stopColor="#ffc35c" />
       </radialGradient>
       <linearGradient id={`${id}-fuji`} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="#4a6cb0" />
-        <stop offset="1" stopColor="#25396c" />
+        <stop offset="0" stopColor="#6d6fb2" />
+        <stop offset="0.4" stopColor="#465597" />
+        <stop offset="1" stopColor="#25325f" />
+      </linearGradient>
+      <linearGradient id={`${id}-fujiL`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#ffb39f" stopOpacity="0.55" />
+        <stop offset="0.5" stopColor="#d98aa8" stopOpacity="0.25" />
+        <stop offset="1" stopColor="#d98aa8" stopOpacity="0" />
+      </linearGradient>
+      <linearGradient id={`${id}-yukiF`} x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stopColor="#ffe4dc" />
+        <stop offset="0.42" stopColor="#fffdfb" />
+        <stop offset="0.56" stopColor="#dfe7f6" />
+        <stop offset="1" stopColor="#aebde0" />
+      </linearGradient>
+      <linearGradient id={`${id}-kasumi`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#fde3c6" stopOpacity="0" />
+        <stop offset="0.55" stopColor="#fde3c6" stopOpacity="0.8" />
+        <stop offset="1" stopColor="#fde3c6" stopOpacity="0.15" />
+      </linearGradient>
+      <linearGradient id={`${id}-mizu`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#f5bd8e" />
+        <stop offset="1" stopColor="#8f93c2" />
+      </linearGradient>
+      <linearGradient id={`${id}-kinkumo`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#fff3c8" />
+        <stop offset="0.5" stopColor="#f3d585" />
+        <stop offset="1" stopColor="#dcae54" />
       </linearGradient>
       <linearGradient id={`${id}-take`} x1="0" y1="0" x2="1" y2="0">
         <stop offset="0" stopColor="#3f8a4c" />
@@ -1178,12 +1558,16 @@ export const NB_CSS = `
 .nb-card .nb-seal{transform-box:fill-box;transform-origin:center;animation:nbSeal .45s cubic-bezier(.3,1.3,.5,1) both}
 .nb-card .nb-snow{animation:nbSnow 7s linear infinite both}
 .nb-card .nb-sway{animation:nbSway 8s ease-in-out infinite both}
+.nb-card .nb-fly{animation:nbFly 2.6s cubic-bezier(.2,.7,.3,1) both}
+.nb-card .nb-flap{transform-box:fill-box;transform-origin:50% 100%;animation:nbFlap 1.7s ease-in-out infinite alternate}
 @keyframes nbBloom{from{transform:scale(0) rotate(-70deg);opacity:0}45%{opacity:1}to{transform:none;opacity:1}}
 @keyframes nbPetal{from{transform:scale(.15,0);opacity:0}40%{opacity:1}to{transform:none;opacity:1}}
 @keyframes nbPop{from{transform:scale(0);opacity:0}to{transform:none;opacity:1}}
 @keyframes nbLeaf{from{transform:scale(0,.2);opacity:0}to{transform:none;opacity:1}}
 @keyframes nbGrow{from{transform:scaleY(0);opacity:0}30%{opacity:1}to{transform:none;opacity:1}}
 @keyframes nbFade{from{opacity:0}to{opacity:1}}
+@keyframes nbFly{from{transform:translate(90px,34px);opacity:0}35%{opacity:1}to{transform:none;opacity:1}}
+@keyframes nbFlap{from{transform:none}to{transform:scaleY(.6)}}
 @keyframes nbRise{from{transform:translateY(170px);opacity:0}30%{opacity:1}to{transform:none;opacity:1}}
 @keyframes nbDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @keyframes nbSheep{from{transform:translateY(60px) scale(.7);opacity:0}to{transform:none;opacity:1}}
