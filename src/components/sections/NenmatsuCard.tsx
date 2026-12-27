@@ -9,6 +9,7 @@ import { Mochiy_Pop_One } from "next/font/google";
 import YouTubeEmbed from "@/components/YouTubeEmbed";
 import OshougatsuYokoku from "@/components/sections/OshougatsuYokoku";
 import { NENMATSU } from "@/lib/anime30en-nenmatsu";
+import { ANIME30EN_EPISODES } from "@/lib/anime30en-episodes";
 
 const pop = Mochiy_Pop_One({ weight: "400", subsets: ["latin"], display: "swap", preload: false });
 const CHOUCHIN = Array.from({ length: 7 }, (_, i) => i);
@@ -71,7 +72,7 @@ export default function NenmatsuCard() {
           </div>
           <OshougatsuYokoku />
           <a href="#anime-30en" className="mt-5 inline-block text-[13px] font-bold text-[#f0c66c] underline decoration-[#f0c66c]/50 underline-offset-4">
-            アニメ本編を見る(第4話まで配信中)
+            アニメ本編を見る(第{ANIME30EN_EPISODES.length}話まで配信中)
           </a>
         </div>
       </div>
