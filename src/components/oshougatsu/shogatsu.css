@@ -94,3 +94,15 @@ html[data-season="oshougatsu"] .sg-naka { border-radius: 24px; background: var(-
 html[data-season="oshougatsu"] #flower-letter .sg-naka { padding: 26px 10px 12px; }
 /* 中が暗いカードは、中だけ 明るい字の色にもどす */
 html[data-season="oshougatsu"] :is(#hanabi, #izakaya, #obra-eterna, #hakai, #oshougatsu) .sg-naka { --muted: #d2c2ae; --pink-light: #ffd98a; --pink-soft: #ffe9c9; --foreground: #fff6e6; }
+/* はじめの画面(インストール)と、入れ方の案内 */
+html[data-season="oshougatsu"] #igGate { background: #fbf5e8 linear-gradient(90deg, #c8202c 0 50%, #1f7a47 50%) 0 0 / 100% 7px no-repeat; color: #2b1812; }
+html[data-season="oshougatsu"] .ig-name { color: #2b1812; }
+html[data-season="oshougatsu"] .ig-ruby { color: #664c40; }
+html[data-season="oshougatsu"] .ig-dev { color: #c0182a; }
+html[data-season="oshougatsu"] .ig-dev::after { content: "  謹賀新年 2027"; }
+html[data-season="oshougatsu"] .ig-badges span { background: #fffdf7; border-color: #d9a441; }
+html[data-season="oshougatsu"] .ig-main { background: #c0182a; color: #fff; box-shadow: 0 6px 18px rgba(192, 24, 42, 0.35); }
+html[data-season="oshougatsu"] #igGate .ig-sub { background: #fffdf7; color: #2b1812; border-color: #d9a441; }
+html[data-season="oshougatsu"] .ig-points li::before, html[data-season="oshougatsu"] .ig-num { background: #c0182a; color: #fff; }
+html[data-season="oshougatsu"] .ig-note { opacity: 0.85; }
+html[data-season="oshougatsu"] .ig-foot button { color: #664c40; }
