@@ -49,15 +49,25 @@ export const ANIME30EN_EPISODES: Anime30enEpisode[] = [
   {
     no: 4,
     id: "f0b8KofH55I", // 2026-12-25 公開
+    tsunagi: "ukxHQMIDOgY", // 2026-12-27 公開(エンディングを切った 4:24)
+    naka: "l3jm1GKv0ss", // 2026-12-27 公開(題名とエンディングを切った 4:10)
     owari: "1q30LoSEe-I", // 2026-12-25 限定公開(題名を切った 4:25)
     title: "パン屋の売れ残り 前編",
     poster: "/anime-30en/ep04_poster.jpg",
     catch: ["残ったパンを数えて、", "「作りすぎ」と言ってしまった嵐。", "数字は 合っていたのに…?"],
   },
+  {
+    no: 5,
+    id: "mOOWD_6QHy0", // 2026-12-27 公開
+    owari: "GDm0c11jBxY", // 2026-12-27 公開(題名を切った 3:45)
+    title: "パン屋の売れ残り 後編",
+    poster: "/anime-30en/ep05_poster.jpg",
+    catch: ["パンが売れる日の表を", "コロンといっしょに作った嵐。", "でも「ぼくには書けない」場所が…"],
+  },
 ];
 
 // いま作っている次の話(一番新しい話を見終わったときに出す)
-export const ANIME30EN_NEXT_COMING = { no: 5, title: "パン屋の売れ残り 後編" };
+export const ANIME30EN_NEXT_COMING = { no: 6, title: "サッカーボールと、数字の魔法" };
 
 // i 話目から最後まで、続けて流す動画の ID の並び
 // (題名の曲は1本目だけ・エンディングは最後だけ。押した話が最新話なら本編そのまま)
