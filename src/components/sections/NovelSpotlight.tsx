@@ -4,7 +4,10 @@
 //     左: 表紙の絵(AI で作った夏の谷の絵)に縦書きの題、帯つきの本。右: 本のカバーの袖のような紹介。
 //   題名は 2026-11-11 に決まった『ようこそ、新しい地球へ』(前の「クラッシュ 未来への手紙」から変更)。
 //   紹介の文は、小説アプリの「この物語と、三人」(公開済み)から。先の話(ネタバレ)は書かない。
+// ✏ 2026-12-27 ノブさん: コンクールに向けて根本から作り直していることを、カードの下の原稿用紙(NovelShinpan)で知らせる。
 // 本文・声・曲はここ(公開の箱)に置かない。ボタンで小説アプリへ飛ぶだけ。
+
+import NovelShinpan from "@/components/sections/NovelShinpan";
 
 const NOVEL_URL = "https://crash-novel.pages.dev/";
 
@@ -208,7 +211,7 @@ export default function NovelSpotlight() {
         style={{ borderColor: "rgba(201,178,124,0.25)", color: GOLD, fontFamily: MINCHO }}
       >
         <span className="h-px w-8" style={{ background: GOLD, opacity: 0.6 }} />
-        はじめての小説、公開中
+        公開中 ／ 新版を制作中
         <span className="h-px w-8" style={{ background: GOLD, opacity: 0.6 }} />
       </div>
 
@@ -276,7 +279,7 @@ export default function NovelSpotlight() {
               fontFamily: MINCHO,
             }}
           >
-            ページをひらく
+            いまの版を読む・聞く
             <span aria-hidden>→</span>
           </a>
 
@@ -285,6 +288,8 @@ export default function NovelSpotlight() {
           </p>
         </div>
       </div>
+
+      <NovelShinpan />
     </article>
   );
 }
