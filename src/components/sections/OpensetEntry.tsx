@@ -5,11 +5,11 @@
 //    ちゃんとセットから作って、物語も1から考えて、なるべく先のことまで考えながら作っています、という説明もしていきたい」
 // 町(オープンセット)は別のリポジトリ roguepink/hikarizaka(github.io)。町を直せば、ここはそのままで新しくなる。
 // 見くらべの絵: public/anime-30en/openset/ima_set.jpg(町のセット)・ima_e.jpg(第3話の絵)。同じ大きさ・同じ場所を写したもの。
-import { useState, useSyncExternalStore } from "react";
+import { useState } from "react";
+import { useAida } from "@/lib/toki";
 
 // 2026-12-26 ノブさん「年末年始版は1月10日まで」→ 1月11日0時(日本)から、町もこの入口も自分で「冬の町」に替わる(町のほうは index.html の HZ_OWARI)
 const OWARI = Date.UTC(2027, 0, 10, 15);
-const nashi = () => () => {};
 
 export const OPENSET_URL = "https://roguepink.github.io/hikarizaka/";
 
@@ -23,7 +23,7 @@ const TEJUN = [
 
 export default function OpensetEntry({ fontClass }: { fontClass: string }) {
   const [x, setX] = useState(50);
-  const owatta = useSyncExternalStore(nashi, () => Date.now() >= OWARI, () => false);
+  const owatta = useAida(OWARI, Infinity);
   return (
     <section
       id="openset"

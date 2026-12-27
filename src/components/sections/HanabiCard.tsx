@@ -3,7 +3,8 @@
 //   中身(YouTube の番号・終わる日)は src/lib/hanabi.ts。番号が無い間と、終わる日をすぎたら 何も出さない。
 //   押すまで YouTube を読み込まない(YouTubeEmbed)。開いただけで音は鳴らない。
 
-import { useEffect, useState } from "react";
+import { SgWaku } from "@/components/oshougatsu";
+import { useAida } from "@/lib/toki";
 import YouTubeEmbed from "@/components/YouTubeEmbed";
 import { HANABI } from "@/lib/hanabi";
 
@@ -11,20 +12,14 @@ const MINCHO = "'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif";
 const DIDOT = "Didot,'Bodoni 72','Bodoni MT','Playfair Display','Times New Roman',serif";
 const GOLD = "#e3c27a";
 
-export function hanabiShown(now: number) {
-  return Boolean(HANABI.youtubeId) && now < Date.parse(HANABI.end);
-}
-
 export default function HanabiCard() {
   // 日付は 見ている人の端末で決める(ページは前もって作ってあるので、作った日では決めない)
-  const [show, setShow] = useState(false);
-  useEffect(() => {
-    setShow(hanabiShown(Date.now()));
-  }, []);
+  const show = useAida(0, HANABI.end);
   if (!show || !HANABI.youtubeId) return null;
 
   return (
     <div className="pt-16 sm:pt-24">
+    <SgWaku mon="kikko" kanji="華">
     <div
       className="relative overflow-hidden rounded-3xl p-[3px]"
       style={{
@@ -83,6 +78,7 @@ export default function HanabiCard() {
         </p>
       </div>
     </div>
+    </SgWaku>
     </div>
   );
 }

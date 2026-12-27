@@ -5,7 +5,10 @@ import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion
 import Link from "next/link";
 import HeroStage, { type Play } from "@/components/intro/HeroStage";
 import { LOGO_H, LOGO_W, WORD_RATIO, svgPath } from "@/components/intro/stage3d";
+import { SgAisatsu, SgHero } from "@/components/oshougatsu";
+import { useShogatsu } from "@/lib/toki";
 import { IS_XMAS } from "@/lib/season";
+import { RMon } from "@/components/oshougatsu/e";
 import { gatePending, subscribeGate } from "@/lib/installGate";
 import { XmasHeroGreeting, XmasHeroScenery } from "@/components/season/XmasHeroDeco";
 
@@ -42,14 +45,20 @@ const wipe = {
   maskSize: "260% 100%",
 };
 
+/** お正月版(1月1日0時〜10日)に切りかわるときは、最初の画面を まるごと作り直す(初日の出の入り方が もう一度流れる) */
 export default function HeroIntro() {
+  const haru = useShogatsu();
+  return <Hero key={haru ? "haru" : "itsumo"} haru={haru} />;
+}
+
+function Hero({ haru }: { haru: boolean }) {
   const sectionRef = useRef<HTMLElement>(null);
   const logoRef = useRef<HTMLDivElement>(null);
   const wordRef = useRef<HTMLHeadingElement>(null);
   // 立体が出せない端末では 平らなロゴに切りかえる
   const [flat, setFlat] = useState(false);
   const reduced = useReducedMotion();
-  const seenKey = "rp-intro-seen-stage";
+  const seenKey = haru ? "rp-intro-seen-haru" : "rp-intro-seen-stage";
   const [short] = useState(() => {
     try {
       return typeof window !== "undefined" && window.localStorage.getItem(seenKey) === today();
@@ -89,22 +98,25 @@ export default function HeroIntro() {
     <section
       id="top"
       ref={sectionRef}
-      className="relative flex min-h-screen flex-col items-center justify-center px-6 pb-6 pt-24 text-center"
+      className={`${haru ? "pt-[21svh]" : "pt-24"} relative flex min-h-screen flex-col items-center justify-center px-6 pb-6 text-center`}
     >
       {!flat && (
         <motion.div style={{ opacity: fade, y: lift }} className="absolute inset-0">
-          <HeroStage play={again ? "short" : first} runKey={again} logoRef={logoRef} wordRef={wordRef} onDone={() => setDone(true)} onFail={() => setFlat(true)} />
+          <HeroStage play={again ? "short" : first} runKey={again} logoRef={logoRef} wordRef={wordRef} haru={haru} onDone={() => { window.__rpHero = true; setDone(true); }} onFail={() => { window.__rpHero = true; setFlat(true); }} />
         </motion.div>
       )}
 
       {/* クリスマス版: 左右のツリーと雪の丘(ロゴが出きってから) */}
       {IS_XMAS && <XmasHeroScenery delay={at(t.tagline)} />}
 
+      {/* お正月版: 左右の門松 */}
+      {haru && <SgHero delay={at(t.tagline)} />}
+
       <motion.div style={{ opacity: fade, y: lift }} className="relative z-10 flex flex-col items-center">
         {/* ロゴと題字の場所。絵は うしろの HeroStage が ここに合わせて描く */}
-        <div ref={logoRef} className="h-[min(31svh,66vw)] sm:h-[min(37svh,420px)]" style={{ aspectRatio: `${LOGO_W} / ${LOGO_H}` }}>
+        <div ref={logoRef} className={haru ? "h-[min(27svh,60vw)] sm:h-[min(33svh,380px)]" : "h-[min(31svh,66vw)] sm:h-[min(37svh,420px)]"} style={{ aspectRatio: `${LOGO_W} / ${LOGO_H}` }}>
           {flat ? (
-            <FlatLogo />
+            haru ? <RMon className="h-full w-full" outer={svgPath("outer")} inner={svgPath("inner")} /> : <FlatLogo />
           ) : (
             <button
               type="button"
@@ -176,12 +188,18 @@ export default function HeroIntro() {
         </motion.p>
 
         {IS_XMAS && <XmasHeroGreeting delay={at(t.tagline + 0.5)} />}
+        {/* 高さは先に取っておく(あとから出ても 題字が動かないように) */}
+        {haru && (
+          <div className="min-h-[88px]">
+            <SgAisatsu delay={at(t.tagline + 0.3)} />
+          </div>
+        )}
 
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 1, delay: at(t.tagline + t.slow * 0.6) }}
-          className="mt-10"
+          className={haru ? "mt-6" : "mt-10"}
         >
           <Link href="/#concept" className="flex flex-col items-center gap-2 text-xs font-medium text-muted">
             <span className="tracking-[0.3em]">SCROLL</span>

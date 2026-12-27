@@ -49,7 +49,7 @@ export default function BackgroundFX({ scrollTint = false }: BackgroundFXProps) 
   void scrollTint; // 読み進めると色が変わるしかけも、スクロールのたびに描きなおすので やめた
   const blob = (c: string) => ({ background: `radial-gradient(closest-side, ${c} 0%, ${c.replace(/[\d.]+\)$/, (m) => `${(parseFloat(m) * 0.55).toFixed(3)})`)} 45%, transparent 100%)` });
   return (
-    <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-background">
+    <div aria-hidden className="rp-bg pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-background">
       <div className="absolute -left-[22rem] -top-[22rem] h-[52rem] w-[52rem]" style={blob(PALETTE[0][0])} />
       <div className="absolute -right-[24rem] top-[calc(33%-8rem)] h-[48rem] w-[48rem]" style={blob(PALETTE[1][0])} />
       <div className="absolute -bottom-[22rem] left-[calc(33%-9rem)] h-[50rem] w-[50rem]" style={blob(PALETTE[2][0])} />

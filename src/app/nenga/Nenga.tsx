@@ -333,9 +333,19 @@ function Receive({ card }: { card: Card }) {
                 {busy ? "つくっています…" : "画像で保存"}
               </button>
             </div>
-            <Link href="/nenga" className="mx-auto mt-2 rounded-full bg-[#c8283f] px-7 py-3.5 text-center font-bold text-white shadow-md">
+            {/* 同じ /nenga の中で # だけ消えるので、Link では画面が切りかわらない(# の変化の知らせが出ない)。自分で知らせる */}
+            <a
+              href="/nenga"
+              onClick={(e) => {
+                e.preventDefault();
+                window.history.pushState(null, "", "/nenga");
+                window.dispatchEvent(new HashChangeEvent("hashchange"));
+                window.scrollTo(0, 0);
+              }}
+              className="mx-auto mt-2 rounded-full bg-[#c8283f] px-7 py-3.5 text-center font-bold text-white shadow-md"
+            >
               わたしも 動く年賀状をつくる(無料)
-            </Link>
+            </a>
             <p className={`text-center text-xs ${dark ? "text-[#c9bfa8]" : "text-[#8a7a70]"}`}>フラワーレター 年賀状 / ROGUE PINK</p>
           </div>
         </div>

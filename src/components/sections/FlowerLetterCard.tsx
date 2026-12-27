@@ -12,12 +12,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Shippori_Mincho, Great_Vibes, Zen_Maru_Gothic } from "next/font/google";
+import { mincho, script, maru } from "@/lib/fonts";
 import { useGentei, untilText, type Gentei } from "@/lib/flower-letter-gentei";
 
-const mincho = Shippori_Mincho({ weight: ["600", "700"], subsets: ["latin"], display: "swap", preload: false });
-const script = Great_Vibes({ weight: "400", subsets: ["latin"], display: "swap", preload: false });
-const maru = Zen_Maru_Gothic({ weight: ["500", "700"], subsets: ["latin"], display: "swap", preload: false });
 
 const TEASER = "/flower-letter/teaser.mp4";
 const POSTER = "/flower-letter/teaser.jpg";
@@ -143,6 +140,23 @@ function GenteiBanner({ g, still }: { g: Gentei; still: boolean }) {
 export default function FlowerLetterCard() {
   const ref = useRef<HTMLVideoElement>(null);
   const [still, setStill] = useState(false);
+  // 2026-12-27 軽くする: 動画(2MB)は 画面に近づいてから読む。それまでは表紙の絵
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const v = ref.current;
+    if (!v || typeof IntersectionObserver === "undefined") {
+      const t = setTimeout(() => setNear(true), 0);
+      return () => clearTimeout(t);
+    }
+    const io = new IntersectionObserver((es) => {
+      if (es.some((e) => e.isIntersecting)) {
+        setNear(true);
+        io.disconnect();
+      }
+    }, { rootMargin: "500px 0px" });
+    io.observe(v);
+    return () => io.disconnect();
+  }, []);
   const gentei = useGentei();
 
   // 動きをへらす設定の人には、動画を流さず絵だけ見せる
@@ -172,15 +186,15 @@ export default function FlowerLetterCard() {
         </div>
       )}
       <div className="mb-2 text-center">
-        <p className={`${mincho.className} flex items-center justify-center gap-3 text-[11px] font-semibold tracking-[0.42em] text-[#e2c690] sm:text-xs`}>
+        <p className={`${mincho.className} flex items-center justify-center gap-3 text-[11px] sg-kage font-semibold tracking-[0.42em] text-[#e2c690] sm:text-xs`}>
           <span aria-hidden className="h-px w-10 bg-gradient-to-r from-transparent to-[#e2c690]/80 sm:w-16" />
           NEW SERVICE
           <span aria-hidden className="h-px w-10 bg-gradient-to-l from-transparent to-[#e2c690]/80 sm:w-16" />
         </p>
-        <h2 className={`${mincho.className} mt-3 text-[min(6.4vw,1.9rem)] font-semibold leading-snug tracking-[0.06em] text-[#fbf1e4] [text-wrap:balance]`}>
+        <h2 className={`${mincho.className} mt-3 text-[min(6.4vw,1.9rem)] sg-kage font-semibold leading-snug tracking-[0.06em] text-[#fbf1e4] [text-wrap:balance]`}>
           <span className="inline-block">新しいサービスを</span> <span className="inline-block">はじめました</span>
         </h2>
-        <p className="mt-2 text-[13px] tracking-[0.08em] text-[#f0dccd]/80 sm:text-sm">
+        <p className="mt-2 text-[13px] tracking-[0.08em] sg-usui text-[#f0dccd]/80 sm:text-sm">
           <span className="inline-block">大切な人へ、</span><span className="inline-block">花束といっしょに 言葉をとどけます</span>
         </p>
       </div>
@@ -270,7 +284,7 @@ export default function FlowerLetterCard() {
                 <div className="relative aspect-[9/16] overflow-hidden rounded-[3px] bg-[#efe3d6]">
                   <video
                     ref={ref}
-                    src={TEASER}
+                    src={near ? TEASER : undefined}
                     poster={POSTER}
                     muted
                     loop

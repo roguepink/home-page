@@ -43,3 +43,12 @@
 - 絵を大きく開いたとき、スマホの「戻る」は 閉じるだけ(ホームページを閉じない)・大きな「× 閉じる」
 - ぼかしのフィルター(blur)は使わない(iPhone で黒い四角が出た)。光は色のグラデーションで
 - 本番の前に見せる。iphone-check・koukai-check
+
+## お正月版(2027)は 時計で自動に切りかわる(2026-12-27 公開)
+クリスマス版(`SEASON` を手で切りかえる)とは別の、新しい作り。次の季節も できればこちらで作る(前もって出しておける・その時刻ちょうどに変わる・自分で終わる)。
+- 期間: 2027-01-01 0:00 〜 01-11 0:00。`src/lib/toki-head.ts`(絵が出る前に決める)と `src/lib/toki.ts`(サイトの時計 `useShogatsu` `useAida`)
+- 部品: `src/components/oshougatsu/`(富士山 fuji.js・舞台 butai.js・キャラクターと羊 chara3d.js・飾り kazari.tsx・色 shogatsu.css)。お正月の間だけ読みこむ
+- 見本の見方: アドレスに `?toki=2027-01-02T10:00:00`。もどすときは `?toki=ima`
+- ごあいさつ `Goaisatsu.tsx`: 声は `public/shogatsu/goaisatsu.m4a`(Gemini の声 Zephyr・ノブさんが19個から選んだ)。声を変えたら、口 `KUCHI`・字幕 `JIMAKU`・大きな文字 `OOJI`・長さ `NAGASA`・`chara3d.js` の `hanasu()` の時刻を 全部合わせ直す
+- この画面には マスコットと羊だけ(ほかのキャラクターは出さない。ノブさん)
+- 来年: 干支の動物・題字・年・期間を変えて使う

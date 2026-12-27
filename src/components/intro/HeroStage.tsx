@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { DURATION, WORD_RATIO, createStage, restAt, stateAt, type StageLayout } from "./stage3d";
+import { useEffect, useRef, useState } from "react";
+import * as itsumo from "./stage3d";
+import { WORD_RATIO, type StageLayout } from "./stage3d";
+import { shogatsuNow } from "@/lib/toki";
 
 // 最初の画面の舞台(立体のロゴ・題字・黒い鏡の床)を、最初の画面いっぱいのキャンバスに描く。
 //   play が "long" / "short" のときは 出てくる動きを流し、終わったら 最後のコマを 止まった絵として残す。"none" なら 止まった絵だけ。
@@ -15,6 +17,8 @@ type Props = {
   runKey: number;
   logoRef: React.RefObject<HTMLElement | null>;
   wordRef: React.RefObject<HTMLElement | null>;
+  /** お正月版(富士山の舞台は oshougatsu/fuji.js。期間中だけ読みこむ) */
+  haru: boolean;
   onDone: () => void;
   onFail: () => void;
 };
@@ -31,15 +35,32 @@ function place(el: HTMLElement, root: HTMLElement) {
   return { x, y, w: el.offsetWidth, h: el.offsetHeight };
 }
 
-export default function HeroStage({ play, runKey, logoRef, wordRef, onDone, onFail }: Props) {
+export default function HeroStage({ play, runKey, logoRef, wordRef, haru, onDone, onFail }: Props) {
+  const [haruButai, setHaruButai] = useState<typeof import("@/components/oshougatsu/fuji") | null>(null);
   const glRef = useRef<HTMLDivElement>(null);
   const stillRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
+    if (!haru) return;
+    let dead = false;
+    import("@/components/oshougatsu/fuji").then(
+      (m) => !dead && setHaruButai(m),
+      () => !dead && onFail(),
+    );
+    return () => {
+      dead = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [haru]);
+
+  useEffect(() => {
+    // 開いた直後は いつもの版として始まる(組み立て済みのページのため)。お正月なら、絵の具がそろうまで待つ
+    if (haru !== shogatsuNow() || (haru && !haruButai)) return;
+    const { DURATION, createStage, restAt, stateAt } = haruButai ?? itsumo;
     const holder = glRef.current, still = stillRef.current;
     const root = holder?.closest("section");
     if (!holder || !still || !root) return;
-    let raf = 0, dead = false;
+    let raf = 0, dead = false, kaita = ""; // kaita = 描いたときの 題字の場所
     const layout = (dpr: number): { lay: StageLayout; W: number; H: number } | null => {
       const l = logoRef.current && place(logoRef.current, root), w = wordRef.current && place(wordRef.current, root);
       if (!l || !w || !l.h || !w.w) return null;
@@ -70,6 +91,7 @@ export default function HeroStage({ play, runKey, logoRef, wordRef, onDone, onFa
       still.width = p.W;
       still.height = p.H;
       ctx.drawImage(c, 0, 0);
+      kaita = basho();
       return true;
     };
     const paintStill = () => {
@@ -79,17 +101,17 @@ export default function HeroStage({ play, runKey, logoRef, wordRef, onDone, onFa
       return ok;
     };
 
-    let seenW = root.clientWidth, seenH = root.clientHeight, timer = 0, running = false;
+    // 大きさが変わったとき・字があとから届いて 題字の場所がずれたときは、描きなおす
+    const basho = () => JSON.stringify(layout(1));
+    let timer = 0, running = false;
     const onResize = () => {
-      if (running || (root.clientWidth === seenW && root.clientHeight === seenH)) return;
+      if (running || kaita === "" || kaita === basho()) return;
       window.clearTimeout(timer);
-      timer = window.setTimeout(() => {
-        seenW = root.clientWidth;
-        seenH = root.clientHeight;
-        paintStill();
-      }, 180);
+      timer = window.setTimeout(() => !running && paintStill(), 180);
     };
     window.addEventListener("resize", onResize);
+    const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(onResize);
+    if (wordRef.current?.parentElement) ro?.observe(wordRef.current.parentElement);
 
     const ready = Promise.race([document.fonts?.ready ?? Promise.resolve(), new Promise((r) => setTimeout(r, 600))]);
     if (play === "none") {
@@ -117,16 +139,36 @@ export default function HeroStage({ play, runKey, logoRef, wordRef, onDone, onFa
         const short = play === "short", total = DURATION[play];
         const area = root.clientWidth * root.clientHeight;
         let dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(3.2e6 / area));
-        let t0 = 0, last = 0, slow = 0, n = 0;
+        let t = 0, last = 0, slow = 0, n = 0, sage = 0;
+        // 本番の前に いちばん重いコマを 見えない所で描いて、この端末に合う細かさを決める(途中で カクッとしないように)
+        const tameshi = () => {
+          for (let i = 0; i < 3; i++) {
+            const p = layout(dpr);
+            if (!p) return;
+            s.stage.size(p.W, p.H);
+            const a = performance.now();
+            s.stage.draw(stateAt(short ? 1.2 : 2.8, short, p.lay, p.W, p.H));
+            s.stage.wait();
+            const ms = performance.now() - a;
+            if (i === 0) continue; // 1回目は 準備の時間が まざる
+            if (ms > 10) dpr = Math.max(1, dpr * Math.max(0.55, Math.sqrt(9 / ms)));
+            else break;
+          }
+        };
         holder.appendChild(s.c);
         still.style.opacity = "0";
         const frame = (now: number) => {
           if (dead) return;
-          if (!t0) t0 = now;
-          // 重い端末では 細かさを落として なめらかさを守る
-          if (last && n++ < 40 && now - last > 34 && ++slow === 8) dpr = Math.max(1, dpr * 0.6);
+          // 遅れたコマがあっても、動きは とばさない(1コマで進むのは 最大 1/30 秒)
+          const dt = last ? now - last : 0;
           last = now;
-          const t = (now - t0) / 1000;
+          t += Math.min(dt, 34) / 1000;
+          // それでも重い端末では 細かさを落として なめらかさを守る(2回まで)
+          if (++n > 4 && dt > 24 && dt < 200 && ++slow > 6 && sage < 2) {
+            dpr = Math.max(0.9, dpr * 0.7);
+            slow = 0;
+            sage++;
+          }
           const p = layout(dpr);
           if (s.stage.lost() || !p || t >= total) {
             still.style.opacity = "1";
@@ -137,14 +179,19 @@ export default function HeroStage({ play, runKey, logoRef, wordRef, onDone, onFa
           s.stage.draw(stateAt(t, short, p.lay, p.W, p.H));
           raf = requestAnimationFrame(frame);
         };
-        ready.then(() => {
-          if (!dead) raf = requestAnimationFrame(frame);
+        // ページの組み立てが 落ちついてから始める(長くても 0.5秒)
+        const hima = new Promise<void>((ok) => (typeof requestIdleCallback === "function" ? requestIdleCallback(() => ok(), { timeout: 500 }) : setTimeout(ok, 120)));
+        ready.then(() => hima).then(() => {
+          if (dead) return;
+          tameshi();
+          raf = requestAnimationFrame(frame);
         });
         return () => {
           dead = true;
           cancelAnimationFrame(raf);
           window.clearTimeout(timer);
           window.removeEventListener("resize", onResize);
+      ro?.disconnect();
           delete document.documentElement.dataset.intro;
           still.style.opacity = "1";
           s.stage.dispose();
@@ -156,11 +203,12 @@ export default function HeroStage({ play, runKey, logoRef, wordRef, onDone, onFa
       dead = true;
       window.clearTimeout(timer);
       window.removeEventListener("resize", onResize);
+      ro?.disconnect();
       delete document.documentElement.dataset.intro;
     };
     // 流しなおすのは play と runKey が変わったときだけ
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [play, runKey]);
+  }, [play, runKey, haru, haruButai]);
 
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0">
