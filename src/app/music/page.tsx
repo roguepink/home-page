@@ -93,7 +93,7 @@ export default function MusicPage() {
                         {song.versions.map((v) => v.label).join("・")}
                       </p>
                       <p
-                        className="mt-2 text-sm font-bold"
+                        className="sg-kage mt-2 text-sm font-bold"
                         style={{ color: song.color }}
                       >
                         ▶ 歌詞つきで聞く

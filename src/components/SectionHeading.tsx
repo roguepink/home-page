@@ -2,6 +2,7 @@
 
 import { useRef, type ReactNode } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
+import { SgUme } from "@/components/oshougatsu";
 import { IS_XMAS } from "@/lib/season";
 
 // クリスマス版: 見出しの英字の左右に、ひいらぎ(葉2枚と赤い実)
@@ -48,7 +49,7 @@ function Backdrop({ word }: { word: string }) {
       className="pointer-events-none absolute inset-x-0 top-[3.4rem] -z-10 flex -translate-y-1/2 justify-center sm:top-[3.8rem]"
     >
       <motion.span
-        style={{ x, WebkitTextStroke: IS_XMAS ? "1px rgba(255,207,90,0.2)" : "1px rgba(255,143,196,0.22)" }}
+        style={{ x, WebkitTextStroke: IS_XMAS ? "1px rgba(255,207,90,0.2)" : "1px var(--rp-ura, rgba(255,143,196,0.22))" }}
         className="whitespace-nowrap text-[28vw] font-black leading-none tracking-tight text-transparent sm:text-[18vw]"
       >
         {word}
@@ -74,7 +75,7 @@ export default function SectionHeading({
         viewport={{ once: true, amount: 0.6 }}
         transition={{ duration: 0.6, ease: EASE }}
       >
-        {IS_XMAS && <Holly />} {eyebrow} {IS_XMAS && <Holly flip />}
+        {IS_XMAS && <Holly />}<SgUme /> {eyebrow} <SgUme />{IS_XMAS && <Holly flip />}
       </motion.p>
 
       {/* 見出しは、幕の裏からせり上がる。下の端で切ってあるので、下から湧いて出るように見える。

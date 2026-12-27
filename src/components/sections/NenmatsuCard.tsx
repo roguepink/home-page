@@ -4,7 +4,8 @@
 //   中身(YouTube の番号・表紙)は src/lib/anime30en-nenmatsu.ts。番号が空の間は 何も出ない。
 //   押すまで YouTube を読み込まない。再生ボタンは 顔に重ならないよう、足もとの空いた所に置く。
 
-import { useState, useSyncExternalStore } from "react";
+import { useState } from "react";
+import { useAida } from "@/lib/toki";
 import { pop } from "@/lib/fonts";
 import YouTubeEmbed from "@/components/YouTubeEmbed";
 import OshougatsuYokoku from "@/components/sections/OshougatsuYokoku";
@@ -16,11 +17,7 @@ const CHOUCHIN = Array.from({ length: 7 }, (_, i) => i);
 export default function NenmatsuCard() {
   const [open, setOpen] = useState(false);
   // 終わる時刻(NENMATSU.END)をすぎたら 自分で消える。日付は 見ている人の端末で決める
-  const over = useSyncExternalStore(
-    () => () => {},
-    () => Date.now() >= Date.parse(NENMATSU.END),
-    () => false,
-  );
+  const over = useAida(NENMATSU.END, Infinity);
   if (!NENMATSU.ON || !NENMATSU.VIDEO || over) return null;
 
   return (

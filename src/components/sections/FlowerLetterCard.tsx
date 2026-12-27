@@ -186,15 +186,15 @@ export default function FlowerLetterCard() {
         </div>
       )}
       <div className="mb-2 text-center">
-        <p className={`${mincho.className} flex items-center justify-center gap-3 text-[11px] font-semibold tracking-[0.42em] text-[#e2c690] sm:text-xs`}>
+        <p className={`${mincho.className} flex items-center justify-center gap-3 text-[11px] sg-kage font-semibold tracking-[0.42em] text-[#e2c690] sm:text-xs`}>
           <span aria-hidden className="h-px w-10 bg-gradient-to-r from-transparent to-[#e2c690]/80 sm:w-16" />
           NEW SERVICE
           <span aria-hidden className="h-px w-10 bg-gradient-to-l from-transparent to-[#e2c690]/80 sm:w-16" />
         </p>
-        <h2 className={`${mincho.className} mt-3 text-[min(6.4vw,1.9rem)] font-semibold leading-snug tracking-[0.06em] text-[#fbf1e4] [text-wrap:balance]`}>
+        <h2 className={`${mincho.className} mt-3 text-[min(6.4vw,1.9rem)] sg-kage font-semibold leading-snug tracking-[0.06em] text-[#fbf1e4] [text-wrap:balance]`}>
           <span className="inline-block">新しいサービスを</span> <span className="inline-block">はじめました</span>
         </h2>
-        <p className="mt-2 text-[13px] tracking-[0.08em] text-[#f0dccd]/80 sm:text-sm">
+        <p className="mt-2 text-[13px] tracking-[0.08em] sg-usui text-[#f0dccd]/80 sm:text-sm">
           <span className="inline-block">大切な人へ、</span><span className="inline-block">花束といっしょに 言葉をとどけます</span>
         </p>
       </div>

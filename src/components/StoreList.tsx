@@ -120,7 +120,7 @@ export default function StoreList({ items, action }: StoreListProps) {
         {current && (
           <div className="px-6 pb-10 pt-3 sm:px-8 sm:pt-6">
             {/* スマホでは、上に「つまみ」を出す(下から出てきた紙だと分かるように) */}
-            <div aria-hidden="true" className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-white/15 sm:hidden" />
+            <div aria-hidden="true" className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-muted/40 sm:hidden" />
 
             <div className="flex items-start gap-4">
               <Icon src={current.icon} size={84} />

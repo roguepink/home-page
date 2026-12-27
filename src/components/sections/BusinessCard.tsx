@@ -186,7 +186,7 @@ export default function BusinessCard({
       whileTap={isSleeping ? undefined : { scale: 0.985 }}
       transition={{ type: "spring", stiffness: 420, damping: 28 }}
       className={[
-        "group relative isolate overflow-hidden rounded-2xl border border-border bg-background-elevated transition-colors duration-300",
+        "rp-card group relative isolate overflow-hidden rounded-2xl border border-border bg-background-elevated transition-colors duration-300",
         featured ? "p-8 sm:p-10" : "p-7 sm:p-8",
         // 準備中はまだ中身が少ないので、無理に高さを揃えず静かに短く置く
         isSleeping ? "opacity-55" : "h-full hover:border-pink-light/40 active:border-pink/60",

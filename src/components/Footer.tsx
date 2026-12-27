@@ -1,4 +1,5 @@
 import { IS_XMAS } from "@/lib/season";
+import { SgAshimoto } from "@/components/oshougatsu";
 import XmasTree from "@/components/season/XmasTree";
 import { InstallLink } from "@/components/InstallGate";
 
@@ -29,8 +30,9 @@ export default function Footer() {
     );
   }
   return (
-    <footer className="border-t border-border/60 px-6 py-10 text-center text-xs text-muted">
-      <p>&copy; {new Date().getFullYear()} ROGUE PINK</p>
+    <footer className="rp-footer relative border-t border-border/60 px-6 py-10 text-center text-xs text-muted">
+      <SgAshimoto />
+      <p className="relative">&copy; {new Date().getFullYear()} ROGUE PINK</p>
       <div className="rp-hide-standalone">
         <InstallLink />
       </div>

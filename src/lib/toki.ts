@@ -1,9 +1,11 @@
+"use client";
 // サイトの時計(2026-12-27)。決まった時刻に「ちょうど」切りかわる物は、みんな この時計を見る。
 //   前は カードごとに 5秒おきに時刻を見ていたので、0時の切りかわりが ばらばらになった。ここは 次の切りかわりの時刻に ぴったり知らせる。
 //   ・使い方: useAida(START, END) … その間だけ true / tokiNow() … いまの時刻(ミリ秒)
 //   ・見本を見るとき: アドレスに ?toki=2027-01-01T00:00:00 を付けると、その時刻から始まる(タブを閉じるまで)。?toki=ima で もどす
-//   ・時刻のずれは layout の <head> の小さな命令(TOKI_HEAD)が、絵が出る前に決めておく
+//   ・時刻のずれは <head> の小さな命令(toki-head.ts)が、絵が出る前に決めておく
 import { useSyncExternalStore } from "react";
+import { SHOGATSU_END, SHOGATSU_START } from "./toki-head";
 
 type TokiWindow = Window & { __zure?: number };
 /** いまの時刻(ミリ秒)。見本のときは ずらした時刻 */
@@ -53,14 +55,5 @@ export function useAida(start: string | number, end: string | number) {
   );
 }
 
-// ───── お正月版の期間(2026-12-27 ノブさん「1月1日0時を回った途端に変わる」「10日までのタイミングで」)
-export const SHOGATSU_START = Date.parse("2027-01-01T00:00:00+09:00");
-export const SHOGATSU_END = Date.parse("2027-01-11T00:00:00+09:00");
 export const shogatsuNow = () => tokiNow() >= SHOGATSU_START && tokiNow() < SHOGATSU_END;
 export const useShogatsu = () => useAida(SHOGATSU_START, SHOGATSU_END);
-
-/** <head> に入れる命令。最初の絵が出る前に お正月の色にする(黒い画面が ちらっと見えないように) */
-export const TOKI_HEAD = `(function(){try{var w=window,q=/[?&]toki=([^&]+)/.exec(location.search),s=sessionStorage,k="rp-zure",v=q&&decodeURIComponent(q[1]);
-if(v==="ima")s.removeItem(k);else if(v){var t=Date.parse(/[zZ]|[+-]\\d\\d:?\\d\\d$/.test(v)?v:v+"+09:00");if(t)s.setItem(k,String(t-Date.now()))}
-w.__zure=Number(s.getItem(k))||0}catch(e){}
-var n=Date.now()+(window.__zure||0);if(n>=${SHOGATSU_START}&&n<${SHOGATSU_END}){var r=document.documentElement;r.dataset.season="oshougatsu";var m=document.querySelector('meta[name="theme-color"]');if(m)m.content="#fbf5e8"}})();`;

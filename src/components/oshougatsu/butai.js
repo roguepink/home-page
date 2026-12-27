@@ -98,7 +98,7 @@ const bg = HEAD + KYOTSU + `
 in vec2 uv; out vec4 o; uniform vec4 uV; uniform vec2 uRes; uniform float uFloor; uniform float uPulse; uniform float uAsa; uniform float uT; uniform sampler2D uRef;
 const float FL = ${f(FLOOR)};
 float noise1(float x){ float i = floor(x), t = fract(x); t = t * t * (3.0 - 2.0 * t); return mix(h21(vec2(i, 7.0)), h21(vec2(i + 1.0, 7.0)), t); }
-float fujiY(float x){ float a = abs(x); return 330.0 + (noise1(x * 0.11) - 0.5) * 7.0 * smoothstep(60.0, 20.0, a) - 640.0 * (1.0 - exp(-max(a - 26.0, 0.0) / 570.0)); } // すそが ゆるく広がる
+float fujiY(float x){ float a = abs(x); return 300.0 + (noise1(x * 0.11) - 0.5) * 7.0 * smoothstep(60.0, 20.0, a) - 640.0 * (1.0 - exp(-max(a - 26.0, 0.0) / 570.0)); } // すそが ゆるく広がる
 // 霞: 横に長い 丸い帯
 float kasumi(vec2 p, vec2 c, float w, float h){ vec2 q = abs(p - c) - vec2(w - h, 0.0); return length(vec2(max(q.x, 0.0), q.y)) - h; }
 vec3 sky(vec2 p, float aa){
@@ -111,23 +111,23 @@ vec3 sky(vec2 p, float aa){
   vec2 g = floor(p / 34.0), q = fract(p / 34.0) - 0.5; float r = h21(g);
   c += vec3(1.0, 0.95, 0.85) * step(0.80, r) * smoothstep(1.7 + aa, 0.4, length((q - (vec2(h21(g + 3.1), h21(g + 9.7)) - 0.5) * 0.7) * 34.0)) * (1.0 - smoothstep(0.0, 0.4, uAsa)) * 0.8;
   // 初日の出
-  vec2 s = p - vec2(0.0, mix(150.0, 352.0, smoothstep(0.10, 0.95, uAsa))); float d = length(s), on = smoothstep(0.05, 0.3, uAsa);
+  vec2 s = p - vec2(0.0, mix(130.0, 316.0, smoothstep(0.10, 0.95, uAsa))); float d = length(s), on = smoothstep(0.05, 0.3, uAsa);
   // ★ 放射状の光のすじは描かない(旭日旗に見えて、海外の人をふくめて いやな思いをさせることがある)。まるく にじむ光だけ
   c = mix(c, mix(vec3(1.0, 0.70, 0.36), vec3(1.0, 0.80, 0.50), smoothstep(0.3, 1.0, uAsa)), on * 0.62 * exp(-d / 210.0));
-  c += vec3(1.0, 0.62, 0.30) * exp(-max(d - 104.0, 0.0) / 60.0) * 0.30 * on * (1.0 + uPulse);
-  c = mix(c, mix(vec3(0.91, 0.20, 0.13), vec3(0.86, 0.13, 0.11), smoothstep(60.0, -90.0, s.y)), on * (1.0 - smoothstep(104.0 - aa, 104.0 + aa, d)));
+  c += vec3(1.0, 0.62, 0.30) * exp(-max(d - 92.0, 0.0) / 60.0) * 0.30 * on * (1.0 + uPulse);
+  c = mix(c, mix(vec3(0.91, 0.20, 0.13), vec3(0.86, 0.13, 0.11), smoothstep(60.0, -90.0, s.y)), on * (1.0 - smoothstep(92.0 - aa, 92.0 + aa, d)));
   // 富士山
-  float fy = fujiY(p.x), inF = smoothstep(-aa, aa, fy - p.y), dep = clamp((330.0 - p.y) / 560.0, 0.0, 1.0);
+  float fy = fujiY(p.x), inF = smoothstep(-aa, aa, fy - p.y), dep = clamp((300.0 - p.y) / 560.0, 0.0, 1.0);
   vec3 ao = mix(vec3(0.20, 0.32, 0.56), vec3(0.42, 0.58, 0.76), smoothstep(0.1, 1.0, dep)); ao = mix(vec3(0.055, 0.065, 0.17), ao, smoothstep(0.15, 0.9, uAsa));
   float ridge = noise1(p.x * 0.055) * 0.55 + noise1(p.x * 0.16 + 4.0) * 0.45;   // 雪の すじ
-  float yuki = smoothstep(-aa, aa, p.y - (248.0 - 74.0 * ridge));
+  float yuki = smoothstep(-aa, aa, p.y - (222.0 - 74.0 * ridge));
   vec3 sn = mix(vec3(0.30, 0.30, 0.48), mix(vec3(0.90, 0.92, 0.97), vec3(1.0, 0.992, 0.97), smoothstep(-2.0, 2.0, -p.x + 8.0 + (noise1(p.y * 0.09) - 0.5) * 46.0)), smoothstep(0.2, 0.9, uAsa));
   c = mix(c, mix(ao, sn, yuki), inF);
   // 山すその もや
   c = mix(c, mix(asayake, vec3(1.0, 0.925, 0.79), smoothstep(0.4, 1.0, uAsa)), smoothstep(0.1, 0.7, uAsa) * 0.90 * exp(-pow(max(p.y - FL, 0.0) / 78.0, 2.0)));
   // すやり霞(金)
   float ks = smoothstep(0.45, 1.0, uAsa), sl = (1.0 - ks) * 130.0;
-  float k = min(min(kasumi(p, vec2(-330.0 - sl, 150.0), 190.0, 17.0), kasumi(p, vec2(-420.0 - sl, 112.0), 210.0, 21.0)), min(min(kasumi(p, vec2(340.0 + sl, 60.0), 175.0, 17.0), kasumi(p, vec2(400.0 + sl, 20.0), 215.0, 21.0)), min(kasumi(p, vec2(-390.0 - sl, -96.0), 220.0, 18.0), kasumi(p, vec2(320.0 + sl, 392.0), 130.0, 15.0))));
+  float k = min(min(kasumi(p, vec2(-330.0 - sl, 150.0), 190.0, 17.0), kasumi(p, vec2(-420.0 - sl, 112.0), 210.0, 21.0)), min(min(kasumi(p, vec2(340.0 + sl, 60.0), 175.0, 17.0), kasumi(p, vec2(400.0 + sl, 20.0), 215.0, 21.0)), min(kasumi(p, vec2(-390.0 - sl, -96.0), 220.0, 18.0), kasumi(p, vec2(330.0 + sl, 330.0), 130.0, 15.0))));
   float kin = 0.5 + 0.5 * h21(floor(p / 9.0));
   vec3 kc = mix(vec3(0.93, 0.72, 0.33), vec3(0.985, 0.835, 0.50), kin * 0.55 + 0.45 * smoothstep(-20.0, 0.0, k));
   c = mix(c, kc, (1.0 - smoothstep(-aa, aa, k)) * ks * 0.92);

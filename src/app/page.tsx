@@ -22,6 +22,7 @@ import OshougatsuCard from "@/components/sections/OshougatsuCard";
 import Anime30enCard from "@/components/sections/Anime30enCard";
 import HanabiCard from "@/components/sections/HanabiCard";
 import ObraTopCard from "@/components/sections/ObraTopCard";
+import { SgCorner, SgKugiri, SgWaku } from "@/components/oshougatsu";
 import MotionCalm from "@/components/MotionCalm";
 import WeeklyGou from "@/components/sections/WeeklyGou";
 import HakaiCard from "@/components/sections/HakaiCard";
@@ -46,6 +47,8 @@ export default function Home() {
         <NenmatsuCard />
         {/* 2026-12-26 ノブさん: お正月の特別編のカード。元日0時に 年末のカードと自分で入れかわる(src/lib/anime30en-oshougatsu.ts)。それまでは何も出ない */}
         <OshougatsuCard />
+        {/* お正月版(1月1日0時〜10日)のコーナー: 獅子舞・おみくじ */}
+        <SgCorner />
         {/* 2026-12-26 ノブさん: 年末は「一番上に 30円の先生の年末 MV → その次に オブラ・エテルナの花火」の順にしたい。
             年末 MV は 30円の先生の会話が 上の anime-30en に入れる。花火のカードは ここ(#hanabi)。ノブさん「動画を YouTube に貼って見せる形」「1月10日まで」→ 中身は src/lib/hanabi.ts
             (YouTube の番号が入るまで・1月10日をすぎたら カードは自分で消える。section の すき間も出ないよう カードの中に入れた) */}
@@ -54,26 +57,36 @@ export default function Home() {
             2026-12-25 ノブさん: 第4話を公開。「今回はカードを一番上に持って行って」→ 週刊の表紙より上・開いてすぐ下に */}
         <section id="anime-30en" className="mx-auto max-w-xl px-6 pt-16 sm:pt-24">
           <Reveal>
-            <Anime30enCard />
+            <SgWaku mon="seigaiha" kanji="笑">
+              <Anime30enCard />
+            </SgWaku>
           </Reveal>
         </section>
         {/* 2026-12-19 ノブさん「週刊誌のように毎週ホームページを変えていきたい」→ 週刊 ROGUE PINK の いちばん新しい号(中身は src/lib/gou.ts) */}
         <section id="weekly" className="mx-auto max-w-2xl px-6 pt-16 sm:pt-24">
+          <SgKugiri e="hitsuji" />
           <Reveal>
-            <WeeklyGou />
+            <SgWaku mon="asanoha" kanji="福">
+              <WeeklyGou />
+            </SgWaku>
           </Reveal>
         </section>
         {/* 2026-12-22 ノブさん:「ぜんぶ壊せ!」を 一番上の部分に、新しく入荷しました的なカードで(ちょっとシュールに)。週刊の表紙のすぐ下・カードの いちばん上 */}
         <section id="hakai" className="mx-auto max-w-3xl px-6 pt-16 sm:pt-24">
           <Reveal>
-            <HakaiCard />
+            <SgWaku mon="ichimatsu" kanji="祓">
+              <HakaiCard />
+            </SgWaku>
           </Reveal>
         </section>
         {/* 2026-12-05 ノブさん:「フラワーレター」を ホームページの一番上に。動く小さめのカード、くわしくは /flower-letter
             2026-12-13 ノブさん: また一番上へ。「新しいサービスをはじめました・すべて無料」の見出しつき */}
         <section id="flower-letter" className="mx-auto max-w-3xl px-6 pt-16 sm:pt-24">
+          <SgKugiri e="ume" />
           <Reveal>
-            <FlowerLetterCard />
+            <SgWaku mon="shippo" kanji="縁">
+              <FlowerLetterCard />
+            </SgWaku>
           </Reveal>
         </section>
         {/* 2026-12-26 ノブさん: クリスマスが終わったので「ベルがなったら」のカード(ChristmasSpotlight)はトップから外した。MV は /music に載っている。
@@ -83,15 +96,20 @@ export default function Home() {
         <section id="izakaya" className="mx-auto max-w-3xl px-6 pt-12 sm:pt-16">
           {IS_XMAS && <XmasDivider kind="stocking" />}
           <Reveal>
-            <IzakayaComingSoon />
+            <SgWaku mon="yagasuri" kanji="宴">
+              <IzakayaComingSoon />
+            </SgWaku>
           </Reveal>
         </section>
         {/* 2026-12-18 ノブさん: トップを整理。ナンプレ・ゾンビ無双のお知らせは /games、新しい執筆の札は /writing、
             オブラ・エテルナ(工事のようす・思想)は /obra-eterna にまとめた。トップには まとまった1枚(ObraTopCard)を置き、そこから飛ぶ */}
         <section id="obra-eterna" className="mx-auto max-w-3xl px-6 pt-12 sm:pt-16">
+          <SgKugiri e="tsuru" />
           {IS_XMAS && <XmasDivider kind="snowman" />}
           <Reveal>
-            <ObraTopCard />
+            <SgWaku mon="kikko" kanji="夢">
+              <ObraTopCard />
+            </SgWaku>
           </Reveal>
         </section>
         {/* クリスマス版: ツリー・プレゼント・カウントダウン・絵本の絵 */}

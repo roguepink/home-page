@@ -150,7 +150,7 @@ export default function LyricPlayer({ song }: { song: Song }) {
           <a
             href={version.mp3}
             download={`${song.title}(${version.label}).mp3`}
-            className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/5 px-4 py-1.5 text-xs font-bold text-foreground transition-colors hover:border-[var(--accent)]"
+            className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-foreground/25 bg-foreground/5 px-4 py-1.5 text-xs font-bold text-foreground transition-colors hover:border-[var(--accent)]"
           >
             <svg viewBox="0 0 24 24" aria-hidden className="h-3.5 w-3.5 fill-current">
               <path d="M11 3h2v10.2l3.6-3.6 1.4 1.4-6 6-6-6 1.4-1.4 3.6 3.6zM4 19h16v2H4z" />
@@ -170,7 +170,7 @@ export default function LyricPlayer({ song }: { song: Song }) {
               className={`flex-1 rounded-full border py-2.5 text-sm font-bold transition-colors ${
                 v.key === version.key
                   ? "border-[var(--accent)] bg-[var(--accent)] text-background"
-                  : "border-white/20 bg-white/5 text-muted"
+                  : "border-foreground/20 bg-foreground/5 text-muted"
               }`}
             >
               {v.label}
@@ -246,7 +246,7 @@ export default function LyricPlayer({ song }: { song: Song }) {
       <a
         href={version.mp3}
         download={`${song.title}(${version.label}).mp3`}
-        className="mt-6 block rounded-2xl border border-white/20 bg-white/5 py-4 text-center font-extrabold text-foreground transition-colors hover:border-[var(--accent)]"
+        className="mt-6 block rounded-2xl border border-foreground/20 bg-foreground/5 py-4 text-center font-extrabold text-foreground transition-colors hover:border-[var(--accent)]"
       >
         この曲をダウンロード({version.size})
       </a>

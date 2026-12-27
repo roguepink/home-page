@@ -5,6 +5,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { IS_XMAS } from "@/lib/season";
+import { SgShimenawa } from "@/components/oshougatsu";
+import SgRogo from "@/components/oshougatsu/SgRogo";
 import XmasLights from "@/components/season/XmasLights";
 
 // 横並びのメニューは lg(1024px)から。項目が増えて、iPad を縦にした幅では文字が折れて崩れたため
@@ -38,8 +40,9 @@ export default function Header() {
             alt="ROGUE PINK"
             width={32}
             height={32}
-            className="h-8 w-8 rounded-md"
+            className="sg-itsumo h-8 w-8 rounded-md"
           />
+          <SgRogo />
           <span className="whitespace-nowrap text-sm font-black tracking-[0.2em] text-foreground">
             ROGUE PINK
           </span>
@@ -116,6 +119,8 @@ export default function Header() {
       </AnimatePresence>
       {/* クリスマス版: ヘッダーの下に電球のひも(メニューを開いていないときだけ) */}
       {IS_XMAS && !menuOpen && <XmasLights />}
+      {/* お正月版: しめ縄 */}
+      {!menuOpen && <SgShimenawa />}
     </motion.header>
   );
 }
