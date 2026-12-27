@@ -1,28 +1,43 @@
 // 2026-12-27 ノブさん「年賀状を簡単に出せる仕組み。フラワーレターならではの花を咲かせる・羊年(2027 未)の干支・ちゃちゃっと作れる」
-// 動く年賀状の絵(3つのデザイン)。外の絵や部品は使わず、ここで線と形から描く(軽い・はがきの画像にしても くっきり)。
+// 同じ日の2回目「写真を入れて そのまま LINE で送れる形・言葉をたくさん・花が咲くものを何種類も」
+// 動く年賀状の絵(9つのデザイン)。外の絵や部品は使わず、ここで線と形から描く(軽い・はがきの画像にしても くっきり)。
 //
 // 作りの決まり
 // - はがきと同じ縦横(100×148mm)= viewBox 1000×1480。
 // - 動きは CSS。「動きなし」の見た目 = 咲き終わった最後の見た目(はがきの画像にするときは動きを止めて描く)。
 // - 文字は SVG の <text> 1つずつ(縦書きは1文字ずつ置く)。同じ並び(layoutTexts)を、はがきの画像を描くとき(canvas)にも使う。
+// - 文字の置き場所は LAY(デザインごとの決まり)にまとめた。
 // - ぼかしのフィルターは使わない(iPhone で黒い四角が出たことがある)。
 import type { CSSProperties, ReactNode } from "react";
 
-export type DesignId = "ume" | "tsubaki" | "hanawa";
-export type GreetId = "kinga" | "geishun" | "gasho" | "akeome" | "happy" | "akeome2";
+export type DesignId = "ume" | "tsubaki" | "botan" | "hinode" | "fukujuso" | "suisen" | "hanawa" | "shashin_ume" | "shashin_hana";
+export type GreetId = "kinga" | "kyoga" | "geishun" | "shoshun" | "hatsuharu" | "gasho" | "akeome" | "happy" | "akeome2";
 export type FontKey = "brush" | "min" | "maru" | "script";
 export type Fonts = Record<FontKey, string>;
 
-export type Card = { d: DesignId; g: GreetId; m: string; f: string; t: string };
+/** p = 預けた写真の番号(写真のデザインだけ) */
+export type Card = { d: DesignId; g: GreetId; m: string; f: string; t: string; p?: string };
 
-export const DESIGNS: { id: DesignId; name: string; note: string; greets: GreetId[] }[] = [
-  { id: "ume", name: "紅梅とひつじ", note: "白い和紙に、紅梅がひらく", greets: ["kinga", "akeome", "geishun", "gasho"] },
-  { id: "tsubaki", name: "椿と金のひつじ", note: "紺に金、椿が咲く 大人の年賀状", greets: ["kinga", "akeome", "geishun", "gasho"] },
-  { id: "hanawa", name: "花かんむりのひつじ", note: "花の輪が 順に咲く、やさしい色", greets: ["akeome2", "happy"] },
+const TATE: GreetId[] = ["kinga", "kyoga", "akeome", "geishun", "shoshun", "hatsuharu", "gasho"];
+const YOKO: GreetId[] = ["kinga", "kyoga", "akeome2", "geishun", "shoshun", "hatsuharu", "gasho", "happy"];
+
+export const DESIGNS: { id: DesignId; name: string; note: string; greets: GreetId[]; photo?: boolean }[] = [
+  { id: "ume", name: "紅梅とひつじ", note: "白い和紙に、紅梅がひらく", greets: TATE },
+  { id: "tsubaki", name: "椿と金のひつじ", note: "紺に金、椿が咲く 大人の年賀状", greets: TATE },
+  { id: "botan", name: "金屏風に牡丹", note: "金のびょうぶに、大輪の牡丹がひらく 華やかな年賀状", greets: TATE },
+  { id: "hinode", name: "初日の出と松竹梅", note: "富士に初日がのぼり、松と竹と梅がそろう", greets: TATE },
+  { id: "fukujuso", name: "雪と福寿草", note: "雪の中に、春をよぶ 黄色い福寿草", greets: YOKO },
+  { id: "suisen", name: "水仙", note: "すっと立つ水仙。静かで 上品な年賀状", greets: TATE },
+  { id: "hanawa", name: "花かんむりのひつじ", note: "花の輪が 順に咲く、やさしい色", greets: ["akeome2", "happy", "kinga", "geishun", "hatsuharu"] },
+  { id: "shashin_ume", name: "写真と紅梅", note: "ご家族の写真を入れて、まわりに紅梅が咲く", greets: YOKO, photo: true },
+  { id: "shashin_hana", name: "写真と花の額", note: "写真のまわりを、やさしい色の花がかこむ", greets: YOKO, photo: true },
 ];
 
 export const GREETS: Record<GreetId, { label: string; note: string }> = {
   kinga: { label: "謹賀新年", note: "目上の方にも" },
+  kyoga: { label: "恭賀新年", note: "目上の方・お仕事に" },
+  shoshun: { label: "頌春", note: "どなたにも・品よく" },
+  hatsuharu: { label: "初春", note: "やわらかく" },
   akeome: { label: "あけましておめでとうございます", note: "どなたにも" },
   geishun: { label: "迎春", note: "短く すっきり" },
   gasho: { label: "賀正", note: "親しい方・お友だちに" },
@@ -30,17 +45,91 @@ export const GREETS: Record<GreetId, { label: string; note: string }> = {
   happy: { label: "HAPPY NEW YEAR", note: "お友だち・家族に" },
 };
 
-// 年賀状のことばの決まり: 「去年」は使わない(昨年・旧年)、「新年あけまして」は重ねことばなので使わない
-export const MESSAGES = [
-  "昨年は大変お世話になりました。本年もどうぞよろしくお願いいたします。",
-  "旧年中はありがとうございました。今年もよろしくお願いします。",
-  "皆さまのご健康とご多幸を、心よりお祈り申し上げます。",
-  "今年も たくさん会えますように。どうぞよろしくね。",
-  "穏やかで あたたかい一年になりますように。",
+// 年賀状のことばの決まり: 「去年」は使わない(昨年・旧年)、「新年あけまして」は重ねことばなので使わない、
+// 「よいお年を」は年末のあいさつなので使わない
+export const MESSAGE_GROUPS: { name: string; list: string[] }[] = [
+  {
+    name: "目上の方・お仕事",
+    list: [
+      "昨年は大変お世話になりました。本年もどうぞよろしくお願いいたします。",
+      "旧年中は格別のご厚情を賜り、厚く御礼申し上げます。",
+      "皆さまのご健康とご多幸を、心よりお祈り申し上げます。",
+      "本年も変わらぬお引き立てのほど、よろしくお願い申し上げます。",
+      "穏やかな新春をお迎えのことと、お慶び申し上げます。",
+      "貴社のますますのご発展を、心よりお祈り申し上げます。",
+      "寒さ厳しき折、どうぞご自愛くださいませ。",
+    ],
+  },
+  {
+    name: "親せき・ご近所",
+    list: [
+      "旧年中はありがとうございました。今年もよろしくお願いします。",
+      "皆さまお元気でお過ごしでしょうか。本年もどうぞよろしく。",
+      "昨年は いろいろと ありがとうございました。今年もよろしくね。",
+      "今年こそ ゆっくり会えるのを、楽しみにしています。",
+      "家族みんな元気にしています。本年もどうぞよろしく。",
+      "穏やかで あたたかい一年に なりますように。",
+      "お身体を大切に、よい一年をお過ごしください。",
+    ],
+  },
+  {
+    name: "お友だち",
+    list: [
+      "今年も たくさん会えますように。どうぞよろしくね。",
+      "今年も いっぱい笑おうね。よろしく!",
+      "昨年は ありがとう。今年も どうぞよろしく!",
+      "今年は どこか一緒に出かけようね。",
+      "今年も 変わらず なかよくしてね。",
+      "新しい一年が、すてきな年になりますように。",
+    ],
+  },
+  {
+    name: "家族へ",
+    list: [
+      "いつも ありがとう。今年も 元気に過ごそうね。",
+      "今年も 家族みんな 笑顔で過ごせますように。",
+      "お父さん お母さん、今年も 体に気をつけてね。",
+      "離れていても、いつも思っています。今年もよろしくね。",
+      "今年も おいしいごはん、一緒に食べようね。",
+      "孫たちの成長を、今年も楽しみにしています。",
+    ],
+  },
+  {
+    name: "近況・ご報告",
+    list: [
+      "おかげさまで、家族みんな元気に過ごしております。",
+      "昨年 引っ越しをしました。お近くにお越しの際は、ぜひお立ち寄りください。",
+      "昨年 家族が一人増えました。にぎやかな毎日です。",
+      "昨年 結婚いたしました。二人で力を合わせてまいります。",
+      "今年は 新しいことに 挑戦する一年にします。",
+      "今年も 自分のペースで、楽しく過ごしていきます。",
+    ],
+  },
+  {
+    name: "ひつじ年らしく",
+    list: [
+      "ひつじのように、穏やかで やさしい一年になりますように。",
+      "もこもこの ひつじのように、あたたかい一年を。",
+      "未年の今年も、一歩ずつ 前へ進んでいきます。",
+      "家族そろって、ひつじのように なかよく過ごします。",
+      "ひつじ年も、のんびり 笑顔で いきましょう。",
+    ],
+  },
+  {
+    name: "みじかく",
+    list: ["本年もよろしくお願いいたします。", "今年もよろしくね。", "ご多幸をお祈りいたします。", "よい一年になりますように。", "笑顔あふれる一年に。"],
+  },
 ];
+export const MESSAGES = MESSAGE_GROUPS.flatMap((g) => g.list);
 
 export const W = 1000;
 export const H = 1480;
+
+/** 写真の額の位置(写真のデザイン) */
+export const PHOTO_BOX: Partial<Record<DesignId, { x: number; y: number; w: number; h: number }>> = {
+  shashin_ume: { x: 110, y: 300, w: 780, h: 585 },
+  shashin_hana: { x: 140, y: 350, w: 720, h: 540 },
+};
 
 // ---------- 文字の並び(画面の SVG と、はがきの画像の canvas で同じものを使う) ----------
 export type TextItem = {
@@ -76,7 +165,7 @@ export function wrapJa(text: string, per: number, maxLines: number): string[] {
     cur = "";
     if (Array.from(s).length <= per) cur = s;
     else {
-      const parts = wrapChars(s, per);
+      const parts = splitNice(s, per);
       lines.push(...parts.slice(0, -1));
       cur = parts[parts.length - 1] ?? "";
     }
@@ -85,10 +174,37 @@ export function wrapJa(text: string, per: number, maxLines: number): string[] {
   return lines.slice(0, maxLines);
 }
 
+/** 長い文を、空白や「、」の切れ目で、なるべく同じ長さに分ける(「…ますよ/うに。」のような切れ方をさける) */
+function splitNice(text: string, per: number): string[] {
+  const ch = Array.from(text);
+  const n = ch.length;
+  const k = Math.ceil(n / per); // 何行にするか
+  if (k <= 1) return [text];
+  const out: string[] = [];
+  let start = 0;
+  for (let line = 1; line < k; line++) {
+    const ideal = start + Math.round((n - start) / (k - line + 1));
+    let best = -1;
+    let bestScore = Infinity;
+    for (let i = start + 4; i < n - 2 && i - start <= per; i++) {
+      const prev = ch[i - 1];
+      if (prev !== " " && prev !== "、" && prev !== "," && ch[i] !== " ") continue;
+      const score = Math.abs(i - ideal);
+      if (score < bestScore && n - i <= per * (k - line)) {
+        best = i;
+        bestScore = score;
+      }
+    }
+    if (best < 0) return wrapChars(text, Math.ceil(n / k) + 1);
+    out.push(ch.slice(start, best).join("").trim());
+    start = best;
+  }
+  out.push(ch.slice(start).join("").trim());
+  return out;
+}
+
 function wrapChars(text: string, per: number): string[] {
-  const t = text.replace(/\s+/g, " ").trim();
-  if (!t) return [];
-  const chars = Array.from(t);
+  const chars = Array.from(text);
   const lines: string[] = [];
   let cur = "";
   const noHead = "、。」』)!?ー…・,."; // 行の頭に置かない字
@@ -105,71 +221,99 @@ function wrapChars(text: string, per: number): string[] {
   return lines.map((l) => l.trim());
 }
 
-function vertical(text: string, x: number, top: number, size: number, step: number, base: Omit<TextItem, "s" | "x" | "y" | "size" | "mid" | "anchor" | "delay">, d0: number, dd: number): TextItem[] {
+function vertical(text: string, x: number, top: number, size: number, step: number, base: Pick<TextItem, "font" | "fill" | "kind">, d0: number, dd: number): TextItem[] {
   return Array.from(text).map((s, i) => ({ ...base, s, x, y: top + i * step + step / 2, size, anchor: "middle", mid: true, delay: d0 + i * dd }));
 }
 
+// デザインごとの文字の決まり
+type Lay = {
+  fam: "tate" | "yoko";
+  ink: string; // あいさつ
+  sub: string; // ひとこと・名前
+  date: string;
+  dateText: string;
+  msgFont: FontKey;
+  msgY: number;
+  // 縦書き
+  gx?: number;
+  topK?: number; // 4字・2字のあいさつの上
+  k4?: [number, number]; // 4字の 大きさ・間
+  topA?: number; // あけまして… の上
+  a2?: [number, number]; // あけまして / おめでとうございます の大きさ
+  seal?: { bg: string; line: string; ink: string; side?: boolean };
+  // 横書き
+  yokoY?: number;
+  yokoFont?: FontKey;
+  yokoK?: [number, number]; // 4字のあいさつの 大きさ・間
+  atena?: [number, number];
+};
+const LAY: Record<DesignId, Lay> = {
+  ume: { fam: "tate", ink: "#1f1a17", sub: "#3a2e28", date: "#8a6a3c", dateText: "令和九年 元旦", msgFont: "min", msgY: 1135, gx: 790, topK: 360, k4: [140, 142], topA: 300, a2: [78, 58], seal: { bg: "#c8283f", line: "#fffaf2", ink: "#fffaf2" } },
+  tsubaki: { fam: "tate", ink: "#f1d38a", sub: "#f4ead6", date: "#d9bb72", dateText: "令和九年 元旦", msgFont: "min", msgY: 1150, gx: 500, topK: 175, k4: [128, 132], topA: 160, a2: [72, 52], seal: { bg: "#e2bd62", line: "#14213d", ink: "#14213d", side: true } },
+  botan: { fam: "tate", ink: "#2a1a12", sub: "#3a2a1e", date: "#7a5a2c", dateText: "令和九年 元旦", msgFont: "min", msgY: 1140, gx: 800, topK: 340, k4: [136, 140], topA: 300, a2: [76, 56], seal: { bg: "#b8202f", line: "#fff6e0", ink: "#fff6e0" } },
+  hinode: { fam: "tate", ink: "#fffaf0", sub: "#3a2e28", date: "#8a6a3c", dateText: "令和九年 元旦", msgFont: "min", msgY: 1150, gx: 805, topK: 150, k4: [118, 122], topA: 130, a2: [64, 48], seal: { bg: "#d0303f", line: "#fffaf0", ink: "#fffaf0" } },
+  fukujuso: { fam: "yoko", ink: "#2f4a66", sub: "#3a4656", date: "#6a86a2", dateText: "令和九年 元旦", msgFont: "min", msgY: 1150, yokoY: 200, yokoFont: "brush" },
+  suisen: { fam: "tate", ink: "#22303a", sub: "#2e3a40", date: "#6a7a70", dateText: "令和九年 元旦", msgFont: "min", msgY: 1155, gx: 790, topK: 200, k4: [128, 132], topA: 180, a2: [72, 54], seal: { bg: "#c8283f", line: "#fffaf2", ink: "#fffaf2" } },
+  hanawa: { fam: "yoko", ink: "#b0466a", sub: "#5a4048", date: "#c48aa0", dateText: "2027 ひつじ年 元旦", msgFont: "maru", msgY: 1170, yokoY: 232, yokoFont: "maru", atena: [90, 110] },
+  shashin_ume: { fam: "yoko", ink: "#1f1a17", sub: "#3a2e28", date: "#8a6a3c", dateText: "令和九年 元旦", msgFont: "min", msgY: 1010, yokoY: 140, yokoFont: "brush", atena: [80, 96], yokoK: [108, 128] },
+  shashin_hana: { fam: "yoko", ink: "#b0466a", sub: "#5a4048", date: "#c48aa0", dateText: "2027 ひつじ年 元旦", msgFont: "maru", msgY: 1030, yokoY: 140, yokoFont: "maru", atena: [80, 92], yokoK: [112, 132] },
+};
+
 export function layoutTexts(c: Card): TextItem[] {
+  const L = LAY[c.d];
   const out: TextItem[] = [];
-  const msg = (lines: string[], cx: number, y0: number, lh: number, size: number, fill: string, font: FontKey = "min") =>
-    lines.forEach((s, i) => out.push({ s, x: cx, y: y0 + i * lh, size, font, fill, anchor: "middle", weight: 500, delay: 5.0 + i * 0.25, kind: "msg" }));
-
-  if (c.d === "ume" || c.d === "tsubaki") {
-    const gold = c.d === "tsubaki";
-    const ink = gold ? "#f1d38a" : "#1f1a17";
-    const sub = gold ? "#f4ead6" : "#3a2e28";
-    const gx = c.d === "ume" ? 790 : 500;
-    const ume = c.d === "ume";
-    const base = { font: "brush" as FontKey, fill: ink, kind: "greet" as const };
+  const base = { font: "brush" as FontKey, fill: L.ink, kind: "greet" as const };
+  if (L.fam === "tate") {
+    const gx = L.gx!;
     let bottom = 0;
-    if (c.g === "kinga" || c.g === "geishun" || c.g === "gasho") {
+    if (c.g !== "akeome" && c.g !== "akeome2" && c.g !== "happy") {
       const t = GREETS[c.g].label;
-      const size = t.length === 4 ? (ume ? 140 : 128) : 190;
-      const step = t.length === 4 ? (ume ? 142 : 132) : 205;
-      const top = ume ? 360 : 175;
-      out.push(...vertical(t, gx, top, size, step, base, 3.0, 0.32));
-      bottom = top + step * t.length;
+      const [size, step] = t.length === 4 ? L.k4! : [Math.round(L.k4![0] * 1.36), Math.round(L.k4![1] * 1.45)];
+      out.push(...vertical(t, gx, L.topK!, size, step, base, 3.0, 0.32));
+      bottom = L.topK! + step * t.length;
     } else {
-      // あけまして / おめでとうございます(縦2行・右から)
-      const top = ume ? 300 : 160;
-      const big = ume ? 78 : 72;
-      const sm = ume ? 58 : 52;
-      out.push(...vertical("あけまして", gx + 48, top, big, big + 2, base, 3.0, 0.16));
-      out.push(...vertical("おめでとうございます", gx - 46, top + big + 2, sm, sm + 2, base, 3.8, 0.12));
-      bottom = top + big + 2 + (sm + 2) * 10;
+      const [big, sm] = L.a2!;
+      out.push(...vertical("あけまして", gx + 48, L.topA!, big, big + 2, base, 3.0, 0.16));
+      out.push(...vertical("おめでとうございます", gx - 46, L.topA! + big + 2, sm, sm + 2, base, 3.8, 0.12));
+      bottom = L.topA! + big + 2 + (sm + 2) * 10;
     }
-    // はんこ「未」: 梅は あいさつの下、椿は あいさつの右下(下は ひつじ)
-    const side = !ume && c.g === "akeome"; // 椿の「あけまして…」は下に ひつじがいるので、右下に置く
-    const sealX = side ? gx + 112 : gx;
-    const sealY = side ? bottom - 50 : bottom + 50;
-    out.push({ s: "未", x: sealX, y: sealY + 2, size: 62, font: "min", weight: 800, fill: gold ? "#14213d" : "#fffaf2", anchor: "middle", mid: true, delay: 4.7, kind: "seal" });
-    // ひとこと
-    const lines = wrapJa(c.m, 19, 3);
-    const my = ume ? 1135 : 1150;
-    msg(lines, 500, my, 60, 38, sub);
-    const ly = my + Math.max(lines.length, 1) * 60 + 30;
-    out.push({ s: "令和九年 元旦", x: 500, y: ly, size: 30, font: "min", fill: gold ? "#d9bb72" : "#8a6a3c", anchor: "middle", weight: 500, delay: 5.7, kind: "sub", spacing: 4 });
-    if (c.f) out.push({ s: c.f, x: 500, y: ly + 78, size: 44, font: "min", fill: sub, anchor: "middle", weight: 600, delay: 6.0, kind: "sub", spacing: 4 });
-    if (c.t) out.push({ s: c.t, x: 96, y: 128, size: 38, font: "min", fill: sub, anchor: "start", weight: 600, delay: 5.9, kind: "sub" });
-    return out;
-  }
-
-  // 花かんむり
-  const ink = "#b0466a";
-  if (c.g === "happy") {
-    out.push({ s: "Happy New Year", x: 500, y: 250, size: 118, font: "script", fill: ink, anchor: "middle", delay: 3.1, kind: "greet" });
-    out.push({ s: "2027", x: 500, y: 372, size: 92, font: "maru", weight: 700, fill: "#e08aa6", anchor: "middle", delay: 3.6, kind: "greet", spacing: 18 });
+    if (L.seal) {
+      const side = L.seal.side && c.g === "akeome";
+      out.push({ s: "未", x: side ? gx + 112 : gx, y: (side ? bottom - 50 : bottom + 50) + 2, size: 62, font: "min", weight: 800, fill: L.seal.ink, anchor: "middle", mid: true, delay: 4.7, kind: "seal" });
+    }
   } else {
-    out.push({ s: "あけまして", x: 500, y: 232, size: 82, font: "maru", weight: 700, fill: ink, anchor: "middle", delay: 3.1, kind: "greet", spacing: 6 });
-    out.push({ s: "おめでとうございます", x: 500, y: 340, size: 70, font: "maru", weight: 700, fill: ink, anchor: "middle", delay: 3.5, kind: "greet", spacing: 2 });
+    const y = L.yokoY!;
+    const f = L.yokoFont!;
+    if (c.g === "happy") {
+      out.push({ s: "Happy New Year", x: 500, y: y + 18, size: 118, font: "script", fill: L.ink, anchor: "middle", delay: 3.1, kind: "greet" });
+      out.push({ s: "2027", x: 500, y: y + 130, size: 84, font: "maru", weight: 700, fill: L.date, anchor: "middle", delay: 3.6, kind: "greet", spacing: 18 });
+    } else if (c.g === "akeome2" || c.g === "akeome") {
+      out.push({ s: "あけまして", x: 500, y, size: 82, font: f, weight: 700, fill: L.ink, anchor: "middle", delay: 3.1, kind: "greet", spacing: 6 });
+      out.push({ s: "おめでとうございます", x: 500, y: y + 104, size: 70, font: f, weight: 700, fill: L.ink, anchor: "middle", delay: 3.5, kind: "greet", spacing: 2 });
+    } else {
+      const t = GREETS[c.g].label;
+      const [k4s, k4g] = L.yokoK ?? [128, 150];
+      const size = t.length === 4 ? k4s : Math.round(k4s * 1.25);
+      Array.from(t).forEach((s, i, a) => {
+        const gap = t.length === 4 ? k4g : Math.round(k4g * 1.33);
+        out.push({ s, x: 500 + (i - (a.length - 1) / 2) * gap, y: y + 70, size, font: f, weight: 700, fill: L.ink, anchor: "middle", delay: 3.0 + i * 0.3, kind: "greet" });
+      });
+    }
   }
   const lines = wrapJa(c.m, 19, 3);
-  msg(lines, 500, 1170, 60, 38, "#5a4048", "maru");
-  const ly = 1170 + Math.max(lines.length, 1) * 60 + 22;
-  out.push({ s: "2027 ひつじ年 元旦", x: 500, y: ly, size: 30, font: "maru", fill: "#c48aa0", anchor: "middle", weight: 500, delay: 5.7, kind: "sub", spacing: 3 });
-  if (c.f) out.push({ s: c.f, x: 500, y: ly + 74, size: 44, font: "maru", fill: "#5a4048", anchor: "middle", weight: 700, delay: 6.0, kind: "sub", spacing: 3 });
-  if (c.t) out.push({ s: c.t, x: 90, y: 110, size: 36, font: "maru", fill: "#7a5a66", anchor: "start", weight: 700, delay: 5.9, kind: "sub" });
+  lines.forEach((s, i) => out.push({ s, x: 500, y: L.msgY + i * 60, size: 38, font: L.msgFont, fill: L.sub, anchor: "middle", weight: 500, delay: 5.0 + i * 0.25, kind: "msg" }));
+  const ly = L.msgY + Math.max(lines.length, 1) * 60 + 26;
+  out.push({ s: L.dateText, x: 500, y: ly, size: 30, font: L.msgFont, fill: L.date, anchor: "middle", weight: 500, delay: 5.7, kind: "sub", spacing: 4 });
+  if (c.f) out.push({ s: c.f, x: 500, y: ly + 76, size: 44, font: L.msgFont, fill: L.sub, anchor: "middle", weight: L.msgFont === "maru" ? 700 : 600, delay: 6.0, kind: "sub", spacing: 4 });
+  if (c.t) {
+    const [ax, ay] = L.atena ?? [96, 128];
+    out.push({ s: c.t, x: ax, y: ay, size: 36, font: L.msgFont, fill: c.d === "hinode" ? "#fffaf0" : L.sub, anchor: "start", weight: L.msgFont === "maru" ? 700 : 600, delay: 5.9, kind: "sub" });
+  }
   return out;
+}
+
+export function sealOf(d: DesignId) {
+  return LAY[d].seal;
 }
 
 // ---------- 小さな道具 ----------
@@ -405,7 +549,144 @@ function Sprinkles({ seed, n, box, colors, delay }: { seed: number; n: number; b
   );
 }
 
-// ---------- 3つのデザイン ----------
+// ---------- 花の部品(2026-12-27 2回目に足した分) ----------
+/** 花びら1枚ずつ ひらく(花びらは 0,0 から上に向いて描く) */
+function petalRing(n: number, d: string, scale: number, off: number, fill: string, d0: number, step: number, stroke?: string) {
+  return Array.from({ length: n }, (_, i) => (
+    <g key={`${scale}-${i}`} transform={`rotate(${(i * 360) / n + off}) scale(${scale})`}>
+      <path className="nb-petal" style={dl(d0 + i * step)} d={d} fill={fill} stroke={stroke} strokeOpacity={stroke ? 0.35 : undefined} strokeWidth={stroke ? 1.6 / scale : undefined} />
+    </g>
+  ));
+}
+
+const BOTAN_P = "M0 0 C -30 -10 -62 -48 -58 -82 C -50 -98 -38 -92 -30 -100 C -20 -108 -10 -100 0 -106 C 10 -100 20 -108 30 -100 C 38 -92 50 -98 58 -82 C 62 -48 30 -10 0 0Z";
+/** 牡丹(フリルの花びらが外から内へ順にひらく) */
+function Botan({ x, y, r, rot = 0, delay, id }: { x: number; y: number; r: number; rot?: number; delay: number; id: string }) {
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${r / 100})`}>
+      {petalRing(9, BOTAN_P, 1, 0, `url(#${id}-bo1)`, delay, 0.06, "#8e1240")}
+      {petalRing(8, BOTAN_P, 0.78, 20, `url(#${id}-bo2)`, delay + 0.45, 0.06, "#8e1240")}
+      {petalRing(7, BOTAN_P, 0.56, 8, `url(#${id}-bo3)`, delay + 0.85, 0.06, "#8e1240")}
+      {petalRing(5, BOTAN_P, 0.34, 30, `url(#${id}-bo3)`, delay + 1.2, 0.06, "#8e1240")}
+      <g className="nb-pop" style={dl(delay + 1.45)}>
+        {Array.from({ length: 10 }, (_, i) => {
+          const a = (i * 36 * Math.PI) / 180;
+          return <circle key={i} cx={Math.cos(a) * 9} cy={Math.sin(a) * 9} r={5} fill="#f6d36b" stroke="#c79a1e" strokeWidth={1} />;
+        })}
+      </g>
+    </g>
+  );
+}
+
+const FUKU_P = "M0 0 C -40 -18 -44 -84 -10 -100 C -4 -103 4 -103 10 -100 C 44 -84 40 -18 0 0Z";
+/** 福寿草(つやのある黄色い花) */
+function Fuku({ x, y, r, rot = 0, delay, id }: { x: number; y: number; r: number; rot?: number; delay: number; id: string }) {
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${r / 100})`}>
+      {petalRing(14, FUKU_P, 1, 0, `url(#${id}-fk1)`, delay, 0.04, "#c98a00")}
+      {petalRing(11, FUKU_P, 0.74, 16, `url(#${id}-fk2)`, delay + 0.35, 0.04, "#c98a00")}
+      {petalRing(8, FUKU_P, 0.5, 8, `url(#${id}-fk2)`, delay + 0.6, 0.04, "#c98a00")}
+      <g className="nb-pop" style={dl(delay + 0.9)}>
+        <circle r={28} fill="#a9b83c" />
+        {Array.from({ length: 18 }, (_, i) => {
+          const a = (i * 20 * Math.PI) / 180;
+          return <circle key={i} cx={Math.cos(a) * 26} cy={Math.sin(a) * 26} r={5} fill="#e8930c" />;
+        })}
+        <circle r={12} fill="#7f9a2c" />
+      </g>
+    </g>
+  );
+}
+
+const SUISEN_P = "M0 0 C -36 -16 -40 -66 0 -100 C 40 -66 36 -16 0 0Z";
+/** 水仙(白い6枚の花びら+黄色い副花冠) */
+function Suisen({ x, y, r, rot = 0, delay, id }: { x: number; y: number; r: number; rot?: number; delay: number; id: string }) {
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${r / 100})`}>
+      {petalRing(6, SUISEN_P, 1, 0, `url(#${id}-ss)`, delay, 0.08, "#b8b59a")}
+      <g className="nb-pop" style={dl(delay + 0.6)}>
+        <circle r={34} fill="#f6c445" stroke="#e0971a" strokeWidth={3} />
+        <circle r={22} fill="#f9dd7a" />
+        <circle r={8} fill="#d9a43a" />
+      </g>
+    </g>
+  );
+}
+
+/** 松の葉(扇のように広がる針の葉) */
+function Matsu({ x, y, r, rot = 0, delay }: { x: number; y: number; r: number; rot?: number; delay: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${rot})`}>
+      <g className="nb-pop" style={dl(delay)}>
+        <ellipse cx={0} cy={0} rx={r * 1.05} ry={r * 0.55} fill="#1f4d36" />
+        {Array.from({ length: 17 }, (_, i) => {
+          const a = Math.PI + (i / 16) * Math.PI;
+          return <line key={i} x1={0} y1={r * 0.25} x2={Math.cos(a) * r * 1.15} y2={Math.sin(a) * r * 0.85} stroke="#2f6b48" strokeWidth={3} strokeLinecap="round" />;
+        })}
+      </g>
+    </g>
+  );
+}
+
+/** 竹(節のある幹と葉) */
+function Take({ x, top, w, delay, id }: { x: number; top: number; w: number; delay: number; id: string }) {
+  const nodes = [];
+  for (let y = top + 90; y < H; y += 120) nodes.push(y);
+  return (
+    <g>
+      <g className="nb-grow" style={dl(delay)}>
+        <rect x={x - w / 2} y={top} width={w} height={H - top} fill={`url(#${id}-take)`} rx={w / 2} />
+        {nodes.map((y) => (
+          <rect key={y} x={x - w / 2 - 2} y={y} width={w + 4} height={5} rx={2.5} fill="#2f6b3c" />
+        ))}
+      </g>
+    </g>
+  );
+}
+function TakeLeaf({ x, y, len, rot, delay }: { x: number; y: number; len: number; rot: number; delay: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${rot})`}>
+      <path className="nb-leaf" style={dl(delay)} d={`M0 0 C ${len * 0.3} ${-len * 0.09} ${len * 0.75} ${-len * 0.07} ${len} 0 C ${len * 0.75} ${len * 0.07} ${len * 0.3} ${len * 0.09} 0 0Z`} fill="#3f8a4c" />
+    </g>
+  );
+}
+
+/** 雪(ゆっくり降りつづける。止めた絵では、その場に止まる) */
+function Snow({ seed, n }: { seed: number; n: number }) {
+  const r = rnd(seed);
+  return (
+    <g>
+      {Array.from({ length: n }, (_, i) => {
+        const x = 40 + r() * 920;
+        const y = 60 + r() * 1300;
+        const s = 3 + r() * 7;
+        return (
+          <circle key={i} cx={x} cy={y} r={s} fill="#fff" stroke="#cfe0ef" strokeWidth={1} className="nb-snow" style={{ animationDelay: `${(r() * 6).toFixed(2)}s`, animationDuration: `${(5 + r() * 5).toFixed(2)}s` }} />
+        );
+      })}
+    </g>
+  );
+}
+
+/** ひらひら舞う花びら */
+function Hira({ seed, n, box, fill }: { seed: number; n: number; box: [number, number, number, number]; fill: string }) {
+  const r = rnd(seed);
+  return (
+    <g>
+      {Array.from({ length: n }, (_, i) => {
+        const x = box[0] + r() * (box[2] - box[0]);
+        const y = box[1] + r() * (box[3] - box[1]);
+        return (
+          <g key={i} transform={`translate(${x} ${y}) rotate(${r() * 360})`}>
+            <ellipse rx={9} ry={6} fill={fill} opacity={0.85} className="nb-sway" style={{ animationDelay: `${(2 + r() * 5).toFixed(2)}s`, animationDuration: `${(6 + r() * 4).toFixed(2)}s` }} />
+          </g>
+        );
+      })}
+    </g>
+  );
+}
+
+// ---------- デザインの絵 ----------
 function ArtUme({ id }: { id: string }) {
   const kou = `url(#${id}-kou)`;
   const shiro = `url(#${id}-shiro)`;
@@ -419,8 +700,7 @@ function ArtUme({ id }: { id: string }) {
     <>
       <rect width={W} height={H} fill={`url(#${id}-washi)`} />
       <Sprinkles seed={7} n={70} box={[40, 40, 960, 1440]} colors={["#d6b25e", "#e8cf8a", "#c79a3a"]} delay={0.2} />
-      <rect x={34} y={34} width={W - 68} height={H - 68} fill="none" stroke="#c9a24f" strokeWidth={3} className="nb-fade" style={dl(0.1)} />
-      <rect x={46} y={46} width={W - 92} height={H - 92} fill="none" stroke="#c9a24f" strokeWidth={1.2} className="nb-fade" style={dl(0.2)} />
+      <Frame color="#c9a24f" />
       {/* 枝 */}
       <g stroke="#4a2f27" fill="none" strokeLinecap="round">
         <path pathLength={1} className="nb-draw" style={dl(0.3)} strokeWidth={20} d="M1010 110 C 870 160 720 210 600 340 C 500 450 380 520 190 610" />
@@ -438,8 +718,17 @@ function ArtUme({ id }: { id: string }) {
       <Bud x={240} y={500} r={10} fill="#c92c4e" delay={2.1} />
       <Bud x={960} y={185} r={9} fill="#c92c4e" delay={1.4} />
       <Bud x={630} y={60} r={8} fill="#c92c4e" delay={1.7} />
-      {/* ひつじ */}
+      <Hira seed={5} n={9} box={[120, 640, 700, 1000]} fill="#e7607e" />
       <Sheep x={320} y={1040} s={1.12} kind="cream" delay={2.6} id={id} />
+    </>
+  );
+}
+
+function Frame({ color, inset = 34 }: { color: string; inset?: number }) {
+  return (
+    <>
+      <rect x={inset} y={inset} width={W - inset * 2} height={H - inset * 2} fill="none" stroke={color} strokeWidth={3} className="nb-fade" style={dl(0.1)} />
+      <rect x={inset + 12} y={inset + 12} width={W - inset * 2 - 24} height={H - inset * 2 - 24} fill="none" stroke={color} strokeWidth={1.2} className="nb-fade" style={dl(0.2)} />
     </>
   );
 }
@@ -467,6 +756,196 @@ function ArtTsubaki({ id }: { id: string }) {
       <Tsubaki x={300} y={1440} r={72} rot={25} delay={1.9} id={id} />
       <Bud x={58} y={1235} r={16} fill="#b3122e" delay={2.1} />
       <Sheep x={500} y={1080} s={0.86} kind="gold" delay={2.6} id={id} />
+    </>
+  );
+}
+
+function ArtBotan({ id }: { id: string }) {
+  const kumo = (x: number, y: number, w: number, d: number) => <rect x={x} y={y} width={w} height={44} rx={22} fill={`url(#${id}-kumo)`} className="nb-fade" style={dl(d)} />;
+  return (
+    <>
+      <rect width={W} height={H} fill={`url(#${id}-kin)`} />
+      {/* 金箔のます目と、びょうぶの折り目 */}
+      <g stroke="#b8902f" strokeOpacity={0.16} strokeWidth={1.5}>
+        {[125, 375, 625, 875].map((x) => <line key={x} x1={x} y1={0} x2={x} y2={H} />)}
+        {Array.from({ length: 12 }, (_, i) => <line key={i} x1={0} y1={(i + 1) * 123} x2={W} y2={(i + 1) * 123} />)}
+      </g>
+      <g stroke="#9c7420" strokeOpacity={0.35} strokeWidth={3}>
+        {[250, 500, 750].map((x) => <line key={x} x1={x} y1={0} x2={x} y2={H} />)}
+      </g>
+      {kumo(-40, 250, 380, 0.3)}
+      {kumo(30, 300, 240, 0.4)}
+      {kumo(600, 110, 460, 0.35)}
+      {kumo(640, 1010, 420, 0.5)}
+      {kumo(-40, 1330, 330, 0.45)}
+      <Sprinkles seed={13} n={50} box={[40, 40, 960, 1440]} colors={["#fff3c4", "#c79a3a"]} delay={0.3} />
+      <Frame color="#8a6418" inset={30} />
+      {/* 葉 */}
+      <Leaf x={300} y={720} len={170} rot={120} delay={0.6} fill="#2f5e3b" vein="#a7c78f" />
+      <Leaf x={420} y={700} len={150} rot={40} delay={0.7} fill="#2f5e3b" vein="#a7c78f" />
+      <Leaf x={190} y={560} len={150} rot={200} delay={0.7} fill="#3a6e45" vein="#a7c78f" />
+      <Leaf x={190} y={880} len={140} rot={150} delay={0.8} fill="#3a6e45" vein="#a7c78f" />
+      <Leaf x={250} y={900} len={130} rot={60} delay={0.9} fill="#2f5e3b" vein="#a7c78f" />
+      <Leaf x={470} y={520} len={120} rot={-30} delay={0.8} fill="#3a6e45" vein="#a7c78f" />
+      <Botan x={330} y={560} r={190} rot={8} delay={1.0} id={id} />
+      <Botan x={175} y={835} r={112} rot={-20} delay={1.9} id={id} />
+      <Bud x={505} y={430} r={22} fill="#c2185b" delay={2.4} />
+      <Bud x={90} y={700} r={18} fill="#c2185b" delay={2.5} />
+      <Hira seed={9} n={8} box={[80, 950, 520, 1090]} fill="#e2779c" />
+      <Sheep x={545} y={1050} s={0.82} kind="cream" delay={3.0} id={id} />
+    </>
+  );
+}
+
+function ArtHinode({ id }: { id: string }) {
+  return (
+    <>
+      <rect width={W} height={H} fill={`url(#${id}-washi)`} />
+      <rect width={W} height={900} fill={`url(#${id}-sora)`} />
+      <Sprinkles seed={21} n={40} box={[60, 60, 940, 400]} colors={["#fff7d6", "#ffe9a8"]} delay={0.1} />
+      {/* 初日 */}
+      <g transform="translate(500 470)">
+        <g className="nb-rise" style={dl(0.3)}>
+          <circle r={190} fill={`url(#${id}-hikari)`} />
+          <circle r={82} fill="#fff1bf" />
+          <circle r={70} fill="#ffe08a" />
+        </g>
+      </g>
+      {/* 富士 */}
+      <g className="nb-fade" style={dl(0.1)}>
+        <path d="M60 920 L 380 565 Q 500 505 620 565 L 940 920 Z" fill={`url(#${id}-fuji)`} />
+        <path d="M380 565 Q 500 505 620 565 L 596 598 L 566 584 L 536 616 L 502 588 L 470 620 L 438 590 L 408 606 Z" fill="#fbfdff" />
+      </g>
+      {/* 金の雲 */}
+      <rect x={-40} y={690} width={420} height={40} rx={20} fill="#f3d48a" opacity={0.85} className="nb-fade" style={dl(0.9)} />
+      <rect x={560} y={740} width={480} height={40} rx={20} fill="#f3d48a" opacity={0.85} className="nb-fade" style={dl(1.0)} />
+      <rect x={120} y={780} width={300} height={34} rx={17} fill="#f7e2a8" opacity={0.85} className="nb-fade" style={dl(1.1)} />
+      {/* 地面 */}
+      <path d="M0 870 Q 250 840 500 868 T 1000 860 L 1000 1480 L 0 1480 Z" fill={`url(#${id}-washi)`} />
+      <Sprinkles seed={22} n={30} box={[60, 900, 940, 1440]} colors={["#d6b25e", "#e8cf8a"]} delay={0.4} />
+      <Frame color="#c9a24f" />
+      {/* 竹 */}
+      <Take x={58} top={600} w={24} delay={0.8} id={id} />
+      <Take x={108} top={700} w={18} delay={0.95} id={id} />
+      <TakeLeaf x={70} y={640} len={120} rot={-35} delay={1.5} />
+      <TakeLeaf x={70} y={650} len={110} rot={-10} delay={1.6} />
+      <TakeLeaf x={115} y={740} len={100} rot={-40} delay={1.7} />
+      <TakeLeaf x={115} y={760} len={95} rot={5} delay={1.8} />
+      <TakeLeaf x={58} y={620} len={90} rot={-75} delay={1.6} />
+      {/* 松 */}
+      <path d="M-10 820 C 90 800 190 770 330 745" stroke="#5a3a2a" strokeWidth={14} fill="none" strokeLinecap="round" pathLength={1} className="nb-draw" style={dl(1.0)} />
+      <path d="M180 785 C 210 760 240 735 260 705" stroke="#5a3a2a" strokeWidth={8} fill="none" strokeLinecap="round" pathLength={1} className="nb-draw" style={dl(1.3)} />
+      <Matsu x={120} y={790} r={52} rot={-8} delay={1.6} />
+      <Matsu x={262} y={700} r={46} rot={6} delay={1.8} />
+      <Matsu x={335} y={742} r={50} rot={-4} delay={1.9} />
+      <Matsu x={200} y={760} r={40} rot={10} delay={2.0} />
+      {/* 梅 */}
+      <path d="M150 960 C 200 920 260 900 330 890" stroke="#4a2f27" strokeWidth={7} fill="none" strokeLinecap="round" pathLength={1} className="nb-draw" style={dl(1.5)} />
+      <Ume x={205} y={925} r={34} delay={2.1} fill={`url(#${id}-kou)`} />
+      <Ume x={290} y={895} r={28} delay={2.3} fill={`url(#${id}-kou)`} rot={30} />
+      <Ume x={150} y={960} r={24} delay={2.4} fill={`url(#${id}-shiro)`} />
+      <Bud x={335} y={880} r={8} fill="#c92c4e" delay={2.5} />
+      <Sheep x={715} y={1085} s={0.8} kind="cream" delay={2.8} id={id} />
+    </>
+  );
+}
+
+function FukuLeaf({ x, y, h, lean, delay }: { x: number; y: number; h: number; lean: number; delay: number }) {
+  const tx = x + lean;
+  const ty = y - h;
+  const pts = [0.3, 0.45, 0.6, 0.75, 0.88];
+  return (
+    <g className="nb-fade" style={dl(delay)}>
+      <path d={`M${x} ${y} Q ${x + lean * 0.2} ${y - h * 0.6} ${tx} ${ty}`} stroke="#4f7d3a" strokeWidth={4} fill="none" />
+      {pts.map((t, i) => {
+        const px = x + (tx - x) * t;
+        const py = y + (ty - y) * t;
+        const L = 26 * (1 - t * 0.5);
+        return (
+          <g key={i} stroke="#6a9a4a" strokeWidth={3} strokeLinecap="round">
+            <line x1={px} y1={py} x2={px - L} y2={py - L * 0.6} />
+            <line x1={px} y1={py} x2={px + L} y2={py - L * 0.6} />
+          </g>
+        );
+      })}
+    </g>
+  );
+}
+
+function ArtFukujuso({ id }: { id: string }) {
+  const flowers: [number, number, number][] = [
+    [205, 800, 92], [340, 905, 66], [115, 935, 58], [795, 800, 94], [665, 910, 64], [885, 940, 56], [270, 650, 60], [735, 655, 58],
+  ];
+  return (
+    <>
+      <rect width={W} height={H} fill={`url(#${id}-yuki)`} />
+      <Frame color="#a9c2d8" />
+      {/* 南天(難を転ずる)・左上と右上 */}
+      {[[150, 470, 1], [850, 470, -1]].map(([nx, ny, f], k) => (
+        <g key={k} transform={`translate(${nx} ${ny}) scale(${f} 1)`}>
+          <path d="M-40 140 C -20 80 -5 30 10 -20" stroke="#6b4a2f" strokeWidth={6} fill="none" pathLength={1} className="nb-draw" style={dl(0.6 + k * 0.2)} />
+          {[[-10, 40, -150], [-10, 40, -20], [0, 10, -170], [0, 10, 10], [8, -20, -130], [8, -20, -40]].map(([lx, ly, r], i) => (
+            <TakeLeaf key={i} x={lx} y={ly} len={78} rot={r} delay={1.0 + k * 0.2 + i * 0.08} />
+          ))}
+          {[[10, -30], [26, -18], [-6, -16], [14, -6], [34, -38], [-4, -42], [30, -2], [46, -22], [20, -50]].map(([bx, by], i) => (
+            <Bud key={i} x={bx} y={by} r={11} fill="#d1263a" delay={1.5 + k * 0.2 + i * 0.06} />
+          ))}
+        </g>
+      ))}
+      {/* 雪の地面 */}
+      <path d="M0 1010 Q 200 955 420 1000 T 1000 985 L 1000 1480 L 0 1480 Z" fill="#ffffff" stroke="#d8e6f2" strokeWidth={3} />
+      {flowers.map(([x, y], i) => (
+        <g key={`l${i}`}>
+          <FukuLeaf x={x} y={1005} h={1005 - y + 30} lean={i % 2 ? 40 : -40} delay={0.5 + i * 0.1} />
+          <FukuLeaf x={x + 20} y={1005} h={(1005 - y) * 0.7} lean={i % 2 ? -50 : 50} delay={0.6 + i * 0.1} />
+        </g>
+      ))}
+      {flowers.map(([x, y, r], i) => (
+        <Fuku key={i} x={x} y={y} r={r} rot={i * 17} delay={1.2 + i * 0.25} id={id} />
+      ))}
+      <Snow seed={31} n={42} />
+      <Sheep x={500} y={1015} s={1.08} kind="cream" delay={2.9} id={id} />
+    </>
+  );
+}
+
+function ArtSuisen({ id }: { id: string }) {
+  const leaves = [
+    "M290 1075 C 270 900 240 700 190 440 C 250 690 312 900 324 1075Z",
+    "M304 1075 C 320 870 370 690 450 500 C 385 720 342 900 334 1075Z",
+    "M284 1075 C 240 930 170 820 100 720 C 200 820 276 930 310 1075Z",
+    "M316 1075 C 350 930 430 840 520 790 C 440 870 372 950 342 1075Z",
+    "M300 1075 C 296 900 296 720 312 540 C 322 720 326 900 326 1075Z",
+    "M296 1075 C 260 960 230 880 160 840 C 240 870 286 960 316 1075Z",
+  ];
+  const stems: [string, number, number, number][] = [
+    ["M308 1070 C 300 900 270 700 250 560", 250, 560, 92],
+    ["M312 1070 C 320 880 340 680 370 480", 370, 480, 88],
+    ["M310 1070 C 330 900 420 760 470 650", 470, 650, 80],
+    ["M306 1070 C 280 920 210 800 170 720", 170, 720, 78],
+    ["M314 1070 C 330 940 340 830 330 770", 330, 770, 70],
+  ];
+  return (
+    <>
+      <rect width={W} height={H} fill={`url(#${id}-gin)`} />
+      <Sprinkles seed={41} n={45} box={[40, 40, 960, 1440]} colors={["#c8c2a0", "#d9d4b8", "#b7ae86"]} delay={0.2} />
+      <Frame color="#b3a878" />
+      {leaves.map((d, i) => (
+        <path key={i} d={d} fill={`url(#${id}-ha)`} className="nb-grow" style={dl(0.4 + i * 0.12)} />
+      ))}
+      {stems.map(([d], i) => (
+        <path key={`s${i}`} d={d} stroke="#5d8a52" strokeWidth={5} fill="none" pathLength={1} className="nb-draw" style={dl(0.8 + i * 0.15)} />
+      ))}
+      {stems.map(([, x, y, r], i) => (
+        <Suisen key={`f${i}`} x={x} y={y} r={r} rot={i * 24 - 20} delay={1.6 + i * 0.3} id={id} />
+      ))}
+      {/* 水盤 */}
+      <g className="nb-fade" style={dl(0.2)}>
+        <path d="M120 1078 L 520 1078 L 490 1120 L 150 1120 Z" fill="#8fb3a3" />
+        <ellipse cx={320} cy={1078} rx={200} ry={14} fill="#a9c9ba" />
+        {[200, 250, 300, 350, 400, 440].map((x, i) => <ellipse key={x} cx={x} cy={1074 - (i % 2) * 3} rx={16} ry={8} fill={i % 2 ? "#e9e4d6" : "#d9d2c0"} />)}
+      </g>
+      <Sheep x={640} y={1068} s={0.72} kind="cream" delay={3.0} id={id} />
     </>
   );
 }
@@ -500,7 +979,100 @@ function ArtHanawa({ id }: { id: string }) {
   );
 }
 
+/** 写真の額。飾りは白いふちと外だけ(顔にかけない) */
+function PhotoFrame({ id, box, photo, round }: { id: string; box: { x: number; y: number; w: number; h: number }; photo?: string; round?: boolean }) {
+  const b = 22;
+  const rx = round ? 26 : 4;
+  return (
+    <g className="nb-pop" style={dl(0.3)}>
+      <rect x={box.x - b + 8} y={box.y - b + 12} width={box.w + b * 2} height={box.h + b * 2} rx={rx + 8} fill="#000" opacity={0.1} />
+      <rect x={box.x - b} y={box.y - b} width={box.w + b * 2} height={box.h + b * 2} rx={rx + 8} fill="#fffdf8" />
+      <clipPath id={`${id}-pclip`}>
+        <rect x={box.x} y={box.y} width={box.w} height={box.h} rx={rx} />
+      </clipPath>
+      <g clipPath={`url(#${id}-pclip)`}>
+        <rect x={box.x} y={box.y} width={box.w} height={box.h} fill="#efe6d4" />
+        {/* 写真がまだないときの絵 */}
+        <circle cx={box.x + box.w * 0.7} cy={box.y + box.h * 0.32} r={box.h * 0.1} fill="#f6d27a" />
+        <path d={`M${box.x} ${box.y + box.h} L ${box.x + box.w * 0.32} ${box.y + box.h * 0.5} L ${box.x + box.w * 0.55} ${box.y + box.h * 0.78} L ${box.x + box.w * 0.72} ${box.y + box.h * 0.6} L ${box.x + box.w} ${box.y + box.h} Z`} fill="#d8c8a8" />
+        {photo && <image data-photo="1" href={photo} x={box.x} y={box.y} width={box.w} height={box.h} preserveAspectRatio="xMidYMid slice" />}
+      </g>
+      <rect x={box.x} y={box.y} width={box.w} height={box.h} rx={rx} fill="none" stroke="#d9c79a" strokeWidth={2} />
+    </g>
+  );
+}
+
+function ArtShashinUme({ id, photo }: { id: string; photo?: string }) {
+  const box = PHOTO_BOX.shashin_ume!;
+  const kou = `url(#${id}-kou)`;
+  const shiro = `url(#${id}-shiro)`;
+  return (
+    <>
+      <rect width={W} height={H} fill={`url(#${id}-washi)`} />
+      <Sprinkles seed={17} n={60} box={[40, 40, 960, 1440]} colors={["#d6b25e", "#e8cf8a", "#c79a3a"]} delay={0.2} />
+      <Frame color="#c9a24f" />
+      <PhotoFrame id={id} box={box} photo={photo} />
+      {/* 右上の枝(写真の外) */}
+      <g stroke="#4a2f27" fill="none" strokeLinecap="round">
+        <path pathLength={1} className="nb-draw" style={dl(0.5)} strokeWidth={12} d="M1010 60 C 940 90 880 120 800 160" />
+        <path pathLength={1} className="nb-draw" style={dl(0.8)} strokeWidth={6} d="M900 108 C 900 150 910 190 930 230" />
+        <path pathLength={1} className="nb-draw" style={dl(0.5)} strokeWidth={12} d="M-10 1460 C 60 1400 140 1370 260 1340" />
+        <path pathLength={1} className="nb-draw" style={dl(0.8)} strokeWidth={6} d="M110 1385 C 100 1340 100 1300 115 1260" />
+      </g>
+      {([[930, 92, 34, kou], [850, 140, 40, kou], [790, 165, 26, shiro], [930, 225, 28, kou], [990, 160, 22, shiro],
+        [60, 1420, 34, kou], [150, 1375, 38, kou], [250, 1345, 28, shiro], [118, 1262, 26, kou], [200, 1300, 22, kou]] as [number, number, number, string][]).map(([x, y, r, c], i) => (
+        <Ume key={i} x={x} y={y} r={r} rot={i * 31} delay={1.1 + i * 0.13} fill={c} />
+      ))}
+      <Bud x={770} y={180} r={8} fill="#c92c4e" delay={1.9} />
+      <Bud x={285} y={1335} r={8} fill="#c92c4e" delay={2.0} />
+      <Sheep x={855} y={1418} s={0.42} kind="cream" delay={2.6} id={id} />
+    </>
+  );
+}
+
+function ArtShashinHana({ id, photo }: { id: string; photo?: string }) {
+  const box = PHOTO_BOX.shashin_hana!;
+  const cols = ["#f7a8c4", "#ffc9a3", "#c9b6f2", "#a8e0c8", "#ffe08a", "#f9b8d6"];
+  // 額のまわり(写真の外)に花を並べる
+  const o = 40;
+  const L = box.x - o, T = box.y - o, R = box.x + box.w + o, B = box.y + box.h + o;
+  const pts: [number, number][] = [];
+  const per = 2 * (R - L + B - T);
+  const N = 26;
+  for (let i = 0; i < N; i++) {
+    let d = (i / N) * per;
+    if (d < R - L) { pts.push([L + d, T]); continue; }
+    d -= R - L;
+    if (d < B - T) { pts.push([R, T + d]); continue; }
+    d -= B - T;
+    if (d < R - L) { pts.push([R - d, B]); continue; }
+    d -= R - L;
+    pts.push([L, B - d]);
+  }
+  return (
+    <>
+      <rect width={W} height={H} fill={`url(#${id}-pastel)`} />
+      <Sprinkles seed={19} n={50} box={[30, 30, 970, 1450]} colors={["#f6c3d4", "#fbe1a6", "#d7cbf4", "#bfe8d6"]} delay={0.2} />
+      <PhotoFrame id={id} box={box} photo={photo} round />
+      {pts.map(([x, y], i) => (
+        <Leaf key={`l${i}`} x={x} y={y} len={40} rot={i * 47} delay={0.6 + i * 0.03} fill="#8cc49a" vein="#d8f0dc" />
+      ))}
+      {pts.map(([x, y], i) => (
+        <Koban key={i} x={x} y={y} r={i % 3 === 0 ? 36 : i % 3 === 1 ? 29 : 24} rot={i * 29} delay={0.9 + i * 0.07} fill={cols[i % cols.length]} />
+      ))}
+      <Hira seed={23} n={10} box={[60, 1080, 940, 1420]} fill="#f6b3cb" />
+      <Sheep x={140} y={1420} s={0.42} kind="crown" delay={2.6} id={id} />
+    </>
+  );
+}
+
 function Defs({ id }: { id: string }) {
+  const lin = (n: string, a: string, b: string, vertical = true) => (
+    <linearGradient id={`${id}-${n}`} x1="0" y1={vertical ? "1" : "0"} x2={vertical ? "0" : "1"} y2="0">
+      <stop offset="0" stopColor={a} />
+      <stop offset="1" stopColor={b} />
+    </linearGradient>
+  );
   return (
     <defs>
       <radialGradient id={`${id}-kou`}>
@@ -538,46 +1110,119 @@ function Defs({ id }: { id: string }) {
         <stop offset="0.6" stopColor="#d9ad4c" />
         <stop offset="1" stopColor="#b8862b" />
       </linearGradient>
+      {/* 牡丹・金屏風 */}
+      {lin("bo1", "#a8124a", "#f7b6cc")}
+      {lin("bo2", "#bd2459", "#fbcadb")}
+      {lin("bo3", "#d23a6c", "#ffe2ec")}
+      <linearGradient id={`${id}-kin`} x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stopColor="#f5e1a4" />
+        <stop offset="0.5" stopColor="#e6c26c" />
+        <stop offset="1" stopColor="#f2d993" />
+      </linearGradient>
+      <linearGradient id={`${id}-kumo`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#fff4cf" />
+        <stop offset="1" stopColor="#f0d37f" />
+      </linearGradient>
+      {/* 初日の出 */}
+      <linearGradient id={`${id}-sora`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#1d2a5c" />
+        <stop offset="0.45" stopColor="#7a3f7a" />
+        <stop offset="0.72" stopColor="#e7736a" />
+        <stop offset="1" stopColor="#fbd28f" />
+      </linearGradient>
+      <radialGradient id={`${id}-hikari`}>
+        <stop offset="0.35" stopColor="#fff3c4" stopOpacity="0.9" />
+        <stop offset="1" stopColor="#ffb36b" stopOpacity="0" />
+      </radialGradient>
+      <linearGradient id={`${id}-fuji`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#4a6cb0" />
+        <stop offset="1" stopColor="#25396c" />
+      </linearGradient>
+      <linearGradient id={`${id}-take`} x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stopColor="#3f8a4c" />
+        <stop offset="0.5" stopColor="#7cc07a" />
+        <stop offset="1" stopColor="#3f8a4c" />
+      </linearGradient>
+      {/* 福寿草・雪 */}
+      {lin("fk1", "#e89a00", "#ffe866")}
+      {lin("fk2", "#f2b400", "#fff3a0")}
+      <linearGradient id={`${id}-yuki`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#e6f0fa" />
+        <stop offset="1" stopColor="#fbfdff" />
+      </linearGradient>
+      {/* 水仙 */}
+      {lin("ss", "#ecebdf", "#ffffff")}
+      <linearGradient id={`${id}-ha`} x1="0" y1="1" x2="0" y2="0">
+        <stop offset="0" stopColor="#2f5c3a" />
+        <stop offset="1" stopColor="#7fae6e" />
+      </linearGradient>
+      <linearGradient id={`${id}-gin`} x1="0" y1="0" x2="0.3" y2="1">
+        <stop offset="0" stopColor="#f6f7f2" />
+        <stop offset="1" stopColor="#e7ece4" />
+      </linearGradient>
     </defs>
   );
 }
 
 export const NB_CSS = `
 .nb-card .nb-bloom{transform-box:fill-box;transform-origin:center;animation:nbBloom 1.15s cubic-bezier(.2,.9,.25,1.15) both}
+.nb-card .nb-petal{transform-box:fill-box;transform-origin:50% 100%;animation:nbPetal .8s cubic-bezier(.2,.9,.3,1.2) both}
 .nb-card .nb-pop{transform-box:fill-box;transform-origin:center;animation:nbPop .6s ease-out both}
 .nb-card .nb-leaf{transform-box:fill-box;transform-origin:left center;animation:nbLeaf .9s ease-out both}
+.nb-card .nb-grow{transform-box:fill-box;transform-origin:center bottom;animation:nbGrow 1.3s cubic-bezier(.3,.8,.3,1) both}
 .nb-card .nb-fade{animation:nbFade .9s ease-out both}
+.nb-card .nb-rise{animation:nbRise 2.2s cubic-bezier(.2,.7,.2,1) both}
 .nb-card .nb-draw{stroke-dasharray:1;stroke-dashoffset:0;animation:nbDraw 1.6s cubic-bezier(.4,0,.2,1) both}
 .nb-card .nb-sheep{transform-box:fill-box;transform-origin:center bottom;animation:nbSheep 1s cubic-bezier(.3,1.4,.5,1) both}
 .nb-card .nb-ch{transform-box:fill-box;transform-origin:center;animation:nbCh .55s ease-out both}
 .nb-card .nb-seal{transform-box:fill-box;transform-origin:center;animation:nbSeal .45s cubic-bezier(.3,1.3,.5,1) both}
+.nb-card .nb-snow{animation:nbSnow 7s linear infinite both}
+.nb-card .nb-sway{animation:nbSway 8s ease-in-out infinite both}
 @keyframes nbBloom{from{transform:scale(0) rotate(-70deg);opacity:0}45%{opacity:1}to{transform:none;opacity:1}}
+@keyframes nbPetal{from{transform:scale(.15,0);opacity:0}40%{opacity:1}to{transform:none;opacity:1}}
 @keyframes nbPop{from{transform:scale(0);opacity:0}to{transform:none;opacity:1}}
 @keyframes nbLeaf{from{transform:scale(0,.2);opacity:0}to{transform:none;opacity:1}}
+@keyframes nbGrow{from{transform:scaleY(0);opacity:0}30%{opacity:1}to{transform:none;opacity:1}}
 @keyframes nbFade{from{opacity:0}to{opacity:1}}
+@keyframes nbRise{from{transform:translateY(170px);opacity:0}30%{opacity:1}to{transform:none;opacity:1}}
 @keyframes nbDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @keyframes nbSheep{from{transform:translateY(60px) scale(.7);opacity:0}to{transform:none;opacity:1}}
 @keyframes nbCh{from{transform:scale(1.25);opacity:0}to{transform:none;opacity:1}}
 @keyframes nbSeal{from{transform:scale(1.8);opacity:0}to{transform:none;opacity:1}}
+@keyframes nbSnow{from{transform:translateY(-50px);opacity:0}12%{opacity:1}88%{opacity:1}to{transform:translateY(90px);opacity:0}}
+@keyframes nbSway{0%{transform:translate(0,-30px) rotate(0);opacity:0}15%{opacity:.9}50%{transform:translate(24px,20px) rotate(120deg)}85%{opacity:.9}100%{transform:translate(-10px,70px) rotate(240deg);opacity:0}}
 .nb-card.nb-still *{animation:none!important}
 @media (prefers-reduced-motion:reduce){.nb-card *{animation:none!important}}
 `;
 
-/** カード1枚(SVG)。still=true は動きなし(咲いたあと) */
-export function CardArt({ card, fonts, id, still, className, svgRef }: { card: Card; fonts: Fonts; id: string; still?: boolean; className?: string; svgRef?: React.Ref<SVGSVGElement> }) {
+function artOf(d: DesignId, id: string, photo?: string): ReactNode {
+  switch (d) {
+    case "ume": return <ArtUme id={id} />;
+    case "tsubaki": return <ArtTsubaki id={id} />;
+    case "botan": return <ArtBotan id={id} />;
+    case "hinode": return <ArtHinode id={id} />;
+    case "fukujuso": return <ArtFukujuso id={id} />;
+    case "suisen": return <ArtSuisen id={id} />;
+    case "hanawa": return <ArtHanawa id={id} />;
+    case "shashin_ume": return <ArtShashinUme id={id} photo={photo} />;
+    case "shashin_hana": return <ArtShashinHana id={id} photo={photo} />;
+  }
+}
+
+/** カード1枚(SVG)。still=true は動きなし(咲いたあと)。photo = 写真のアドレス(写真のデザインだけ) */
+export function CardArt({ card, fonts, id, still, className, svgRef, photo }: { card: Card; fonts: Fonts; id: string; still?: boolean; className?: string; svgRef?: React.Ref<SVGSVGElement>; photo?: string }) {
   const texts = layoutTexts(card);
   const seal = texts.find((t) => t.kind === "seal");
-  const art: ReactNode = card.d === "ume" ? <ArtUme id={id} /> : card.d === "tsubaki" ? <ArtTsubaki id={id} /> : <ArtHanawa id={id} />;
-  const sealColor = card.d === "tsubaki" ? "#e2bd62" : "#c8283f";
+  const sc = sealOf(card.d);
   return (
     <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} className={`nb-card ${still ? "nb-still" : ""} ${className ?? ""}`} role="img" aria-label="年賀状" xmlns="http://www.w3.org/2000/svg">
       <Defs id={id} />
-      {art}
-      {seal && (
+      {artOf(card.d, id, photo)}
+      {seal && sc && (
         <g transform={`translate(${seal.x} ${seal.y})`}>
           <g className="nb-seal" style={dl(seal.delay)}>
-            <rect x={-46} y={-46} width={92} height={92} rx={14} fill={sealColor} />
-            <rect x={-39} y={-39} width={78} height={78} rx={10} fill="none" stroke={card.d === "tsubaki" ? "#14213d" : "#fffaf2"} strokeWidth={2.5} opacity={0.85} />
+            <rect x={-46} y={-46} width={92} height={92} rx={14} fill={sc.bg} />
+            <rect x={-39} y={-39} width={78} height={78} rx={10} fill="none" stroke={sc.line} strokeWidth={2.5} opacity={0.85} />
           </g>
         </g>
       )}
