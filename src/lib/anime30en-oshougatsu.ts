@@ -5,7 +5,7 @@
 //   VIDEO(特別編の YouTube の番号)が空の間は「本編を見る」ボタンだけ出ない(曲は聴ける)。
 export const OSHOUGATSU = {
   ON: true as boolean,
-  VIDEO: "" as string,
+  VIDEO: "0BBbjQoA9fY" as string,
   POSTER: "/anime-30en/op/c58.jpg",
   START: "2027-01-01T00:00:00+09:00",
   END: "2027-02-01T00:00:00+09:00", // 2026-12-27 ノブさん「すごろくのカードは1月いっぱいまで表に出しといてください」。着せかえ(1/10まで)より長い
