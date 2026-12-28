@@ -2,7 +2,7 @@
 // 2026-12-27 ノブさん「フラワーレターも、送ってもらって こちらで作って送り返すのではなく、全てこの中で完結して LINE で貼り付けられる形に」
 // /hana … 作る画面(お花 → 手紙の形・色・書体 → 曲 → 手紙(5通まで・写真つき) → 最後のひとこと → 最後の写真 → LINE で送る)
 // /hana#h1.〜 … 受け取った画面(「ひらく」を押すと、つぼみが咲いて、手紙のカードが1通ずつ出てくる。曲つき)
-// /hana#r1.〜 … お返しの一輪(2026-12-28)。受け取った画面の「一輪 お返しする」や、作る画面の「一輪だけ送る」から
+// /hana#r1.〜 … お返しの一輪(2026-12-28)。お花10本・曲5つ(rin/kyoku/)から選ぶ。受け取った画面の「一輪 お返しする」や、作る画面の「一輪だけ送る」から
 //
 // しくみ:
 //   ・花の動画(つぼみ→満開 10秒)は public/flower-letter/jibun/hana/。注文の動画と同じ、AI で作った花束の スマホ用(720x1288)
@@ -127,20 +127,36 @@ function b64d(str: string) {
 // ---------- お返しの一輪(2026-12-28 ノブさん「一輪だけ返す みたいなやつも」) ----------
 // /hana#r1.〜 … 一輪のお花が咲いて、小さなカードが1枚出る。花の動画は Google Flow で作った(つぼみ→満開)
 type RinFlower = { id: string; name: string; accent: string; paper: string };
+// 12-28 夜 ノブさん「全部で10本に」→ ピンクのバラ・カーネーション・芍薬・ラナンキュラス・ユリ・桜を足した
 const RIN: RinFlower[] = [
   { id: "akabara", name: "赤いバラ", accent: "#c9505b", paper: "#fff8f4" },
+  { id: "pinkbara", name: "ピンクのバラ", accent: "#cf7891", paper: "#fff9fa" },
+  { id: "carnation", name: "カーネーション", accent: "#c23b45", paper: "#fff7f5" },
   { id: "gerbera", name: "ガーベラ", accent: "#e07a96", paper: "#fffafa" },
-  { id: "himawari", name: "ひまわり", accent: "#c7a04c", paper: "#fffcf3" },
   { id: "tulip", name: "チューリップ", accent: "#d98aa2", paper: "#fffafb" },
+  { id: "shakuyaku", name: "芍薬", accent: "#c48596", paper: "#fffafb" },
+  { id: "ranunculus", name: "ラナンキュラス", accent: "#d47a2e", paper: "#fffaf3" },
+  { id: "himawari", name: "ひまわり", accent: "#c7a04c", paper: "#fffcf3" },
+  { id: "yuri", name: "ユリ", accent: "#8c9a64", paper: "#fcfcf6" },
+  { id: "sakura", name: "桜", accent: "#d0859b", paper: "#fffafc" },
+];
+// 一輪の曲(Flow Music で作った歌なしの曲・public/flower-letter/jibun/rin/kyoku/)。"" は音楽なし
+const RIN_KYOKU = [
+  { id: "r1", name: "オルゴール" },
+  { id: "r2", name: "ピアノ" },
+  { id: "r3", name: "ギター" },
+  { id: "r4", name: "ハープ" },
+  { id: "r5", name: "明るいウクレレ" },
 ];
 const rinOf = (id: string) => RIN.find((r) => r.id === id) ?? RIN[0];
 const RIN_WORDS = ["ありがとう", "うれしかった!", "大切にするね", "わたしも\n大好きだよ", "また会おうね"];
-type Rin = { r: string; t: string; b: string; f: string }; // お花・だれへ・ひとこと・だれから
+type Rin = { r: string; t: string; b: string; f: string; m: string }; // お花・だれへ・ひとこと・だれから・曲
 const cleanRin = (o: Partial<Rin>): Rin => ({
   r: RIN.some((x) => x.id === o.r) ? (o.r as string) : RIN[0].id,
   t: s(o.t, 40),
   b: s(o.b, 60),
   f: s(o.f, 40),
+  m: o.m === "" || RIN_KYOKU.some((k) => k.id === o.m) ? (o.m as string) : RIN_KYOKU[0].id, // 前のリンク(曲なし)はオルゴール
 });
 const encodeRin = (r: Rin) => "r1." + b64e(JSON.stringify(r));
 function decodeRin(hash: string): Rin | null {
@@ -401,13 +417,13 @@ function RinPlayer({ rin, go, onDone, music }: { rin: Rin; go: number; onDone?: 
     });
     v.addEventListener("ended", finish);
     timers.current.push(setTimeout(finish, 12000)); // 予備
-    if (music) {
-      const a = new Audio(`${J}kyoku/k02.m4a`); // オルゴール
+    if (music && rin.m) {
+      const a = new Audio(`${J}rin/kyoku/${rin.m}.m4a`);
       a.play().catch(() => {});
       audio.current = a;
-      timers.current.push(setTimeout(() => a.pause(), 40000));
     }
     return () => v.removeEventListener("ended", finish);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 曲は「ひらく」「見てみる」のときの選択で鳴らす
   }, [go, music, fl.id]);
 
   const long = rin.b.replace(/\n/g, "").length > 12;
@@ -466,6 +482,27 @@ function RinSheet({ to, onClose }: { to: string; onClose: () => void }) {
   const [go, setGo] = useState(0);
   const [err, setErr] = useState("");
   const [copied, setCopied] = useState(false);
+  const [hear, setHear] = useState("");
+  const hearA = useRef<HTMLAudioElement | null>(null);
+  useEffect(() => () => hearA.current?.pause(), []);
+  const stopHear = () => {
+    hearA.current?.pause();
+    setHear("");
+  };
+  /** 曲をえらぶ。押したときだけ、その曲を少し聞かせる(もう一度押すと止まる) */
+  const pickKyoku = (id: string) => {
+    set({ m: id });
+    hearA.current?.pause();
+    if (!id || hear === id) {
+      setHear("");
+      return;
+    }
+    const a = new Audio(`${J}rin/kyoku/${id}.m4a`);
+    a.play().catch(() => {});
+    a.addEventListener("ended", () => setHear(""));
+    hearA.current = a;
+    setHear(id);
+  };
   useEffect(() => {
     const t = setTimeout(() => {
       try {
@@ -526,22 +563,22 @@ function RinSheet({ to, onClose }: { to: string; onClose: () => void }) {
         </div>
 
         <div className="mx-auto mt-4 w-[62%]">
-          <RinPlayer rin={r} go={go} />
+          <RinPlayer rin={r} go={go} music />
         </div>
         <div className="mt-3 flex justify-center">
-          <button type="button" onClick={() => setGo((n) => n + 1)} className="rounded-full bg-[#7a4a3a] px-6 py-2.5 text-[14px] font-bold text-white">
+          <button type="button" onClick={() => (stopHear(), setGo((n) => n + 1))} className="rounded-full bg-[#7a4a3a] px-6 py-2.5 text-[14px] font-bold text-white">
             ▶ 見てみる
           </button>
         </div>
 
         <section className="mt-7">
           <H2 n="①">お花</H2>
-          <div className="grid grid-cols-4 gap-2">
+          <div className="grid grid-cols-5 gap-1.5">
             {RIN.map((x) => (
-              <button key={x.id} type="button" onClick={() => set({ r: x.id })} className={`overflow-hidden rounded-xl bg-white text-center ring-2 ${r.r === x.id ? "ring-[#c8a24c]" : "ring-transparent"}`}>
+              <button key={x.id} type="button" onClick={() => set({ r: x.id })} className={`overflow-hidden rounded-lg bg-white text-center ring-2 ${r.r === x.id ? "ring-[#c8a24c]" : "ring-transparent"}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={`${J}rin/${x.id}_mini.jpg`} alt="" className="aspect-[3/4] w-full object-cover" loading="lazy" />
-                <span className={`block py-1 text-[11px] ${r.r === x.id ? "font-bold text-[#7a4a3a]" : ""}`}>{x.name}</span>
+                <span className={`block whitespace-nowrap px-0.5 py-1 leading-tight tracking-tighter ${x.name.length >= 7 ? "text-[8.5px]" : "text-[10px]"} ${r.r === x.id ? "font-bold text-[#7a4a3a]" : ""}`}>{x.name}</span>
               </button>
             ))}
           </div>
@@ -564,8 +601,27 @@ function RinSheet({ to, onClose }: { to: string; onClose: () => void }) {
           )}
         </section>
 
+        <section className="mt-6">
+          <H2 n="③">曲</H2>
+          <div className="grid grid-cols-2 gap-2">
+            {RIN_KYOKU.map((k) => (
+              <button key={k.id} type="button" onClick={() => pickKyoku(k.id)} className={`flex items-center justify-between rounded-xl px-3 py-2.5 text-left text-[13px] ring-1 ${r.m === k.id ? "bg-[#fbf0dc] font-bold text-[#7a4a3a] ring-[#c8a24c]" : "bg-white ring-[#e0d2c4]"}`}>
+                <span>
+                  {r.m === k.id ? "✓ " : ""}
+                  {k.name}
+                </span>
+                <span className="text-[#b0894a]" aria-hidden>{hear === k.id ? "■" : "▶"}</span>
+              </button>
+            ))}
+            <button type="button" onClick={() => pickKyoku("")} className={`rounded-xl px-3 py-2.5 text-left text-[13px] ring-1 ${r.m === "" ? "bg-[#fbf0dc] font-bold text-[#7a4a3a] ring-[#c8a24c]" : "bg-white ring-[#e0d2c4]"}`}>
+              {r.m === "" ? "✓ " : ""}音楽なし
+            </button>
+          </div>
+          <p className="mt-2 text-[12px] text-[#9a8a80]">押すと少し聞けます。もう一度押すと止まります。</p>
+        </section>
+
         <section className="mt-6 grid gap-2">
-          <H2 n="③">名前(なくても大丈夫)</H2>
+          <H2 n="④">名前(なくても大丈夫)</H2>
           <input value={r.t} onChange={(e) => set({ t: e.target.value })} maxLength={40} placeholder="だれへ(例: ゆうたへ)" className="w-full rounded-lg bg-white px-3 py-2.5 text-[15px] ring-1 ring-[#e8dccb]" />
           <input value={r.f} onChange={(e) => set({ f: e.target.value })} maxLength={40} placeholder="だれから(例: おばあちゃんより)" className="w-full rounded-lg bg-white px-3 py-2.5 text-[15px] ring-1 ring-[#e8dccb]" />
         </section>
@@ -616,7 +672,14 @@ function RinReceive({ rin }: { rin: Rin }) {
               {rin.f && <br />}
               一輪のお花が とどきました
             </p>
-            <p className="mt-2 text-[13px] leading-relaxed text-white/80">ひらくと {fl.name}が咲きます<br />♪ 音楽が流れます</p>
+            <p className="mt-2 text-[13px] leading-relaxed text-white/80">
+              ひらくと {fl.name}が咲きます
+              {rin.m && (
+                <>
+                  <br />♪ 音楽が流れます
+                </>
+              )}
+            </p>
             <button type="button" onClick={open} className="mt-6 rounded-full bg-[#c8a24c] px-14 py-4 text-lg font-bold text-white shadow-lg ring-2 ring-[#f6e3b0]">
               ひらく
             </button>
@@ -1073,7 +1136,7 @@ function Maker() {
             <img src={`${J}rin/akabara_mini.jpg`} alt="" className="h-20 w-[60px] shrink-0 rounded-lg object-cover" loading="lazy" />
             <div className="min-w-0">
               <p className="text-[15px] font-bold text-[#6a3a2e]">一輪だけ送る</p>
-              <p className="mt-1 text-[12px] leading-relaxed text-[#8a7a70]">お手紙を書くほどでもないときや、お礼のお返しに。お花が1本咲いて、ひとことのカードが出ます。</p>
+              <p className="mt-1 text-[12px] leading-relaxed text-[#8a7a70]">お手紙を書くほどでもないときや、お礼のお返しに。お花が1本咲いて、ひとことのカードが出ます。お花は10種類、曲は5つから選べます。</p>
             </div>
           </div>
           <button type="button" onClick={() => setRinOpen(true)} className="mt-3 w-full rounded-full py-2.5 text-[14px] font-bold text-[#7a4a3a] ring-1 ring-[#c8a24c]/70">
