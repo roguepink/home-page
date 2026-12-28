@@ -9,8 +9,10 @@
 |---|---|---|---|---|
 | r1 | オルゴール | Rin Orgel | オルゴールとチェレスタ・弦のやわらかい音・72BPM・ドラムなし | 1:09 |
 | r2 | ピアノ | Rin Piano | やわらかいピアノのソロ・後半に弦・76BPM | 1:10 |
-| r3 | ギター | Rin Guitar | ナイロン弦のつま弾き・チェロ・シェイカー・84BPM | |
-| r4 | ハープ | Rin Harp | | |
-| r5 | 明るいウクレレ | Rin Ukulele | | |
+| r3 | ギター | Rin Guitar | ナイロン弦のつま弾き・チェロ・シェイカー・84BPM | 1:06 |
+| r4 | ハープ | Rin Harp | ハープ・フルート・弦・朝の光の白い花・70BPM・ドラムなし | 1:09 |
+| r5 | 明るいウクレレ | Rin Ukulele | ウクレレ・鉄琴・手拍子・ウッドベース・はずむ・104BPM(口笛もなし) | 1:08 |
 
 どの頼みにも「Instrumental only: no vocals, no voice, no choir, no shouts, no humming」と入れてある。
+
+- Flow Music のクレジット: 作る前 10,340 → 作ったあと 10,330(表示のまま)。アカウントは中野修敬(Chrome の Browser 2 でログイン中)。
