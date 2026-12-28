@@ -336,15 +336,16 @@ export default function FlowerLetterCard() {
                 >
                   見本を見る
                 </Link>
+                {/* 2026-12-28 夜: この場でつくれるようになったので、右のボタンは「この場でつくる」(/hana)。注文はページの中から */}
                 <Link
-                  href="/flower-letter#chumon"
+                  href="/hana"
                   className="inline-flex items-center gap-2 rounded-full bg-[#8e2c48] px-7 py-3.5 text-sm font-bold text-white shadow-[0_10px_24px_-10px_rgba(94,26,46,0.9)] transition-transform hover:scale-[1.04] focus-visible:scale-[1.04] active:scale-[0.98] motion-reduce:transition-none sm:text-base"
                 >
-                  注文する →
+                  この場でつくる →
                 </Link>
               </div>
 
-              <p className="mt-4 text-xs text-[#8b7570]">ふだんは 1〜2日でお届けします</p>
+              <p className="mt-4 text-xs text-[#8b7570]">オーダーメイドは ふだん 1〜2日でお届けします</p>
             </div>
           </div>
         </div>

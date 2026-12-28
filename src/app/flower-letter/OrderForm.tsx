@@ -237,12 +237,12 @@ async function shrink(file: File): Promise<{ blob: Blob; thumb: string }> {
 }
 
 const inputCls =
-  "block w-full rounded-xl border border-[#c4506b]/30 bg-white px-3 py-3 text-base text-[#3a2a26] outline-none placeholder:text-[#b8a6a0] focus:border-[#c4506b] focus:ring-2 focus:ring-[#c4506b]/20";
-const missCls = "border-[#d0405e] ring-2 ring-[#d0405e]/30";
+  "block w-full rounded-xl border border-[#8e2c48]/30 bg-white px-3 py-3 text-base text-[#3a2a26] outline-none placeholder:text-[#b8a6a0] focus:border-[#8e2c48] focus:ring-2 focus:ring-[#8e2c48]/20";
+const missCls = "border-[#a3304e] ring-2 ring-[#a3304e]/30";
 
 function Check() {
   return (
-    <span className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-[#c4506b] text-base font-bold text-white shadow">✓</span>
+    <span className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-[#8e2c48] text-base font-bold text-white shadow">✓</span>
   );
 }
 
@@ -261,11 +261,11 @@ function Omakase({ on, onClick, note }: { on: boolean; onClick: () => void; note
       type="button"
       onClick={onClick}
       aria-pressed={on}
-      className={`relative mt-3 flex w-full items-center gap-3 rounded-2xl px-4 py-3.5 text-left ${on ? "bg-[#fbe6ea] ring-[3px] ring-[#c4506b]" : "bg-[#fbf4ec] ring-1 ring-[#c4506b]/25"}`}
+      className={`relative mt-3 flex w-full items-center gap-3 rounded-2xl px-4 py-3.5 text-left ${on ? "bg-[#f6ebe3] ring-[3px] ring-[#8e2c48]" : "bg-[#fbf6ee] ring-1 ring-[#8e2c48]/25"}`}
     >
       <span className="text-2xl">🌷</span>
       <span>
-        <b className={`block text-base ${on ? "text-[#c4506b]" : "text-[#3a2a26]"}`}>おまかせ</b>
+        <b className={`block text-base ${on ? "text-[#8e2c48]" : "text-[#3a2a26]"}`}>おまかせ</b>
         <span className="block text-sm text-[#7a6660]">{note}</span>
       </span>
       {on && <Check />}
@@ -275,12 +275,12 @@ function Omakase({ on, onClick, note }: { on: boolean; onClick: () => void; note
 
 function Row({ label, onChange, children }: { label: string; onChange: () => void; children: React.ReactNode }) {
   return (
-    <div className="flex items-center gap-3 border-b border-[#c4506b]/15 py-3 last:border-0">
+    <div className="flex items-center gap-3 border-b border-[#8e2c48]/15 py-3 last:border-0">
       <div className="min-w-0 flex-1">
-        <p className="text-xs font-bold text-[#8a3a4e]">{label}</p>
+        <p className="text-xs font-bold text-[#5e1a2e]">{label}</p>
         <div className="mt-0.5 text-base font-bold text-[#3a2a26]">{children}</div>
       </div>
-      <button type="button" onClick={onChange} className="shrink-0 rounded-full px-3 py-1 text-[13px] text-[#c4506b] ring-1 ring-[#c4506b]/40">
+      <button type="button" onClick={onChange} className="shrink-0 rounded-full px-3 py-1 text-[13px] text-[#8e2c48] ring-1 ring-[#8e2c48]/40">
         変える
       </button>
     </div>
@@ -559,12 +559,12 @@ export default function OrderForm() {
 
   // いちばん上の お知らせと「新しく作る」
   const topBar = (notice || hasInput || prev) && (
-    <div className="mx-4 mt-4 rounded-2xl bg-[#fbf4ec] px-4 py-3 text-[14px] leading-relaxed text-[#4a3832] ring-1 ring-[#c4506b]/20 sm:mx-7">
+    <div className="mx-4 mt-4 rounded-2xl bg-[#fbf6ee] px-4 py-3 text-[14px] leading-relaxed text-[#4a3832] ring-1 ring-[#8e2c48]/20 sm:mx-7">
       {askNew ? (
         <div className="text-center">
-          <p className="font-bold text-[#8a3a4e]">いま入っている内容を消して、はじめから作りますか?</p>
+          <p className="font-bold text-[#5e1a2e]">いま入っている内容を消して、はじめから作りますか?</p>
           <div className="mt-2 flex flex-wrap justify-center gap-2">
-            <button type="button" onClick={reset} className="rounded-full bg-[#c4506b] px-5 py-2 font-bold text-white">
+            <button type="button" onClick={reset} className="rounded-full bg-[#8e2c48] px-5 py-2 font-bold text-white">
               はい、新しく作る
             </button>
             <button type="button" onClick={() => setAskNew(false)} className="rounded-full px-5 py-2 text-[#8b7570] ring-1 ring-[#8b7570]/40">
@@ -584,7 +584,7 @@ export default function OrderForm() {
                   : "入力した内容は、このスマホに残ります。"}
           </p>
           {hasInput ? (
-            <button type="button" onClick={() => setAskNew(true)} className="shrink-0 rounded-full bg-white px-4 py-2 font-bold text-[#c4506b] ring-1 ring-[#c4506b]/50">
+            <button type="button" onClick={() => setAskNew(true)} className="shrink-0 rounded-full bg-white px-4 py-2 font-bold text-[#8e2c48] ring-1 ring-[#8e2c48]/50">
               ＋ 新しく作る
             </button>
           ) : (
@@ -620,19 +620,19 @@ export default function OrderForm() {
                   type="button"
                   onClick={() => set({ flower: f.id, ...(s.katachi === "ribbon" ? { katachi: gentei.card.id } : {}) })}
                   aria-pressed={on}
-                  className={`relative overflow-hidden rounded-2xl bg-[#fbf4ec] text-left ${on ? "ring-[3px] ring-[#c4506b]" : "ring-1"}`}
+                  className={`relative overflow-hidden rounded-2xl bg-[#fbf6ee] text-left ${on ? "ring-[3px] ring-[#8e2c48]" : "ring-1"}`}
                   style={on ? undefined : { ["--tw-ring-color" as string]: `${gentei.colors.gold ?? "#c9a24c"}aa` }}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={f.hana} alt="" loading="lazy" width={540} height={960} className="block aspect-[9/16] h-auto w-full object-cover" />
                   <GenteiBadge g={gentei} />
-                  <span className={`block whitespace-nowrap px-0.5 py-2 text-center text-[min(3.15vw,0.95rem)] font-bold ${on ? "text-[#c4506b]" : "text-[#3a2a26]"}`}>{f.name}</span>
+                  <span className={`block whitespace-nowrap px-0.5 py-2 text-center text-[min(3.15vw,0.95rem)] font-bold ${on ? "text-[#8e2c48]" : "text-[#3a2a26]"}`}>{f.name}</span>
                   {on && <Check />}
                 </button>
               );
             })}
           </div>
-          <p className="mb-2 text-sm font-bold text-[#8a3a4e]">いつものお花</p>
+          <p className="mb-2 text-sm font-bold text-[#5e1a2e]">いつものお花</p>
         </>
       )}
       <div className="grid grid-cols-3 gap-2.5">
@@ -644,11 +644,11 @@ export default function OrderForm() {
               type="button"
               onClick={() => set({ flower: f.id })}
               aria-pressed={on}
-              className={`relative overflow-hidden rounded-2xl bg-[#fbf4ec] text-left ${on ? "ring-[3px] ring-[#c4506b]" : "ring-1 ring-[#c4506b]/20"}`}
+              className={`relative overflow-hidden rounded-2xl bg-[#fbf6ee] text-left ${on ? "ring-[3px] ring-[#8e2c48]" : "ring-1 ring-[#8e2c48]/20"}`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={`${V}hana_${f.id}.jpg`} alt="" loading="lazy" width={540} height={960} className="block aspect-[9/16] h-auto w-full object-cover" />
-              <span className={`block whitespace-nowrap px-0.5 py-2 text-center text-[min(3.15vw,0.95rem)] font-bold ${on ? "text-[#c4506b]" : "text-[#3a2a26]"}`}>{f.name}</span>
+              <span className={`block whitespace-nowrap px-0.5 py-2 text-center text-[min(3.15vw,0.95rem)] font-bold ${on ? "text-[#8e2c48]" : "text-[#3a2a26]"}`}>{f.name}</span>
               {on && <Check />}
             </button>
           );
@@ -717,7 +717,7 @@ export default function OrderForm() {
       <Head title="手紙のデザインを えらびます" lead="ここで えらんだデザインで、全部の手紙が そろいます。はじめから おすすめが えらんであるので、そのままでも大丈夫です。" />
       {preview}
 
-      <p className="mb-2 mt-7 text-sm font-bold text-[#8a3a4e]">手紙の形</p>
+      <p className="mb-2 mt-7 text-sm font-bold text-[#5e1a2e]">手紙の形</p>
       <div className="grid grid-cols-2 gap-2.5">
         {katachiList.map((k) => {
           const on = s.katachi === k.id;
@@ -727,13 +727,13 @@ export default function OrderForm() {
               type="button"
               onClick={() => set({ katachi: k.id })}
               aria-pressed={on}
-              className={`relative rounded-2xl px-2 py-3 text-center ${k.gentei ? "col-span-2" : ""} ${on ? "bg-[#fbe6ea] ring-[3px] ring-[#c4506b]" : "bg-[#fbf4ec] ring-1 ring-[#c4506b]/25"}`}
+              className={`relative rounded-2xl px-2 py-3 text-center ${k.gentei ? "col-span-2" : ""} ${on ? "bg-[#f6ebe3] ring-[3px] ring-[#8e2c48]" : "bg-[#fbf6ee] ring-1 ring-[#8e2c48]/25"}`}
             >
               {k.gentei && gentei && <GenteiBadge g={gentei} />}
               {k.id === "sukeru" && (
-                <span className="absolute -top-2 right-2 rounded-full bg-[#c4506b] px-2 py-0.5 text-[10px] font-bold tracking-[0.12em] text-white shadow">NEW</span>
+                <span className="absolute -top-2 right-2 rounded-full bg-[#8e2c48] px-2 py-0.5 text-[10px] font-bold tracking-[0.12em] text-white shadow">NEW</span>
               )}
-              <b className={`block whitespace-nowrap text-[min(4.2vw,1.02rem)] ${on ? "text-[#c4506b]" : "text-[#3a2a26]"}`}>{k.name}</b>
+              <b className={`block whitespace-nowrap text-[min(4.2vw,1.02rem)] ${on ? "text-[#8e2c48]" : "text-[#3a2a26]"}`}>{k.name}</b>
               <span className="block text-[12px] text-[#7a6660]">{k.note}</span>
             </button>
           );
@@ -741,12 +741,12 @@ export default function OrderForm() {
       </div>
 
       {gcard ? (
-        <p className="mt-6 rounded-2xl bg-[#fbf4ec] px-4 py-3 text-sm leading-relaxed text-[#5a4640]">
-          <b className="text-[#8a3a4e]">色</b>:{gcard.card.name}は、{gcard.name}の色で そろえます(えらばなくて大丈夫です)。
+        <p className="mt-6 rounded-2xl bg-[#fbf6ee] px-4 py-3 text-sm leading-relaxed text-[#5a4640]">
+          <b className="text-[#5e1a2e]">色</b>:{gcard.card.name}は、{gcard.name}の色で そろえます(えらばなくて大丈夫です)。
         </p>
       ) : (
       <>
-      <p className="mb-2 mt-6 text-sm font-bold text-[#8a3a4e]">
+      <p className="mb-2 mt-6 text-sm font-bold text-[#5e1a2e]">
         色 <span className="font-normal text-[#a08a84]">(カード・リボン・字の色が そろいます)</span>
       </p>
       <div className="grid grid-cols-3 gap-2.5">
@@ -758,12 +758,12 @@ export default function OrderForm() {
               type="button"
               onClick={() => set({ iro: c.id })}
               aria-pressed={on}
-              className={`relative flex flex-col items-center rounded-2xl px-1 pb-2 pt-3 ${on ? "bg-[#fbe6ea] ring-[3px] ring-[#c4506b]" : "bg-[#fbf4ec] ring-1 ring-[#c4506b]/25"}`}
+              className={`relative flex flex-col items-center rounded-2xl px-1 pb-2 pt-3 ${on ? "bg-[#f6ebe3] ring-[3px] ring-[#8e2c48]" : "bg-[#fbf6ee] ring-1 ring-[#8e2c48]/25"}`}
             >
               <span className="flex h-11 w-11 items-center justify-center rounded-full shadow-inner" style={{ background: c.paper, border: `5px solid ${c.accent}` }}>
                 <span className="h-3 w-3 rounded-full" style={{ background: c.ink }} />
               </span>
-              <span className={`mt-1.5 whitespace-nowrap text-[min(3.6vw,0.9rem)] font-bold ${on ? "text-[#c4506b]" : "text-[#3a2a26]"}`}>{c.name}</span>
+              <span className={`mt-1.5 whitespace-nowrap text-[min(3.6vw,0.9rem)] font-bold ${on ? "text-[#8e2c48]" : "text-[#3a2a26]"}`}>{c.name}</span>
               {hasOsusume && osu.iro === c.id && <span className="text-[11px] text-[#a08a84]">おすすめ</span>}
             </button>
           );
@@ -773,7 +773,7 @@ export default function OrderForm() {
       </>
       )}
 
-      <p className="mb-2 mt-6 text-sm font-bold text-[#8a3a4e]">書体(字の形)</p>
+      <p className="mb-2 mt-6 text-sm font-bold text-[#5e1a2e]">書体(字の形)</p>
       <div className="grid gap-2">
         {SHOTAI.map((f) => {
           const on = shotai.id === f.id;
@@ -783,11 +783,11 @@ export default function OrderForm() {
               type="button"
               onClick={() => set({ shotai: f.id })}
               aria-pressed={on}
-              className={`relative flex items-center gap-3 rounded-2xl px-4 py-2.5 text-left ${on ? "bg-[#fbe6ea] ring-[3px] ring-[#c4506b]" : "bg-[#fbf4ec] ring-1 ring-[#c4506b]/25"}`}
+              className={`relative flex items-center gap-3 rounded-2xl px-4 py-2.5 text-left ${on ? "bg-[#f6ebe3] ring-[3px] ring-[#8e2c48]" : "bg-[#fbf6ee] ring-1 ring-[#8e2c48]/25"}`}
             >
               <span className={`${f.cls} min-w-0 flex-1 text-[1.35rem] leading-tight text-[#3a2a26]`}>ありがとう</span>
               <span className="shrink-0 text-right">
-                <b className={`block text-sm ${on ? "text-[#c4506b]" : "text-[#5a4640]"}`}>{f.name}</b>
+                <b className={`block text-sm ${on ? "text-[#8e2c48]" : "text-[#5a4640]"}`}>{f.name}</b>
                 {hasOsusume && osu.shotai === f.id && <span className="block text-[11px] text-[#a08a84]">おすすめ</span>}
               </span>
             </button>
@@ -820,7 +820,7 @@ export default function OrderForm() {
       <div className="mt-5 grid gap-5">
         {([...genteiKyoku, ...KYOKU] as { group: string; gentei?: boolean; list: { id: string; name: string }[] }[]).map((g) => (
           <div key={g.group}>
-            {g.gentei && gentei ? <GenteiLabel g={gentei} what={`の曲・${g.group}`} /> : <p className="mb-2 text-sm font-bold text-[#8a3a4e]">{g.group}</p>}
+            {g.gentei && gentei ? <GenteiLabel g={gentei} what={`の曲・${g.group}`} /> : <p className="mb-2 text-sm font-bold text-[#5e1a2e]">{g.group}</p>}
             <ul className="grid gap-2 sm:grid-cols-2">
               {g.list.map((k) => {
                 const on = s.kyoku === k.id;
@@ -831,13 +831,13 @@ export default function OrderForm() {
                       type="button"
                       onClick={() => pickKyoku(k.id)}
                       aria-pressed={on}
-                      className={`flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left ${on ? "bg-[#fbe6ea] ring-[3px] ring-[#c4506b]" : "bg-[#fbf4ec] ring-1 ring-[#c4506b]/20"}`}
+                      className={`flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left ${on ? "bg-[#f6ebe3] ring-[3px] ring-[#8e2c48]" : "bg-[#fbf6ee] ring-1 ring-[#8e2c48]/20"}`}
                     >
-                      <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm text-white ${p ? "bg-[#8a3a4e]" : on ? "bg-[#c4506b]" : "bg-[#d98aa0]"}`}>
+                      <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm text-white ${p ? "bg-[#5e1a2e]" : on ? "bg-[#8e2c48]" : "bg-[#d98aa0]"}`}>
                         {p ? "■" : "▶"}
                       </span>
-                      <span className={`min-w-0 flex-1 text-base font-bold ${on ? "text-[#c4506b]" : "text-[#3a2a26]"}`}>{k.name}</span>
-                      {on && <span className="shrink-0 text-lg font-bold text-[#c4506b]">✓</span>}
+                      <span className={`min-w-0 flex-1 text-base font-bold ${on ? "text-[#8e2c48]" : "text-[#3a2a26]"}`}>{k.name}</span>
+                      {on && <span className="shrink-0 text-lg font-bold text-[#8e2c48]">✓</span>}
                     </button>
                   </li>
                 );
@@ -855,11 +855,11 @@ export default function OrderForm() {
       <Head title="手紙を書きましょう" lead={`手紙は${MAX_LETTERS}枚まで。1枚に 何人かの名前を並べることもできます。LINE で打つのと同じように、そのまま書いてください。改行もそのまま入ります。`} />
       <div className="grid gap-6">
         {s.letters.map((l, i) => (
-          <div key={i} className="relative overflow-hidden rounded-2xl bg-[#fffdf8] px-4 pb-5 shadow-[0_6px_18px_rgba(120,60,70,0.12)] ring-1 ring-[#c4506b]/25">
+          <div key={i} className="relative overflow-hidden rounded-2xl bg-[#fffdf8] px-4 pb-5 shadow-[0_6px_18px_rgba(120,60,70,0.12)] ring-1 ring-[#8e2c48]/25">
             {/* カードらしいリボンの帯 */}
-            <div className="-mx-4 mb-3 h-2.5 bg-[linear-gradient(180deg,#d9798f,#e9a3b4_50%,#d9798f)]" />
+            <div className="-mx-4 mb-3 h-2.5 bg-[linear-gradient(180deg,#c9a77a,#e9a3b4_50%,#c9a77a)]" />
             <div className="flex items-center justify-between">
-              <b className="text-base text-[#c4506b]">{i + 1}枚目の手紙</b>
+              <b className="text-base text-[#8e2c48]">{i + 1}枚目の手紙</b>
               {s.letters.length > 1 && (
                 <button
                   type="button"
@@ -901,7 +901,7 @@ export default function OrderForm() {
                 <button
                   type="button"
                   onClick={() => files.current[i]?.click()}
-                  className="mx-auto flex h-28 w-28 flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#c4506b]/45 bg-white text-[#c4506b]"
+                  className="mx-auto flex h-28 w-28 flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#8e2c48]/45 bg-white text-[#8e2c48]"
                 >
                   <span className="text-3xl leading-none">＋</span>
                   <span className="mt-1 text-sm font-bold">写真</span>
@@ -918,13 +918,13 @@ export default function OrderForm() {
                     )}
                   </div>
                   <div className="min-w-0 text-sm">
-                    <p className={`font-bold ${l.photo.state === "later" ? "text-[#a33a52]" : "text-[#3a2a26]"}`}>
+                    <p className={`font-bold ${l.photo.state === "later" ? "text-[#7a2440]" : "text-[#3a2a26]"}`}>
                       {l.photo.state === "busy" ? "写真を入れています…" : l.photo.state === "ok" ? "✓ 写真を入れました" : "写真を入れられませんでした"}
                     </p>
                     {l.photo.state === "later" && <p className="mt-0.5 text-xs text-[#7a6660]">送信のあと、LINE で送ってください</p>}
                     {l.photo.state !== "busy" && (
                       <div className="mt-2 flex gap-2">
-                        <button type="button" onClick={() => files.current[i]?.click()} className="rounded-full px-3 py-1 text-[13px] text-[#c4506b] ring-1 ring-[#c4506b]/40">
+                        <button type="button" onClick={() => files.current[i]?.click()} className="rounded-full px-3 py-1 text-[13px] text-[#8e2c48] ring-1 ring-[#8e2c48]/40">
                           変える
                         </button>
                         <button type="button" onClick={() => setLetter(i, { photo: { ...NO_PHOTO } })} className="rounded-full px-3 py-1 text-[13px] text-[#8b7570] ring-1 ring-[#8b7570]/40">
@@ -946,7 +946,7 @@ export default function OrderForm() {
                 placeholder={"例)\nいつも ありがとう。\nこれからも げんきでいてね。"}
                 className={`${inputCls} mt-1 text-center leading-relaxed ${miss(l, l.body) ? missCls : ""}`}
               />
-              <span className={`mt-1 block text-right text-xs ${l.body.length > 60 ? "text-[#c4506b]" : "text-[#a08a84]"}`}>
+              <span className={`mt-1 block text-right text-xs ${l.body.length > 60 ? "text-[#8e2c48]" : "text-[#a08a84]"}`}>
                 {l.body.length}字{l.body.length > 60 ? "(長くても大丈夫。字が少し小さくなります)" : "(60字くらいまでが 読みやすい)"}
               </span>
             </label>
@@ -968,13 +968,13 @@ export default function OrderForm() {
           <button
             type="button"
             onClick={() => setS((o) => ({ ...o, letters: [...o.letters, newLetter(o.letters[o.letters.length - 1]?.to || "")] }))}
-            className="rounded-2xl border-2 border-dashed border-[#c4506b]/50 bg-white px-4 py-4 text-base font-bold text-[#c4506b]"
+            className="rounded-2xl border-2 border-dashed border-[#8e2c48]/50 bg-white px-4 py-4 text-base font-bold text-[#8e2c48]"
           >
             ＋ もう1枚 手紙をふやす
             <span className="mt-0.5 block text-xs font-normal text-[#8b7570]">{MAX_LETTERS}枚まで。何人かの名前を 並べても大丈夫</span>
           </button>
         ) : (
-          <p className="rounded-2xl bg-[#fbf4ec] px-4 py-3 text-center text-sm leading-relaxed text-[#4a3832]">
+          <p className="rounded-2xl bg-[#fbf6ee] px-4 py-3 text-center text-sm leading-relaxed text-[#4a3832]">
             このフォームでは、手紙は {MAX_LETTERS}枚までです。
             <br />
             1枚に 何人かの名前を並べると、もっと大勢の気持ちを入れられます。
@@ -1017,8 +1017,8 @@ export default function OrderForm() {
                   <span className="flex h-full items-center justify-center text-[11px] text-[#a08a84]">読みこみ中…</span>
                 )}
               </div>
-              <span className="absolute bottom-0.5 left-2 text-[11px] font-bold text-[#8a3a4e]">{i + 1}</span>
-              {p.state === "later" && <span className="absolute bottom-0.5 right-1.5 text-[10px] text-[#a33a52]">あとで LINE</span>}
+              <span className="absolute bottom-0.5 left-2 text-[11px] font-bold text-[#5e1a2e]">{i + 1}</span>
+              {p.state === "later" && <span className="absolute bottom-0.5 right-1.5 text-[10px] text-[#7a2440]">あとで LINE</span>}
               {p.state !== "busy" && (
                 <button
                   type="button"
@@ -1037,7 +1037,7 @@ export default function OrderForm() {
         <button
           type="button"
           onClick={() => albumInput.current?.click()}
-          className="mt-4 w-full rounded-2xl border-2 border-dashed border-[#c4506b]/50 bg-white px-4 py-5 text-base font-bold text-[#c4506b]"
+          className="mt-4 w-full rounded-2xl border-2 border-dashed border-[#8e2c48]/50 bg-white px-4 py-5 text-base font-bold text-[#8e2c48]"
         >
           ＋ 写真をえらぶ
           <span className="mt-0.5 block text-xs font-normal text-[#8b7570]">
@@ -1055,7 +1055,7 @@ export default function OrderForm() {
   const stepKakunin = (
     <>
       <Head title="この内容でよろしいですか?" lead="よければ、いちばん下の「LINE に送る」を押してください。" />
-      <div className="rounded-2xl bg-[#fbf4ec] px-4 py-1 ring-1 ring-[#c4506b]/20">
+      <div className="rounded-2xl bg-[#fbf6ee] px-4 py-1 ring-1 ring-[#8e2c48]/20">
         <Row label="お花" onChange={() => go(0)}>
           <span className="flex items-center gap-2">
             {s.flower && s.flower !== OMAKASE && (
@@ -1100,22 +1100,22 @@ export default function OrderForm() {
       </div>
 
       <div className="mt-5 flex items-center justify-between">
-        <p className="text-sm font-bold text-[#8a3a4e]">手紙 {done.length}枚</p>
-        <button type="button" onClick={() => go(3)} className="rounded-full px-3 py-1 text-[13px] text-[#c4506b] ring-1 ring-[#c4506b]/40">
+        <p className="text-sm font-bold text-[#5e1a2e]">手紙 {done.length}枚</p>
+        <button type="button" onClick={() => go(3)} className="rounded-full px-3 py-1 text-[13px] text-[#8e2c48] ring-1 ring-[#8e2c48]/40">
           直す
         </button>
       </div>
       <div className="mt-2 grid gap-3 sm:grid-cols-2">
         {done.map((l, i) => (
-          <div key={i} className="rounded-xl bg-[#fffdf8] px-4 py-3 text-center shadow-[0_3px_10px_rgba(120,60,70,0.10)] ring-1 ring-[#c4506b]/20">
-            <p className="font-bold text-[#c4506b]">{l.to}</p>
+          <div key={i} className="rounded-xl bg-[#fffdf8] px-4 py-3 text-center shadow-[0_3px_10px_rgba(120,60,70,0.10)] ring-1 ring-[#8e2c48]/20">
+            <p className="font-bold text-[#8e2c48]">{l.to}</p>
             {l.photo.thumb && l.photo.state !== "none" && (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={l.photo.thumb} alt="" className="mx-auto mt-2 h-16 w-16 rounded-md object-cover" />
             )}
             <p className="mt-2 whitespace-pre-wrap text-[15px] leading-relaxed text-[#3a2a26]">{l.body}</p>
             <p className="mt-2 text-right text-sm font-bold text-[#4a3832]">{l.from}</p>
-            {l.photo.state === "later" && <p className="mt-1 text-xs text-[#a33a52]">写真は あとで LINE で送ってください</p>}
+            {l.photo.state === "later" && <p className="mt-1 text-xs text-[#7a2440]">写真は あとで LINE で送ってください</p>}
           </div>
         ))}
       </div>
@@ -1144,16 +1144,16 @@ export default function OrderForm() {
           <br />
           そのまま <b>送信</b> を押してください。
         </p>
-        {later > 0 && <p className="mt-2 text-sm text-[#a33a52]">入れられなかった写真({later}枚)は、送信のあと 続けて LINE で送ってください。</p>}
+        {later > 0 && <p className="mt-2 text-sm text-[#7a2440]">入れられなかった写真({later}枚)は、送信のあと 続けて LINE で送ってください。</p>}
       </div>
 
       {sent && (
-        <div className="mt-6 rounded-2xl bg-[#fbf4ec] p-4 text-sm text-[#4a3832] ring-1 ring-[#c4506b]/20">
-          <p className="font-bold text-[#8a3a4e]">LINE に文が入っていなかったときは</p>
+        <div className="mt-6 rounded-2xl bg-[#fbf6ee] p-4 text-sm text-[#4a3832] ring-1 ring-[#8e2c48]/20">
+          <p className="font-bold text-[#5e1a2e]">LINE に文が入っていなかったときは</p>
           <p className="mt-1">下の文をコピーして、フラワーレターの LINE に貼りつけて送ってください。</p>
           <pre className="mt-3 max-h-56 overflow-auto whitespace-pre-wrap rounded-xl bg-white p-3 text-[13px] leading-relaxed">{sent}</pre>
           <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
-            <button type="button" onClick={copyAgain} className="rounded-full bg-[#c4506b] px-5 py-2.5 font-bold text-white">
+            <button type="button" onClick={copyAgain} className="rounded-full bg-[#8e2c48] px-5 py-2.5 font-bold text-white">
               {copied ? "✓ コピーしました" : "文をコピーする"}
             </button>
             <button type="button" onClick={reset} className="rounded-full px-5 py-2.5 text-[#8b7570] ring-1 ring-[#8b7570]/40">
@@ -1168,9 +1168,9 @@ export default function OrderForm() {
   const body = [stepFlower, stepKatachi, stepKyoku, stepTegami, stepShashin, stepKakunin][s.step];
 
   return (
-    <div ref={top} className="scroll-mt-24 rounded-3xl bg-white shadow-[0_0_0_1px_rgba(196,80,107,0.3)]">
+    <div ref={top} className="scroll-mt-24 rounded-3xl bg-white shadow-[0_0_0_1px_rgba(142,44,72,0.3)]">
       {/* 今どこか */}
-      <ol className="flex items-start justify-between gap-1 border-b border-[#c4506b]/15 px-3 pb-3 pt-4 sm:px-6">
+      <ol className="flex items-start justify-between gap-1 border-b border-[#8e2c48]/15 px-3 pb-3 pt-4 sm:px-6">
         {STEPS.map((name, i) => {
           const was = i < s.step;
           const now = i === s.step;
@@ -1182,11 +1182,11 @@ export default function OrderForm() {
                 onClick={() => was && go(i)}
                 aria-current={now ? "step" : undefined}
                 aria-label={`${i + 1} ${name}`}
-                className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold ${now ? "bg-[#c4506b] text-white" : was ? "bg-[#f3c9d3] text-[#8a3a4e]" : "bg-[#f1ebe6] text-[#b8a6a0]"}`}
+                className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold ${now ? "bg-[#8e2c48] text-white" : was ? "bg-[#f3c9d3] text-[#5e1a2e]" : "bg-[#f1ebe6] text-[#b8a6a0]"}`}
               >
                 {was ? "✓" : i + 1}
               </button>
-              <span className={`mt-1 whitespace-nowrap text-[11px] ${now ? "font-bold text-[#c4506b]" : "text-[#a08a84]"}`}>{name}</span>
+              <span className={`mt-1 whitespace-nowrap text-[11px] ${now ? "font-bold text-[#8e2c48]" : "text-[#a08a84]"}`}>{name}</span>
             </li>
           );
         })}
@@ -1197,15 +1197,15 @@ export default function OrderForm() {
 
       {/* もどる・次へ(画面の下にくっつく) */}
       {s.step < 5 ? (
-        <div className="sticky bottom-0 z-10 rounded-b-3xl border-t border-[#c4506b]/15 bg-white/95 px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 sm:px-7">
-          {err && <p className="mb-2 rounded-xl bg-[#fbe6ea] px-3 py-2 text-center text-sm font-bold text-[#a33a52]">{err}</p>}
+        <div className="sticky bottom-0 z-10 rounded-b-3xl border-t border-[#8e2c48]/15 bg-white/95 px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 sm:px-7">
+          {err && <p className="mb-2 rounded-xl bg-[#f6ebe3] px-3 py-2 text-center text-sm font-bold text-[#7a2440]">{err}</p>}
           <div className="flex items-center gap-3">
             {s.step > 0 && (
               <button type="button" onClick={() => go(s.step - 1)} className="shrink-0 rounded-full px-5 py-3.5 text-base text-[#8b7570] ring-1 ring-[#8b7570]/40">
                 ← もどる
               </button>
             )}
-            <button type="button" onClick={next} className="flex-1 rounded-full bg-[#c4506b] px-6 py-3.5 text-lg font-bold text-white shadow-md">
+            <button type="button" onClick={next} className="flex-1 rounded-full bg-[#8e2c48] px-6 py-3.5 text-lg font-bold text-white shadow-md">
               {s.step === 4 ? (s.album.length ? "確認する →" : "写真なしで 確認する →") : "次へ →"}
             </button>
           </div>
