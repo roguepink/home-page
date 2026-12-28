@@ -464,6 +464,91 @@ function RinPlayer({ rin, go, onDone, music }: { rin: Rin; go: number; onDone?: 
   );
 }
 
+// ---------- 見本(送る前に、受け取る人と同じ形で見る) ----------
+// 2026-12-29 ノブさん「LINE で送る時にどんな形で送られるのか、完成したものがどんな感じなのかがわからない。
+// 完成したら1回 見本を見せてもらって、それを LINE で送る形に」
+// ① LINE のトークにどう届くか(吹き出し+リンクのカード) ② ひらくとどう見えるか(受け取る画面そのもの) → この内容で送る
+/** 見本の中の 受け取る画面の幅(下の送るボタンの分をあけて、縦長のまま入るように) */
+const MIHON_W = "min(100%, max(240px, calc((100svh - 230px) * 9 / 16)))";
+function Mihon({ lineText, children, onBack, onSend, onOther, busy, copied, err }: {
+  lineText: string; children: React.ReactNode; onBack: () => void; onSend: () => void; onOther: () => void;
+  busy?: string; copied?: boolean; err?: string;
+}) {
+  useEffect(() => {
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, []);
+  return (
+    <div className="fixed inset-0 z-[60] overflow-y-auto bg-[radial-gradient(120%_70%_at_50%_0%,#3a1d22,#140d0c)] text-[#fbf1e4]" role="dialog" aria-modal="true" aria-label="見本">
+      <div className="mx-auto max-w-md px-4 pb-[calc(170px+env(safe-area-inset-bottom,0px))] pt-[calc(12px+env(safe-area-inset-top,0px))]">
+        <div className="flex items-center justify-between">
+          <button type="button" onClick={onBack} className="rounded-full bg-white/10 px-4 py-2 text-[13px] text-[#f3e3d6] ring-1 ring-[#e2c690]/40">
+            ← 直す
+          </button>
+          <p className={`${script.className} text-[24px] leading-none text-[#e2c690]`}>Preview</p>
+        </div>
+        <div className="mt-3 text-center">
+          <p className={`text-[22px] font-bold tracking-[0.08em] text-[#fff6e6] ${fShippori.className}`}>見本</p>
+          <p className="mt-1 text-[13px] leading-relaxed text-[#e9d6c6]">受け取った人には、こう届きます。<br />よければ、下のボタンで送ってください。</p>
+        </div>
+
+        <p className={`mb-2 mt-6 flex items-center gap-2 text-[15px] font-bold text-[#f1d9a0] ${fShippori.className}`}>
+          <span aria-hidden className="flex h-6 w-6 items-center justify-center rounded-full border border-[#e2c690]/70 text-[12px]">一</span>
+          LINE には、こう届きます
+        </p>
+        <div className="rounded-2xl bg-[#8fa7c9] px-3 pb-4 pt-3 text-[#1e1e1e]">
+          <div className="flex items-start gap-2">
+            <span aria-hidden className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#dfe6ef] text-[15px] text-[#8b98a8]">●</span>
+            <div className="min-w-0 max-w-[85%]">
+              <div className="whitespace-pre-wrap break-all rounded-[18px] rounded-tl-[4px] bg-white px-3 py-2 text-[13.5px] leading-relaxed">
+                {lineText}
+                {"\n"}
+                <span className="text-[#2a62c4] underline">{BASE_URL}#…</span>
+              </div>
+              <div className="mt-1.5 w-[min(100%,236px)] overflow-hidden rounded-[14px] bg-white">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/flower-letter/teaser.jpg" alt="" className="aspect-[1.91/1] w-full object-cover" />
+                <div className="px-3 py-2">
+                  <p className="text-[12.5px] font-bold leading-snug">フラワーレターが とどきました</p>
+                  <p className="mt-0.5 text-[10.5px] text-[#8a8a8a]">www.roguepink.com</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p className="mt-1.5 text-[11.5px] leading-relaxed text-[#cdb8a8]">※ アドレスは、お手紙の中身が入った長いものになります。押すと、下の画面がひらきます。</p>
+
+        <p className={`mb-2 mt-7 flex items-center gap-2 text-[15px] font-bold text-[#f1d9a0] ${fShippori.className}`}>
+          <span aria-hidden className="flex h-6 w-6 items-center justify-center rounded-full border border-[#e2c690]/70 text-[12px]">二</span>
+          ひらくと、こう見えます
+        </p>
+        <p className="mb-2 text-[12px] text-[#e9d6c6]">「ひらく」を押すと、受け取った人と同じように流れます。</p>
+        {children}
+      </div>
+
+      <div className="fixed inset-x-0 bottom-0 z-10 border-t border-[#e2c690]/25 bg-[#1a0f10] px-4 pt-3" style={{ paddingBottom: "max(12px, env(safe-area-inset-bottom, 0px))", paddingLeft: "max(16px, env(safe-area-inset-left, 0px))", paddingRight: "max(16px, env(safe-area-inset-right, 0px))" }}>
+        <div className="mx-auto grid max-w-md gap-2">
+          <button type="button" onClick={onSend} disabled={!!busy} className="w-full rounded-full bg-[#06c755] px-6 py-3.5 text-[17px] font-bold text-white shadow-md disabled:opacity-60">
+            {busy || "この内容で LINE で送る"}
+          </button>
+          <div className="grid grid-cols-2 gap-2">
+            <button type="button" onClick={onBack} className="rounded-full py-2.5 text-[13px] text-[#f3e3d6] ring-1 ring-[#e2c690]/40">
+              ← 直す
+            </button>
+            <button type="button" onClick={onOther} disabled={!!busy} className="rounded-full py-2.5 text-[13px] text-[#f3e3d6] ring-1 ring-[#e2c690]/40">
+              {copied ? "✓ コピーしました" : "ほかの方法で送る"}
+            </button>
+          </div>
+          {err && <p className="text-center text-[13px] font-bold text-[#ff8a9a]">{err}</p>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // ---------- お返しの一輪: 作る画面(下から出る全画面のシート) ----------
 const RIN_FROM_KEY = "hana-rin-from";
 function RinSheet({ to, first, onClose }: { to: string; first?: string; onClose: () => void }) {
@@ -473,6 +558,8 @@ function RinSheet({ to, first, onClose }: { to: string; first?: string; onClose:
   const [err, setErr] = useState("");
   const [copied, setCopied] = useState(false);
   const [hear, setHear] = useState("");
+  const [mihon, setMihon] = useState(false);
+  const [pk, setPk] = useState(0);
   const hearA = useRef<HTMLAudioElement | null>(null);
   useEffect(() => () => hearA.current?.pause(), []);
   const stopHear = () => {
@@ -518,6 +605,13 @@ function RinSheet({ to, first, onClose }: { to: string; first?: string; onClose:
     return true;
   };
   const url = () => `${BASE_URL}#${encodeRin(r)}`;
+  const openMihon = () => {
+    if (!ok()) return;
+    stopHear();
+    setGo(0); // 上の小さい見本が流れていたら止める(作りなおす・勝手に流れないよう合図も0に)
+    setPk((n) => n + 1);
+    setMihon(true);
+  };
   const textOf = (u: string) => `${r.f ? `${yori(r.f)}\n` : ""}一輪のお花をお返しします。ひらいてみてください。\n${u}`;
   const sendLine = () => {
     if (ok()) window.location.assign(`https://line.me/R/share?text=${encodeURIComponent(textOf(url()))}`);
@@ -554,7 +648,7 @@ function RinSheet({ to, first, onClose }: { to: string; first?: string; onClose:
 
         <div className="mx-auto mt-4 w-[64%]">
           <div className="relative rounded-[8px] bg-white p-2 shadow-[0_22px_40px_-22px_rgba(60,30,20,0.6)] ring-1 ring-[#b08d4a]/55">
-            <RinPlayer rin={r} go={go} music />
+            <RinPlayer key={pk} rin={r} go={go} music />
           </div>
         </div>
         <div className="mt-4 flex justify-center">
@@ -618,16 +712,19 @@ function RinSheet({ to, first, onClose }: { to: string; first?: string; onClose:
           <input value={r.f} onChange={(e) => set({ f: e.target.value })} maxLength={40} placeholder="だれから(例: おばあちゃんより)" className="w-full rounded-lg bg-white px-3 py-2.5 text-[15px] ring-1 ring-[#b08d4a]/30" />
         </section>
 
-        <section className="mt-8 grid gap-3">
-          <button type="button" onClick={sendLine} className="w-full rounded-full bg-[#06c755] px-6 py-4 text-lg font-bold text-white shadow-md">
-            LINE で送る
+        <section className="mt-8 grid gap-2">
+          <button type="button" onClick={openMihon} className="w-full rounded-full bg-[#8e2c48] px-6 py-4 text-[17px] font-bold text-white shadow-[0_12px_26px_-10px_rgba(94,26,46,0.9)] ring-2 ring-[#e2c690]/70">
+            できあがりを見る(見本)
           </button>
-          <button type="button" onClick={shareOther} className="w-full rounded-full py-3 text-[14px] text-[#5a4a44] ring-1 ring-[#c8b8a8]">
-            {copied ? "✓ コピーしました" : "ほかの方法で送る(リンクをコピー)"}
-          </button>
-          {err && <p className="text-center text-[13px] font-bold text-[#c8283f]">{err}</p>}
+          <p className="text-center text-[12px] text-[#9a8a80]">受け取る人に届く形を見てから、LINE で送れます。</p>
+          {err && !mihon && <p className="text-center text-[13px] font-bold text-[#c8283f]">{err}</p>}
         </section>
       </div>
+      {mihon && (
+        <Mihon lineText={textOf("").trim()} onBack={() => setMihon(false)} onSend={sendLine} onOther={shareOther} copied={copied} err={err}>
+          <RinReceive rin={r} mihon />
+        </Mihon>
+      )}
     </div>
   );
 }
@@ -641,7 +738,7 @@ function goMaker(e: React.MouseEvent) {
 }
 
 // ---------- お返しの一輪: 受け取った画面 ----------
-function RinReceive({ rin }: { rin: Rin }) {
+function RinReceive({ rin, mihon }: { rin: Rin; mihon?: boolean }) {
   const [opened, setOpened] = useState(false);
   const [go, setGo] = useState(0);
   const [done, setDone] = useState(false);
@@ -652,9 +749,10 @@ function RinReceive({ rin }: { rin: Rin }) {
     setDone(false);
     setGo((n) => n + 1);
   };
+  const Outer = mihon ? "div" : "main";
   return (
-    <main className="flex min-h-[100svh] items-center bg-[radial-gradient(120%_80%_at_50%_0%,#3a1d22,#140d0c)]">
-      <div className="relative mx-auto" style={{ width: "min(100vw, calc(100svh * 9 / 16))" }}>
+    <Outer className={mihon ? "flex justify-center" : "flex min-h-[100svh] items-center bg-[radial-gradient(120%_80%_at_50%_0%,#3a1d22,#140d0c)]"}>
+      <div className={`relative mx-auto ${mihon ? "overflow-hidden rounded-[14px] ring-1 ring-[#e2c690]/40" : ""}`} style={{ width: mihon ? MIHON_W : "min(100vw, calc(100svh * 9 / 16))" }}>
         <RinPlayer rin={rin} go={go} onDone={() => setDone(true)} music />
         {!opened && (
           <div className="absolute inset-0 flex flex-col items-center justify-end bg-gradient-to-t from-black/70 via-black/10 to-transparent px-6 pb-[12%] text-center">
@@ -678,7 +776,14 @@ function RinReceive({ rin }: { rin: Rin }) {
           </div>
         )}
         {/* カードが下に出るので、ボタンは上に */}
-        {done && (
+        {done && mihon && (
+          <div className="absolute inset-x-0 top-0 flex justify-center bg-gradient-to-b from-black/60 to-transparent px-4 pb-10 pt-4">
+            <button type="button" onClick={open} className="rounded-full bg-[#fffdf8]/95 px-5 py-2.5 text-[13px] font-bold text-[#5e1a2e] ring-1 ring-[#e2c690]/70">
+              もう一度 見る
+            </button>
+          </div>
+        )}
+        {done && !mihon && (
           <div className="absolute inset-x-0 top-0 flex flex-col items-center gap-2 bg-gradient-to-b from-black/60 to-transparent px-4 pb-14 pt-4">
             <div className="flex gap-2">
               <button type="button" onClick={open} className="rounded-full bg-[#fffdf8]/95 px-4 py-2.5 text-[13px] font-bold text-[#5e1a2e] ring-1 ring-[#e2c690]/70">
@@ -695,20 +800,22 @@ function RinReceive({ rin }: { rin: Rin }) {
         )}
       </div>
       {sheet && <RinSheet to={heOf(rin.f)} onClose={() => setSheet(false)} />}
-    </main>
+    </Outer>
   );
 }
 
 // ---------- 受け取った画面 ----------
-function Receive({ card }: { card: Card }) {
+/** mihon … 見本で使うとき。写真は まだ送っていないので、このスマホの中の写真を使う */
+function Receive({ card, mihon }: { card: Card; mihon?: { photoOf: (i: number) => string; album: string[] } }) {
   const [opened, setOpened] = useState(false);
   const [go, setGo] = useState(0);
   const [done, setDone] = useState(false);
   const [sheet, setSheet] = useState(false);
   const fl = flowerOf(card.h);
   const from = card.L.map((x) => x.f).filter(Boolean)[0] ?? "";
-  const album = (card.a ?? []).map(photoUrl);
+  const album = mihon ? mihon.album : (card.a ?? []).map(photoUrl);
   const photoOf = (i: number) => {
+    if (mihon) return mihon.photoOf(i);
     const p = card.L.filter((it) => it.b.trim() || it.t.trim())[i]?.p;
     return p ? photoUrl(p) : "";
   };
@@ -717,9 +824,10 @@ function Receive({ card }: { card: Card }) {
     setDone(false);
     setGo((n) => n + 1);
   };
+  const Outer = mihon ? "div" : "main";
   return (
-    <main className="flex min-h-[100svh] items-center bg-[radial-gradient(120%_80%_at_50%_0%,#3a1d22,#140d0c)]">
-      <div className="relative mx-auto" style={{ width: "min(100vw, calc(100svh * 9 / 16))" }}>
+    <Outer className={mihon ? "flex justify-center" : "flex min-h-[100svh] items-center bg-[radial-gradient(120%_80%_at_50%_0%,#3a1d22,#140d0c)]"}>
+      <div className={`relative mx-auto ${mihon ? "overflow-hidden rounded-[14px] ring-1 ring-[#e2c690]/40" : ""}`} style={{ width: mihon ? MIHON_W : "min(100vw, calc(100svh * 9 / 16))" }}>
         <Player card={card} photoOf={photoOf} album={album} autoStart={go} onDone={() => setDone(true)} />
         {!opened && (
           <div className="absolute inset-0 flex flex-col items-center justify-end bg-gradient-to-t from-black/70 via-black/10 to-transparent px-6 pb-[12%] text-center">
@@ -735,7 +843,14 @@ function Receive({ card }: { card: Card }) {
             </button>
           </div>
         )}
-        {done && (
+        {done && mihon && (
+          <div className="absolute inset-x-0 bottom-0 flex justify-center bg-gradient-to-t from-black/75 to-transparent px-4 pb-5 pt-16">
+            <button type="button" onClick={open} className="rounded-full bg-[#fffdf8]/90 px-5 py-2.5 text-[13px] font-bold text-[#5e1a2e] ring-1 ring-[#e2c690]/70">
+              もう一度 見る
+            </button>
+          </div>
+        )}
+        {done && !mihon && (
           <div className="absolute inset-x-0 bottom-0 flex flex-col items-center gap-2 bg-gradient-to-t from-black/75 to-transparent px-4 pb-5 pt-16">
             <button type="button" onClick={() => setSheet(true)} className="rounded-full bg-[#fffdf8] px-7 py-3 text-[15px] font-bold text-[#8e2c48] shadow-md ring-2 ring-[#e2c690]">
               🌹 一輪 お返しする
@@ -752,7 +867,7 @@ function Receive({ card }: { card: Card }) {
         )}
       </div>
       {sheet && <RinSheet to={heOf(from)} onClose={() => setSheet(false)} />}
-    </main>
+    </Outer>
   );
 }
 
@@ -784,6 +899,8 @@ function Maker() {
   const [copied, setCopied] = useState(false);
   const [hear, setHear] = useState("");
   const [rinOpen, setRinOpen] = useState("");
+  const [mihon, setMihon] = useState(false);
+  const [pk, setPk] = useState(0); // 上の小さい見本を止めるとき 作りなおす
   // /hana#rin-<お花> で来たら、一輪のシートを そのお花で開く(紹介のページの立体の輪から)
   useEffect(() => {
     const m = window.location.hash.match(/^#rin(?:-([a-z]+))?$/);
@@ -892,6 +1009,14 @@ function Maker() {
   const filled = c.L.map((it, i) => ({ it, i })).filter((x) => x.it.b.trim() || x.it.t.trim());
   const photoOfPreview = (k: number) => urls.letters[filled[k]?.i ?? -1] ?? "";
 
+  const openMihon = () => {
+    if (!ready()) return;
+    hearA.current?.pause();
+    setHear("");
+    setGo(0); // 上の小さい見本が流れていたら止める(作りなおす・勝手に流れないよう合図も0に)
+    setPk((n) => n + 1);
+    setMihon(true);
+  };
   const ready = () => {
     if (!c.L.some((it) => it.b.trim())) {
       setErr("お手紙の本文を1通は書いてください。");
@@ -965,7 +1090,7 @@ function Maker() {
         <div id="hana-mihon" className="mt-6 scroll-mt-4">
           <div className="mx-auto w-[80%]">
             <div className="relative rounded-[8px] bg-white p-2 shadow-[0_22px_40px_-22px_rgba(60,30,20,0.6)] ring-1 ring-[#b08d4a]/55">
-              <Player card={c} photoOf={photoOfPreview} album={urls.album} autoStart={go} compact />
+              <Player key={pk} card={c} photoOf={photoOfPreview} album={urls.album} autoStart={go} compact />
             </div>
           </div>
           <div className="mt-4 flex justify-center">
@@ -1125,17 +1250,12 @@ function Maker() {
           <p className="mt-2 text-[12px] text-[#9a8a80]">写真は、受け取った人が見られるように60日だけ預かり、そのあと自動で消えます。</p>
         </section>
 
-        <section className="mt-10 grid gap-3">
-          <button type="button" onClick={preview} className="w-full rounded-full bg-white py-3 text-[15px] font-bold text-[#8e2c48] ring-1 ring-[#8e2c48]/40">
-            ▶ もう一度 見てみる
+        <section className="mt-10 grid gap-2">
+          <button type="button" onClick={openMihon} className="w-full rounded-full bg-[#8e2c48] px-6 py-4 text-[17px] font-bold text-white shadow-[0_12px_26px_-10px_rgba(94,26,46,0.9)] ring-2 ring-[#e2c690]/70">
+            できあがりを見る(見本)
           </button>
-          <button type="button" onClick={sendLine} disabled={!!busy} className="w-full rounded-full bg-[#06c755] px-6 py-4 text-lg font-bold text-white shadow-md disabled:opacity-60">
-            {busy || "LINE で送る"}
-          </button>
-          <button type="button" onClick={shareOther} disabled={!!busy} className="w-full rounded-full py-3 text-[14px] text-[#5a4a44] ring-1 ring-[#c8b8a8]">
-            {copied ? "✓ コピーしました" : "ほかの方法で送る(リンクをコピー)"}
-          </button>
-          {err && <p className="text-center text-[13px] font-bold text-[#c8283f]">{err}</p>}
+          <p className="text-center text-[12px] text-[#9a8a80]">受け取る人に届く形を見てから、LINE で送れます。</p>
+          {err && !mihon && <p className="text-center text-[13px] font-bold text-[#c8283f]">{err}</p>}
           <p className="text-center text-[12px] leading-relaxed text-[#9a8a80]">
             {fl.name}・{KATACHI.find((k) => k.id === c.k)?.name}・{c.m ? kyokuName(c.m) : "音楽なし"}
           </p>
@@ -1171,6 +1291,11 @@ function Maker() {
         </section>
       </div>
       {rinOpen && <RinSheet to="" first={rinOpen} onClose={closeRin} />}
+      {mihon && (
+        <Mihon lineText={shareTextOf("").trim()} onBack={() => setMihon(false)} onSend={sendLine} onOther={shareOther} busy={busy} copied={copied} err={err}>
+          <Receive card={c} mihon={{ photoOf: photoOfPreview, album: urls.album }} />
+        </Mihon>
+      )}
       <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => (onFile(e.target.files?.[0]), (e.target.value = ""))} />
       <input ref={albumRef} type="file" accept="image/*" hidden onChange={(e) => (onFile(e.target.files?.[0]), (e.target.value = ""))} />
     </main>
