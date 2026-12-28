@@ -7,8 +7,6 @@ const DESCRIPTION = "動く花束のお手紙を、その場で無料でつく�
 
 export const metadata: Metadata = {
   title: TITLE,
-  // 試しのあいだは 検索に出さない(本番として出すときに外す)
-  robots: { index: false, follow: false },
   description: DESCRIPTION,
   openGraph: { title: "フラワーレターが とどきました", description: DESCRIPTION, siteName: "ROGUE PINK", locale: "ja_JP", type: "website", url: "/hana", images: [{ url: "/flower-letter/teaser.jpg" }] },
   twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: ["/flower-letter/teaser.jpg"] },

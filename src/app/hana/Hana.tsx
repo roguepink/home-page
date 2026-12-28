@@ -13,6 +13,9 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Zen_Maru_Gothic, Klee_One, Shippori_Mincho, Kiwi_Maru, Yomogi } from "next/font/google";
+import { script } from "@/lib/fonts";
+import { RIN, rinMini } from "@/lib/hana-rin";
+import { Kakomi, KinSen, RinRing, PAPER_GRID } from "@/components/flower-letter/Kazari";
 
 const fZen = Zen_Maru_Gothic({ weight: "700", subsets: ["latin"], display: "swap", preload: false });
 const fKlee = Klee_One({ weight: "600", subsets: ["latin"], display: "swap", preload: false });
@@ -126,20 +129,7 @@ function b64d(str: string) {
 }
 // ---------- お返しの一輪(2026-12-28 ノブさん「一輪だけ返す みたいなやつも」) ----------
 // /hana#r1.〜 … 一輪のお花が咲いて、小さなカードが1枚出る。花の動画は Google Flow で作った(つぼみ→満開)
-type RinFlower = { id: string; name: string; accent: string; paper: string };
-// 12-28 夜 ノブさん「全部で10本に」→ ピンクのバラ・カーネーション・芍薬・ラナンキュラス・ユリ・桜を足した
-const RIN: RinFlower[] = [
-  { id: "akabara", name: "赤いバラ", accent: "#c9505b", paper: "#fff8f4" },
-  { id: "pinkbara", name: "ピンクのバラ", accent: "#cf7891", paper: "#fff9fa" },
-  { id: "carnation", name: "カーネーション", accent: "#c23b45", paper: "#fff7f5" },
-  { id: "gerbera", name: "ガーベラ", accent: "#e07a96", paper: "#fffafa" },
-  { id: "tulip", name: "チューリップ", accent: "#d98aa2", paper: "#fffafb" },
-  { id: "shakuyaku", name: "芍薬", accent: "#c48596", paper: "#fffafb" },
-  { id: "ranunculus", name: "ラナンキュラス", accent: "#d47a2e", paper: "#fffaf3" },
-  { id: "himawari", name: "ひまわり", accent: "#c7a04c", paper: "#fffcf3" },
-  { id: "yuri", name: "ユリ", accent: "#8c9a64", paper: "#fcfcf6" },
-  { id: "sakura", name: "桜", accent: "#d0859b", paper: "#fffafc" },
-];
+// 12-28 夜 ノブさん「全部で10本に」。一覧は src/lib/hana-rin.ts(紹介のページと共通)
 // 一輪の曲(Flow Music で作った歌なしの曲・public/flower-letter/jibun/rin/kyoku/)。"" は音楽なし
 const RIN_KYOKU = [
   { id: "r1", name: "オルゴール" },
@@ -476,8 +466,8 @@ function RinPlayer({ rin, go, onDone, music }: { rin: Rin; go: number; onDone?: 
 
 // ---------- お返しの一輪: 作る画面(下から出る全画面のシート) ----------
 const RIN_FROM_KEY = "hana-rin-from";
-function RinSheet({ to, onClose }: { to: string; onClose: () => void }) {
-  const [r, setR] = useState<Rin>(() => cleanRin({ t: to, b: RIN_WORDS[0] }));
+function RinSheet({ to, first, onClose }: { to: string; first?: string; onClose: () => void }) {
+  const [r, setR] = useState<Rin>(() => cleanRin({ r: first, t: to, b: RIN_WORDS[0] }));
   const [free, setFree] = useState(false);
   const [go, setGo] = useState(0);
   const [err, setErr] = useState("");
@@ -549,42 +539,44 @@ function RinSheet({ to, onClose }: { to: string; onClose: () => void }) {
     }
   };
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-[#f7f1e8] text-[#4a3832]" role="dialog" aria-modal="true" aria-label="一輪 お返しする">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-[#fbf6ee] text-[#4a3832]" style={{ backgroundImage: PAPER_GRID }} role="dialog" aria-modal="true" aria-label="一輪 お返しする">
       <div className="mx-auto max-w-md px-4 pb-14 pt-4">
         <div className="flex justify-end">
-          <button type="button" onClick={onClose} className="rounded-full bg-white px-4 py-2 text-[13px] text-[#5a4a44] ring-1 ring-[#e0d2c4]">
+          <button type="button" onClick={onClose} className="rounded-full bg-[#fffdf8] px-4 py-2 text-[13px] text-[#5a4640] ring-1 ring-[#b08d4a]/40">
             ✕ とじる
           </button>
         </div>
         <div className="text-center">
-          <p className="text-[11px] tracking-[0.3em] text-[#b0894a]">FLOWER LETTER</p>
-          <h2 className={`mt-1 text-[24px] font-bold text-[#6a3a2e] ${fShippori.className}`}>一輪 お返しする</h2>
+          <p className={`${script.className} text-[28px] leading-none text-[#b08d4a]`}>One Flower</p>
+          <h2 className={`mt-1 text-[24px] font-bold tracking-[0.04em] text-[#5e1a2e] ${fShippori.className}`}>一輪 お返しする</h2>
           <p className="mt-1 text-[13px] leading-relaxed text-[#6a5a52]">お花を1本えらんで、ひとこと添えて送れます。無料です。</p>
         </div>
 
-        <div className="mx-auto mt-4 w-[62%]">
-          <RinPlayer rin={r} go={go} music />
+        <div className="mx-auto mt-4 w-[64%]">
+          <div className="relative rounded-[8px] bg-white p-2 shadow-[0_22px_40px_-22px_rgba(60,30,20,0.6)] ring-1 ring-[#b08d4a]/55">
+            <RinPlayer rin={r} go={go} music />
+          </div>
         </div>
-        <div className="mt-3 flex justify-center">
-          <button type="button" onClick={() => (stopHear(), setGo((n) => n + 1))} className="rounded-full bg-[#7a4a3a] px-6 py-2.5 text-[14px] font-bold text-white">
+        <div className="mt-4 flex justify-center">
+          <button type="button" onClick={() => (stopHear(), setGo((n) => n + 1))} className="rounded-full bg-[#8e2c48] px-7 py-3 text-[14px] font-bold text-white shadow-[0_10px_24px_-10px_rgba(94,26,46,0.9)] ring-2 ring-[#e2c690]/70">
             ▶ 見てみる
           </button>
         </div>
 
-        <section className="mt-7">
+        <section className="mt-5 relative rounded-[18px] bg-[#fffdf8] px-3.5 pb-5 pt-4 shadow-[0_18px_36px_-28px_rgba(60,30,20,0.55),0_0_0_1px_rgba(176,141,74,0.28)]">
           <H2 n="①">お花</H2>
           <div className="grid grid-cols-5 gap-1.5">
             {RIN.map((x) => (
-              <button key={x.id} type="button" onClick={() => set({ r: x.id })} className={`overflow-hidden rounded-lg bg-white text-center ring-2 ${r.r === x.id ? "ring-[#c8a24c]" : "ring-transparent"}`}>
+              <button key={x.id} type="button" onClick={() => set({ r: x.id })} className={`overflow-hidden rounded-lg bg-white p-[2px] text-center ring-2 ${r.r === x.id ? "ring-[#8e2c48] shadow-[0_8px_18px_-10px_rgba(94,26,46,0.8)]" : "ring-[#b08d4a]/15"}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`${J}rin/${x.id}_mini.jpg`} alt="" className="aspect-[3/4] w-full object-cover" loading="lazy" />
-                <span className={`block whitespace-nowrap px-0.5 py-1 leading-tight tracking-tighter ${x.name.length >= 7 ? "text-[8.5px]" : "text-[10px]"} ${r.r === x.id ? "font-bold text-[#7a4a3a]" : ""}`}>{x.name}</span>
+                <img src={rinMini(x.id)} alt="" className="aspect-[3/4] w-full rounded-[5px] object-cover" loading="lazy" />
+                <span className={`block whitespace-nowrap px-0.5 py-1 leading-tight tracking-tighter ${x.name.length >= 7 ? "text-[8.5px]" : "text-[10px]"} ${r.r === x.id ? "font-bold text-[#8e2c48]" : ""}`}>{x.name}</span>
               </button>
             ))}
           </div>
         </section>
 
-        <section className="mt-6">
+        <section className="mt-5 relative rounded-[18px] bg-[#fffdf8] px-3.5 pb-5 pt-4 shadow-[0_18px_36px_-28px_rgba(60,30,20,0.55),0_0_0_1px_rgba(176,141,74,0.28)]">
           <H2 n="②">ひとこと</H2>
           <div className="flex flex-wrap gap-2">
             {RIN_WORDS.map((b) => (
@@ -597,15 +589,15 @@ function RinSheet({ to, onClose }: { to: string; onClose: () => void }) {
             </button>
           </div>
           {free && (
-            <textarea value={r.b} onChange={(e) => set({ b: e.target.value })} maxLength={60} rows={2} placeholder={"例: お花 ありがとう。\nとっても うれしかったよ"} className="mt-2 w-full rounded-lg bg-white px-3 py-2.5 text-[15px] leading-relaxed ring-1 ring-[#e8dccb]" />
+            <textarea value={r.b} onChange={(e) => set({ b: e.target.value })} maxLength={60} rows={2} placeholder={"例: お花 ありがとう。\nとっても うれしかったよ"} className="mt-2 w-full rounded-lg bg-white px-3 py-2.5 text-[15px] leading-relaxed ring-1 ring-[#b08d4a]/30" />
           )}
         </section>
 
-        <section className="mt-6">
+        <section className="mt-5 relative rounded-[18px] bg-[#fffdf8] px-3.5 pb-5 pt-4 shadow-[0_18px_36px_-28px_rgba(60,30,20,0.55),0_0_0_1px_rgba(176,141,74,0.28)]">
           <H2 n="③">曲</H2>
           <div className="grid grid-cols-2 gap-2">
             {RIN_KYOKU.map((k) => (
-              <button key={k.id} type="button" onClick={() => pickKyoku(k.id)} className={`flex items-center justify-between rounded-xl px-3 py-2.5 text-left text-[13px] ring-1 ${r.m === k.id ? "bg-[#fbf0dc] font-bold text-[#7a4a3a] ring-[#c8a24c]" : "bg-white ring-[#e0d2c4]"}`}>
+              <button key={k.id} type="button" onClick={() => pickKyoku(k.id)} className={`flex items-center justify-between rounded-xl px-3 py-2.5 text-left text-[13px] ring-1 ${r.m === k.id ? "bg-[#f8ece8] font-bold text-[#8e2c48] ring-[#8e2c48]/60" : "bg-[#fffdf8] ring-[#b08d4a]/30"}`}>
                 <span>
                   {r.m === k.id ? "✓ " : ""}
                   {k.name}
@@ -613,17 +605,17 @@ function RinSheet({ to, onClose }: { to: string; onClose: () => void }) {
                 <span className="text-[#b0894a]" aria-hidden>{hear === k.id ? "■" : "▶"}</span>
               </button>
             ))}
-            <button type="button" onClick={() => pickKyoku("")} className={`rounded-xl px-3 py-2.5 text-left text-[13px] ring-1 ${r.m === "" ? "bg-[#fbf0dc] font-bold text-[#7a4a3a] ring-[#c8a24c]" : "bg-white ring-[#e0d2c4]"}`}>
+            <button type="button" onClick={() => pickKyoku("")} className={`rounded-xl px-3 py-2.5 text-left text-[13px] ring-1 ${r.m === "" ? "bg-[#f8ece8] font-bold text-[#8e2c48] ring-[#8e2c48]/60" : "bg-[#fffdf8] ring-[#b08d4a]/30"}`}>
               {r.m === "" ? "✓ " : ""}音楽なし
             </button>
           </div>
           <p className="mt-2 text-[12px] text-[#9a8a80]">押すと少し聞けます。もう一度押すと止まります。</p>
         </section>
 
-        <section className="mt-6 grid gap-2">
+        <section className="mt-5 grid gap-2 relative rounded-[18px] bg-[#fffdf8] px-3.5 pb-5 pt-4 shadow-[0_18px_36px_-28px_rgba(60,30,20,0.55),0_0_0_1px_rgba(176,141,74,0.28)]">
           <H2 n="④">名前(なくても大丈夫)</H2>
-          <input value={r.t} onChange={(e) => set({ t: e.target.value })} maxLength={40} placeholder="だれへ(例: ゆうたへ)" className="w-full rounded-lg bg-white px-3 py-2.5 text-[15px] ring-1 ring-[#e8dccb]" />
-          <input value={r.f} onChange={(e) => set({ f: e.target.value })} maxLength={40} placeholder="だれから(例: おばあちゃんより)" className="w-full rounded-lg bg-white px-3 py-2.5 text-[15px] ring-1 ring-[#e8dccb]" />
+          <input value={r.t} onChange={(e) => set({ t: e.target.value })} maxLength={40} placeholder="だれへ(例: ゆうたへ)" className="w-full rounded-lg bg-white px-3 py-2.5 text-[15px] ring-1 ring-[#b08d4a]/30" />
+          <input value={r.f} onChange={(e) => set({ f: e.target.value })} maxLength={40} placeholder="だれから(例: おばあちゃんより)" className="w-full rounded-lg bg-white px-3 py-2.5 text-[15px] ring-1 ring-[#b08d4a]/30" />
         </section>
 
         <section className="mt-8 grid gap-3">
@@ -661,12 +653,12 @@ function RinReceive({ rin }: { rin: Rin }) {
     setGo((n) => n + 1);
   };
   return (
-    <main className="flex min-h-[100svh] items-center bg-[#1d1714]">
+    <main className="flex min-h-[100svh] items-center bg-[radial-gradient(120%_80%_at_50%_0%,#3a1d22,#140d0c)]">
       <div className="relative mx-auto" style={{ width: "min(100vw, calc(100svh * 9 / 16))" }}>
         <RinPlayer rin={rin} go={go} onDone={() => setDone(true)} music />
         {!opened && (
           <div className="absolute inset-0 flex flex-col items-center justify-end bg-gradient-to-t from-black/70 via-black/10 to-transparent px-6 pb-[12%] text-center">
-            <p className="text-[12px] tracking-[0.35em] text-[#f1d9a0]">FLOWER LETTER</p>
+            <p className={`${script.className} text-[30px] leading-none text-[#f1d9a0] drop-shadow-[0_2px_6px_rgba(0,0,0,0.5)]`}>Flower Letter</p>
             <p className={`mt-2 text-[22px] font-bold leading-snug text-white ${fShippori.className}`}>
               {yori(rin.f)}
               {rin.f && <br />}
@@ -680,7 +672,7 @@ function RinReceive({ rin }: { rin: Rin }) {
                 </>
               )}
             </p>
-            <button type="button" onClick={open} className="mt-6 rounded-full bg-[#c8a24c] px-14 py-4 text-lg font-bold text-white shadow-lg ring-2 ring-[#f6e3b0]">
+            <button type="button" onClick={open} className={`mt-6 rounded-full bg-[linear-gradient(180deg,#9c3352,#6e1f37)] px-14 py-4 text-lg font-bold tracking-[0.3em] text-[#fff6e6] shadow-[0_14px_30px_-10px_rgba(0,0,0,0.7)] ring-2 ring-[#e2c690] ${fShippori.className}`}>
               ひらく
             </button>
           </div>
@@ -689,14 +681,14 @@ function RinReceive({ rin }: { rin: Rin }) {
         {done && (
           <div className="absolute inset-x-0 top-0 flex flex-col items-center gap-2 bg-gradient-to-b from-black/60 to-transparent px-4 pb-14 pt-4">
             <div className="flex gap-2">
-              <button type="button" onClick={open} className="rounded-full bg-white/90 px-4 py-2.5 text-[13px] font-bold text-[#5a3b2e]">
+              <button type="button" onClick={open} className="rounded-full bg-[#fffdf8]/95 px-4 py-2.5 text-[13px] font-bold text-[#5e1a2e] ring-1 ring-[#e2c690]/70">
                 もう一度 見る
               </button>
-              <button type="button" onClick={() => setSheet(true)} className="rounded-full bg-white/90 px-4 py-2.5 text-[13px] font-bold text-[#5a3b2e]">
+              <button type="button" onClick={() => setSheet(true)} className="rounded-full bg-[#fffdf8]/95 px-4 py-2.5 text-[13px] font-bold text-[#5e1a2e] ring-1 ring-[#e2c690]/70">
                 一輪 お返しする
               </button>
             </div>
-            <a href="/hana" onClick={goMaker} className="rounded-full bg-[#c8a24c] px-5 py-2.5 text-center text-[14px] font-bold text-white shadow-md">
+            <a href="/hana" onClick={goMaker} className="rounded-full bg-[#8e2c48] px-5 py-2.5 text-center text-[14px] font-bold text-white shadow-md ring-1 ring-[#e2c690]/70">
               わたしも フラワーレターを送る(無料)
             </a>
           </div>
@@ -726,33 +718,33 @@ function Receive({ card }: { card: Card }) {
     setGo((n) => n + 1);
   };
   return (
-    <main className="flex min-h-[100svh] items-center bg-[#1d1714]">
+    <main className="flex min-h-[100svh] items-center bg-[radial-gradient(120%_80%_at_50%_0%,#3a1d22,#140d0c)]">
       <div className="relative mx-auto" style={{ width: "min(100vw, calc(100svh * 9 / 16))" }}>
         <Player card={card} photoOf={photoOf} album={album} autoStart={go} onDone={() => setDone(true)} />
         {!opened && (
           <div className="absolute inset-0 flex flex-col items-center justify-end bg-gradient-to-t from-black/70 via-black/10 to-transparent px-6 pb-[12%] text-center">
-            <p className="text-[12px] tracking-[0.35em] text-[#f1d9a0]">FLOWER LETTER</p>
+            <p className={`${script.className} text-[30px] leading-none text-[#f1d9a0] drop-shadow-[0_2px_6px_rgba(0,0,0,0.5)]`}>Flower Letter</p>
             <p className={`mt-2 text-[22px] font-bold leading-snug text-white ${fShippori.className}`}>
               {yori(from)}
               <br />
               フラワーレターが とどきました
             </p>
             <p className="mt-2 text-[13px] text-white/80">♪ ひらくと {fl.name}が咲いて、お手紙がひらきます{card.m ? "(音楽が流れます)" : ""}</p>
-            <button type="button" onClick={open} className="mt-6 rounded-full bg-[#c8a24c] px-14 py-4 text-lg font-bold text-white shadow-lg ring-2 ring-[#f6e3b0]">
+            <button type="button" onClick={open} className={`mt-6 rounded-full bg-[linear-gradient(180deg,#9c3352,#6e1f37)] px-14 py-4 text-lg font-bold tracking-[0.3em] text-[#fff6e6] shadow-[0_14px_30px_-10px_rgba(0,0,0,0.7)] ring-2 ring-[#e2c690] ${fShippori.className}`}>
               ひらく
             </button>
           </div>
         )}
         {done && (
           <div className="absolute inset-x-0 bottom-0 flex flex-col items-center gap-2 bg-gradient-to-t from-black/75 to-transparent px-4 pb-5 pt-16">
-            <button type="button" onClick={() => setSheet(true)} className="rounded-full bg-white px-7 py-3 text-[15px] font-bold text-[#7a3a3a] shadow-md ring-2 ring-[#f1d9a0]">
+            <button type="button" onClick={() => setSheet(true)} className="rounded-full bg-[#fffdf8] px-7 py-3 text-[15px] font-bold text-[#8e2c48] shadow-md ring-2 ring-[#e2c690]">
               🌹 一輪 お返しする
             </button>
             <div className="flex gap-2">
-              <button type="button" onClick={open} className="rounded-full bg-white/80 px-4 py-2 text-[13px] font-bold text-[#5a3b2e]">
+              <button type="button" onClick={open} className="rounded-full bg-[#fffdf8]/90 px-4 py-2 text-[13px] font-bold text-[#5e1a2e] ring-1 ring-[#e2c690]/70">
                 もう一度 見る
               </button>
-              <a href="/hana" onClick={goMaker} className="rounded-full bg-[#c8a24c] px-4 py-2 text-center text-[13px] font-bold text-white shadow-md">
+              <a href="/hana" onClick={goMaker} className="rounded-full bg-[#8e2c48] px-4 py-2 text-center text-[13px] font-bold text-white shadow-md ring-1 ring-[#e2c690]/70">
                 わたしも つくる(無料)
               </a>
             </div>
@@ -765,13 +757,19 @@ function Receive({ card }: { card: Card }) {
 }
 
 // ---------- 作る画面 ----------
-const chip = (on: boolean) => `rounded-full px-3.5 py-2 text-[13px] ring-1 ${on ? "bg-[#7a4a3a] font-bold text-white ring-[#7a4a3a]" : "bg-white text-[#5a4a44] ring-[#e0d2c4]"}`;
-const H2 = ({ n, children }: { n: string; children: React.ReactNode }) => (
-  <h2 className="mb-2 flex items-baseline gap-2 text-[16px] font-bold text-[#5a3b2e]">
-    <span className="text-[#c8a24c]">{n}</span>
-    {children}
-  </h2>
-);
+// 12-28 見た目をトップのカードと同じ「贈り物の紙」にそろえた(アイボリー・金・ワインレッド・明朝)
+const chip = (on: boolean) => `rounded-full px-3.5 py-2 text-[13px] ring-1 transition-colors ${on ? "bg-[#8e2c48] font-bold text-white ring-[#8e2c48] shadow-[0_6px_14px_-8px_rgba(94,26,46,0.9)]" : "bg-[#fffdf8] text-[#5a4640] ring-[#b08d4a]/35"}`;
+const NUM = ["", "一", "二", "三", "四", "五", "六"];
+const H2 = ({ n, children }: { n: string; children: React.ReactNode }) => {
+  const k = "①②③④⑤⑥".indexOf(n) + 1;
+  return (
+    <h2 className={`mb-3 flex items-center gap-2.5 text-[17px] font-bold text-[#5e1a2e] ${fShippori.className}`}>
+      <span aria-hidden className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#b08d4a]/70 bg-[#fffdf8] text-[13px] text-[#8a6a3a] shadow-[inset_0_0_0_2px_#fffdf8,inset_0_0_0_3px_rgba(176,141,74,0.3)]">{NUM[k] || n}</span>
+      <span className="sr-only">{n}</span>
+      {children}
+    </h2>
+  );
+};
 
 function Maker() {
   const [c, setC] = useState<Card>(() => clean({}));
@@ -785,7 +783,18 @@ function Maker() {
   const [err, setErr] = useState("");
   const [copied, setCopied] = useState(false);
   const [hear, setHear] = useState("");
-  const [rinOpen, setRinOpen] = useState(false);
+  const [rinOpen, setRinOpen] = useState("");
+  // /hana#rin-<お花> で来たら、一輪のシートを そのお花で開く(紹介のページの立体の輪から)
+  useEffect(() => {
+    const m = window.location.hash.match(/^#rin(?:-([a-z]+))?$/);
+    if (!m) return;
+    const t = setTimeout(() => setRinOpen(RIN.some((x) => x.id === m[1]) ? (m[1] as string) : RIN[0].id), 0);
+    return () => clearTimeout(t);
+  }, []);
+  const closeRin = () => {
+    setRinOpen("");
+    if (/^#rin/.test(window.location.hash)) window.history.replaceState(null, "", "/hana");
+  };
   const hearA = useRef<HTMLAudioElement | null>(null);
   const sentIds = useRef(new Map<Blob, string>());
   const fileFor = useRef<number>(-1);
@@ -944,46 +953,49 @@ function Maker() {
   };
 
   return (
-    <main className="min-h-[100svh] bg-[#f7f1e8] pb-16 text-[#4a3832]">
+    <main className="min-h-[100svh] bg-[#fbf6ee] pb-16 text-[#4a3832]" style={{ backgroundImage: PAPER_GRID }}>
       <div className="mx-auto max-w-md px-4 pt-8">
         <div className="text-center">
-          <Link href="/flower-letter" className="text-[11px] tracking-[0.3em] text-[#b0894a]">FLOWER LETTER</Link>
-          <h1 className={`mt-2 text-[26px] font-bold leading-snug text-[#6a3a2e] ${fShippori.className}`}>つぼみが咲いて、<br />お手紙がひらく</h1>
-          <p className="mt-2 text-[14px] leading-relaxed text-[#6a5a52]">動く花束のお手紙を、この場でつくって LINE で送れます。無料です。</p>
+          <Link href="/flower-letter" className={`${script.className} block text-[30px] leading-none text-[#b08d4a]`}>Flower Letter</Link>
+          <h1 className={`mt-2 text-[26px] font-bold leading-snug tracking-[0.04em] text-[#5e1a2e] ${fShippori.className}`}>つぼみが咲いて、<br />お手紙がひらく</h1>
+          <KinSen className="mt-3">FREE · LINE</KinSen>
+          <p className="mt-2 text-[14px] leading-relaxed text-[#6b5a4e]">動く花束のお手紙を、この場でつくって LINE で送れます。無料です。</p>
         </div>
 
         <div id="hana-mihon" className="mt-6 scroll-mt-4">
-          <div className="mx-auto w-[78%]">
-            <Player card={c} photoOf={photoOfPreview} album={urls.album} autoStart={go} compact />
+          <div className="mx-auto w-[80%]">
+            <div className="relative rounded-[8px] bg-white p-2 shadow-[0_22px_40px_-22px_rgba(60,30,20,0.6)] ring-1 ring-[#b08d4a]/55">
+              <Player card={c} photoOf={photoOfPreview} album={urls.album} autoStart={go} compact />
+            </div>
           </div>
-          <div className="mt-3 flex justify-center">
-            <button type="button" onClick={preview} className="rounded-full bg-[#7a4a3a] px-6 py-2.5 text-[14px] font-bold text-white">
+          <div className="mt-4 flex justify-center">
+            <button type="button" onClick={preview} className="rounded-full bg-[#8e2c48] px-7 py-3 text-[14px] font-bold text-white shadow-[0_10px_24px_-10px_rgba(94,26,46,0.9)] ring-2 ring-[#e2c690]/70">
               ▶ 見てみる{c.m ? "(音が出ます)" : ""}
             </button>
           </div>
         </div>
 
-        <section className="mt-9">
+        <section className="mt-8 relative rounded-[18px] bg-[#fffdf8] px-3.5 pb-5 pt-4 shadow-[0_18px_36px_-28px_rgba(60,30,20,0.55),0_0_0_1px_rgba(176,141,74,0.28)]">
           <H2 n="①">お花</H2>
           <div className="grid grid-cols-3 gap-2">
             {FLOWERS.map((f) => (
-              <button key={f.id} type="button" onClick={() => pickFlower(f.id)} className={`overflow-hidden rounded-xl bg-white text-center ring-2 ${c.h === f.id ? "ring-[#c8a24c]" : "ring-transparent"}`}>
+              <button key={f.id} type="button" onClick={() => pickFlower(f.id)} className={`overflow-hidden rounded-xl bg-white text-center ring-2 ${c.h === f.id ? "ring-[#8e2c48] shadow-[0_8px_18px_-10px_rgba(94,26,46,0.8)]" : "ring-[#b08d4a]/15"}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={`/flower-letter/hana_${f.id}.jpg`} alt="" className="aspect-[3/4] w-full object-cover" loading="lazy" />
-                <span className={`block py-1.5 text-[12px] ${c.h === f.id ? "font-bold text-[#7a4a3a]" : ""}`}>{f.name}</span>
+                <span className={`block py-1.5 text-[12px] ${c.h === f.id ? "font-bold text-[#8e2c48]" : ""}`}>{f.name}</span>
               </button>
             ))}
           </div>
         </section>
 
-        <section className="mt-8">
+        <section className="mt-5 relative rounded-[18px] bg-[#fffdf8] px-3.5 pb-5 pt-4 shadow-[0_18px_36px_-28px_rgba(60,30,20,0.55),0_0_0_1px_rgba(176,141,74,0.28)]">
           <H2 n="②">お手紙の形・色・書体</H2>
           <div className="grid grid-cols-3 gap-2">
             {KATACHI.map((k) => (
-              <button key={k.id} type="button" onClick={() => set({ k: k.id })} className={`overflow-hidden rounded-xl bg-white text-center ring-2 ${c.k === k.id ? "ring-[#c8a24c]" : "ring-transparent"}`}>
+              <button key={k.id} type="button" onClick={() => set({ k: k.id })} className={`overflow-hidden rounded-xl bg-white text-center ring-2 ${c.k === k.id ? "ring-[#8e2c48] shadow-[0_8px_18px_-10px_rgba(94,26,46,0.8)]" : "ring-[#b08d4a]/15"}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={k.img} alt="" className="aspect-[3/4] w-full object-cover" loading="lazy" />
-                <span className={`block py-1.5 text-[12px] ${c.k === k.id ? "font-bold text-[#7a4a3a]" : ""}`}>{k.name}</span>
+                <span className={`block py-1.5 text-[12px] ${c.k === k.id ? "font-bold text-[#8e2c48]" : ""}`}>{k.name}</span>
               </button>
             ))}
           </div>
@@ -1007,19 +1019,19 @@ function Maker() {
           <p className="mt-2 text-[12px] text-[#9a8a80]">お花を選ぶと、そのお花に合う色と書体が はじめから選ばれます。</p>
         </section>
 
-        <section className="mt-8">
+        <section className="mt-5 relative rounded-[18px] bg-[#fffdf8] px-3.5 pb-5 pt-4 shadow-[0_18px_36px_-28px_rgba(60,30,20,0.55),0_0_0_1px_rgba(176,141,74,0.28)]">
           <H2 n="③">曲</H2>
           {KYOKU.map((g) => (
             <div key={g.group} className="mb-3">
               <p className="mb-1.5 text-[13px] font-bold text-[#6a5a52]">{g.group}</p>
               <div className="grid grid-cols-2 gap-2">
                 {g.list.map((k) => (
-                  <div key={k.id} className={`flex items-center rounded-xl ring-1 ${c.m === k.id ? "bg-[#fbf0dc] ring-[#c8a24c]" : "bg-white ring-[#e0d2c4]"}`}>
-                    <button type="button" onClick={() => set({ m: k.id })} className={`flex-1 px-3 py-2.5 text-left text-[13px] ${c.m === k.id ? "font-bold text-[#7a4a3a]" : ""}`}>
+                  <div key={k.id} className={`flex items-center rounded-xl ring-1 ${c.m === k.id ? "bg-[#f8ece8] ring-[#8e2c48]/60" : "bg-[#fffdf8] ring-[#b08d4a]/30"}`}>
+                    <button type="button" onClick={() => set({ m: k.id })} className={`flex-1 py-2.5 pl-3 pr-1 text-left text-[12.5px] leading-snug ${c.m === k.id ? "font-bold text-[#8e2c48]" : ""}`}>
                       {c.m === k.id ? "✓ " : ""}
                       {k.name}
                     </button>
-                    <button type="button" onClick={() => listen(k.id)} aria-label={`${k.name}を聞く`} className="px-3 py-2.5 text-[13px] text-[#b0894a]">
+                    <button type="button" onClick={() => listen(k.id)} aria-label={`${k.name}を聞く`} className="px-2.5 py-2.5 text-[12px] text-[#b0894a]">
                       {hear === k.id ? "■" : "▶"}
                     </button>
                   </div>
@@ -1033,12 +1045,12 @@ function Maker() {
           <p className="mt-2 text-[12px] text-[#9a8a80]">歌のない曲です。▶ で試しに聞けます。受け取った人が「ひらく」を押すと流れます。</p>
         </section>
 
-        <section className="mt-8">
+        <section className="mt-5 relative rounded-[18px] bg-[#fffdf8] px-3.5 pb-5 pt-4 shadow-[0_18px_36px_-28px_rgba(60,30,20,0.55),0_0_0_1px_rgba(176,141,74,0.28)]">
           <H2 n="④">お手紙(5通まで)</H2>
           <p className="mb-3 text-[12px] leading-relaxed text-[#8a7a70]">1通ずつ カードになって、花束から出てきます。家族みんなの分を1通ずつ書けます。改行したところで、カードでも改行されます。</p>
           <div className="grid gap-4">
             {c.L.map((it, i) => (
-              <div key={i} className="rounded-2xl bg-white p-4 ring-1 ring-[#eadfce]">
+              <div key={i} className="rounded-xl bg-[#fbf6ee] p-4 ring-1 ring-[#b08d4a]/25">
                 <div className="mb-2 flex items-center justify-between">
                   <span className="text-[13px] font-bold text-[#b0894a]">{i + 1}通め</span>
                   {c.L.length > 1 && (
@@ -1047,9 +1059,9 @@ function Maker() {
                     </button>
                   )}
                 </div>
-                <input value={it.t} onChange={(e) => setItem(i, { t: e.target.value })} maxLength={60} placeholder="だれへ(例: お母さんへ)" className="w-full rounded-lg bg-[#fbf8f3] px-3 py-2.5 text-[15px] ring-1 ring-[#e8dccb]" />
-                <textarea id={`hana-l${i}`} value={it.b} onChange={(e) => setItem(i, { b: e.target.value })} maxLength={400} rows={5} placeholder={"本文(例: いつも ありがとう。\nこれからも 元気でいてね。)"} className="mt-2 w-full rounded-lg bg-[#fbf8f3] px-3 py-2.5 text-[15px] leading-relaxed ring-1 ring-[#e8dccb]" />
-                <input value={it.f} onChange={(e) => setItem(i, { f: e.target.value })} maxLength={60} placeholder="だれから(例: ゆうたより)" className="mt-2 w-full rounded-lg bg-[#fbf8f3] px-3 py-2.5 text-[15px] ring-1 ring-[#e8dccb]" />
+                <input value={it.t} onChange={(e) => setItem(i, { t: e.target.value })} maxLength={60} placeholder="だれへ(例: お母さんへ)" className="w-full rounded-lg bg-white px-3 py-2.5 text-[15px] ring-1 ring-[#b08d4a]/30" />
+                <textarea id={`hana-l${i}`} value={it.b} onChange={(e) => setItem(i, { b: e.target.value })} maxLength={400} rows={5} placeholder={"本文(例: いつも ありがとう。\nこれからも 元気でいてね。)"} className="mt-2 w-full rounded-lg bg-white px-3 py-2.5 text-[15px] leading-relaxed ring-1 ring-[#b08d4a]/30" />
+                <input value={it.f} onChange={(e) => setItem(i, { f: e.target.value })} maxLength={60} placeholder="だれから(例: ゆうたより)" className="mt-2 w-full rounded-lg bg-white px-3 py-2.5 text-[15px] ring-1 ring-[#b08d4a]/30" />
                 <div className="mt-2 flex items-center gap-2">
                   {urls.letters[i] ? (
                     <>
@@ -1060,7 +1072,7 @@ function Maker() {
                       </button>
                     </>
                   ) : (
-                    <button type="button" onClick={() => pickPhoto(i)} className="rounded-full px-3.5 py-2 text-[13px] text-[#7a4a3a] ring-1 ring-[#c8a24c]/60">
+                    <button type="button" onClick={() => pickPhoto(i)} className="rounded-full px-3.5 py-2 text-[13px] text-[#8e2c48] ring-1 ring-[#b08d4a]/50">
                       ＋ 写真を入れる(なくても大丈夫)
                     </button>
                   )}
@@ -1069,13 +1081,13 @@ function Maker() {
             ))}
           </div>
           {c.L.length < MAX_LETTERS && (
-            <button type="button" onClick={addLetter} className="mt-3 w-full rounded-full bg-white py-3 text-[14px] font-bold text-[#7a4a3a] ring-1 ring-[#c8a24c]/60">
+            <button type="button" onClick={addLetter} className="mt-3 w-full rounded-full bg-white py-3 text-[14px] font-bold text-[#8e2c48] ring-1 ring-[#b08d4a]/50">
               ＋ お手紙を足す
             </button>
           )}
         </section>
 
-        <section className="mt-8">
+        <section className="mt-5 relative rounded-[18px] bg-[#fffdf8] px-3.5 pb-5 pt-4 shadow-[0_18px_36px_-28px_rgba(60,30,20,0.55),0_0_0_1px_rgba(176,141,74,0.28)]">
           <H2 n="⑤">最後のひとこと</H2>
           <div className="flex flex-wrap gap-2">
             {FINALS.map((z) => (
@@ -1090,10 +1102,10 @@ function Maker() {
               自分で書く
             </button>
           </div>
-          {freeFinal && <input value={c.z} onChange={(e) => set({ z: e.target.value })} maxLength={40} placeholder="例: 還暦おめでとう" className="mt-2 w-full rounded-lg bg-white px-3 py-2.5 text-[15px] ring-1 ring-[#e8dccb]" />}
+          {freeFinal && <input value={c.z} onChange={(e) => set({ z: e.target.value })} maxLength={40} placeholder="例: 還暦おめでとう" className="mt-2 w-full rounded-lg bg-white px-3 py-2.5 text-[15px] ring-1 ring-[#b08d4a]/30" />}
         </section>
 
-        <section className="mt-8">
+        <section className="mt-5 relative rounded-[18px] bg-[#fffdf8] px-3.5 pb-5 pt-4 shadow-[0_18px_36px_-28px_rgba(60,30,20,0.55),0_0_0_1px_rgba(176,141,74,0.28)]">
           <H2 n="⑥">最後の写真(5枚まで・なくても大丈夫)</H2>
           <p className="mb-2 text-[12px] text-[#8a7a70]">お手紙のあとに、写真が1枚ずつ そっと置かれていきます。</p>
           <div className="flex flex-wrap gap-2">
@@ -1101,11 +1113,11 @@ function Maker() {
               <button key={u} type="button" onClick={() => setAlbumB((o) => o.filter((_, j) => j !== i))} className="relative" aria-label="写真を外す">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={u} alt="" className="h-16 w-16 rounded-lg object-cover" />
-                <span className="absolute -right-1 -top-1 rounded-full bg-[#7a4a3a] px-1.5 text-[11px] text-white">×</span>
+                <span className="absolute -right-1 -top-1 rounded-full bg-[#8e2c48] px-1.5 text-[11px] text-white">×</span>
               </button>
             ))}
             {albumB.length < MAX_ALBUM && (
-              <button type="button" onClick={() => pickPhoto(-2)} className="h-16 w-16 rounded-lg bg-white text-[22px] text-[#b0894a] ring-1 ring-[#c8a24c]/60">
+              <button type="button" onClick={() => pickPhoto(-2)} className="h-16 w-16 rounded-lg bg-white text-[22px] text-[#b0894a] ring-1 ring-[#b08d4a]/50">
                 ＋
               </button>
             )}
@@ -1114,7 +1126,7 @@ function Maker() {
         </section>
 
         <section className="mt-10 grid gap-3">
-          <button type="button" onClick={preview} className="w-full rounded-full bg-white py-3 text-[15px] font-bold text-[#7a4a3a] ring-1 ring-[#7a4a3a]/40">
+          <button type="button" onClick={preview} className="w-full rounded-full bg-white py-3 text-[15px] font-bold text-[#8e2c48] ring-1 ring-[#8e2c48]/40">
             ▶ もう一度 見てみる
           </button>
           <button type="button" onClick={sendLine} disabled={!!busy} className="w-full rounded-full bg-[#06c755] px-6 py-4 text-lg font-bold text-white shadow-md disabled:opacity-60">
@@ -1129,35 +1141,36 @@ function Maker() {
           </p>
         </section>
 
-        {/* 2026-12-28 ノブさん「一輪だけ返すみたいなやつも」「オーダーメイドは残したい」 */}
-        <section className="mt-12 rounded-2xl bg-white p-5 ring-1 ring-[#eadfce]">
-          <div className="flex items-center gap-4">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`${J}rin/akabara_mini.jpg`} alt="" className="h-20 w-[60px] shrink-0 rounded-lg object-cover" loading="lazy" />
-            <div className="min-w-0">
-              <p className="text-[15px] font-bold text-[#6a3a2e]">一輪だけ送る</p>
-              <p className="mt-1 text-[12px] leading-relaxed text-[#8a7a70]">お手紙を書くほどでもないときや、お礼のお返しに。お花が1本咲いて、ひとことのカードが出ます。お花は10種類、曲は5つから選べます。</p>
-            </div>
+        {/* 2026-12-28 ノブさん「一輪だけ返すみたいなやつも」「オーダーメイドは残したい」。夜「おしゃれに・3D も」→ 10本が立体の輪で回る */}
+        <section className="relative mt-12 overflow-hidden rounded-[18px] bg-[linear-gradient(165deg,#fffdf8_0%,#fbf4e8_55%,#f4e9d6_100%)] px-5 pb-6 pt-7 text-center shadow-[0_24px_50px_-30px_rgba(60,30,20,0.7),0_0_0_1px_rgba(176,141,74,0.35)]">
+          <Kakomi inset={9} soft />
+          <p className={`${script.className} text-[26px] leading-none text-[#b08d4a]`}>One Flower</p>
+          <p className={`mt-1 text-[19px] font-bold text-[#5e1a2e] ${fShippori.className}`}>一輪だけ送る</p>
+          <p className="mx-auto mt-1.5 max-w-[19rem] text-[12px] leading-relaxed text-[#6b5a4e]">お手紙を書くほどでもないときや、お礼のお返しに。お花が1本咲いて、ひとことのカードが出ます。お花は10種類、曲は5つから選べます。</p>
+          <div className="mt-2">
+            <RinRing items={RIN.map((x) => ({ id: x.id, name: x.name, src: rinMini(x.id) }))} onPick={(id) => setRinOpen(id)} label="一輪のお花(押すと そのお花で つくれます)" />
           </div>
-          <button type="button" onClick={() => setRinOpen(true)} className="mt-3 w-full rounded-full py-2.5 text-[14px] font-bold text-[#7a4a3a] ring-1 ring-[#c8a24c]/70">
+          <button type="button" onClick={() => setRinOpen(RIN[0].id)} className="relative mt-3 w-full rounded-full bg-[#8e2c48] py-3 text-[14px] font-bold text-white shadow-[0_10px_24px_-10px_rgba(94,26,46,0.9)]">
             一輪をえらぶ
           </button>
         </section>
 
-        <section className="mt-4 rounded-2xl bg-[#f2e6da] p-5">
-          <p className="text-[15px] font-bold text-[#6a3a2e]">オーダーメイドも 承ります</p>
-          <ul className="mt-2 list-disc space-y-1 pl-5 text-[12px] leading-relaxed text-[#6a5a52]">
+        <section className="relative mt-4 overflow-hidden rounded-[18px] bg-[radial-gradient(120%_90%_at_50%_0%,#8e2c48,#4a1424)] p-5 text-[#fbf1e4] shadow-[0_24px_50px_-30px_rgba(40,10,20,0.9)]">
+          <div aria-hidden className="pointer-events-none absolute inset-[9px] rounded-[10px] border border-[#e2c690]/45" />
+          <p className={`${script.className} relative text-[24px] leading-none text-[#e2c690]`}>Order Made</p>
+          <p className={`relative mt-1 text-[17px] font-bold ${fShippori.className}`}>オーダーメイドも 承ります</p>
+          <ul className="relative mt-2 list-disc space-y-1 pl-5 text-[12px] leading-relaxed text-[#f3e3d6]">
             <li>動画のファイルにして、ずっと残したい</li>
             <li>お手紙が6通以上・大勢からの寄せ書きにしたい</li>
             <li>ここにないお花・色・演出にしたい</li>
           </ul>
-          <p className="mt-2 text-[12px] leading-relaxed text-[#6a5a52]">こちらでお作りして、LINE でお届けします。</p>
-          <Link href="/flower-letter#chumon" className="mt-3 block w-full rounded-full bg-white py-2.5 text-center text-[14px] font-bold text-[#7a4a3a] ring-1 ring-[#7a4a3a]/30">
+          <p className="relative mt-2 text-[12px] leading-relaxed text-[#f3e3d6]">こちらでお作りして、LINE でお届けします。</p>
+          <Link href="/flower-letter#chumon" className="relative mt-3 block w-full rounded-full bg-[#fffdf8] py-2.5 text-center text-[14px] font-bold text-[#8e2c48]">
             オーダーメイドで頼む
           </Link>
         </section>
       </div>
-      {rinOpen && <RinSheet to="" onClose={() => setRinOpen(false)} />}
+      {rinOpen && <RinSheet to="" first={rinOpen} onClose={closeRin} />}
       <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => (onFile(e.target.files?.[0]), (e.target.value = ""))} />
       <input ref={albumRef} type="file" accept="image/*" hidden onChange={(e) => (onFile(e.target.files?.[0]), (e.target.value = ""))} />
     </main>
@@ -1189,7 +1202,7 @@ export default function Hana() {
     window.addEventListener("hashchange", read);
     return () => window.removeEventListener("hashchange", read);
   }, [mounted]);
-  if (!checked) return <main className="min-h-[100svh] bg-[#f7f1e8]" />;
+  if (!checked) return <main className="min-h-[100svh] bg-[#fbf6ee]" />;
   if (rin) return <RinReceive rin={rin} />;
   return card ? <Receive card={card} /> : <Maker />;
 }
