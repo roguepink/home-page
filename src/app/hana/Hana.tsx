@@ -87,6 +87,18 @@ const kyokuName = (id: string) => KYOKU.flatMap((g) => g.list).find((k) => k.id 
 
 /** 「ゆうたより」「ゆうた」どちらで書いても「ゆうたより」にする */
 const yori = (f: string) => (f ? (/より$/.test(f.trim()) ? f.trim() : `${f.trim()}より`) : "");
+// 2026-12-29 ノブさん「中に ROGUE PINK が入っているので、名前の後に"さん"を。ゆうたさん みたいな形で。
+// 呼び捨ては直接送る分にはいいけど、今回は会社を通しているので 全てのものに」
+// → こちら(ROGUE PINK)の言葉として出る所(LINE の文・受け取った画面の「とどきました」)は「ゆうたさんから」。
+//   お手紙・カードの中の「〇〇より」は 送る人が自分で書く署名なので そのまま
+/** もう呼び方がついている名前(おばあちゃん・お母さん・ママ・家族一同 など)には「さん」を足さない */
+const KEISHO = /(さん|ちゃん|くん|君|様|さま|先生|せんせい|殿|一同|いちどう|ママ|パパ|みんな|家族|かぞく|ばあば|じいじ|母|父|祖母|祖父|兄|姉|弟|妹|娘|息子|夫|妻)$/;
+/** 「ゆうたより」「ゆうた」→「ゆうたさんから」 */
+const sanKara = (f: string) => {
+  const n = f.trim().replace(/(より|から)$/, "").trim();
+  if (!n) return "";
+  return `${KEISHO.test(n) ? n : `${n}さん`}から`;
+};
 
 const FINALS = ["お誕生日\nおめでとう", "いつも\nありがとう", "ご結婚\nおめでとう", "大好きだよ", "これからも\nよろしくね", "おつかれさまでした"];
 
@@ -612,7 +624,7 @@ function RinSheet({ to, first, onClose }: { to: string; first?: string; onClose:
     setPk((n) => n + 1);
     setMihon(true);
   };
-  const textOf = (u: string) => `${r.f ? `${yori(r.f)}\n` : ""}一輪のお花をお返しします。ひらいてみてください。\n${u}`;
+  const textOf = (u: string) => `${r.f ? `${sanKara(r.f)}\n` : ""}一輪のお花が とどきました。ひらいてみてください。\n${u}`;
   const sendLine = () => {
     if (ok()) window.location.assign(`https://line.me/R/share?text=${encodeURIComponent(textOf(url()))}`);
   };
@@ -758,7 +770,7 @@ function RinReceive({ rin, mihon }: { rin: Rin; mihon?: boolean }) {
           <div className="absolute inset-0 flex flex-col items-center justify-end bg-gradient-to-t from-black/70 via-black/10 to-transparent px-6 pb-[12%] text-center">
             <p className={`${script.className} text-[30px] leading-none text-[#f1d9a0] drop-shadow-[0_2px_6px_rgba(0,0,0,0.5)]`}>Flower Letter</p>
             <p className={`mt-2 text-[22px] font-bold leading-snug text-white ${fShippori.className}`}>
-              {yori(rin.f)}
+              {sanKara(rin.f)}
               {rin.f && <br />}
               一輪のお花が とどきました
             </p>
@@ -833,8 +845,8 @@ function Receive({ card, mihon }: { card: Card; mihon?: { photoOf: (i: number) =
           <div className="absolute inset-0 flex flex-col items-center justify-end bg-gradient-to-t from-black/70 via-black/10 to-transparent px-6 pb-[12%] text-center">
             <p className={`${script.className} text-[30px] leading-none text-[#f1d9a0] drop-shadow-[0_2px_6px_rgba(0,0,0,0.5)]`}>Flower Letter</p>
             <p className={`mt-2 text-[22px] font-bold leading-snug text-white ${fShippori.className}`}>
-              {yori(from)}
-              <br />
+              {sanKara(from)}
+              {from && <br />}
               フラワーレターが とどきました
             </p>
             <p className="mt-2 text-[13px] text-white/80">♪ ひらくと {fl.name}が咲いて、お手紙がひらきます{card.m ? "(音楽が流れます)" : ""}</p>
@@ -1052,7 +1064,7 @@ function Maker() {
     }
   };
   const from = c.L.map((x) => x.f).filter(Boolean)[0] ?? "";
-  const shareTextOf = (u: string) => `${from ? `${yori(from)}\n` : ""}フラワーレター(動く花束のお手紙)をお送りします。ひらいてみてください。\n${u}`;
+  const shareTextOf = (u: string) => `${from ? `${sanKara(from)}\n` : ""}フラワーレター(動く花束のお手紙)が とどきました。ひらいてみてください。\n${u}`;
   const sendLine = async () => {
     if (!ready()) return;
     const u = await makeUrl();
