@@ -245,6 +245,20 @@ async function uploadPhoto(b: Blob): Promise<string> {
 // ---------- 再生する部品(花の動画 + 手紙のカード + 曲) ----------
 type StageWin = Window & { setTime?: (t: number) => void; TOTAL?: number; READY?: Promise<unknown> };
 
+// ---------- 曲は いつも1曲だけ ----------
+// 2026-12-29 ノブさん「一輪を返すときに音楽を選ぶと、最初に流れている音楽の上に他の音楽が重なる。
+// 音楽を押した途端に、他で流れている曲は止めて、1曲だけ流れるように」
+// → 曲を流すところは全部 soloPlay を通す(花束の曲・一輪の曲・試し聞き)。流す前に ほかの曲を全部止める
+const SOUNDS = new Set<HTMLAudioElement>();
+function soloPlay(a: HTMLAudioElement) {
+  SOUNDS.forEach((x) => {
+    if (x !== a) x.pause();
+  });
+  SOUNDS.clear();
+  SOUNDS.add(a);
+  a.play().catch(() => {});
+}
+
 function Player({ card, photoOf, album, autoStart, onDone, compact }: {
   card: Card; photoOf: (i: number) => string; album: string[]; autoStart: number; onDone?: () => void; compact?: boolean;
 }) {
@@ -302,7 +316,7 @@ function Player({ card, photoOf, album, autoStart, onDone, compact }: {
       const a = new Audio(`${J}kyoku/${card.m}.m4a`);
       a.loop = true;
       a.volume = 0;
-      a.play().catch(() => {});
+      soloPlay(a);
       audio.current = a;
     }
     let endAt = 0;
@@ -421,7 +435,7 @@ function RinPlayer({ rin, go, onDone, music }: { rin: Rin; go: number; onDone?: 
     timers.current.push(setTimeout(finish, 12000)); // 予備
     if (music && rin.m) {
       const a = new Audio(`${J}rin/kyoku/${rin.m}.m4a`);
-      a.play().catch(() => {});
+      soloPlay(a);
       audio.current = a;
     }
     return () => v.removeEventListener("ended", finish);
@@ -587,8 +601,9 @@ function RinSheet({ to, first, onClose }: { to: string; first?: string; onClose:
       return;
     }
     const a = new Audio(`${J}rin/kyoku/${id}.m4a`);
-    a.play().catch(() => {});
+    soloPlay(a);
     a.addEventListener("ended", () => setHear(""));
+    a.addEventListener("pause", () => setHear((h) => (h === id && hearA.current === a ? "" : h))); // ほかの曲に止められたら ■ を戻す
     hearA.current = a;
     setHear(id);
   };
@@ -982,7 +997,8 @@ function Maker() {
       return;
     }
     const a = new Audio(`${J}kyoku/${id}.m4a`);
-    a.play().catch(() => {});
+    soloPlay(a);
+    a.addEventListener("pause", () => setHear((h) => (h === id && hearA.current === a ? "" : h))); // ほかの曲に止められたら ■ を戻す
     hearA.current = a;
     setHear(id);
   };
@@ -1273,7 +1289,7 @@ function Maker() {
           </p>
         </section>
 
-        {/* 2026-12-28 ノブさん「一輪だけ返すみたいなやつも」「オーダーメイドは残したい」。夜「おしゃれに・3D も」→ 10本が立体の輪で回る */}
+        {/* 2026-12-28 ノブさん「一輪だけ返すみたいなやつも」。夜「おしゃれに・3D も」→ 10本が立体の輪で回る。12-29 オーダーメイドの箱はやめた */}
         <section className="relative mt-12 overflow-hidden rounded-[18px] bg-[linear-gradient(165deg,#fffdf8_0%,#fbf4e8_55%,#f4e9d6_100%)] px-5 pb-6 pt-7 text-center shadow-[0_24px_50px_-30px_rgba(60,30,20,0.7),0_0_0_1px_rgba(176,141,74,0.35)]">
           <Kakomi inset={9} soft />
           <p className={`${script.className} text-[26px] leading-none text-[#b08d4a]`}>One Flower</p>
@@ -1287,20 +1303,6 @@ function Maker() {
           </button>
         </section>
 
-        <section className="relative mt-4 overflow-hidden rounded-[18px] bg-[radial-gradient(120%_90%_at_50%_0%,#8e2c48,#4a1424)] p-5 text-[#fbf1e4] shadow-[0_24px_50px_-30px_rgba(40,10,20,0.9)]">
-          <div aria-hidden className="pointer-events-none absolute inset-[9px] rounded-[10px] border border-[#e2c690]/45" />
-          <p className={`${script.className} relative text-[24px] leading-none text-[#e2c690]`}>Order Made</p>
-          <p className={`relative mt-1 text-[17px] font-bold ${fShippori.className}`}>オーダーメイドも 承ります</p>
-          <ul className="relative mt-2 list-disc space-y-1 pl-5 text-[12px] leading-relaxed text-[#f3e3d6]">
-            <li>動画のファイルにして、ずっと残したい</li>
-            <li>お手紙が6通以上・大勢からの寄せ書きにしたい</li>
-            <li>ここにないお花・色・演出にしたい</li>
-          </ul>
-          <p className="relative mt-2 text-[12px] leading-relaxed text-[#f3e3d6]">こちらでお作りして、LINE でお届けします。</p>
-          <Link href="/flower-letter#chumon" className="relative mt-3 block w-full rounded-full bg-[#fffdf8] py-2.5 text-center text-[14px] font-bold text-[#8e2c48]">
-            オーダーメイドで頼む
-          </Link>
-        </section>
       </div>
       {rinOpen && <RinSheet to="" first={rinOpen} onClose={closeRin} />}
       {mihon && (
