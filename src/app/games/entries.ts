@@ -47,6 +47,8 @@ export type GameEntry = {
 //     写しは置かず https://roguepink.github.io/heppoko/ を直接開く。ここにあるのはカードの絵・アイコン・トップの告知の絵だけ
 //   殴られ屋 … roguepink/nagurare(2026-11-18 追加)。よく更新するので daruma と同じく
 //     写しは置かず https://roguepink.github.io/nagurare/ を直接開く。ここにあるのはカードの絵・アイコン・トップの告知の絵(poster・nobu)だけ
+//   新春 はねつき大勝負 … roguepink/hanetsuki(2026-12-30 追加)。写しは置かず
+//     https://roguepink.github.io/hanetsuki/ を直接開く。ここにあるのはカードの絵とアイコンだけ
 //   やさしいナンプレ … roguepink/nanpure の一式(main 5b7092d の時点・2026-10-20 追加、12-09 ごほうび(日本一周の絵はがき・季節のイベント・なかまの庭)入りに更新)
 //     ※ 更新は scripts/sync-game-copy.sh nanpure nanpure で一式を置きなおす(遊んだ記録を残すため、リンクには切りかえない)。manifest.webmanifest sw.js アイコン4つも一緒に。向こうは https://roguepink.github.io/nanpure/ でも遊べる
 //
@@ -348,6 +350,26 @@ export const GAME_ENTRIES: GameEntry[] = [
     cover: "/games/hakai/cover.jpg",
     coverAlt:
       "ぜんぶ壊せ!の画面3枚。宮殿の金の像がくずれて「パーフェクト!」と出た場面、金の延べ棒が積まれた宝物庫、ライブハウスの楽屋",
+  },
+  {
+    // 新春 はねつき大勝負(roguepink/hanetsuki)2026-12-30 掲載。写しは置かず github.io を直接開く
+    slug: "hanetsuki",
+    published: "2026-12-30",
+    icon: "/games/hanetsuki/icon-192.png",
+    eyebrow: "お正月の 対戦はねつき",
+    name: "新春 はねつき大勝負",
+    description:
+      "タップひとつで羽根を打ち合う、お正月のはねつきゲームです。打ちそこなうと、顔に墨をぬられます。獅子舞や忍者など15人の相手に、ひとりで勝ち抜き。1台のスマホをはさんで、ふたりで対戦もできます。",
+    features: [
+      "15人の相手は、強打・魔球・分身など、くせがぜんぶ違う",
+      "1台のスマホで向かい合って、ふたりで対戦できる",
+      "毎日かわる「今日の一番勝負」で、点数を競える",
+    ],
+    devices: "スマホ(縦向き)・パソコン",
+    url: "https://roguepink.github.io/hanetsuki/",
+    cover: "/games/hanetsuki/cover.jpg",
+    coverAlt:
+      "はねつき大勝負の画面3枚。獅子舞と羽根を打ち合う場面、獅子舞の顔に墨の落書きが入った場面、ふたりで対戦している場面",
   },
 ];
 
