@@ -6,10 +6,15 @@ export type PopStage = {
   tilt(x: number, y: number): void;
   show(v: boolean): void;
   resize(): void;
-  at(t: number, again?: boolean): void;
+  at(t: number): void;
   readonly end: number;
   readonly busy: boolean;
   dispose(): void;
 };
-/** fonts = 字の書体の名前(next/font の style.fontFamily) */
-export function createPop(canvas: HTMLCanvasElement, box: () => PopBox, fonts?: { pop?: string; maru?: string }): PopStage | null;
+export function createPop(
+  canvas: HTMLCanvasElement,
+  box: () => PopBox,
+  fonts?: { pop?: string; maru?: string },
+  sheet?: HTMLImageElement | null,
+  onStep?: ((n: number) => void) | null,
+): PopStage | null;

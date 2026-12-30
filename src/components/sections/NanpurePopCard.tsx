@@ -1,16 +1,20 @@
 "use client";
-// 2026-12-31 ノブさん:「ほかのカードと同じように 3D で表したカードを。今回は いちばん力を入れた感じで。いきなり 3D が現れて
-//   『アップデートしました』という形で。ほかのカードとは ひと味ちがう見た目で、面白さ・ポップ・3D を織りまぜた 迫力のある形に」
-//   → 平らなナンプレの盤から 数字が いっせいに飛び出して サイコロに → 「ナ・ン・プ・レ」の立体の札が 空から どーん → ねこが ぴょん
-//     → 「大型アップデート!」の札が はね上がる。色は アプリの 新しい見た目(ピンク・黄・ミント・水色・ぶどう・藍)と そろえた。
-//   立体の中身は nanpure/pop3d.js(外の部品なし・約 25KB。近づいたときに はじめて読みこむ)。
-//   動くのは 見えたときの 5秒と、さわったとき・スクロールしたとき だけ。止まったら 何も計算しない。
+// 2026-12-31 ノブさん(1回目):「いきなり 3D が現れて『アップデートしました』という形で。面白さ・ポップ・3D を織りまぜた 迫力のある形に」
+// 2026-12-31 ノブさん(2回目):「羽子板のカードの下に。なんと! ナンプレのアプリが ものすごいアップデートをしました! みたいな表現で。
+//   重たくない程度に がっちり 3D で、新しくアップデートした仕組みを表現して。スクロールして現れた瞬間に すぐ。でも激しくなく 徐々に。
+//   とにかくポップに、楽しさ満開に」
+//   → 「なんと!」の ふきだし → 盤から数字が飛び出す → 「ナ・ン・プ・レ」の ぷっくり札(1 見た目)→ 光るマスから たね(2 宝さがし)
+//     → 庭で 芽 → 花(3 なかまの庭)→ 札が はねて 音符(4 BGM)→ 鬼が出て ねこが豆まき → お多福(5 節分)→「大型アップデート!」
+//   舞台の下の字幕が 動きに合わせて 1〜5 を順に出す。下の 5つの箱も 同じ番号で光る。
+//   立体の中身は nanpure/pop3d.js(外の部品なし・送るとき 約10KB。近づいたときに はじめて読みこむ)。ねこ・鬼・お多福は アプリの絵(1枚の webp)。
+//   動くのは 見えたときの 約9秒と、さわったとき・スクロールしたとき だけ。止まったら 何も計算しない。
 //   遊ぶ先は ホームページの写し /games/nanpure/index.html(末尾が / だと 中の絵が読めない)。
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { PopStage } from "@/components/nanpure/pop3d";
 import { maru, pop } from "@/lib/fonts";
 
 const URL = "/games/nanpure/index.html";
+const SHEET = "/nanpure-update/pop-setsubun.webp"; // ねこ・鬼・逃げる鬼・お多福(アプリの絵を 1枚に)
 const COLORS = ["#ff5c8a", "#f5b800", "#2fd08f", "#3fb6ff", "#8b6cff"];
 const DARK = ["#c2335f", "#b98600", "#17985f", "#1f82c4", "#5d43c9"];
 const SHOTS = [
@@ -18,49 +22,91 @@ const SHOTS = [
   { src: "/nanpure-update/pop-play.webp", alt: "盤の中に きらきら光る 宝さがしのマスがある、遊んでいる画面", k: "光る 宝さがし", tf: "translateY(-10px) scale(1.06)" },
   { src: "/nanpure-update/pop-niwa.webp", alt: "花や生きものが ふえていく、なかまの庭の画面", k: "なかまの 庭", tf: "rotateY(-16deg)" },
 ];
+// 5つの 新しい しかけ。n = 立体の動きの番号(字幕と同じ)。oni = 絵文字のかわりに 鬼の絵
 const NEWS = [
-  { icon: "✨", bg: "#fff1b8", lip: "#f2cf55", t: "宝さがしマス", s: ["光るマスで", "たねが もらえる"] },
-  { icon: "🌱", bg: "#c9f5e2", lip: "#6fd9aa", t: "なかまの庭", s: ["花を 育てて", "生きもの 22種"] },
-  { icon: "🎨", bg: "#ffd6e2", lip: "#f592b0", t: "見た目を 一新", s: ["ぷっくり 立体で", "見やすく"] },
-  { icon: "🎵", bg: "#d6ecff", lip: "#86c4f2", t: "BGM つき", s: ["場面ごとの 音楽", "オフも できる"] },
+  { n: 2, icon: "✨", bg: "#fff1b8", lip: "#f2cf55", t: "宝さがしマス", s: ["光るマスで", "たねが もらえる"] },
+  { n: 3, icon: "🌱", bg: "#c9f5e2", lip: "#6fd9aa", t: "なかまの庭", s: ["花を 育てて", "生きもの 22種"] },
+  { n: 1, icon: "🎨", bg: "#ffd6e2", lip: "#f592b0", t: "見た目を 一新", s: ["ぷっくり 立体の", "ボタンが はねる"] },
+  { n: 4, icon: "🎵", bg: "#d6ecff", lip: "#86c4f2", t: "BGM つき", s: ["場面ごとの 音楽", "オフも できる"] },
+  { n: 5, icon: "", bg: "#ffe0d6", lip: "#f5a58a", t: "節分の おまつり", s: ["ねこが 豆まき、", "鬼は外・福は内"], tag: "1月16日から" },
 ];
-const TITLE = ["まるごと", "新しく なりました!"];
-const START = [0, TITLE[0].length]; // 見出しの字の 通し番号(色と はねる順)の はじまり
+// 舞台の下の字幕(立体の動きと同じ番号)
+const CAP: Record<number, { c: string; t: string }> = {
+  1: { c: "#ff5c8a", t: "ぷっくり 立体の 新しい見た目" },
+  2: { c: "#e0a800", t: "光るマスから たねが ぽん!" },
+  3: { c: "#22b877", t: "植えると 芽が出て 花が さく" },
+  4: { c: "#3fb6ff", t: "場面ごとに 音楽が 流れる" },
+  5: { c: "#8b6cff", t: "節分は 鬼は外・福は内!" },
+};
+const TITLE = [
+  { t: "なんと!", cls: "text-[clamp(34px,11vw,60px)]", rain: true },
+  { t: "ナンプレのアプリが", cls: "text-[clamp(18px,5.4vw,30px)] text-[#4a50d6]", rain: false },
+  { t: "ものすごい", cls: "text-[clamp(30px,9.4vw,54px)]", rain: true },
+  { t: "アップデートを しました!", cls: "text-[clamp(18px,5.6vw,36px)]", rain: true },
+];
+const START = TITLE.reduce<number[]>((a, l, i) => [...a, i ? a[i - 1] + TITLE[i - 1].t.length : 0], []); // 字の通し番号(色と はねる順)
+
+/** 節分の絵の 1こま(0 ねこ / 1 鬼 / 2 逃げる鬼 / 3 お多福) */
+const Koma = ({ i, className }: { i: number; className: string }) => (
+  <span aria-hidden className={`inline-block bg-no-repeat ${className}`} style={{ backgroundImage: `url(${SHEET})`, backgroundSize: "400% 100%", backgroundPosition: `${(i / 3) * 100}% 0` }} />
+);
 
 export default function NanpurePopCard() {
   const wrap = useRef<HTMLDivElement>(null); // カードの 舞台の四角
   const cv = useRef<HTMLCanvasElement>(null);
+  const head = useRef<HTMLHeadingElement>(null);
   const stage = useRef<PopStage | null>(null);
   const [mode, setMode] = useState<"wait" | "3d" | "e">("wait"); // e = 立体が使えない端末(1枚の絵)
+  const [near, setNear] = useState(false); // 近づいたら 絵を読む
+  const [step, setStep] = useState(0); // 字幕の番号
+  const [wow, setWow] = useState(false); // 「なんと!」の ふきだし
   const [hint, setHint] = useState(false);
-  const [on, setOn] = useState(false); // 見えたら 見出しの字が はねる
+  const [on, setOn] = useState(false); // 見出しが見えたら 字が はねる
+  const wowT = useRef(0);
+
+  const nanto = useCallback(() => {
+    setWow(true);
+    window.clearTimeout(wowT.current);
+    wowT.current = window.setTimeout(() => setWow(false), 1900);
+  }, []);
 
   useEffect(() => {
-    const box = wrap.current, c = cv.current;
-    if (!box || !c) return;
+    const box = wrap.current, c = cv.current, h = head.current;
+    if (!box || !c || !h) return;
     if (typeof IntersectionObserver === "undefined") {
       const t = window.setTimeout(() => {
         setMode("e");
+        setNear(true);
         setOn(true);
       }, 0);
       return () => window.clearTimeout(t);
     }
-    let dead = false, asked = false, seen = false, hintT = 0, titleT = 0;
+    let dead = false, asked = false, seen = false, began = false, hintT = 0;
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const begin = () => {
       const s = stage.current;
-      if (!s || !seen) return;
+      if (!s || !seen || began) return;
+      began = true;
       if (calm) s.still();
       else {
         s.start();
-        if (!hintT) hintT = window.setTimeout(() => setHint(true), 6000);
+        nanto();
+        hintT = window.setTimeout(() => setHint(true), 9500);
       }
     };
+    const sheet = () =>
+      new Promise<HTMLImageElement | null>((ok) => {
+        const im = new Image();
+        im.onload = () => ok(im);
+        im.onerror = () => ok(null);
+        im.src = SHEET;
+      });
     const load = async () => {
       if (asked) return;
       asked = true;
+      setNear(true);
       try {
-        const { createPop } = await import("@/components/nanpure/pop3d");
+        const [{ createPop }, im] = await Promise.all([import("@/components/nanpure/pop3d"), sheet()]);
         if (dead) return;
         const s = createPop(
           c,
@@ -69,6 +115,8 @@ export default function NanpurePopCard() {
             return { x: a.left - b.left, y: a.top - b.top, w: a.width, h: a.height, r: 27 };
           },
           { pop: pop.style.fontFamily, maru: maru.style.fontFamily },
+          im,
+          (n) => setStep(n),
         );
         if (!s) throw new Error("no webgl");
         stage.current = s;
@@ -78,22 +126,24 @@ export default function NanpurePopCard() {
         if (!dead) setMode("e");
       }
     };
-    // 近づいたら 読みこむ / 見えたら 動かす / 見えなくなったら 止める
-    const near = new IntersectionObserver((es) => es.some((e) => e.isIntersecting) && (near.disconnect(), load()), { rootMargin: "500px 0px" });
-    near.observe(box);
+    // 近づいたら 読みこむ / 少しでも見えたら すぐ動かす / 見えなくなったら 止める
+    const nearIO = new IntersectionObserver((es) => es.some((e) => e.isIntersecting) && (nearIO.disconnect(), load()), { rootMargin: "800px 0px" });
+    nearIO.observe(box);
     const look = new IntersectionObserver(
       (es) => {
         const e = es[es.length - 1];
-        if (e.intersectionRatio >= 0.45) {
-          if (!seen) titleT = window.setTimeout(() => setOn(true), calm ? 0 : 2600);
+        if (e.intersectionRatio >= 0.3) {
           seen = true;
           begin();
         }
         if (seen) stage.current?.show(e.isIntersecting);
       },
-      { threshold: [0, 0.45] },
+      { threshold: [0, 0.3] },
     );
     look.observe(box);
+    // 見出しは 見出しが見えたときに はねる
+    const hop = new IntersectionObserver((es) => es.some((e) => e.intersectionRatio >= 0.6) && (hop.disconnect(), setOn(true)), { threshold: [0.6] });
+    hop.observe(h);
     // スクロールすると 少しずつ角度がかわる
     const lean = () => {
       if (calm || !stage.current) return;
@@ -106,21 +156,23 @@ export default function NanpurePopCard() {
     const lost = (e: Event) => {
       e.preventDefault();
       setMode("e");
+      setStep(0);
     };
     c.addEventListener("webglcontextlost", lost);
     return () => {
       dead = true;
       window.clearTimeout(hintT);
-      window.clearTimeout(titleT);
-      near.disconnect();
+      window.clearTimeout(wowT.current);
+      nearIO.disconnect();
       look.disconnect();
+      hop.disconnect();
       ro?.disconnect();
       window.removeEventListener("scroll", lean);
       c.removeEventListener("webglcontextlost", lost);
       stage.current?.dispose();
       stage.current = null;
     };
-  }, []);
+  }, [nanto]);
 
   const point = useCallback((e: React.PointerEvent) => {
     if (e.pointerType !== "mouse") return;
@@ -128,19 +180,28 @@ export default function NanpurePopCard() {
     stage.current?.tilt(((e.clientX - r.left) / r.width - 0.5) * 2, ((e.clientY - r.top) / r.height - 0.5) * 1.4);
   }, []);
   const again = useCallback(() => {
-    if (stage.current?.again()) setHint(false);
-  }, []);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return; // 動きを減らす設定の人には 動かさない
+    if (stage.current?.again()) {
+      setHint(false);
+      nanto();
+    }
+  }, [nanto]);
 
+  const cap = CAP[step];
   return (
     <section id="nanpure-pop" className="mx-auto max-w-3xl px-6 pt-28 sm:pt-36">
       <style>{`
-        .npc-ji { display: inline-block; }
-        .npc-on .npc-ji { animation: npc-hop .62s cubic-bezier(.3,1.6,.5,1) both; }
-        @keyframes npc-hop { 0% { transform: translateY(0) scale(1) } 30% { transform: translateY(-9px) scale(1.1,.93) } 60% { transform: translateY(2px) scale(.95,1.06) } 100% { transform: none } }
+        .npc-ji { display: inline-block; transform-origin: 50% 80%; }
+        .npc-on .npc-ji { animation: npc-hop .7s cubic-bezier(.3,1.5,.5,1) both; }
+        @keyframes npc-hop { 0% { transform: scale(1) } 35% { transform: scale(1.14,.9) } 65% { transform: scale(.95,1.07) } 100% { transform: none } }
+        .npc-wow { transition: transform .5s cubic-bezier(.3,1.7,.5,1), opacity .35s; }
+        .npc-cap { animation: npc-cap .45s cubic-bezier(.3,1.6,.5,1) both; }
+        @keyframes npc-cap { 0% { opacity: 0; transform: translateY(8px) scale(.85) } 100% { opacity: 1; transform: none } }
+        .npc-new { transition: box-shadow .4s, transform .4s cubic-bezier(.3,1.7,.5,1); }
         .npc-btn { transition: transform .35s cubic-bezier(.3,1.8,.5,1), box-shadow .2s; }
         .npc-btn:hover { transform: translateY(-3px) scale(1.03); }
         .npc-btn:active { transform: translateY(6px) scale(.97); box-shadow: 0 2px 0 #13804f, 0 8px 16px -8px rgba(0,0,0,.4); transition-duration: .08s; }
-        @media (prefers-reduced-motion: reduce) { .npc-on .npc-ji { animation: none } .npc-btn, .npc-btn:hover, .npc-btn:active { transition: none; transform: none } }
+        @media (prefers-reduced-motion: reduce) { .npc-on .npc-ji, .npc-cap { animation: none } .npc-wow, .npc-new, .npc-btn, .npc-btn:hover, .npc-btn:active { transition: none; transform: none } }
       `}</style>
       <article className="relative rounded-[30px] bg-[linear-gradient(135deg,#ff5c8a,#ffcf3a_28%,#2fd08f_52%,#3fb6ff_76%,#8b6cff)] p-[3px] text-[#23277e] shadow-[0_10px_0_#2c2f9e,0_36px_60px_-18px_rgba(0,0,0,0.8)]">
         <div className="relative rounded-[27px] bg-[#fffaf6]">
@@ -151,25 +212,40 @@ export default function NanpurePopCard() {
               // eslint-disable-next-line @next/next/no-img-element
               <img src="/nanpure-update/pop-poster.webp" alt="" className="pointer-events-none absolute inset-0 h-full w-full object-cover object-top" />
             )}
-            <button type="button" onClick={again} onPointerMove={point} onPointerLeave={() => stage.current?.tilt(0, 0)} aria-label="ナンプレの札を もう一度 はねさせる" className="absolute inset-0 cursor-pointer rounded-t-[27px] [-webkit-tap-highlight-color:transparent]" />
-            <p aria-hidden className={`${maru.className} pointer-events-none absolute inset-x-0 bottom-1 text-center text-[12px] font-bold tracking-[0.12em] text-[#6b62d9] transition-opacity duration-700 ${hint ? "opacity-90" : "opacity-0"}`}>
-              さわると もう一度 はねます
+            {/* 「なんと!」の ふきだし(動き始めに ぽんっと出て 消える) */}
+            <p aria-hidden className={`${pop.className} npc-wow pointer-events-none absolute left-1/2 top-[34%] -ml-[90px] w-[180px] -rotate-6 rounded-[28px] border-[4px] border-white bg-[#ff5c8a] py-2 text-center text-[40px] leading-none text-white shadow-[0_6px_0_#c2335f,0_16px_30px_-10px_rgba(35,39,126,.6)] [text-shadow:0_3px_0_#c2335f] ${wow ? "scale-100 opacity-100" : "scale-50 opacity-0"}`}>
+              なんと!
             </p>
+            <button type="button" onClick={again} onPointerMove={point} onPointerLeave={() => stage.current?.tilt(0, 0)} aria-label="ナンプレの 新しい しかけを もう一度 見る" className="absolute inset-0 cursor-pointer rounded-t-[27px] [-webkit-tap-highlight-color:transparent]" />
+          </div>
+          {/* 字幕: 動きに合わせて 1〜5(舞台のすぐ下) */}
+          <div aria-hidden className="pointer-events-none relative -mt-1 flex h-11 items-center justify-center">
+            {cap ? (
+              <p key={step} className={`${maru.className} npc-cap inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-white py-1.5 pl-1.5 pr-4 text-[15px] font-bold text-[#23277e] shadow-[0_4px_0_#e2dcfb,0_8px_16px_-8px_rgba(35,39,126,.45)] max-[359px]:text-[13.5px]`}>
+                <span className={`${pop.className} grid h-6 w-6 place-items-center rounded-full text-[13px] text-white`} style={{ background: cap.c }}>
+                  {step}
+                </span>
+                {cap.t}
+              </p>
+            ) : (
+              <p className={`${maru.className} text-[12px] font-bold tracking-[0.12em] text-[#6b62d9] transition-opacity duration-700 ${hint ? "opacity-90" : "opacity-0"}`}>さわると もう一度 見られます</p>
+            )}
           </div>
 
-          <div className="relative px-5 pb-10 pt-4 text-center max-[359px]:px-3 sm:px-10 sm:pb-12">
-            <p className={`${maru.className} inline-flex items-center gap-2 rounded-full bg-white px-4 py-1.5 text-[14px] font-bold text-[#4a50d6] shadow-[0_4px_0_#dcd6fb]`}>
-              <span aria-hidden>🐱</span>やさしいナンプレ
+          <div className="relative px-5 pb-10 pt-2 text-center max-[359px]:px-3 sm:px-10 sm:pb-12">
+            <p className={`${maru.className} inline-flex items-center gap-1.5 rounded-full bg-white py-1 pl-1.5 pr-4 text-[14px] font-bold text-[#4a50d6] shadow-[0_4px_0_#dcd6fb]`}>
+              {near ? <Koma i={0} className="h-7 w-7" /> : <span className="inline-block h-7 w-7" />}
+              やさしいナンプレ
             </p>
-            <h2 className={`${pop.className} ${on ? "npc-on" : ""} mt-4 leading-[1.25]`} aria-label={TITLE.join(" ")}>
+            <h2 ref={head} className={`${pop.className} ${on ? "npc-on" : ""} mt-4 leading-[1.32]`} aria-label="なんと! ナンプレのアプリが ものすごい アップデートを しました!">
               {TITLE.map((line, li) => (
-                <span key={line} aria-hidden className={`block whitespace-nowrap ${li ? "text-[clamp(26px,8.1vw,52px)]" : "text-[clamp(20px,6vw,32px)]"}`}>
-                  {[...line].map((ch, i) => {
+                <span key={line.t} aria-hidden className={`block whitespace-nowrap ${line.cls} ${li === 0 ? "-rotate-3" : ""}`}>
+                  {[...line.t].map((ch, i) => {
                     const k = START[li] + i;
                     return ch === " " ? (
                       <span key={i} className="inline-block w-[0.3em]" />
                     ) : (
-                      <span key={i} className="npc-ji" style={{ color: COLORS[k % 5], textShadow: `0 3px 0 ${DARK[k % 5]}, 0 6px 10px rgba(35,39,126,.18)`, animationDelay: `${k * 0.05}s` }}>
+                      <span key={i} className="npc-ji" style={{ ...(line.rain ? { color: COLORS[k % 5], textShadow: `0 3px 0 ${DARK[k % 5]}, 0 6px 10px rgba(35,39,126,.18)` } : {}), animationDelay: `${k * 0.04}s` }}>
                         {ch}
                       </span>
                     );
@@ -178,27 +254,39 @@ export default function NanpurePopCard() {
               ))}
             </h2>
             <p className={`${maru.className} mx-auto mt-4 max-w-[30em] text-[15px] font-bold leading-loose text-[#3b3f8f] max-[359px]:text-[14px] sm:text-base`}>
-              <span className="inline-block">ぷっくり 立体の</span> <span className="inline-block">新しい見た目に、</span>
-              <span className="inline-block">宝さがしと 庭そだて。</span>
-              <span className="inline-block">音楽も つきました。</span>
+              <span className="inline-block">遊ぶたびに 楽しみが ふえる、</span>
+              <span className="inline-block">5つの 新しい しかけ。</span>
             </p>
 
             <ul className="mx-auto mt-6 grid max-w-[520px] grid-cols-2 gap-3 text-left max-[359px]:gap-2 sm:gap-4">
-              {NEWS.map((x) => (
-                <li key={x.t} className="rounded-[20px] bg-white p-3 max-[359px]:p-2.5 shadow-[0_5px_0_#e6e1fb,0_10px_20px_-12px_rgba(35,39,126,.35)] sm:p-4">
-                  <span aria-hidden className="grid h-11 w-11 place-items-center rounded-[14px] text-[24px]" style={{ background: x.bg, boxShadow: `0 4px 0 ${x.lip}` }}>
-                    {x.icon}
-                  </span>
-                  <p className={`${maru.className} mt-2.5 whitespace-nowrap text-[16px] font-bold leading-snug text-[#23277e] max-[359px]:text-[14.5px]`}>{x.t}</p>
-                  <p className={`${maru.className} mt-1 text-[13.5px] font-medium leading-relaxed text-[#545899] max-[359px]:text-[12.5px]`}>
-                    {x.s.map((w) => (
-                      <span key={w} className="inline-block">
-                        {w}
-                      </span>
-                    ))}
-                  </p>
-                </li>
-              ))}
+              {NEWS.map((x) => {
+                const lit = step === x.n;
+                return (
+                  <li
+                    key={x.t}
+                    className={`npc-new relative rounded-[20px] bg-white p-3 max-[359px]:p-2.5 sm:p-4 ${x.tag ? "col-span-2 flex items-center gap-3" : ""} ${lit ? "-translate-y-1" : ""}`}
+                    style={{ boxShadow: lit ? `0 5px 0 ${x.lip}, 0 0 0 3px ${x.lip}, 0 12px 22px -10px rgba(35,39,126,.4)` : "0 5px 0 #e6e1fb, 0 10px 20px -12px rgba(35,39,126,.35)" }}
+                  >
+                    <span aria-hidden className={`grid shrink-0 place-items-center rounded-[14px] text-[24px] ${x.tag ? "h-14 w-14" : "h-11 w-11"}`} style={{ background: x.bg, boxShadow: `0 4px 0 ${x.lip}` }}>
+                      {x.tag ? near ? <Koma i={1} className="h-12 w-12" /> : null : x.icon}
+                    </span>
+                    <span aria-hidden className={`${pop.className} absolute right-2.5 top-2.5 grid h-5 w-5 place-items-center rounded-full text-[11px] text-white`} style={{ background: CAP[x.n].c }}>
+                      {x.n}
+                    </span>
+                    <div className="min-w-0">
+                      {x.tag && <span className={`${maru.className} mb-1 block w-fit rounded-full bg-[#ff5c8a] px-2.5 py-0.5 text-[12px] font-bold text-white`}>{x.tag}</span>}
+                      <p className={`${maru.className} ${x.tag ? "" : "mt-2.5"} whitespace-nowrap text-[16px] font-bold leading-snug text-[#23277e] max-[359px]:text-[14.5px]`}>{x.t}</p>
+                      <p className={`${maru.className} mt-1 text-[13.5px] font-medium leading-relaxed text-[#545899] max-[359px]:text-[12.5px]`}>
+                        {x.s.map((w) => (
+                          <span key={w} className="inline-block">
+                            {w}
+                          </span>
+                        ))}
+                      </p>
+                    </div>
+                  </li>
+                );
+              })}
             </ul>
 
             <ul className="mx-auto mt-8 flex max-w-[460px] justify-center gap-2.5 [perspective:700px] sm:gap-4">
