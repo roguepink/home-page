@@ -30,7 +30,8 @@ export type GameEntry = {
 //     ※ このリポジトリには main が無く、作業ブランチ ccr-c2fbf1da-40k3tk だけ
 //   TETORISU     … roguepink/TETORISU の一式(main e19fe01 の時点・2026-10-06 追加、その後 iPhone の案内・敵の弾の調整・テトロミノの機体とぷよらしい敵に更新、10-13 81828a0 の「画面を離れたら音を止める」版に更新)
 //   ゆうしゃの たいれつ … roguepink/dorakue の index.html(main d39b574 の時点・2026-10-13 追加、同日 章クリアで生き返る・蘇生呪文・裏の調整、タイトルで表と裏を選べる、裏の「いなずまぎり」、MP上限とボスHPの調整、ボスの裏側に回り込めない仕組み、画面を離れたら音を止めるに更新)
-//     ※ 1ファイルで完結。BGM・効果音もファイルの中で作っている。向こうは https://roguepink.github.io/dorakue/ でも遊べる
+//     ※ 2026-12-30 から 3D 版(three.js 同梱・ファイルが多い)。むかしの版は classic/ に残してある。写しは自動の係が置きなおす。向こうは https://roguepink.github.io/dorakue/ でも遊べる
+//     ※ sora.webp・s1〜s3.webp・poster.webp は トップのカード(YuushaCard)だけで使う絵
 //   たたいて かぶって ジャンケンポン! … roguepink/janken の index.html(claude/rock-paper-scissors-battle-game-198dic 205f8d0 の時点・2026-10-13 追加)
 //     ※ 1ファイルで完結。src/ から scripts/build.js で作った index.html だけでよい
 //   爽快ゾンビ無双 … roguepink/sokai(2026-10-22 追加)。ファイルが多く(three.js 同梱・60本近い js)よく更新するので、
@@ -47,6 +48,8 @@ export type GameEntry = {
 //     写しは置かず https://roguepink.github.io/heppoko/ を直接開く。ここにあるのはカードの絵・アイコン・トップの告知の絵だけ
 //   殴られ屋 … roguepink/nagurare(2026-11-18 追加)。よく更新するので daruma と同じく
 //     写しは置かず https://roguepink.github.io/nagurare/ を直接開く。ここにあるのはカードの絵・アイコン・トップの告知の絵(poster・nobu)だけ
+//   新春 はねつき大勝負 … roguepink/hanetsuki(2026-12-30 追加)。写しは置かず
+//     https://roguepink.github.io/hanetsuki/ を直接開く。ここにあるのはカードの絵とアイコンだけ
 //   やさしいナンプレ … roguepink/nanpure の一式(main 5b7092d の時点・2026-10-20 追加、12-09 ごほうび(日本一周の絵はがき・季節のイベント・なかまの庭)入りに更新)
 //     ※ 更新は scripts/sync-game-copy.sh nanpure nanpure で一式を置きなおす(遊んだ記録を残すため、リンクには切りかえない)。manifest.webmanifest sw.js アイコン4つも一緒に。向こうは https://roguepink.github.io/nanpure/ でも遊べる
 //
@@ -141,22 +144,22 @@ export const GAME_ENTRIES: GameEntry[] = [
   },
   {
     slug: "yuusha",
-    published: "2026-10-13",
-    icon: "/games/yuusha/icon.svg",
-    eyebrow: "昔のRPGふうの 縦スクロールシューティング",
+    published: "2026-12-30",
+    icon: "/games/yuusha/icon-192.png",
+    eyebrow: "空を飛ぶ 3D シューティング",
     name: "ゆうしゃの たいれつ",
     description:
-      "勇者がひとりで旅に出て、章を進むごとに戦士・魔法使い・僧侶が仲間になり、一列にならんで進むシューティングです。攻撃は自動。じゅもんのボタンを押すと時間がゆっくりになり、炎や氷の魔法で画面の敵をまとめて倒せます。全部で20の章。",
+      "ドット絵だった勇者たちが、3Dになって帰ってきました。勇者・戦士・魔法使い・僧侶の4人で空を飛び、魔物の群れを打ちぬいて、魔王の城をめざします。攻撃は自動。指でなぞって動かすだけです。全部で10のステージ。",
     features: [
-      "武器は「けん」「ゆみ」「ブーメラン」の3つ。ボタンで持ちかえて、拾ったアイテムで強くなる",
-      "仲間が倒れると「ひつぎ」になって後ろをついてくる。僧侶が生きていれば、生き返ることもある",
-      "魔王を倒すと「うらのせかい」が始まる。血と闇に染まった、怖い魔物たちの10章",
+      "光の輪をくぐり、敵をまとめて倒すほど点がのびる",
+      "ステージの最後には、火山の竜など巨大なボスが待っている",
+      "集めたお金で武器をきたえ、仲間を入れかえられる。むかしの2D版も、中から遊べる",
     ],
     devices: "パソコン・スマホ(縦向き)",
     url: "/games/yuusha/index.html",
     cover: "/games/yuusha/cover.jpg",
     coverAlt:
-      "ゆうしゃの たいれつの画面。まん中にタイトル画面、両わきに緑のドラゴンと戦う場面と、大きな爆発の魔法を使う場面",
+      "ゆうしゃの たいれつの絵。夕焼けの雲の上を、勇者・戦士・魔法使い・僧侶が、魔王の城へ向かって飛んでいく",
   },
   {
     slug: "janken",
@@ -348,6 +351,26 @@ export const GAME_ENTRIES: GameEntry[] = [
     cover: "/games/hakai/cover.jpg",
     coverAlt:
       "ぜんぶ壊せ!の画面3枚。宮殿の金の像がくずれて「パーフェクト!」と出た場面、金の延べ棒が積まれた宝物庫、ライブハウスの楽屋",
+  },
+  {
+    // 新春 はねつき大勝負(roguepink/hanetsuki)2026-12-30 掲載。写しは置かず github.io を直接開く
+    slug: "hanetsuki",
+    published: "2026-12-30",
+    icon: "/games/hanetsuki/icon-192.png",
+    eyebrow: "お正月の 対戦はねつき",
+    name: "新春 はねつき大勝負",
+    description:
+      "タップひとつで羽根を打ち合う、お正月のはねつきゲームです。打ちそこなうと、顔に墨をぬられます。獅子舞や忍者など15人の相手に、ひとりで勝ち抜き。1台のスマホをはさんで、ふたりで対戦もできます。",
+    features: [
+      "15人の相手は、強打・魔球・分身など、くせがぜんぶ違う",
+      "1台のスマホで向かい合って、ふたりで対戦できる",
+      "毎日かわる「今日の一番勝負」で、点数を競える",
+    ],
+    devices: "スマホ(縦向き)・パソコン",
+    url: "https://roguepink.github.io/hanetsuki/",
+    cover: "/games/hanetsuki/cover.jpg",
+    coverAlt:
+      "はねつき大勝負の画面3枚。獅子舞と羽根を打ち合う場面、獅子舞の顔に墨の落書きが入った場面、ふたりで対戦している場面",
   },
 ];
 

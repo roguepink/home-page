@@ -16,6 +16,7 @@ import { Zen_Maru_Gothic, Klee_One, Shippori_Mincho, Kiwi_Maru, Yomogi } from "n
 import { script } from "@/lib/fonts";
 import { RIN, rinMini } from "@/lib/hana-rin";
 import { Kakomi, KinSen, RinRing, PAPER_GRID } from "@/components/flower-letter/Kazari";
+import { chiisai } from "@/lib/chiisai";
 
 const fZen = Zen_Maru_Gothic({ weight: "700", subsets: ["latin"], display: "swap", preload: false });
 const fKlee = Klee_One({ weight: "600", subsets: ["latin"], display: "swap", preload: false });
@@ -1134,7 +1135,7 @@ function Maker() {
             {FLOWERS.map((f) => (
               <button key={f.id} type="button" onClick={() => pickFlower(f.id)} className={`overflow-hidden rounded-xl bg-white text-center ring-2 ${c.h === f.id ? "ring-[#8e2c48] shadow-[0_8px_18px_-10px_rgba(94,26,46,0.8)]" : "ring-[#b08d4a]/15"}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/flower-letter/hana_${f.id}.jpg`} alt="" className="aspect-[3/4] w-full object-cover" loading="lazy" />
+                <img src={`/flower-letter/hana_${f.id}.jpg`} {...chiisai(`/flower-letter/hana_${f.id}.jpg`, "125px")} alt="" className="aspect-[3/4] w-full object-cover" loading="lazy" />
                 <span className={`block py-1.5 text-[12px] ${c.h === f.id ? "font-bold text-[#8e2c48]" : ""}`}>{f.name}</span>
               </button>
             ))}
@@ -1147,7 +1148,7 @@ function Maker() {
             {KATACHI.map((k) => (
               <button key={k.id} type="button" onClick={() => set({ k: k.id })} className={`overflow-hidden rounded-xl bg-white text-center ring-2 ${c.k === k.id ? "ring-[#8e2c48] shadow-[0_8px_18px_-10px_rgba(94,26,46,0.8)]" : "ring-[#b08d4a]/15"}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={k.img} alt="" className="aspect-[3/4] w-full object-cover" loading="lazy" />
+                <img src={k.img} {...chiisai(k.img, "125px")} alt="" className="aspect-[3/4] w-full object-cover" loading="lazy" />
                 <span className={`block py-1.5 text-[12px] ${c.k === k.id ? "font-bold text-[#8e2c48]" : ""}`}>{k.name}</span>
               </button>
             ))}

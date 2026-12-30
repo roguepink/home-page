@@ -110,7 +110,7 @@ const STRESS: StressGame[] = [
   // 殴られ屋(roguepink/nagurare) 2026-11-18
   {
     url: "https://roguepink.github.io/nagurare/",
-    poster: "/games/nagurare/poster.jpg",
+    poster: "/games/nagurare/poster.webp",
     posterAlt: "ラーメン屋で、ぼったくり店長の顔にグローブがめりこみ「ガツン!」の字と 46コンボが出ている画面",
     face: "/games/nagurare/nobu.jpg",
     faceAlt: "このアプリを作った NOBU の顔。たんこぶが積み上がり、目のまわりが青くはれているのに ニヤニヤしている",

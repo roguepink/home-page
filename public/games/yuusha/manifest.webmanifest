@@ -1,15 +1,15 @@
 {
   "name": "ゆうしゃの たいれつ",
   "short_name": "ゆうしゃ",
-  "description": "昔のRPGふうの縦スクロールシューティング。勇者の一行で魔王に挑め!",
+  "description": "勇者の隊が 空を飛ぶ 3D シューティング。指1本で動いて、ねらいを重ねて ロックオン。10の空を ぬけて まおうに いどめ。無料・広告なし・登録なし。",
   "lang": "ja",
   "start_url": "./",
   "scope": "./",
   "id": "./?app=dorakue-1",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#000000",
-  "theme_color": "#000000",
+  "background_color": "#08081a",
+  "theme_color": "#08081a",
   "icons": [
     {
       "src": "icon-192.png",
@@ -36,35 +36,35 @@
       "sizes": "360x640",
       "type": "image/jpeg",
       "form_factor": "narrow",
-      "label": "タイトル画面"
+      "label": "タイトル"
     },
     {
       "src": "shots/2.jpg",
       "sizes": "360x640",
       "type": "image/jpeg",
       "form_factor": "narrow",
-      "label": "じゅもんを えらぶ"
+      "label": "てんくうを 飛ぶ"
     },
     {
       "src": "shots/3.jpg",
       "sizes": "360x640",
       "type": "image/jpeg",
       "form_factor": "narrow",
-      "label": "エクスプロで 画面の敵をまとめて攻撃"
+      "label": "ロックオンで まとめて たおす"
     },
     {
       "src": "shots/4.jpg",
       "sizes": "360x640",
       "type": "image/jpeg",
       "form_factor": "narrow",
-      "label": "ボスのドラゴと戦う"
+      "label": "ボスとの戦い"
     },
     {
       "src": "shots/5.jpg",
       "sizes": "360x640",
       "type": "image/jpeg",
       "form_factor": "narrow",
-      "label": "うらのせかいのボス"
+      "label": "むら(かじや・へんせい・ずかん)"
     }
   ],
   "categories": [

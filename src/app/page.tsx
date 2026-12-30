@@ -27,6 +27,8 @@ import MotionCalm from "@/components/MotionCalm";
 import WeeklyGou from "@/components/sections/WeeklyGou";
 import HakaiCard from "@/components/sections/HakaiCard";
 import NengaCard from "@/components/sections/NengaCard";
+import HanetsukiCard from "@/components/sections/HanetsukiCard";
+import YuushaCard from "@/components/sections/YuushaCard";
 
 export default function Home() {
   return (
@@ -45,6 +47,10 @@ export default function Home() {
         <HeroIntro />
         {/* お正月版: キャラクターが 1画面まるごとで ごあいさつ(2026-12-27 ノブさん「今回はメインで挨拶までさせたい」) */}
         <SgGoaisatsu />
+        {/* 2026-12-30 ノブさん「カードの一番上に。お正月に遊べるアプリ 作ってみました、の形で、3D を駆使して」→ はねつき大勝負。1月15日がすぎると自分で消える */}
+        <HanetsukiCard />
+        {/* 2026-12-30 ノブさん「羽子板アプリの1個下に。伝説の あのアプリが 3D になって帰ってきた、みたいな ちょっと大げさな形で。3D のイメージのカードで」→ ゆうしゃの たいれつ */}
+        <YuushaCard />
         {/* 2026-12-27 ノブさん「ホームページの一番上に 年賀状を作る の入り口を」→ 動く年賀状(/nenga)のカード。1月15日がすぎると自分で消える */}
         <NengaCard />
         {/* 2026-12-26 ノブさん「カードは B で」: 年末だけの特別な1枚を 一番上に(主題歌 大みそか版の MV)。並びは 年末の MV → 花火 → 30円の先生。
