@@ -12,6 +12,7 @@ import { P, merge, box, sph, cyl, cone, ico } from '../geo.js';
 import { rnd, clamp, damp, smooth } from '../util.js';
 import { URA } from './ura.js';
 import { URA2 } from './ura2.js';
+const URA_YOKO = 3.6;      // うらの「両わきの弾」が 隊から はなれる 広さ(せまくすると 本当に むずかしく なる)
 
 // ---- その面だけの まもの(顔は +z = こちら側。1 = だいたい 体の半分)
 const half = (r, a = 9, b = 5) => new THREE.SphereGeometry(r, a, b, 0, Math.PI * 2, 0, Math.PI / 2);
@@ -430,13 +431,14 @@ const BC = { aim: [...rgb('#ff5a9a')], ring: rgb('#ffb03a'), big: rgb('#c86aff')
 const LOOK = { rim: [1, 1, 1], glow: 0.45, body: 0.2 };
 let rimB = null;
 let aimN = 0;      // 3回に1回は 速い弾(速さの だん)
+const kazari = () => { let n = 0; for (const b of bullets) if (b.kz) n++; return n; };      // 両わきの弾(kz)は べつに 14こまで。ねらった弾の 数は へらさない
 export const EB = {
   list: bullets, onHit: null, onGraze: null,
   init() { bulletB = new Batch(new THREE.IcosahedronGeometry(1, 1), bendy(new THREE.MeshBasicMaterial({ fog: false })), 80); rimB = new Batch(new THREE.IcosahedronGeometry(1, 1), bendy(new THREE.MeshBasicMaterial({ fog: false, side: THREE.BackSide })), 80); },
   look(o = {}) { LOOK.rim = rgb(o.rim || '#ffffff'); LOOK.glow = o.glow == null ? 0.45 : o.glow; LOOK.body = o.body == null ? 0.2 : o.body; const a = rgb(o.aim || '#ff5a9a'); BC.aim[0] = a[0]; BC.aim[1] = a[1]; BC.aim[2] = a[2]; },
   // (x,y,z) から、tt 秒後に 面の (tx,ty) へ着く弾
   fire(x, y, z, tx, ty, tt, o = {}) {
-    if (bullets.length >= (o.pat ? 60 : o.small === false || o.arrow ? 18 : 15) || z > -8) return null;      // 同時に 18こまで(ふつうの小さい弾は 15こまで)= あんぜんな所が 読める
+    if (o.kz ? kazari() >= 14 : bullets.length - kazari() >= (o.pat ? 60 : o.small === false || o.arrow ? 18 : 15)) return null; if (z > -8) return null;      // 同時に 18こまで(ふつうの小さい弾は 15こまで)= あんぜんな所が 読める
     tt *= S.slowEB || 1;          // ルルが いると 敵の弾が おそい
     const b = Object.assign({ x, y, z, vx: (tx - x) / tt, vy: (ty - y) / tt, vz: -z / tt, r: 0.62, c: BC.aim, small: true, t: 0 }, o); if (b.g) b.vy += 0.5 * b.g * tt;      // g = 弓なり(おちる強さ)
     bullets.push(b); return b;
@@ -449,6 +451,8 @@ export const EB = {
     const n = o.fan || e.fan || (e.def && e.def.fan) || 1, gap = o.gap || 2.3;
     const ob = o.b || (e.big ? { r: 1.25, c: BC.big, small: false } : undefined);
     for (let i = 0; i < n; i++) this.fire(e.x, e.y, e.z, tx + (i - (n - 1) / 2) * gap, ty, tt, ob);
+    // うら: ねらった弾の 両わきにも 弾が 走る(見た目は はげしい。じっとしていれば 当たらない 広さを あける)
+    if (S.ura && n === 1 && !ob && !o.solo) for (const q of [-1, 1]) this.fire(e.x, e.y, e.z, S.px + q * rnd(URA_YOKO, URA_YOKO + 1.2), clamp(S.py + rnd(-1.2, 1.2), C.Y0, S.yMax), tt * rnd(1, 1.12), { kz: 1 });
     e.rec = 0.18; Sfx.play('shoot'); Fx.g(e.x, e.y, e.z + 1, 3, BC.aim, 1);
   },
   // ---- 弾ではない こうげき: kind 'v' = かみなり(たての帯) / 'dot' = 光の線の 丸。T 秒後に おちる。follow 秒前まで 追いかける

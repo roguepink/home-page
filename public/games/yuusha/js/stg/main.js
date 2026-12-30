@@ -21,7 +21,7 @@ import { Hud } from './hud.js';
 import { ic, fade, more, show as uiShow } from './ui.js';
 import { Auto } from './auto.js';
 import { STAGES, STAGE_NAMES } from './stages/index.js';
-import { URA_HP, URA_SHOOT, URA_TT, URA_NO, menName, omoteOf } from './stages/uramen.js';
+import { URA_HP, URA_SHOOT, URA_TT, URA_SAKA, URA_NO, menName, omoteOf } from './stages/uramen.js';
 import { Stg, JOIN, LAST } from './save.js';
 import { Mura, SENS_NAME } from './mura.js';
 import { HERO_DEFS } from '../heroes.js';
@@ -68,7 +68,7 @@ const Game = {
     if (no && STAGES[no] && STAGES[no] !== stage) { stage = STAGES[no]; if (Scene.setTheme) Scene.setTheme(stage.theme); }
     S.stageNo = stage.no; S.ura = !!stage.ura; S.uraNo = stage.no > 100 ? stage.no - 100 : 0;
     S.diff = clamp(Math.round(hashNum('diff', d.diff)), 0, 2); S.D = C.DIFF[S.diff];
-    if (S.ura) S.D = Object.assign({}, S.D, { hp: S.D.hp * URA_HP, shoot: S.D.shoot * URA_SHOOT[S.diff], tt: S.D.tt * URA_TT[S.diff] });      // うら: 敵の 体力 1.3倍・すこし 多く はやく 撃つ
+    if (S.ura) S.D = Object.assign({}, S.D, { hp: S.D.hp * URA_HP, shoot: S.D.shoot * URA_SHOOT[S.diff] * (S.diff === 1 ? URA_SAKA[S.uraNo][0] : 1), tt: S.D.tt * URA_TT[S.diff] });      // うら: 敵の 体力 1.3倍・すこし 多く はやく 撃つ
     if (inRun && run && run.kind === 'all' && run.i) S.D = Object.assign({}, S.D, { hp: S.D.hp * (1 + 0.05 * run.i), shoot: S.D.shoot * (1 + 0.04 * run.i) });      // とおし: ちからが たまる分、面が 進むほど 敵も 少し 強く
     Object.assign(S, {
       mist: -3, mistTo: -3, wind: 0, phase: 'fly', modal: null, t: t0, time: 0, dist: 0, speed: 1, speedTo: 1, v: C.V, yMax: C.Y1, yMaxTo: C.Y1,

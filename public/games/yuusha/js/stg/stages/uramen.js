@@ -5,7 +5,10 @@ export const URA_NO = 100;
 export const isUra = (no) => no > URA_NO;
 export const omoteOf = (no) => (no > URA_NO ? no - URA_NO : no);
 export const menName = (no) => (isUra(no) ? 'うら' : '') + omoteOf(no) + 'めん';
-export const URA_HP = 1.3, URA_SHOOT = [1, 1.25, 1], URA_TT = [1, 0.93, 1];      // [やさしい, ふつう, むずかしい] 撃つ回数・弾が 着くまでの 秒
+export const URA_HP = 1.3, URA_SHOOT = [1, 1, 1], URA_TT = [1, 0.93, 1];      // [やさしい, ふつう, むずかしい] 撃つ回数・弾が 着くまでの 秒。「ふつう」の 撃つ回数は 下の URA_SAKA で 面ごとに
+
+// 「ふつう」の 坂(1面から 10面へ なだらかに 右上がり): [撃つ回数の かけ算, 流れ合わせの めやす(stage.js の flow)]。表の すこし上を ねらう(表は 平均 4回 当たる)
+export const URA_SAKA = { 1: [1.4, 5], 2: [1.4, 5], 3: [1.5, 5.5], 4: [2, 6.5], 5: [1.05, 5], 6: [1.4, 6.5], 7: [1.35, 6.5], 8: [1.25, 6.5], 9: [1.05, 7], 10: [1.1, 8] };
 
 // mid / boss = おもての ボスの かわりに 出る あくま
 const BOSS = {
@@ -52,6 +55,6 @@ export function uraStage(n, d) {
   const tome = d.events.filter((e) => e.mid || e.boss || e.low === true || (e.speed && e.speed > 1)).map((e) => e.t); let i = 0;      // ボスの前と よけるだけの 所には 足さない
   for (const [a, b] of kuu) for (let t = a + 9; t < b - 9; t += 13) if (!tome.some((x) => Math.abs(x - t) < 8) && !(d.no === 1 && t > 118 && t < 144)) out.push({ t, fn: YOBI[i++ % YOBI.length] });
   const th = Object.assign({}, d.theme, yoruTheme(n, d.theme), { zone0: 'u_' + d.theme.zone0, zones: d.theme.zones.map((z) => 'u_' + z) });
-  return Object.assign({}, d, { no: URA_NO + n, ura: true, name: B.name, theme: th, events: ev.concat(out).sort((a, b) => a.t - b.t), rank: B.rank, bgm: 'castle', bossBgm: 'maou', spots: [] });
+  return Object.assign({}, d, { no: URA_NO + n, ura: true, pace: URA_SAKA[n][1], paceH: d.paceH || (d.pace ? d.pace + 1 : 0), name: B.name, theme: th, events: ev.concat(out).sort((a, b) => a.t - b.t), rank: B.rank, bgm: 'castle', bossBgm: 'maou', spots: [] });
 }
 export const URA_MEN = Object.keys(BOSS).map(Number);
