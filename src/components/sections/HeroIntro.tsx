@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import Link from "next/link";
-import { Shippori_Mincho_B1 } from "next/font/google";
 import HeroStage, { type Play } from "@/components/intro/HeroStage";
 import { LOGO_H, LOGO_W, WORD_RATIO, svgPath } from "@/components/intro/stage3d";
 import { SgAisatsu, SgHero } from "@/components/oshougatsu";
@@ -23,10 +22,6 @@ import { XmasHeroGreeting, XmasHeroScenery } from "@/components/season/XmasHeroD
 //   前の「一本の糸」(logo3d.js・IntroCanvas)は 入れ替えたので消した(git の歴史にある)
 //   ロゴをさわると、短い版が もう一度流れる(さわったときだけ)
 //   立体が出せない端末では 平らなロゴと ふつうの文字
-
-// 2026-12-31 ノブさん「普通のピンクだと面白みに欠けるから、色か形を変えて」
-//   → 「ありがとう」だけ 大きな金色の明朝体に。ほかの言葉は白。文は変えていない。色と光は globals.css の .hero-arigato
-const mincho = Shippori_Mincho_B1({ weight: "800", subsets: ["latin"], display: "swap", preload: false });
 
 const EASE_GLIDE = [0.22, 1, 0.36, 1] as const;
 // 小さいスマホで「ブラン/ド。」と折れないように、かたまりごとに分けておく(2026-11-30)
@@ -166,7 +161,7 @@ function Hero({ haru }: { haru: boolean }) {
             animate={{ x: 0, opacity: 1 }}
             transition={{ duration: t.slow, delay: at(t.line1), ease: EASE_GLIDE }}
           >
-            <Arigato delay={at(t.line1 + t.slow * 0.6)} />と言ってもらいたい。
+            <Rittai>ありがとうと言ってもらいたい。</Rittai>
           </motion.span>
           <motion.span
             className="block whitespace-nowrap"
@@ -174,7 +169,7 @@ function Hero({ haru }: { haru: boolean }) {
             animate={{ x: 0, opacity: 1 }}
             transition={{ duration: t.slow, delay: at(t.line2), ease: EASE_GLIDE }}
           >
-            そして、<Arigato delay={at(t.line2 + t.slow * 0.6)} />と言いたい。
+            <Rittai>そして、ありがとうと言いたい。</Rittai>
           </motion.span>
         </p>
 
@@ -222,11 +217,12 @@ function Hero({ haru }: { haru: boolean }) {
   );
 }
 
-/** 金色の「ありがとう」。出てくるときに1回だけ光が通る */
-function Arigato({ delay }: { delay: number }) {
+/** 少しだけ立体に見える文字。色と影は globals.css の .hero-rittai
+ *  2026-12-31 ノブさん「ピンクがずっと続くと面白みに欠ける。でも強調したいわけではない。そこだけ 3D に」 */
+function Rittai({ children }: { children: string }) {
   return (
-    <span className={`${mincho.className} hero-arigato`} style={{ animationDelay: `${delay}s` }}>
-      ありがとう
+    <span className="hero-rittai" data-t={children}>
+      {children}
     </span>
   );
 }

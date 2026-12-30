@@ -317,50 +317,38 @@ header { transition: opacity 0.8s; }
 html[data-intro] header { opacity: 0 !important; pointer-events: none; }
 
 /* ───────── 最初の画面の言葉(HeroIntro) ─────────
-   「ありがとう」だけ大きな金色。ほかは文字の色 */
+   大きさは全部同じ。白からうすいピンクへの面と、ピンクの厚みで 少しだけ立体に見せる
+   うしろの字 = 厚みと影 / 前に重ねる字(::after) = 面の色 */
 .hero-kotoba {
-  font-size: min(4.15vw, 17px);
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: 0.02em;
-  color: var(--foreground);
+  font-size: min(4.8vw, 18px);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.03em;
 }
-.hero-kotoba > * + * { margin-top: 0.55em; }
+.hero-kotoba > * + * { margin-top: 0.4em; }
 @media (min-width: 640px) {
   .hero-kotoba { font-size: 24px; }
 }
-.hero-arigato {
+.hero-rittai {
+  position: relative;
   display: inline-block;
-  margin: 0 0.05em;
-  font-size: 2.2em;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-  color: var(--arigato, #ffd97a);
+  color: var(--rittai-atsumi, #c9608f);
+  text-shadow: var(--rittai-kage, 0 1px 0 #a53d70, 0 2px 0 #6f2047, 0 4px 8px rgba(0, 0, 0, 0.55));
 }
-@supports ((-webkit-background-clip: text) or (background-clip: text)) {
-  .hero-arigato {
-    /* 上の1枚が 1回だけ通る光、下の1枚が金色 */
-    background-image:
-      linear-gradient(100deg, transparent 42%, rgba(255, 255, 255, 0.95) 50%, transparent 58%),
-      var(--arigato-iro, linear-gradient(180deg, #fffbe6 12%, #ffdf86 46%, #eda43a 64%, #ffe9a8 90%));
-    background-size: 300% 100%, 100% 100%;
-    background-position: 100% 0, 0 0;
-    background-repeat: no-repeat;
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    animation: hero-arigato-hikari 1.1s ease-out both;
-  }
+.hero-rittai::after {
+  content: attr(data-t);
+  content: attr(data-t) / "";
+  position: absolute;
+  inset: 0;
+  text-shadow: none;
+  background-image: var(--rittai-men, linear-gradient(180deg, #fff 22%, #ffe6f0 48%, #f29cc2 57%, #ffdcea 84%));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
-@keyframes hero-arigato-hikari {
-  from { background-position: 100% 0, 0 0; }
-  to { background-position: 0% 0, 0 0; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .hero-arigato { animation: none; }
-}
-/* お正月版は背景が明るいので、朱色(言葉は墨色) */
+/* お正月版は背景が明るいので、落ち着いた金色 */
 html[data-season="oshougatsu"] {
-  --arigato: #c81e2b;
-  --arigato-iro: linear-gradient(180deg, #ec4a35 12%, #cf1f2c 50%, #9c1220 90%);
+  --rittai-atsumi: #a87a1e;
+  --rittai-kage: 0 1px 0 #7d5510, 0 2px 0 #fff, 0 4px 6px rgba(120, 80, 20, 0.28);
+  --rittai-men: linear-gradient(180deg, #cf9c32 20%, #996a10 55%, #bb8624 85%);
 }
