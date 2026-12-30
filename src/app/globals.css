@@ -315,3 +315,52 @@ html[data-fl-form] [data-season-bgm] { opacity: 0; pointer-events: none; }
 /* 最初の画面のロゴが出てくる間は、上の帯をかくす(HeroStage が data-intro を付け外しする・2026-12-26) */
 header { transition: opacity 0.8s; }
 html[data-intro] header { opacity: 0 !important; pointer-events: none; }
+
+/* ───────── 最初の画面の言葉(HeroIntro) ─────────
+   「ありがとう」だけ大きな金色。ほかは文字の色 */
+.hero-kotoba {
+  font-size: min(4.15vw, 17px);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  color: var(--foreground);
+}
+.hero-kotoba > * + * { margin-top: 0.55em; }
+@media (min-width: 640px) {
+  .hero-kotoba { font-size: 24px; }
+}
+.hero-arigato {
+  display: inline-block;
+  margin: 0 0.05em;
+  font-size: 2.2em;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--arigato, #ffd97a);
+}
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .hero-arigato {
+    /* 上の1枚が 1回だけ通る光、下の1枚が金色 */
+    background-image:
+      linear-gradient(100deg, transparent 42%, rgba(255, 255, 255, 0.95) 50%, transparent 58%),
+      var(--arigato-iro, linear-gradient(180deg, #fffbe6 12%, #ffdf86 46%, #eda43a 64%, #ffe9a8 90%));
+    background-size: 300% 100%, 100% 100%;
+    background-position: 100% 0, 0 0;
+    background-repeat: no-repeat;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: hero-arigato-hikari 1.1s ease-out both;
+  }
+}
+@keyframes hero-arigato-hikari {
+  from { background-position: 100% 0, 0 0; }
+  to { background-position: 0% 0, 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-arigato { animation: none; }
+}
+/* お正月版は背景が明るいので、朱色(言葉は墨色) */
+html[data-season="oshougatsu"] {
+  --arigato: #c81e2b;
+  --arigato-iro: linear-gradient(180deg, #ec4a35 12%, #cf1f2c 50%, #9c1220 90%);
+}
