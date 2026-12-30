@@ -13,3 +13,5 @@ export type YuuStage = {
 };
 /** sora = 空の絵 / onKawaru(true) = むかしのドット絵の場面、false = 3D の場面 */
 export function createYuu(canvas: HTMLCanvasElement, box: () => YuuBox, sora: HTMLImageElement, onKawaru: (mukashi: boolean) => void): YuuStage | null;
+/** 作り込み中の舞台(kouji3d.js)と 共用の部品 */
+export const BUHIN: Record<string, never>;

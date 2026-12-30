@@ -343,3 +343,6 @@ export function createYuu(canvas, box, sora, onKawaru) {
     dispose() { alive = false; cancelAnimationFrame(raf); const l = gl.getExtension("WEBGL_lose_context"); if (l) l.loseContext(); },
   };
 }
+
+// 作り込み中の舞台(kouji3d.js)でも 同じ部品を使う
+export const BUHIN = { mul, move, size3, rotX, rotY, rotZ, all, hex, lerp, range, smooth, out3, back, rnd, clamp, katachi, hito, KATA, MATA, PRE, TONE, LIT, HITO_VS, HITO_FS, BG_VS, BG_FS, SP_VS, SP_FS };

@@ -27,6 +27,8 @@ export type StoreItem = {
   /** 説明の中に出す大きな絵(ゲームの画面) */
   cover?: string;
   coverAlt?: string;
+  /** 作り込み中で 中に入れないとき、ボタンの代わりに出す言葉 */
+  junbi?: string;
 };
 
 type StoreListProps = {
@@ -146,6 +148,11 @@ export default function StoreList({ items, action }: StoreListProps) {
             </div>
 
             {/* ゲームも道具も全画面で動くので、新しいタブで開く */}
+            {current.junbi ? (
+              <p className="mt-6 rounded-full border-2 border-dashed border-amber-400/70 bg-amber-400/10 py-3 text-center text-base font-bold text-amber-200">
+                {current.junbi}
+              </p>
+            ) : (
             <a
               href={current.url}
               target="_blank"
@@ -154,6 +161,7 @@ export default function StoreList({ items, action }: StoreListProps) {
             >
               {action}
             </a>
+            )}
             {current.devices && (
               <p className="mt-2.5 text-center text-xs tracking-wider text-muted">
                 {current.devices}
