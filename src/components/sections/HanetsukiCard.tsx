@@ -5,12 +5,10 @@
 //   動くのは 見えたときの 5秒と、さわったとき・スクロールしたとき だけ。止まったら 何も計算しない(2026-12-10「ずっと動き続けてるものは いらない」)。
 //   1月15日(小正月)が終わると 自分で消える(年賀状のカードと同じ日)。ゲーム一覧(/games)には 残る。
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Yuji_Syuku } from "next/font/google";
 import type { HaneStage } from "@/components/hanetsuki/hane3d";
-import { maru, mincho } from "@/lib/fonts";
+import { fude, maru, mincho } from "@/lib/fonts";
 import { useAida } from "@/lib/toki";
 
-const fude = Yuji_Syuku({ weight: "400", subsets: ["latin"], display: "swap", preload: false });
 const URL = "https://roguepink.github.io/hanetsuki/";
 const END = "2027-01-16T00:00:00+09:00";
 const GOLD = "linear-gradient(180deg,#fff6d6 0%,#f3cf7c 38%,#c98f34 62%,#ffe9ad 100%)";

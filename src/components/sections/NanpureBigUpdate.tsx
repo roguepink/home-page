@@ -111,13 +111,13 @@ export default function NanpureBigUpdate() {
 
           {/* 絵: まん中に 記念カード、まわりに 世界遺産と花の絵はがき */}
           <div className="relative mx-auto mt-7 h-[300px] w-full max-w-[420px] sm:h-[360px]">
-            <img src="/nanpure-update/sekai1.jpg" alt="" className="absolute left-0 top-6 w-[42%] -rotate-[10deg] rounded-lg border-4 border-white shadow-xl" />
-            <img src="/nanpure-update/sekai2.jpg" alt="" className="absolute right-0 top-2 w-[42%] rotate-[9deg] rounded-lg border-4 border-white shadow-xl" />
+            <img src="/nanpure-update/sekai1.webp" alt="" className="absolute left-0 top-6 w-[42%] -rotate-[10deg] rounded-lg border-4 border-white shadow-xl" />
+            <img src="/nanpure-update/sekai2.webp" alt="" className="absolute right-0 top-2 w-[42%] rotate-[9deg] rounded-lg border-4 border-white shadow-xl" />
             <img src="/nanpure-update/hana.jpg" alt="" className="absolute bottom-0 left-[4%] w-[30%] rotate-[6deg] rounded-lg border-4 border-white shadow-xl" />
-            <img src="/nanpure-update/sekai3.jpg" alt="" className="absolute bottom-3 right-[2%] w-[38%] -rotate-[7deg] rounded-lg border-4 border-white shadow-xl" />
+            <img src="/nanpure-update/sekai3.webp" alt="" className="absolute bottom-3 right-[2%] w-[38%] -rotate-[7deg] rounded-lg border-4 border-white shadow-xl" />
             <div className="nbu-float absolute left-1/2 top-1/2 w-[42%] -translate-x-1/2 -translate-y-1/2">
               <div className="relative overflow-hidden rounded-xl" style={{ boxShadow: `0 0 0 3px ${GOLD}, 0 0 34px 8px ${GOLD}88, 0 18px 30px -10px #000` }}>
-                <img src="/nanpure-update/card-back.jpg" alt="クリスマスの記念カード(うら)" className="block w-full" />
+                <img src="/nanpure-update/card-back.webp" alt="クリスマスの記念カード(うら)" className="block w-full" />
                 <span
                   className="absolute bottom-[7%] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-black min-[380px]:text-xs"
                   style={{ background: "rgba(18,8,39,.78)", color: GOLD, boxShadow: `0 0 0 1px ${GOLD}` }}
