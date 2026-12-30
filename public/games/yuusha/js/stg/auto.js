@@ -6,6 +6,8 @@ import { Pl } from './player.js';
 import { Enemies, EB } from './enemy.js';
 import { Objs } from './objs.js';
 import { Boss } from './boss.js';
+import { KINDS } from './wazaboss.js';
+import { Ashi } from './ashi.js';
 import { clamp, rnd, hashValue } from '../util.js';
 
 const th = [];                 // このコマの あぶない物
@@ -30,6 +32,7 @@ export const Auto = {
     }
     for (const h of Boss.haz) {
       if (h.am == null) h.am = Math.random() < blind * 0.6; if (h.am || h.t > look + 0.3 || h.kind === 'mark') continue;
+      if (KINDS[h.kind]) { th.push({ k: 9, h, tt: Math.max(0.05, h.kind === 'ten' ? h.t : h.t - h.D), win: 0.3 }); continue; }
       if (h.follow && h.kind !== 'slam' && h.t > h.follow + 0.1) continue;
       if (h.kind === 'rects') { th.push({ k: 5, rects: h.rects, tt: h.t, win: 0.3 }); continue; }
       if (h.kind === 'h') th.push({ k: 2, c: h.c, hw: h.hw, tt: h.t, win: 0.25 });
@@ -48,6 +51,7 @@ export const Auto = {
       for (const h of Boss.haz) { if (h.am) continue; if (h.kind === 'hole') { wantX = h.x; wantY = h.y; found = true; break; } if (h.safe && h.t < 1.6) { wantX = clamp(px, h.safe[0] + 1.2, h.safe[1] - 1.2); wantY = clamp(wantY, h.safe[2] + 1, h.safe[3] - 1); found = true; break; } }
       // 穴の あいた かべ(うろ・岩の穴)は 早めに 穴の まん中へ
       if (!found) { let bo = null; for (const o of Objs.obs) { if (!o.def.hole && !o.def.open && o.kind !== 'facade' || o.passed || o.am || o.z == null || o.z > 0 || o.z < -S.v * (0.9 + R)) continue; if (!bo || o.z > bo.z) bo = o; } if (bo) { const H = bo.def.hole ? bo.def.hole(bo) : { x: bo.x, y: wantY }; if (H.r > 5) { wantX = clamp(wantX, H.x - 3, H.x + 3); } else { wantX = H.x; wantY = H.y; found = true; } } }
+      { const r = S.foot && Ashi.near; if (!found && r && r.z > -62) { let b = r.gates[0]; for (const g of r.gates) if (g.def.want + g.v * 0.1 > b.def.want + b.v * 0.1) b = g; if (R > 0.35 || r.z > -30) { wantX = b.x; found = true; } } }
       if (!found) for (const p of Objs.picks) if (p.z > -55 && Math.abs(p.x) <= C.X) { wantX = p.x; wantY = p.y; found = true; break; }
       if (!found) {
         let best = null;
@@ -129,6 +133,7 @@ function bad1(t, x, y, m) {
   if (t.k === 5) { for (const q of t.rects) if (x > q[0] - m - 0.3 && x < q[1] + m + 0.3 && y > q[2] - m - 0.3 && y < q[3] + m + 0.3) return true; return false; }
   if (t.k === 4) return Math.hypot(x - t.x, y - t.y) > t.r - m - 0.25;
   if (t.k === 6) return Math.abs(-Math.sin(t.h.an) * (x - t.h.cx) + Math.cos(t.h.an) * (y - t.h.cy)) < t.hw + m + 0.3;
+  if (t.k === 9) return KINDS[t.h.kind].bad(t.h, x, y, m + 0.15);
   if (t.y1 && y > t.y1 + m) return false;
   return Math.abs(x - t.c) < t.hw + m + 0.3;
 }

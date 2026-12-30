@@ -3,6 +3,7 @@
 import { DEFS } from './enemy.js';
 import { BOSS_DEFS } from './boss.js';
 import { STAGES, STAGE_NAMES } from './stages/index.js';
+import { URA_NO, menName } from './stages/uramen.js';
 import { HERO_DEFS } from '../heroes.js';
 import { ENEMY_INFO } from '../enemies.js';
 import { BOSS_INFO } from '../bosses/index.js';
@@ -17,8 +18,26 @@ const ENEMY_TEXT = {
   yoroi: 'たてで たまを はじく。ロックオンが きく',
 };
 const BOSS_TEXT = {
-  ooPurun: 'おおきく はねて のしかかってくる',
-  kingPurun: 'かわの うえを にげる。あたまの きんの はなが じゃくてん',
+  ooPurun: 'おうさまを まもる ハチの きし。やりの つきと きゅうこうかが はやい',
+  kingPurun: 'きょじんの よろいを きた プルンの おう。むねの いしが じゃくてん。よろいが はじけると…',
+  mureOsa: 'むれを ひきいる コウモリの おさ。きゅうこうかと ちょうおんぱ',
+  giantBasaky: 'よるの もりの おう。はねを とじると むねの いしが かくれる',
+  iwakoroDai: 'おおきな くちの いわ。ごろごろ ころがって くる',
+  iwaOtoko: 'いせきを まもる きょじん。うでを とばすと むねの とびらが ひらく',
+  yurei3: 'かま・ちょうちん・かねを もつ 3きょうだい。へるたびに にげていく',
+  ghostLord: 'ろうそくの かんむりの おばけの おう。おおきな てで はさんでくる',
+  hinotori: 'ほのおの とり。ひの はねと きゅうこうかに ちゅうい',
+  drago: 'ようがんから でた りゅう。おこると くちが じゃくてん',
+  yukiOtoko: 'こおりの つのの おおおとこ。ゆきだまを ころがす',
+  iceGolem: 'こおりの おう。まわりの こおりを こわすと むねが ひらく',
+  kaminariGumo: 'くもに のった かみなりの だいじん。たいこの おとで いなずま',
+  hellBird: 'くろがねの おおわし。わざの あと むねの とびらが ひらく',
+  yamiMadoushi: 'まほうの ほんを うかべる まどうし。つえも とんでくる',
+  blackDrago: 'やみの もりの くろい りゅう。どくの きりは うえへ にげよう',
+  tetsuMonban: 'おおたてと おのの もんばん。おのは もどってくる',
+  yamiKishi: 'やみの けんおう。けんを ふった あとが チャンス',
+  shinigamiKozuchi: 'おおづちを ふりまわす コヅチ。じひびきは うえへ',
+  zolga: 'やみの おう。3かい すがたを かえる。いままでの わざも つかう',
 };
 // 仲間の 弾のくせ(へんせい でも使う)
 export const HERO_TEXT = {
@@ -57,10 +76,10 @@ export const Zukan = {
   // [{ id, name, desc, tag, seen }]
   list(kind) {
     const z = Stg.d.zukan;
-    if (kind === 'enemy') return Object.keys(DEFS).map((id) => { const d = DEFS[id], r = ENEMY_INFO[d.src] || {}; return { id, name: d.name || r.name || id, desc: ENEMY_TEXT[id] || d.desc || r.text || '', tag: d.shield ? 'たて' : d.hard ? 'よろい' : '', seen: !!z.enemy[id] }; });
+    if (kind === 'enemy') return Object.keys(DEFS).filter((id) => !DEFS[id].ura || z.enemy[id] || Stg.canPlay(URA_NO + 1)).map((id) => { const d = DEFS[id], r = ENEMY_INFO[d.src] || {}; return { id, name: d.name || r.name || id, desc: ENEMY_TEXT[id] || d.desc || r.text || '', tag: d.shield ? 'たて' : d.hard ? 'よろい' : '', seen: !!z.enemy[id] }; });
     if (kind === 'boss') {
       const m = bossStage();
-      return Object.keys(BOSS_DEFS).map((id) => { const d = BOSS_DEFS[id], r = BOSS_INFO[d.src] || BOSS_INFO[id] || {}, n = m[id] || r.ch || 0; return { id, n, name: d.name || r.name || id, desc: BOSS_TEXT[id] || d.desc || r.text || '', tag: (n ? n + 'めん ' : '') + (d.mid ? 'ちゅうボス' : 'ボス'), seen: !!z.boss[id] }; })
+      return Object.keys(BOSS_DEFS).filter((id) => !BOSS_DEFS[id].ura || z.boss[id] || Stg.canPlay(URA_NO + 1)).map((id) => { const d = BOSS_DEFS[id], r = BOSS_INFO[d.src] || BOSS_INFO[id] || {}, n = m[id] || r.ch || 0; return { id, n, name: d.name || r.name || id, desc: BOSS_TEXT[id] || d.desc || r.text || '', tag: (n ? menName(n) + ' ' : '') + (d.mid ? 'ちゅうボス' : 'ボス'), seen: !!z.boss[id] }; })
         .sort((a, b) => a.n - b.n);
     }
     if (kind === 'hero') return HEROES.filter((id) => HERO_DEFS[id]).map((id) => { const jn = Object.keys(JOIN).find((n) => JOIN[n] === id); return { id, name: HERO_DEFS[id].name, desc: HERO_TEXT[id] || '', tag: HERO_DEFS[id].role, seen: Stg.hasHero(id), hint: jn ? jn + 'めん クリアで なかまに なる' : '' }; });

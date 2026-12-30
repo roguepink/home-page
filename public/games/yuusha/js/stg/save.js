@@ -4,9 +4,11 @@
 import { Save } from '../save.js';
 import { hashFlag, clamp } from '../util.js';
 import { STAGES } from './stages/index.js';
+import { URA_MEN, URA_NO } from './stages/uramen.js';
 import { HERO_DEFS } from '../heroes.js';
 
 const MIRROR = 'yuusha3d_stg_v1';
+const URA_RULE = 'men';
 export const LAST = 10;                                    // さいごの面
 export const HEROES = ['allen', 'garudo', 'mina', 'clif', 'leaf', 'jin', 'lulu', 'drako'];
 export const JOIN = { 3: 'leaf', 5: 'jin', 7: 'lulu', 8: 'drako' };      // この面を クリアすると 仲間になる
@@ -23,6 +25,7 @@ function fresh() {
     zukan: { enemy: {}, boss: {}, spot: {}, power: {} },
     stats: { kills: 0, maxCombo: 0, maxLock: 0, clears: 0 },
     modes: { all: {}, rush: {} },                         // 'ぜんめん とおし' と 'ボスラッシュ' の さいこう(かぎは むずかしさ。{ score, n, clear })
+    ura: {},                                              // うらステージの クリア(かぎは おもての 番号)
     hints: {},                                            // 1回だけの案内・お知らせ
   };
 }
@@ -53,7 +56,7 @@ export const Stg = {
     d.gold = int(d.gold, 0, 9999999); d.diff = int(d.diff, 0, 2); d.sens = int(d.sens, 0, 2); d.plays = int(d.plays, 0, 1e9);
     for (const f of FORGE) d.forge[f.id] = int(d.forge[f.id], 0, FORGE_MAX);
     let c = int(d.cleared, 0, LAST);
-    for (const k in d.medals) if (d.medals[k] && d.medals[k].clear) c = Math.max(c, int(k, 0, LAST) || int(k.split('-')[0], 0, LAST));
+    for (const k in d.medals) if (d.medals[k] && d.medals[k].clear && int(k.split('-')[0], 0, 999) <= LAST) c = Math.max(c, int(k, 0, LAST) || int(k.split('-')[0], 0, LAST));
     d.cleared = c;
     d.party = this.fixParty(d.party);
     return d;
@@ -73,7 +76,9 @@ export const Stg = {
   },
 
   // ---- 面
-  canPlay(n) { return !!STAGES[n] && (unlockAll || n <= this.d.cleared + 1); },
+  canPlay(n) { return !!STAGES[n] && (unlockAll || (n > URA_NO ? this.uraOpen(n - URA_NO) : n <= this.d.cleared + 1)); },
+  // うらステージの ひらき方(ここ 1か所で かえられる): 'men' = その面を クリアしたら すぐ / 'zenbu' = 10面を クリアしたら ぜんぶ。さいごの うらは どちらでも、ほかの うらを ぜんぶ クリアしてから
+  uraOpen(n) { if (unlockAll) return true; const d = this.d; if (d.cleared < (URA_RULE === 'men' ? n : LAST)) return false; return n < LAST || URA_MEN.every((m) => m === LAST || d.ura[m]); },
   modesOpen() { return unlockAll || this.d.cleared >= LAST; },
   key(n, diff) { return n + '-' + diff; },
   // 面ごとの いちばん いい物(むずかしさ3つを まとめて): { 1: { rank, score, clear, nohit, s }, … }

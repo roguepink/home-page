@@ -20,6 +20,7 @@ export const S = {
   sky: false,            // 地面の ない面(てんくう)。影・高さの線を 出さない
   yMax: C.Y1,            // いま上がれる高さ(川の木のトンネルで低くなる)
   score: 0, combo: 0, comboT: 0, maxCombo: 0, kills: 0, hits: 0, rings: 0, ringsAll: 0, maxLock: 0, graze: 0,
+  foot: 0, fk: 0, launch: 0, atk: 0, goldAdd: 0, ura: false,      // 地面モード(ashi.js)・門で ふえた こうげき・うらステージ
   hp: 5, hpMax: 5, lv: 1, ult: 0, shards: 0,
   lockMax: C.LOCK.max, rollCd: C.ROLL.cd, pierce: 0, extra: 0,
   route: null,           // わかれ道で えらんだ道('a' = てき おおい / 'b' = たから)
@@ -67,7 +68,7 @@ export const View = {
     Engine.fov = K.fov;
     const visH = 2 * Math.tan(K.fov * Math.PI / 360) * K.back;       // 隊のいる面で 画面に入る高さ
     const per = visH / Engine.h;
-    this.perPxX = per / (1 - K.fx); this.perPxY = per / (1 - K.fy);  // 指の動きと 画面の中の隊の動きが 同じになるように
+    this.pX0 = per / (1 - K.fx); this.perPxX = this.pX0; this.perPxY = per / (1 - K.fy);  // 指の動きと 画面の中の隊の動きが 同じになるように
   },
   kickBack(a) { this.kick = Math.max(this.kick, a); },
   pullBack(a, t) { this.pullTo = a; this.pullT = t; },
@@ -79,23 +80,23 @@ export const View = {
     // ボス戦は 少し 上から: 隊が 下に見えて、ボスの 顔と 弱点が 隊に かくれない(見た目だけ。ねらい・当たりは 同じ)
     this.hi = damp(this.hi, S.phase === 'boss' ? 1.35 : S.phase === 'mid' ? 1.0 : 0, 1.6, dtReal);
     const up = K.up + (K.lowUp - K.up) * this.low, fy = K.fy + (K.lowFy - K.fy) * this.low;
-    this.x = px * K.fx; this.y = up + py * fy + this.hi;
+    const k = S.fk, A = C.FOOT.cam; this.x = px * K.fx; this.y = (up + py * fy) * (1 - k) + A.up * k + this.hi; this.perPxX = this.pX0 * (1 + (A.back / K.back - 1) * k);
     // 動く向き・カーブの向きに かたむく。行く方を 少し のぞきこむ(よわない程度に)
     this.roll = damp(this.roll, clamp(-vx * 0.012, -0.17, 0.17) - clamp(bend.value.x * 55, -0.12, 0.12), 7, dtReal);
     this.lean = damp(this.lean, clamp(vx * 0.075, -1.5, 1.5), 5, dtReal);
     this.pit = damp(this.pit, clamp(vy * 0.06, -1.0, 1.0), 5, dtReal);
     // はやい所は 視野を広げる(速さの感じ)
-    const fovTo = K.fov + clamp(S.speed - 1, 0, 0.6) * K.fovFast + this.pull * 3;
+    const fovTo = K.fov + clamp(S.speed / (1 + (C.FOOT.speed - 1) * k) - 1, 0, 0.6) * K.fovFast + this.pull * 3;
     this.fov = damp(this.fov, fovTo, 2.5, dtReal);
     if (Math.abs(cam.fov - this.fov) > 0.04) { cam.fov = this.fov; cam.updateProjectionMatrix(); }
-    let cx = this.x, cy = this.y + this.pull * 1.6, cz = K.back + this.pull * 5 + this.kick;
+    let cx = this.x, cy = this.y + this.pull * 1.6, cz = K.back + (A.back - K.back) * k + this.pull * 5 + this.kick;
     if (Engine.shakeAmt > 0.002) {
       const a = Engine.shakeAmt * 0.3;
       cx += (Math.random() - 0.5) * a; cy += (Math.random() - 0.5) * a;
       Engine.shakeAmt = damp(Engine.shakeAmt, 0, 9, dtReal);
     }
     cam.position.set(cx, cy, cz);
-    this._l.set(cx * 0.82 + this.lean, cy - (K.drop + this.hi * (S.tall ? 0.4 : 2)) * (1 - 0.4 * this.low) + this.pit, -40);
+    this._l.set(cx * 0.82 + this.lean, cy - ((K.drop + this.hi * (S.tall ? 0.4 : 2)) * (1 - 0.4 * this.low)) * (1 - k) - A.drop * k + this.pit, -40);
     cam.lookAt(this._l);
     cam.rotation.z += this.roll;
   },

@@ -13,7 +13,7 @@ export default {
     bg: 'img/bg/ch10.jpg', horizon: 0.3, fog: '#6a2a3c', near: 65, far: 195, top: '#2a0c18', grad: ['#3a1020', '#9a2c2c', '#ff9a5a'], hemi: 1.65, hemiC: '#ffe0e0', hemiG: '#8a4a6a', sun: 1.25, sunC: '#ffd0b0',
     ground: { base: '#5c4258', dark: '#4c3448', light: '#70546c', crack: '#c0503a' }, road: { base: '#a03450', dark: '#8a2844', light: '#e0a84a', edge: '#e8b84a', neat: 1 }, river: { edge: '#5a2a2a', a: '#ff7a2a', b: '#e85a1a', foam: '#ffe07a', crust: '#6a2a2a', flow: 0.3, glow: '#5a1a00' },
     shell: { church: { base: '#5c4272', dark: '#4a335e', light: '#76588e', crack: '#c89a4a', cn: 3, dots: ['#ffb07a', '#ff7a8a'], beam: '#80607c' }, hall: { base: '#54386c', dark: '#432a58', light: '#6e4e88', crack: '#d89a5a', cn: 4, dn: 16, dots: ['#b8809a', '#a86a9a', '#b89a8a'] } },
-    zone0: 'evilroad', zones: ['evilroad', 'corridor', 'magma10', 'throne'], tint: { purun: [1.6, 0.9, 1.3], kozuchi: [1.5, 1.0, 1.2], basaky: [1.4, 1.0, 1.4], yurei: [1.3, 1.1, 1.3], yoroi: [1.4, 1.1, 1.4], madoushi: [1.5, 1.0, 1.3], iwakoro: [1.4, 1.1, 1.3], hanetori: [1.4, 1.0, 1.1], kinokon: [1.3, 1.0, 1.4] },
+    zone0: 'evilroad', zones: ['evilroad', 'corridor', 'magma10', 'throne', 'makaisora'], tint: { purun: [1.6, 0.9, 1.3], kozuchi: [1.5, 1.0, 1.2], basaky: [1.4, 1.0, 1.4], yurei: [1.3, 1.1, 1.3], yoroi: [1.4, 1.1, 1.4], madoushi: [1.5, 1.0, 1.3], iwakoro: [1.4, 1.1, 1.3], hanetori: [1.4, 1.0, 1.1], kinokon: [1.3, 1.0, 1.4] },
   },
   curve: [
     [0, 0, 0], [3.8, 0.0007, 0.0004], [8.6, 0, 0], [16.6, 0, 0], [21, 0.0006, 0], [27.8, -0.0006, 0], [34.6, 0, 0], [51.6, 0, 0], [58.2, 0.0007, 0], [67.6, -0.0007, 0], [69.6, 0, 0],
@@ -96,7 +96,8 @@ export default {
     { t: 107.6, fn: (W) => { W.parade(11, { y: 5 }); W.side(4, 1, { y: 8 }); W.side(4, -1, { y: 3 }); } },
     { t: 111.4, pick: 'orb', x: 2, y: 5 }, { t: 112, pick: 'heart', x: 0, y: 5 },
     { t: 114.4, check: true },
-    { t: 115, banner: 'ぎょくざが ひかった…', sub: 'みんな、いくよ!' },
+    { t: 115, banner: 'ぎょくざが ひかった…', sub: 'そらで けっせんだ!' },
+    { t: 116.6, zone: 'makaisora' },      // しろの やねが ぬけて、さいごは 空で たたかう
     { t: 117.4, boss: 'zolga' },
   ],
 };
