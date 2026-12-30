@@ -152,15 +152,15 @@ export default function YuushaKouji() {
             </h2>
             <p className={`${mincho.className} mt-6 text-[clamp(17px,4.9vw,24px)] font-bold leading-relaxed tracking-[0.06em] text-[#ffe9b0]`}>
               <span className="inline-block">もっと すごい冒険に、</span>
-              <span className="inline-block">作りなおしています。</span>
+              <span className="inline-block">{DEKITA ? "作りなおしました。" : "作りなおしています。"}</span>
             </p>
             <p className={`${maru.className} mt-4 text-[14px] font-medium leading-loose text-[#ddd4f5] sm:text-base`}>
               <span className="inline-block">地面を 走って 仲間と強くなり、</span>
               <span className="inline-block">そのまま 空へ 飛び立つ。</span>
               <br />
-              <span className="inline-block">できあがるまで、</span>
-              <span className="inline-block">中へは 入れません。</span>
-              <span className="inline-block">少しだけ、のぞいてみてください。</span>
+              <span className="inline-block">{DEKITA ? "あと すこしだけ、" : "できあがるまで、"}</span>
+              <span className="inline-block">{DEKITA ? "お待ちください。" : "中へは 入れません。"}</span>
+              <span className="inline-block">{DEKITA ? "いまは ここから のぞけます。" : "少しだけ、のぞいてみてください。"}</span>
             </p>
 
             <ul className="mx-auto mt-9 flex max-w-[460px] justify-center gap-2.5 [perspective:700px] sm:gap-4">
