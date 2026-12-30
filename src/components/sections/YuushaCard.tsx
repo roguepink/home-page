@@ -161,7 +161,7 @@ export default function YuushaCard() {
             <p className={`${pop.className} mt-5 whitespace-nowrap text-[clamp(25px,7.6vw,42px)] tracking-[0.04em] text-white`} style={NAMAE}>
               ゆうしゃの たいれつ
             </p>
-            <p className={`${maru.className} mt-4 inline-block rounded-full border-2 border-white bg-[#e8453a] px-5 py-1.5 text-[13px] font-bold tracking-[0.06em] text-white sm:text-[15px]`}>空を飛ぶ 3D シューティング</p>
+            <p className={`${maru.className} mt-4 inline-block rounded-full border-2 border-white bg-[#e8453a] px-5 py-1.5 text-[13px] font-bold tracking-[0.06em] text-white sm:text-[15px]`}>走って、飛ぶ 3D シューティング</p>
             <p className={`${maru.className} mt-5 text-[14px] font-medium leading-loose text-[#ddd4f5] sm:text-base`}>
               <span className="inline-block">ドット絵だった 4人が、</span>
               <span className="inline-block">ついに 画面から 飛び出した。</span>

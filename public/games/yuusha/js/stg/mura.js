@@ -7,6 +7,7 @@ import { HERO_DEFS } from '../heroes.js';
 import { MuraScene } from '../murascene.js';
 import { C } from './cfg.js';
 import { STAGES, STAGE_NAMES } from './stages/index.js';
+import { URA_MEN, URA_NO } from './stages/uramen.js';
 import { Stg, FORGE, FORGE_MAX, forgeCost, LAST } from './save.js';
 import { Zukan, HERO_TEXT } from './zukan.js';
 import { Sugata } from './sugata.js';
@@ -87,6 +88,11 @@ export const Mura = {
       h += '<button type="button" class="stbtn' + (ok ? '' : ' lock') + (next ? ' now' : '') + '" data-a="stage" data-v="' + n + '"><em>' + (ok ? n : ic('lock')) + '</em><span class="txt"><b>' + STAGE_NAMES[n] + '</b>' + sub + '</span></button>';
     }
     h += '</div>';
+    if (d.cleared || URA_MEN.some((n) => Stg.uraOpen(n))) {
+      h += '<p class="note uraH">うらステージ</p><div id="uraList">';
+      for (const n of URA_MEN) { const no = URA_NO + n, ok = Stg.canPlay(no), k = Stg.key(no, d.diff), rank = d.ranks[k], sub = rank ? '<span class="r2">' + medals(d.medals[k]) + '<i class="kr r' + rank + '">' + rank + '</i></span>' : '<small>' + (ok ? 'いってみる?' : n + 'めん クリアで ひらく') + '</small>'; h += '<button type="button" class="stbtn ura' + (ok ? '' : ' lock') + '" data-a="stage" data-v="' + no + '"><em>' + (ok ? n : ic('lock')) + '</em><span class="txt"><b>' + (ok ? STAGES[no].name : '???') + '</b>' + sub + '</span></button>'; }
+      h += '</div>';
+    }
     const open = Stg.modesOpen();
     for (const [id, name, text] of MODES) {
       const m = d.modes[id][d.diff];
@@ -142,7 +148,7 @@ export const Mura = {
     const sw = (k, name, i) => tile(i, name, 'set', k, s[k] ? 'あり' : 'なし', !s[k]);
     return '<div class="tiles">' + sw('bgm', 'おんがく', 'music') + sw('sfx', 'こうかおん', 'sound') + sw('shake', 'がめんの ゆれ', 'shake') +
       tile('speed', 'うごき', 'sens', '', SENS_NAME[d.sens]) + tile('moji', 'じの おおきさ', 'set', 'big', s.big ? 'おおきい' : 'ふつう') + tile('image', 'がしつ', 'quality', '', s.quality === 'low' ? 'かるい' : 'ふつう') + '</div>' +
-      '<p class="note head">べつの あそびかた(おまけ)</p><div class="row2"><button type="button" class="sbtn" data-a="omake" data-v="hashiru.html#noinstall">はしる ばん</button><button type="button" class="sbtn" data-a="omake" data-v="classic/">むかしの 2D ばん</button></div>' +
+      '<p class="note head">べつの あそびかた(おまけ)</p><button type="button" class="sbtn" data-a="omake" data-v="classic/">むかしの 2D ばん</button>' +
       '<p class="note head">そのほか</p><div class="row2"><button type="button" class="sbtn" data-a="title">タイトルへ</button><button type="button" class="sbtn kesu" data-a="wipe">セーブを けす</button></div>';
   },
 

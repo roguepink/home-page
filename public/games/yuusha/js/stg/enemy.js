@@ -10,6 +10,8 @@ import { Fx, rgb, WHITE } from './fx.js';
 import { Sfx } from '../sfx.js';
 import { P, merge, box, sph, cyl, cone, ico } from '../geo.js';
 import { rnd, clamp, damp, smooth } from '../util.js';
+import { URA } from './ura.js';
+import { URA2 } from './ura2.js';
 
 // ---- その面だけの まもの(顔は +z = こちら側。1 = だいたい 体の半分)
 const half = (r, a = 9, b = 5) => new THREE.SphereGeometry(r, a, b, 0, Math.PI * 2, 0, Math.PI / 2);
@@ -57,32 +59,35 @@ const GEO = {
 //   geo = ここで作る形(src の代わり) / sub = べつに動く部品 { geo, max, n 1体に いくつ, pose(e, i, t) → [x,y,z, sx,sy,sz, ry,rx,rz, 明るさ] か null } / desc 図かんの ひとこと
 //   mm = つけられる印の数(かたい敵は 2つ)。高さ: 地面 = purun, iwakoro, yoroi / 中空 = basaky / 上空 = hanetori
 export const DEFS = {
-  purun: { src: 'purun', name: 'プルン', s: 3.8, r: 2.0, off: 0.44, hp: 60, score: 100, col: '#ffa08a', rim: '#fff4c0', max: 40 },
+  purun: { src: 'purun', name: 'プルン', s: 3.8, r: 2.0, off: 0.44, hp: 60, score: 100, col: '#ffa08a', rim: '#fff4c0', max: 64 },
   basaky: { src: 'basaky', name: 'バサリン', s: 4.4, r: 2.0, off: 0, hp: 55, score: 120, col: '#b08aff', rim: '#f4d0ff', max: 44, flap: 12, eye: [0.14, 0.06, 0.34] },
   hanetori: { src: 'hanetori', name: 'ハネトリ', s: 4.2, r: 2.1, off: 0, hp: 120, score: 220, col: '#ffc04a', rim: '#fff4a8', max: 16, flap: 9, fan: 3, eye: [0.12, 0.32, 0.68] },
   iwakoro: { src: 'iwakoro', name: 'イワコロ', s: 3.3, r: 2.9, off: 0, hp: 180, score: 500, col: '#d8d0c0', rim: '#ffffff', max: 8, hard: true, mm: 2 },
-  yoroi: { src: 'yoroimushi', name: 'ヨロイムシ', s: 3.4, r: 2.2, off: 0.5, hp: 90, score: 400, col: '#8ab0d8', rim: '#a8e0ff', max: 12, shield: true, eye: [0.22, 0, 0.84] },
+  yoroi: { src: 'yoroimushi', name: 'ヨロイムシ', s: 3.4, r: 2.2, off: 0.5, hp: 90, score: 400, col: '#8ab0d8', rim: '#a8e0ff', max: 44, shield: true, eye: [0.22, 0, 0.84] },
   // 2面から: キノコン(地面に生えて ほうしを 3つ) / 3面から: コヅチ(とびかかる)/ 4面から: ユウレイ(すーっと消える)/ 5面から: マドウシ(遠くから 大きな玉。くるりんでは はじけない)
-  kinokon: { src: 'kinokon', name: 'キノコン', s: 3.6, r: 2.2, off: 0.5, hp: 70, score: 180, col: '#ff8ac8', rim: '#ffe0f4', max: 14, fan: 3 },
-  kozuchi: { src: 'kozuchi', name: 'コヅチ', s: 3.6, r: 2.0, off: 0.6, hp: 70, score: 200, col: '#a8e060', rim: '#ecffc0', max: 20 },
-  yurei: { src: 'yurei', name: 'ユウレイ', s: 3.8, r: 2.1, off: 0.4, hp: 65, score: 180, col: '#d8e4ff', rim: '#bff4ff', max: 26 },
+  kinokon: { src: 'kinokon', name: 'キノコン', s: 3.6, r: 2.2, off: 0.5, hp: 70, score: 180, col: '#ff8ac8', rim: '#ffe0f4', max: 44, fan: 3 },
+  kozuchi: { src: 'kozuchi', name: 'コヅチ', s: 3.6, r: 2.0, off: 0.6, hp: 70, score: 200, col: '#a8e060', rim: '#ecffc0', max: 44 },
+  yurei: { src: 'yurei', name: 'ユウレイ', s: 3.8, r: 2.1, off: 0.4, hp: 65, score: 180, col: '#d8e4ff', rim: '#bff4ff', max: 44 },
   madoushi: { src: 'madoushi', name: 'マドウシ', s: 3.2, r: 2.2, off: 0.95, hp: 150, score: 450, col: '#c08aff', rim: '#ffd0ff', max: 10, mm: 2 },
   // ---- その面だけの まもの(1〜10面)。動きは BEH の「その面だけ」
   watage: { geo: GEO.watage, name: 'ポワタ', desc: 'ゆらゆら おちてくる わたげ。みおろして ねらおう', s: 2.9, r: 1.9, off: 0, hp: 50, score: 180, col: '#fff0c0', rim: '#ffb84a', max: 12 },
   donguri: { geo: GEO.donguri, name: 'ドングリン', desc: 'たかく はずんで くる。おちた ところを ねらおう', s: 2.9, r: 1.9, off: 0, hp: 60, score: 200, col: '#e8a04a', rim: '#fff0a0', max: 12 },
-  mogurin: { geo: GEO.mogurin, name: 'モグリン', desc: 'つちの なかを おいかけてくる。でてきたら よけよう', s: 2.9, r: 1.9, off: 0, hp: 60, score: 240, col: '#c8a0ff', rim: '#ffe08a', max: 8, sub: { geo: GEO.mound, max: 8, pose: (e) => (e.st < 2 ? [e.x, 0, e.z, 2.3, 2.0 + Math.sin(e.t * 26) * 0.25, 2.3] : null) } },
+  mogurin: { geo: GEO.mogurin, name: 'モグリン', desc: 'つちの なかを おいかけてくる。でてきたら よけよう', s: 2.9, r: 1.9, off: 0, hp: 60, score: 240, col: '#c8a0ff', rim: '#ffe08a', max: 44, sub: { geo: GEO.mound, max: 8, pose: (e) => (e.st < 2 ? [e.x, 0, e.z, 2.3, 2.0 + Math.sin(e.t * 26) * 0.25, 2.3] : null) } },
   chochin: { geo: GEO.chochin, name: 'チョウチンバケ', desc: 'ひかった ときに いっせいに うってくる', s: 3.1, r: 2.0, off: 0, hp: 65, score: 220, col: '#ffa04a', rim: '#ffe0a0', max: 10 },
   kazangame: { geo: GEO.kazangame, name: 'カザンガメ', desc: 'せなかから ひのたまを うちあげる', s: 2.7, r: 2.2, off: 0, hp: 130, score: 420, col: '#ff9a4a', rim: '#ffe07a', max: 8, mm: 2 },
-  pengin: { geo: GEO.pengin, name: 'ペンスベリ', desc: 'ねらいを さだめて いっきに すべってくる', s: 2.7, r: 1.9, off: 0, hp: 60, score: 240, col: '#8ad8ff', rim: '#ffd0a0', max: 12 },
+  pengin: { geo: GEO.pengin, name: 'ペンスベリ', desc: 'ねらいを さだめて いっきに すべってくる', s: 2.7, r: 1.9, off: 0, hp: 60, score: 240, col: '#8ad8ff', rim: '#ffd0a0', max: 44 },
   fubukin: { geo: GEO.fubukin, name: 'フブキン', desc: 'いきを すったら ふぶきが くる。うえか したへ', s: 3.0, r: 2.2, off: 0, hp: 130, score: 420, col: '#a8ecff', rim: '#ffffff', max: 6, mm: 2 },
-  kumokko: { geo: GEO.kumokko, name: 'ゴロピカ', desc: 'くもに かくれて かみなりを おとす', s: 2.6, r: 1.9, off: 0, hp: 65, score: 260, col: '#ffe04a', rim: '#5a2a9a', max: 8, sub: { geo: GEO.kumo, max: 8, pose: (e) => [e.x, e.cy || e.y, e.z + 1.2, 2.3, 2.0, 1.6, 0, 0, 0, 0.72 + 0.28 * Math.min(1, (e.up || 0) * 1.4)] } },
+  kumokko: { geo: GEO.kumokko, name: 'ゴロピカ', desc: 'くもに かくれて かみなりを おとす', s: 2.6, r: 1.9, off: 0, hp: 65, score: 260, col: '#ffe04a', rim: '#5a2a9a', max: 44, sub: { geo: GEO.kumo, max: 8, pose: (e) => [e.x, e.cy || e.y, e.z + 1.2, 2.3, 2.0, 1.6, 0, 0, 0, 0.72 + 0.28 * Math.min(1, (e.up || 0) * 1.4)] } },
   itogumo: { geo: GEO.itogumo, name: 'ツリグモン', desc: 'いとで すーっと おりてきて いとの たまを とばす', s: 2.6, r: 1.9, off: 0, hp: 65, score: 260, col: '#c8a0ff', rim: '#fff08a', max: 8 },
-  medaman: { geo: GEO.medaman, name: 'ギョロメン', desc: 'めを ひらくと ひかりで ねらってくる。うごきつづけよう', s: 2.7, r: 2.0, off: 0, hp: 65, score: 280, col: '#8affc8', rim: '#c8ffe8', max: 8, sub: { geo: GEO.mabuta, max: 8, pose: (e) => [e.x, e.y, e.z, 2.7, 2.7, 2.7, e.ry, 1.57 - 1.95 * (e.up || 0), 0] } },
+  medaman: { geo: GEO.medaman, name: 'ギョロメン', desc: 'めを ひらくと ひかりで ねらってくる。うごきつづけよう', s: 2.7, r: 2.0, off: 0, hp: 65, score: 280, col: '#8affc8', rim: '#c8ffe8', max: 44, sub: { geo: GEO.mabuta, max: 8, pose: (e) => [e.x, e.y, e.z, 2.7, 2.7, 2.7, e.ry, 1.57 - 1.95 * (e.up || 0), 0] } },
   tatehei: { geo: GEO.tatehei, name: 'タテヘイ', desc: 'たてを さげて やりを なげる。その ときが チャンス', s: 2.8, r: 2.1, off: -0.1, hp: 100, score: 360, col: '#b8c8ff', rim: '#ffe08a', max: 10, sub: { geo: GEO.tate, max: 10, pose: (e) => { const u = e.up || 0; return [e.x - 1.5 * u, e.y - 0.2 - 1.3 * u, e.z + 1.9 - 0.6 * u, 2.7, 2.7, 2.7, 0, -1.1 * u, 0, e.tink > 0 ? 1.6 : 1]; } } },
   yumihei: { geo: GEO.yumihei, name: 'ユミヘイ', desc: 'あかい せんで ねらって はやい やを いる', s: 2.7, r: 2.1, off: 0.35, hp: 65, score: 300, col: '#ff9a8a', rim: '#fff0c0', max: 8 },
-  kagebo: { geo: GEO.kagebo, name: 'カゲボウ', desc: 'まおうの かげ。きみの うごきを まねする', s: 2.9, r: 2.0, off: 0.2, hp: 75, score: 340, col: '#ff7ab8', rim: '#ff8ad0', max: 8 },
+  kagebo: { geo: GEO.kagebo, name: 'カゲボウ', desc: 'まおうの かげ。きみの うごきを まねする', s: 2.9, r: 2.0, off: 0.2, hp: 75, score: 340, col: '#ff7ab8', rim: '#ff8ad0', max: 44 },
   himawashi: { geo: GEO.himawashi, name: 'ヒマワシ', desc: 'ひのたまを くるくる まわして なげてくる', s: 2.7, r: 2.2, off: 0.1, hp: 140, score: 480, col: '#ffa04a', rim: '#ffe08a', max: 6, mm: 2, sub: { geo: GEO.tama, max: 18, n: 3, pose: (e, i) => { if (i >= e.balls) return null; const a = e.t * 3 + i * 2.094; return [e.x + Math.cos(a) * 3.1, e.y + Math.sin(a) * 2.2, e.z + 0.8, 1.9, 1.9, 1.9, a, 0, 0, 1.2]; } } },
 };
+// うらステージの まもの: おもての 強さ・動きの まま、形と 名前だけ うらの物に
+const URA_ALL = Object.assign({}, URA, URA2);
+for (const k in URA_ALL) { const u = URA_ALL[k]; DEFS['u_' + k] = Object.assign({}, DEFS[k], { ura: 1, omote: k, eye: null, wakare: k === 'purun' }, u, { sub: u.subGeo ? Object.assign({}, DEFS[k].sub, { geo: u.subGeo }) : null }); }
 
 const ease = (k) => 1 - (1 - k) * (1 - k);
 // ---- 動き(e.t = 生まれてからの秒)。x0,y0 = 出た時の場所
@@ -123,6 +128,8 @@ export const BEH = {
     if (g > 0 && g < 1 && Math.random() < dt * 20) Fx.spark(e.x + rnd(-1, 1), 0.3, e.z, '#b08a58', 0.5, 0.4, rnd(-2, 2), rnd(3, 6), 0);
     if (!e.shot && e.z > -70 && e.z < -30) { e.shot = true; EB.aim(e); }
   },
+  // 走る場面の 大ぐん: 足なみを そろえて おしよせる。近づくと 少し こちらへ よる
+  march(e, dt) { e.z += (S.v + e.vz) * dt; if (e.z > -34) e.x += clamp(S.px - e.x, -0.9 * dt, 0.9 * dt); const q = Math.abs(Math.sin(e.t * 6.5 + e.ph)); e.y = e.r * 0.82 + q * (e.oo ? 0.9 : 0.5); e.sq = q; e.rz = Math.sin(e.t * 6.5 + e.ph) * 0.09; },
   // 地面を 転がってくる(かたい)
   roll(e, dt) { e.z += (S.v * 0.5 + 16) * dt; e.x += clamp(S.px - e.x, -1.4 * dt, 1.4 * dt); e.y = e.r; e.rx = (e.rx || 0) + dt * 6; },
   // むれ: みんなで うねりながら来る(1つずつは弱い。ロックオンで まとめて倒すと 気持ちいい)
@@ -289,8 +296,9 @@ export const Enemies = {
   group() { const id = gid++; groups[id] = { n: 0, killed: 0, lost: 0 }; return id; },
 
   spawn(type, o = {}) {
+    if (S.ura && DEFS['u_' + type]) type = 'u_' + type;      // うらステージ: うらの まものに 入れかえる
     const d = DEFS[type]; if (!d) { console.warn('敵の名前が ちがいます:', type); return null; }
-    if (list.length > 60) return null;
+    if (list.length > 74) return null;
     const e = Object.assign({ type, def: d, x: 0, y: 5, z: -150, r: d.r, s: d.s, hp: d.hp * S.D.hp * S.K.hp, t: 0, st: 0, ph: rnd(0, 6.28), beh: 'come', lockable: true, flash: 0, ry: 0, lockT: 0, marks: 0, mm: d.mm || 1, shield: !!d.shield, tink: 0, vzN: 0 }, o);
     e.maxHp = e.hp; e.x0 = e.x; e.y0 = e.y; e.z0 = e.z;
     if (e.g && groups[e.g]) groups[e.g].n++;
@@ -301,7 +309,7 @@ export const Enemies = {
 
   // src: 'shot' / 'lock' / 'ult' / 'reflect'。info = { n: 同時ロックの数 }
   damage(e, dmg, src, info) {
-    if (e.dead) return;
+    if (e.dead || (e.mini && e.t < 0.3)) return;
     if (this.onDamage) this.onDamage(e, dmg, src, info);
     if (e.onDamage) { e.onDamage(dmg, src, info); return; }
     if (e.def.hard && src === 'shot') dmg *= 0.25;          // よろいの敵は 自動の弾が ほとんど効かない(ロックオンで)
@@ -311,7 +319,7 @@ export const Enemies = {
   },
   kill(e, src, info) {
     if (e.dead) return; e.dead = true;
-    const kind = DIE[e.type] || 'fly', D = e.def;
+    const kind = DIE[e.def.omote || e.type] || 'fly', D = e.def;
     Fx.burst(e.x, e.y, e.z, D.col, 6, 9, 1.0 * e.r, 0.45); Fx.burst(e.x, e.y, e.z, '#ffffff', 3, 5, 0.8, 0.28); Fx.pop(e.x, e.y, e.z + 0.5, e.r * 1.4, e.r * 4.6, 0.26, D.rimC, 0.8);
     Fx.g(e.x, e.y, e.z, e.r * 4.5, WHITE, 0.55);
     if (kind === 'hard') { Fx.shards(e.x, e.y, e.z, D.col, 8, 10, e.r * 0.5, 0.75); Fx.shards(e.x, e.y, e.z, '#8a90a8', 4, 7, e.r * 0.36, 0.7); }
@@ -321,6 +329,7 @@ export const Enemies = {
     const gr = e.g && groups[e.g]; let wipe = false;
     if (gr) { gr.killed++; if (gr.killed === gr.n && gr.n >= 3 && !gr.lost) wipe = true; }
     if (this.onKill) this.onKill(e, src, info, wipe);
+    if (D.wakare && !e.mini && src !== 'ult' && e.z < -16 && list.length < 48) for (const q of [-1, 1]) this.spawn(e.type, { mini: 1, beh: e.beh === 'march' ? 'march' : 'come', vz: e.beh === 'march' ? e.vz : 22, x: e.x + q * 1.3, y: e.y, z: e.z - 3, s: e.s * 0.6, r: e.r * 0.7, hp: e.maxHp * 0.3, pts: 40 });      // たおすと 2つに わかれる
     if (S.D.revenge && e.z < -26 && src !== 'ult') EB.aim(e);
   },
 
@@ -427,7 +436,7 @@ export const EB = {
   look(o = {}) { LOOK.rim = rgb(o.rim || '#ffffff'); LOOK.glow = o.glow == null ? 0.45 : o.glow; LOOK.body = o.body == null ? 0.2 : o.body; const a = rgb(o.aim || '#ff5a9a'); BC.aim[0] = a[0]; BC.aim[1] = a[1]; BC.aim[2] = a[2]; },
   // (x,y,z) から、tt 秒後に 面の (tx,ty) へ着く弾
   fire(x, y, z, tx, ty, tt, o = {}) {
-    if (bullets.length >= (o.small === false || o.arrow ? 18 : 15) || z > -8) return null;      // 同時に 18こまで(ふつうの小さい弾は 15こまで)= あんぜんな所が 読める
+    if (bullets.length >= (o.pat ? 60 : o.small === false || o.arrow ? 18 : 15) || z > -8) return null;      // 同時に 18こまで(ふつうの小さい弾は 15こまで)= あんぜんな所が 読める
     tt *= S.slowEB || 1;          // ルルが いると 敵の弾が おそい
     const b = Object.assign({ x, y, z, vx: (tx - x) / tt, vy: (ty - y) / tt, vz: -z / tt, r: 0.62, c: BC.aim, small: true, t: 0 }, o); if (b.g) b.vy += 0.5 * b.g * tt;      // g = 弓なり(おちる強さ)
     bullets.push(b); return b;

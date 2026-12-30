@@ -21,12 +21,14 @@ import { Hud } from './hud.js';
 import { ic, fade, more, show as uiShow } from './ui.js';
 import { Auto } from './auto.js';
 import { STAGES, STAGE_NAMES } from './stages/index.js';
+import { URA_HP, URA_SHOOT, URA_TT, URA_NO, menName, omoteOf } from './stages/uramen.js';
 import { Stg, JOIN, LAST } from './save.js';
 import { Mura, SENS_NAME } from './mura.js';
 import { HERO_DEFS } from '../heroes.js';
 import { Zukan, spotsOf } from './zukan.js';
 import { Share } from './share.js';
 import { Pow, POWERS } from './power.js';
+import { Ashi } from './ashi.js';
 import { Sugata } from './sugata.js';
 import { Ending } from './ending.js';
 
@@ -38,7 +40,7 @@ const HITS = [2, 4, 9];      // ランク S・A・B は 当たった数も こ�
 // 点と 当たりの数から ランク(勝った時だけ)
 const rankOf = (sc) => { if (S.hits === 0) return 'S'; const R = stage.rank || [60000, 40000, 22000]; for (let i = 0; i < 3; i++) if (sc >= R[i] && S.hits <= HITS[i]) return 'SAB'[i]; return 'C'; };
 let playN = 0;
-let last = 0, booted = false, endT = -1, endKind = null, stage = STAGES[clamp(Math.round(hashNum('stage', 1)), 1, 10)] || STAGES[1], cardT = 0, tut = 0, tutT = 0, tipT0 = -99, moved = 0, dropN = 0, drawT = 0, orbT = 0;
+let last = 0, booted = false, endT = -1, endKind = null, stage = STAGES[clamp(Math.round(hashNum('stage', 1)), 1, 10) + (hashFlag('ura') ? 100 : 0)] || STAGES[1], cardT = 0, tut = 0, tutT = 0, tipT0 = -99, moved = 0, dropN = 0, drawT = 0, orbT = 0;
 // run = 'ぜんめん とおし'・'ボスラッシュ' の いま { kind, list 面の番号, i, score, gold, cleared, carry }(ふつうの面では null)
 // got = この面で もらった ごほうびの数(1 = 中ボスのあと、2 = ボスの前)
 let got = 0, bossT = 1e9, run = null, pow = { atk: 1, lockDmg: 1, ult: 1, inv: 0 }, keep = 0, lvWas = 1, spots = [], finds = [], warm = 0;
@@ -60,18 +62,20 @@ const Game = {
     playN++;                                          // 遊びの通し番号(前の回のタイマーを 見分ける)
     const d = Save.data.stg, keepPw = cont ? S.pw : null, keepGot = cont ? got : 0;
     if (!inRun) run = null;
+    S.ura = !!(STAGES[no] || stage).ura; S.uraNo = no > 100 ? no - 100 : 0;      // 隊の 姿も かわるので 先に 決める
     d.party = Stg.fixParty(d.party); Pl.setParty(hashValue('party') ? hashValue('party').split(',') : d.party);
     pow = Stg.power(); keep = pow.keep;
     if (no && STAGES[no] && STAGES[no] !== stage) { stage = STAGES[no]; if (Scene.setTheme) Scene.setTheme(stage.theme); }
-    S.stageNo = stage.no;
+    S.stageNo = stage.no; S.ura = !!stage.ura; S.uraNo = stage.no > 100 ? stage.no - 100 : 0;
     S.diff = clamp(Math.round(hashNum('diff', d.diff)), 0, 2); S.D = C.DIFF[S.diff];
+    if (S.ura) S.D = Object.assign({}, S.D, { hp: S.D.hp * URA_HP, shoot: S.D.shoot * URA_SHOOT[S.diff], tt: S.D.tt * URA_TT[S.diff] });      // うら: 敵の 体力 1.3倍・すこし 多く はやく 撃つ
     if (inRun && run && run.kind === 'all' && run.i) S.D = Object.assign({}, S.D, { hp: S.D.hp * (1 + 0.05 * run.i), shoot: S.D.shoot * (1 + 0.04 * run.i) });      // とおし: ちからが たまる分、面が 進むほど 敵も 少し 強く
     Object.assign(S, {
       mist: -3, mistTo: -3, wind: 0, phase: 'fly', modal: null, t: t0, time: 0, dist: 0, speed: 1, speedTo: 1, v: C.V, yMax: C.Y1, yMaxTo: C.Y1,
       score: 0, combo: 0, comboT: 0, maxCombo: 0, kills: 0, hits: cont ? S.hits : 0, rings: 0, ringsAll: 0, maxLock: 0, graze: 0, passes: 0,
       hp: C.HEARTS[S.diff] + pow.hearts, hpMax: C.HEARTS[S.diff] + pow.hearts, lv: Math.max(pow.lv, t0 > 30 ? Math.max(3, Stage.wantLv(t0, stage) - 1) : 1), ult: t0 > 30 ? 60 : 0, shards: 0,
       lockMax: C.LOCK.max + Pl.trait.lock + pow.lock, rollCd: C.ROLL.cd + Pl.trait.roll, pierce: 0, extra: 0, route: null, continued: cont, checkT: cont ? t0 : 0,
-      result: null, lvLog: null, bossLog: null, hitBy: {}, bossHits: {}, fillN: 0, lowBonus: false, lowN: 0, reflects: 0, blocks: 0, dmgBoss: 0, flat: false, wipes: 0, lockKills: 0, volleys: 0, chains: 0, chainPts: 0, maxChain: 0, tipSeen: {}, ultTip: 0, volPts: 0, bannerOn: false,
+      result: null, lvLog: null, bossLog: null, hitBy: {}, bossHits: {}, fillN: 0, lowBonus: false, lowN: 0, reflects: 0, blocks: 0, dmgBoss: 0, flat: false, wipes: 0, lockKills: 0, volleys: 0, chains: 0, chainPts: 0, maxChain: 0, tipSeen: {}, ultTip: 0, volPts: 0, bannerOn: false, foot: 0, fk: 0, launch: 0, atk: 0, goldAdd: 0, gates: 0,
     });
     // ちから(ごほうび): つづきからは 取った物を もう一度つける。とおし・ラッシュは 引きつぐ
     Pow.reset(); if (keepPw) Pow.restore(keepPw); const bev = stage.events.find((x) => x.boss); bossT = bev ? bev.t : 1e9; got = keepGot;
@@ -80,16 +84,16 @@ const Game = {
     endT = -1; endKind = null; cardT = 0; dropN = 0; orbT = 0; View.low = View.lowTo = 0; lvWas = S.lv;
     if (!cont && !(inRun && run.i > 0)) finds = []; spots = run && run.kind === 'rush' ? [] : spotsOf(stage.no).filter((x) => !d.zukan.spot[x.id]);
     bend.value.set(0, 0);
-    Engine.slowT = 0; Engine.hitStopT = 0; Engine.shakeAmt = 0;
+    Engine.slowT = 0; Engine.hitStopT = 0; Engine.shakeAmt = 0; Ashi.reset();
     Enemies.reset(); EB.clear(); Objs.reset(); Boss.reset(); Fx.clear(); Pl.reset(); Scene.reset(); Sugata.ready(Pl.ids);
-    Stage.load(stage); Stage.reset(t0); Auto.reset();
+    Stage.load(stage); Stage.reset(t0); Auto.reset(); if (S.foot) { Pl.y = S.py = C.FOOT.y; }
     for (const id of ['title', 'mura', 'result', 'over', 'pause', 'cards']) show(id, false);
     Hud.show(true); Hud.setForm(Pl.form); Hud.tip(''); Hud.fork(null, null);
     // 最初の案内(動かしながら 3つ)。はじめの2回だけ
     tut = (t0 === 0 && stage.no === 1 && !run && d.plays < 2 && !S.auto) ? 1 : 0; tutT = 0; moved = 0;
     tipT0 = -99; if (tut) Hud.tip('ゆびを <b>すべらせて</b> うごこう', 0);
     d.plays++; saveSave();
-    Sound.bgm(stage.bgm || 'field');
+    Sound.bgm(stage.bgm || 'field'); Sound.warm(['midboss', stage.bossBgm || 'boss', 'clear', 'mura']);
     window.__stats.result = null;
   },
 
@@ -103,9 +107,9 @@ const Game = {
 
   // 遊んでいない画面へ(phase = 'title' か 'mura')
   rest(phase) {
-    run = null;
-    Enemies.reset(); EB.clear(); Objs.reset(); Boss.reset(); Fx.clear(); Pl.reset();
-    Object.assign(S, { mist: -3, mistTo: -3, wind: 0, phase, modal: null, t: 0, time: 0, dist: 0, speed: 1, speedTo: 1, v: C.V * 0.8, yMax: C.Y1, yMaxTo: C.Y1, flat: false, lowBonus: false, hitBy: {}, combo: 0, score: 0 });
+    run = null; S.ura = !!stage.ura;
+    Ashi.reset(); Enemies.reset(); EB.clear(); Objs.reset(); Boss.reset(); Fx.clear(); Pl.reset();
+    Object.assign(S, { foot: 0, fk: 0, launch: 0, atk: 0, mist: -3, mistTo: -3, wind: 0, phase, modal: null, t: 0, time: 0, dist: 0, speed: 1, speedTo: 1, v: C.V * 0.8, yMax: C.Y1, yMaxTo: C.Y1, flat: false, lowBonus: false, hitBy: {}, combo: 0, score: 0 });
     bend.value.set(0, 0); Scene.reset(); Stage.load(stage); Stage.reset(0);
     endT = -1; endKind = null; View.lowTo = 0; warm = 0;
     for (const id of ['title', 'mura', 'result', 'over', 'pause', 'cards']) show(id, false);
@@ -150,7 +154,7 @@ const Game = {
     if (tut === 2 && In.released && Pl.marks.length) In.letGo = true;
 
     if (S.phase !== 'title') Stage.update(dt); else { bend.value.x = damp(bend.value.x, Math.sin(S.time * 0.3) * 0.0008, 1, dt); }
-    Pl.update(dt, dtReal, mv);
+    Ashi.blend(dt); Pl.update(dt, dtReal, mv); Ashi.update(dt, Pl.shots);
     Enemies.update(dt); Objs.update(dt, Pl.x, Pl.y); Boss.update(dt);
     Fx.update(dt); Scene.update(dt, dtReal, View.x, View.y);
 
@@ -171,7 +175,7 @@ const Game = {
 
   draw(dtReal) {
     const t = (drawT += dtReal);
-    Scene.draw(t); Objs.draw(t, Pl.x, Pl.y); Enemies.draw(t); Boss.draw(t); Pl.draw(t);
+    Scene.draw(t); Objs.draw(t, Pl.x, Pl.y); Enemies.draw(t); Boss.draw(t); Ashi.draw(t); Pl.draw(t);
     Fx.draw(); Fx.end();
     View.update(dtReal, Pl.x, Pl.y, Pl.vx, Pl.vy);
     Engine.render(dtReal);
@@ -190,7 +194,7 @@ const Game = {
     if (endKind === 'win' && stage.no === LAST && (!run || (run.kind === 'all' && run.i === run.list.length - 1)) && (!S.auto || hashFlag('ending'))) { d.pendingClear = stage.no; Game.ending(() => { S.phase = 'clear'; show('hud', true); Game.finish(); }, !!d.hints.ending, run ? null : { no: stage.no, nohit: S.hits === 0, rank: rankOf(S.score + Math.max(0, C.SCORE.nomiss - C.SCORE.miss * S.hits)) }); d.hints.ending = 1; saveSave(); return; }
     Game.finish();
   },
-  ending(done, ask, res) { S.phase = 'ending'; show('hud', false); Fx.clear(); Hud.fork(null, null); Hud.drawFork(); Sound.bgm(null); Ending.play(done, ask, res); },
+  ending(done, ask, res) { S.phase = 'ending'; show('hud', false); Fx.clear(); Hud.fork(null, null); Hud.drawFork(); Sound.bgm('castle'); Ending.play(done, ask, res); },
 
   finish() {
     const win = endKind === 'win', d = Save.data.stg, key = stage.no + '-' + S.diff, st = window.__stats;
@@ -217,23 +221,25 @@ const Game = {
         const m = d.medals[key] || (d.medals[key] = {});
         m.clear = true; if (S.hits === 0) m.nohit = true; if (rank === 'S') m.s = true;
         // はじめて クリアした面: 仲間が ふえる・あそび方が ふえる
-        if (stage.no > d.cleared) {
+        if (stage.ura) { if (!d.ura[omoteOf(stage.no)]) { const was = Stg.uraOpen(LAST); d.ura[omoteOf(stage.no)] = 1; res.news.push(['hero', stage.no === URA_NO + LAST ? 'うらステージを ぜんぶ せいは した!' : menName(stage.no) + 'を せいは した!']); if (stage.no === URA_NO + LAST) res.news.push(['hero', 'もう ひとりの ゆうしゃは ひかりに かえった']); else if (!was && Stg.uraOpen(LAST)) res.news.push(['hero', '「うら' + LAST + 'めん」が ひらいた…']); } }
+        else if (stage.no > d.cleared) {
           const id = JOIN[stage.no]; d.cleared = stage.no;
           if (id && Stg.hasHero(id)) { res.news.push(['hero', HERO_DEFS[id].name + 'が なかまに なった!']); d.hints.hensei = 0; }
+          if (STAGES[URA_NO + stage.no] && Stg.uraOpen(stage.no)) res.news.push(['hero', '「うら' + stage.no + 'めん」が ひらいた…']);
           if (stage.no === LAST) res.news.push(['hero', '「ぜんめん とおし」「ボスラッシュ」が ひらいた!']);
         }
         S.phase = 'clear';
       }
-      res.gold = Stg.goldFor(res, R, stage.no); d.gold += res.gold;
+      res.gold = Math.round(Stg.goldFor(res, R, omoteOf(stage.no)) * (stage.ura ? 1.3 : 1)) + (S.goldAdd || 0); d.gold += res.gold;
       res.next = win && Stg.canPlay(stage.no + 1) ? stage.no + 1 : 0;
-      res.head = stage.no + 'めん ' + (STAGE_NAMES[stage.no] || stage.name);
+      res.head = menName(stage.no) + ' ' + (STAGE_NAMES[stage.no] || stage.name);
     }
     if (finds.length) { const n = finds.map((x) => Zukan.nameOf(x[0], x[1])).filter(Boolean); if (n.length) res.news.push(['find', 'ずかん: ' + n.slice(0, 3).join('・') + (n.length > 3 ? ' ほか' + (n.length - 3) : '')]); finds = []; }
     delete d.pendingClear;
     saveSave();
     S.result = res; window.__result = res; st.result = res.result;
     if (win) { Hud.result(res); Sfx.play(res.news.some((x) => x[0] === 'hero') ? 'join' : 'rank'); }
-    else Hud.over(res, !run && !S.continued && S.checkT > 0);
+    else { Sound.bgm('mura'); Hud.over(res, !run && !S.continued && S.checkT > 0); }
     if (win || run) Share.prepare({ head: res.head, diff: S.D.name, big: run ? '' : rank, score: res.score, isBest: res.best, sub: (run ? run.cleared + 'めん クリア ・ ' : '') + 'さいだいコンボ ×' + res.maxCombo + ' ・ どうじ ×' + res.maxLock, medals: run ? null : [true, S.hits === 0, rank === 'S'] });
   },
   // とおし・ラッシュの 1面が終わった。つづくなら true(すぐ つぎの面へ)
@@ -256,10 +262,11 @@ const Game = {
   },
 };
 
+const d1 = () => Save.data.stg.plays < 4;
 // ---- つなぎ: 敵・弾・よける物・ボス からの知らせ
 function wire() {
   // かじやの「こうげき」「ロックオンの ひかり」: 敵に当たる時に 強さを かける
-  const dmg0 = Enemies.damage; Enemies.damage = function (e, dmg, src, info) { return dmg0.call(this, e, dmg * pow.atk * (src === 'lock' ? pow.lockDmg : 1), src, info); };
+  const dmg0 = Enemies.damage; Enemies.damage = function (e, dmg, src, info) { return dmg0.call(this, e, dmg * pow.atk * (1 + S.atk) * (src === 'lock' ? pow.lockDmg : 1), src, info); };
   Enemies.onDamage = (e, dmg, src, info) => {
     if (src === 'shot') { ultGain(C.ULT.hit); if (info && info.id === 'clif' && ++S.shards >= C.CLIF_SHARDS * S.K.care) { S.shards = 0; heal(1, Pl.x, Pl.y); } }
   };
@@ -270,7 +277,7 @@ function wire() {
     //   ちからを 持っている時: ちからが 印のついた敵を 先に倒しても ロックオンと同じ点。印なしを ちからが 倒した分は 2.5倍(ちからを取って 点が 下がらないように)
     const own = Pow.any() && src !== 'lock' && (src !== 'shot' || !!(info && info.pw)), aimed = own && !e.part ? (e.aim && !e.counted ? e.aim.n : e.marks > 0 ? Math.max(2, Pl.markN()) : 0) : 0;
     const lock = src === 'lock' || aimed > 0, n = aimed || (src === 'lock' && info ? info.n : 1), byPow = own ? C.POW_PTS : 1; e.byPow = own;
-    const pts = Math.round(e.def.score * (lock ? (n >= 2 ? n : C.LOCK.pts1) : byPow) * Pow.ptsK() * (1 + Math.min(S.combo, 50) * 0.02) / 10) * 10;
+    const pts = Math.round((e.pts || e.def.score) * (lock ? (n >= 2 ? n : C.LOCK.pts1) : byPow) * Pow.ptsK() * (1 + Math.min(S.combo, 50) * 0.02) / 10) * 10;
     addScore(pts); ultGain(C.ULT.kill + (lock ? C.ULT_LOCK * n : 0));
     if (lock) S.lockKills++;
     dropN += lock ? 2 : 1;
@@ -331,6 +338,9 @@ function wire() {
   Stage.hooks.banner = (a, b) => Hud.banner(a, b);
   Stage.hooks.tip = (t, glow) => { if (!tut) { tipT0 = S.time; Hud.tip(t, 3.6); if (glow) Hud.glowForm(); } };
   Stage.hooks.fork = (a, b) => Hud.fork(a, b);
+  // 地面 ⇔ 空
+  Stage.hooks.foot = (f) => { if (f) { Hud.banner('ちじょうへ!', 'はしって あつめろ'); return; } Ashi.tobu(); Hud.banner('とべ!!', Ashi.matome()); if (!tut && d1()) setTimeout(() => { if (!S.foot && S.phase === 'fly') { tipT0 = S.time; Hud.tip('そらは <b>うえ・した</b>にも うごけるよ', 3.4); } }, 2300); };
+  Ashi.onPower = (id) => { find('power', id); };
   Stage.hooks.check = (t) => { S.checkT = t; };
   Stage.hooks.mid = (id) => { find('boss', id); S.phase = 'mid'; Boss.start(id); Sound.bgm('midboss'); Sfx.play('warn'); Hud.banner(Boss.cur.def.name, 'ちゅうボスが あらわれた!', true); };
   // ボス: 川の上を にげる。止まらずに 追いかけながら戦う
@@ -394,7 +404,7 @@ function boot() {
   View.fit(); addEventListener('resize', () => View.fit());
   S.auto = hashFlag('auto'); Auto.rate = S.rate = clamp(hashNum('rate', 0.6), 0, 1);
   if (hashValue('party')) Pl.setParty(hashValue('party').split(','));      // 確かめ用: #party=allen,leaf,jin,lulu
-  Scene.init(stage.theme); Fx.init(); Objs.init(); Enemies.init(); Pl.init(); Pow.init(); Boss.init(); Hud.init(); Mura.init();
+  Scene.init(stage.theme); Fx.init(); Objs.init(); Enemies.init(); Pl.init(); Pow.init(); Ashi.init(); Boss.init(); Hud.init(); Mura.init();
   In.init($('touch'));
   In.onFirst = () => Sound.init();
   addEventListener('pointerdown', () => Sound.init(), { once: true, capture: true });

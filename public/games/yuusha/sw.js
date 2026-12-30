@@ -4,13 +4,13 @@
    - 章やボスのファイルを足しても ここを直さなくてよい: ページが「いま読んだファイルの一覧」を送ってくるので、それも覚える(warm)。
    - プログラム(html・js・css)は、開くたびに まずネットで最新を取りにいく(つながらなければ 覚えている物)。
    - 絵と音楽は 覚えている物を先に出す(通信を使わない)。絵・音楽を入れかえたら VERSION を1つ上げる(古い覚えを 一斉に捨てる)。
-   - おまけの「はしる ばん」(hashiru.html)と むかしの 2D 版(classic/)も 同じ仕組みで動く(はしる ばんは 1回開くと覚える)。 */
-const VERSION = 'dorakue-v3-7';
+   - おまけの むかしの 2D 版(classic/)も 同じ仕組みで動く(前の 走る版 hashiru.html は ファイルだけ 残っている。入り口は 無い)。 */
+const VERSION = 'dorakue-v3-12';
 const CORE = ['./', 'index.html', 'install.js', 'manifest.webmanifest', 'css/stg.css',
   'vendor/three/build/three.module.js', 'vendor/three/build/three.core.js',
   'js/stg/main.js', 'js/engine.js', 'js/config.js', 'js/util.js', 'js/audio.js', 'js/save.js', 'js/sfx.js', 'js/stg/cfg.js', 'js/stg/core.js', 'js/stg/fx.js',
   'js/geo.js', 'js/stg/scene.js', 'js/world.js', 'js/fx.js', 'js/state.js', 'js/stg/objs.js', 'js/stg/enemy.js', 'js/enemies.js', 'js/party.js', 'js/heroes.js',
-  'js/bullets.js', 'js/gates.js', 'js/skills.js', 'js/formation.js', 'js/pickups.js', 'js/stg/player.js', 'js/stg/boss.js', 'js/bosses/base.js', 'js/hazards.js',
+  'js/bullets.js', 'js/gates.js', 'js/skills.js', 'js/formation.js', 'js/pickups.js', 'js/stg/player.js', 'js/stg/boss.js', 'js/stg/ashi.js', 'js/stg/kata.js', 'js/stg/bosskata.js', 'js/stg/bosskataura.js', 'js/stg/ura2.js', 'js/stg/bosskataura2.js', 'js/stg/bosskataura3.js', 'js/stg/bosskataura4.js', 'js/stg/bossdefsura.js', 'js/stg/bossdefsura2.js', 'js/stg/bossdefsura3.js', 'js/stg/bossdefsura4.js', 'js/stg/ura.js', 'js/stg/urakeshiki.js', 'js/stg/stages/uramen.js', 'js/stg/bosskata2.js', 'js/stg/bosskata3.js', 'js/stg/bosskata4.js', 'js/stg/katabuhin.js', 'js/stg/bossdefs.js', 'js/stg/stages/hashiri.js', 'js/stg/kamae.js', 'js/stg/wazaboss.js', 'js/bosses/base.js', 'js/hazards.js',
   'js/bosses/kingpurun.js', 'js/bosses/giantbasaky.js', 'js/bosses/iwaotoko.js', 'js/bosses/ghostlord.js', 'js/bosses/parts.js', 'js/bosses/drago.js',
   'js/bosses/icegolem.js', 'js/bosses/hellbird.js', 'js/bosses/blackdrago.js', 'js/bosses/yamikishi.js', 'js/bosses/zolga.js', 'js/stg/stage.js', 'js/stg/hud.js',
   'js/stg/auto.js', 'js/stg/stages/index.js', 'js/stg/stages/st01.js', 'js/stg/stages/st02.js', 'js/stg/stages/st03.js', 'js/stg/stages/st04.js',

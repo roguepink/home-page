@@ -6,6 +6,7 @@ import { Scene } from './scene.js';
 import { Objs } from './objs.js';
 import { Enemies, EB } from './enemy.js';
 import { Fx } from './fx.js';
+import { Ashi } from './ashi.js';
 import { Sfx } from '../sfx.js';
 import { rnd, clamp, damp, lerp } from '../util.js';
 
@@ -35,6 +36,12 @@ export const W = {
   behind(n = 4, o = {}) { const g = Enemies.group(); for (let i = 0; i < n; i++) { const k = i - (n - 1) / 2; Enemies.spawn(o.type || 'basaky', { beh: 'behind', g, x: k * 3.6 + (o.x || 0), y: (o.y || 6) + (i % 2) * 1.5, z: 16, zh: (o.zh || -22) - Math.abs(k) * 4, t: -i * 0.18, T: o.T || 4.5, si: o.si }); } },
   // 地面を はねて来る
   hop(n = 4, o = {}) { const g = Enemies.group(); for (let i = 0; i < n; i++) Enemies.spawn('purun', { beh: 'hop', g, x: (o.x || 0) + (i - (n - 1) / 2) * (o.gap || 3.8), y: 1, z: -150 - (i % 2) * 8, jump: o.jump }); },
+  // 走る場面の 大ぐん: はば cols の 列で おしよせる(1ぴきは 弱い)。x = まん中、big = 大きい 1ぴきの 数
+  mob(n = 12, o = {}) {
+    const g = Enemies.group(), c = o.cols || 4, gap = o.gap || 2.1, x0 = clamp(o.x || 0, -5.4 + (c - 1) * gap / 2, 5.4 - (c - 1) * gap / 2) || 0;
+    for (let i = 0; i < n; i++) { const r = Math.floor(i / c), k = i % c - (Math.min(c, n - r * c) - 1) / 2; Enemies.spawn(o.type || 'purun', { beh: 'march', g, x: x0 + k * gap + (r % 2) * 0.35, y: 1, z: (o.z || -118) - r * (o.row || 4), s: o.s || 2.5, r: 1.35, hp: (o.hp || 24) * S.D.hp * S.K.hp, pts: 40, vz: o.vz == null ? 5 : o.vz, mob: true }); }
+    for (let i = 0; i < (o.big || 0); i++) Enemies.spawn(o.type || 'purun', { beh: 'march', x: x0 + (i - (o.big - 1) / 2) * 5, y: 1, z: (o.z || -118) - Math.ceil(n / c) * (o.row || 4) - 7, s: 7, r: 3.3, hp: 330 * S.D.hp * S.K.hp, pts: 1500, vz: 1, mm: 3, mob: true, oo: true });
+  },
   // 地面から 生える
   sprout(n = 3, o = {}) { const g = Enemies.group(); for (let i = 0; i < n; i++) Enemies.spawn('purun', { beh: 'sprout', g, x: (o.x || 0) + (i - (n - 1) / 2) * (o.gap || 4.4), y: -2, z: -128 - i * 9 }); },
   // 地面を 転がってくる よろいの敵(自動の弾は ほとんど効かない。ロックオンを 2つ)
@@ -102,7 +109,7 @@ const FIRE = [1, 0.36, 0.05];
 //   もうすぐ 次の波が来る時・中ボスと ボスの 前(4.5秒)・はやい所は 出さない = ひと息つける。よこ・うしろから 入ってくる とちゅうの敵も 数える
 let fillT = 0, fillI = 0;
 function tsunagi(dt) {
-  if (S.phase !== 'fly' || S.modal || !def || !def.fill || S.speedTo > 1.2) { fillT = 0; return; }
+  if (S.phase !== 'fly' || S.foot || S.launch > 0 || S.modal || !def || !def.fill || S.speedTo > 1.2) { fillT = 0; return; }
   let n = 0; for (const e of Enemies.list) if (!e.dead && !e.part && (e.z < -7 || (e.beh === 'behind' && !e.st) || (e.beh === 'side' && e.t < 1.5))) n++;
   if (n > 1) { fillT = 0; return; }
   for (const o of Objs.obs) if (!o.passed && o.z != null && o.z > -125) { fillT = 0; return; }
@@ -134,13 +141,13 @@ export const Stage = {
       const q = Object.assign({}, e, { t: e.t + i * (e.every || 0) });
       if (e.xs && e.obst) q.obst = [e.obst[0], e.xs[i % e.xs.length]];
       if (e.os) q.o = Object.assign({}, e.o, e.os[i % e.os.length]);
-      q.at = (q.obst || q.rings || q.fork || q.pick || q.zone) ? q.t - LEAD : q.t; evs.push(q);
+      q.at = (q.obst || q.gate || q.rings || q.fork || q.pick || q.zone) ? q.t - LEAD : q.t; evs.push(q);
       if (q.obst) Objs.need(q.obst[0]);
       if (q.zone) Scene.need(q.zone);
     }
     evs.sort((a, b) => a.at - b.at);
   },
-  reset(t0 = 0) { idx = 0; fillT = 0; fillI = 0; curveI = 0; let zn = null; const nx = []; while (idx < evs.length && evs[idx].at < t0 - 0.01) { const e = evs[idx++]; if (e.zone) { if (e.t > t0 && zn) nx.push([e.zone, (e.t - t0) * C.V]); else zn = e.zone; } if (e.speed != null) S.speedTo = e.speed; if (e.ymax != null) S.yMaxTo = e.ymax; if (e.low != null) S.lowBonus = e.low; } if (zn) Scene.reset(zn, nx); },
+  reset(t0 = 0) { idx = 0; fillT = 0; fillI = 0; curveI = 0; let zn = null; const nx = []; while (idx < evs.length && evs[idx].at < t0 - 0.01) { const e = evs[idx++]; if (e.zone) { if (e.t > t0 && zn) nx.push([e.zone, (e.t - t0) * C.V]); else zn = e.zone; } if (e.speed != null) S.speedTo = e.speed; if (e.ymax != null) S.yMaxTo = e.ymax; if (e.low != null) S.lowBonus = e.low; if (e.foot != null) S.foot = e.foot; } const f0 = evs.find((e) => e.foot != null); if (f0 && f0.at <= 0.01 && t0 < 0.01) S.foot = f0.foot; S.fk = S.foot; if (S.foot) S.speed = S.speedTo = C.FOOT.speed; if (zn) Scene.reset(zn, nx); },
 
   // 流れ合わせ(8〜10面・ふつうから上): 当たった数が 面の めやす(def.pace)より 多ければ 敵の攻めを ゆるめ、少なければ 強める。運で 難しさが ぶれすぎないように
   flow(dt) {
@@ -161,6 +168,8 @@ export const Stage = {
       if (e.diff != null && S.diff < e.diff) continue;
       const lead = Math.max(0.5, e.t - S.t);
       if (e.zone) Scene.setZone(e.zone);
+      if (e.foot != null && e.foot !== S.foot) { S.foot = e.foot; S.speedTo = e.foot ? C.FOOT.speed : 1; if (hooks.foot) hooks.foot(e.foot); }
+      if (e.gate) Ashi.add(e.gate, lead);
       if (e.speed != null) S.speedTo = e.speed;
       if (e.ymax != null) S.yMaxTo = e.ymax;
       if (e.low != null) S.lowBonus = e.low;

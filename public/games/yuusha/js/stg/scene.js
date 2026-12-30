@@ -10,6 +10,7 @@ import { C } from './cfg.js';
 import { S, bend, bendy, lam } from './core.js';
 import { Fx, rgb } from './fx.js';
 import { rnd, clamp, damp } from '../util.js';
+import { KIND_U, uraZone, moonInit, moonUpdate } from './urakeshiki.js';
 
 // ---- ここで作る形
 const houseGeo = (roof, wall) => merge([
@@ -106,6 +107,12 @@ const ZONES = {
   meadow: { strip: 'road', props: [
     ['tree', 16, 9, 40, 1.5, 2.8], ['tree2', 9, 16, 70, 2.2, 3.6], ['bigtree', 2.2, 20, 60, 1.0, 1.5], ['bush', 12, 4.5, 26, 1.0, 1.9],
     ['flower', 18, 2.5, 14, 1.2, 2.0], ['flower2', 12, 2.5, 16, 1.2, 1.9], ['rock', 6, 5, 24, 0.9, 2.0], ['fence', 5, 3.9, 3.95, 1.2, 1.2],
+    ['cloud', 2.4, 20, 64, 1.6, 3.2, [11, 26]],
+  ] },
+  // 走る場面の 広い道(rw = 道の はば)
+  michi: { strip: 'road', rw: 13.4, props: [
+    ['tree', 16, 11, 40, 1.5, 2.8], ['tree2', 9, 17, 70, 2.2, 3.6], ['bigtree', 2.2, 21, 60, 1.0, 1.5], ['bush', 14, 7.8, 26, 1.0, 1.9],
+    ['flower', 24, 7.2, 14, 1.2, 2.0], ['flower2', 16, 7.2, 16, 1.2, 1.9], ['rock', 6, 8, 24, 0.9, 2.0], ['fence', 9, 7.1, 7.2, 1.2, 1.2], ['hay', 3, 9, 20, 1.0, 1.6],
     ['cloud', 2.4, 20, 64, 1.6, 3.2, [11, 26]],
   ] },
   village: { strip: 'road', props: [
@@ -232,13 +239,24 @@ const TALL = new Set(['tree', 'tree2', 'bigtree', 'pine', 'gtrunk', 'vine', 'dtr
 const FLOATY = { isleB: 0.7, temple: 0.6, cwisp: 0.5, cloud: 0.35, dcloud: 0.35, lily: 0.06 };
 const FLAME = { torch: ['#ffb04a', 2.15, 1.5], torchR: ['#ff7a4a', 2.15, 1.5], candle: ['#7affd0', 3.5, 1.3], brazier: ['#ffa040', 1.9, 2.0], lantern: ['#b0ffd0', 1.62, 1.3, 0.42] };
 const LIVE = {
-  meadow: { birds: '#ffffff', shade: 1, petal: ['#ffffff', '#ffc0dc'] }, village: { birds: '#ffffff', shade: 1, petal: ['#ffe9a0', '#ffffff'] }, river: { birds: '#ffffff', shade: 1, twink: '#ffffff' }, tunnel: { petal: ['#b8e86a', '#e8f08a'], twink: '#ffffff' }, rapids: { birds: '#ffffff', shade: 1, twink: '#ffffff' },
+  meadow: { birds: '#ffffff', shade: 1, petal: ['#ffffff', '#ffc0dc'] }, michi: { birds: '#ffffff', shade: 1, petal: ['#ffffff', '#ffc0dc'] }, village: { birds: '#ffffff', shade: 1, petal: ['#ffe9a0', '#ffffff'] }, river: { birds: '#ffffff', shade: 1, twink: '#ffffff' }, tunnel: { petal: ['#b8e86a', '#e8f08a'], twink: '#ffffff' }, rapids: { birds: '#ffffff', shade: 1, twink: '#ffffff' },
   grove: { shade: 1, petal: ['#b8e86a', '#ffe07a'], birds: '#f0ffd0' }, deep: { petal: ['#a8d85a', '#e0d060'] }, stream: { petal: ['#b8e86a', '#ffe07a'], twink: '#f0ffe0' }, kinoko: { petal: ['#8af0ff', '#e0a8ff'] },
   rapid: { twink: '#c8f0ff' }, lake: { twink: '#c8e0ff' }, graves: { birds: '#2a1e4a', shade: 1 }, parade: { birds: '#2a1e4a', petal: ['#ffc8f0', '#c8d0ff'] }, moor: { birds: '#2a1e4a', twink: '#c8ffe8' },
   ash: { smoke: '#7a6460', birds: '#3a1a18' }, lava: { smoke: '#7a5450', twink: '#ffe08a' }, crater: { twink: '#ffe08a', smoke: '#8a5a50' }, iceslide: { twink: '#ffffff' }, icecave: { snow: 1 }, aurora: { snow: 1 },
   skysea: { birds: '#ffffff' }, skyisle: { birds: '#ffffff', petal: ['#ffd0e8', '#ffffff'] }, darkwood: { birds: '#120c28', petal: ['#a890e0', '#7ac8b0'] }, swamp: { twink: '#a0ffc0' },
   outroad: { birds: '#141c38', shade: 1 }, stbridge: { birds: '#141c38' }, evilroad: { birds: '#1c0814', smoke: '#5a3444' }, magma10: { twink: '#ffe08a' },
 };
+// 7面の 雲の道(空に うかぶ 走る道)・10面 さいごの 空
+ZONES.kumomichi = { strip: 'road', air: ZONES.skyisle.air, mood: { gy: -13, fog: '#e0a4bc', sky: '#fff0f4' }, props: [['cmound', 26, 9, 60, 3, 8, [-13, -7]], ['cwisp', 14, 8, 16, 1.2, 2.4, [-1.2, 0.4]], ['isleB', 6, 15, 44, 0.9, 2.0, [-6, 7]], ['temple', 2, 16, 40, 1.0, 1.8, [-5, 4]], ['rainbow', 0.9, 0, 0, 1, 1.25, [-2, 0]]] };
+ZONES.makaisora = { strip: null, air: ['#ff9a6a', 3.0, 0.5], mood: { gy: -15, fog: '#5a1c3c', near: 60, far: 200, sky: '#ffc8d8', ground: '#c08898' }, props: [['dmound', 26, 3, 70, 4, 9, [-16, -11]], ['tower', 3, 20, 48, 1.2, 2.0, [-14, -6]], ['rock', 9, 11, 40, 1.4, 3.4, [-7, 9]]] };
+LIVE.kumomichi = LIVE.skyisle; LIVE.makaisora = { birds: '#1c0814' };
+// 〜_w = 走る時の 広い道: わきの 物を 道の 外へ よせた 写し
+for (const z of ['grove', 'cavein', 'graves', 'ash', 'aurora', 'eyewood', 'outroad', 'corridor']) {
+  ZONES[z + '_w'] = Object.assign({}, ZONES[z], { props: ZONES[z].props.map((p) => { const q = p.slice(); if (q[3] > 0 && q[2] < 7.4 && !(q[6] && q[6][0] > 8)) { const d = 7.4 - q[2]; q[2] += d; q[3] = Math.max(q[2] + 0.3, q[3] + d * 0.6); } return q; }) });
+  if (LIVE[z]) LIVE[z + '_w'] = LIVE[z];
+}
+// うらステージ: 形を 足して、どの場所にも うら版('u_' + 名前)を 作る
+Object.assign(KINDS, KIND_U); for (const z of Object.keys(ZONES)) { ZONES['u_' + z] = uraZone(ZONES[z]); }
 // 天井つきの場所(トンネル)の 半分の幅・高さ・もようの長さ
 const SHELLS = { cave: { w: 21, h: 18, tile: 34, rep: 2 }, hall: { w: 34, h: 30, tile: 46, rep: 3 }, church: { w: 13, h: 19, tile: 15, rep: 1, pointed: true }, crater: { w: 25, h: 34, tile: 44, rep: 3 } };
 
@@ -337,6 +355,8 @@ function shellMesh(def) {
   const m = new THREE.Mesh(g, bendy(new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })));
   m.frustumCulled = false; m.position.y = -0.4; return m;
 }
+// 道の はば: 走る場面は 広く(飛びたったら だんだん ふつうの はばへ)
+const damp2 = (s) => s.w + (13.4 - s.w) * roadK; let roadK = 0;
 const MKEYS = ['near', 'far', 'hemi', 'sun', 'night', 'gy'], CKEYS = ['fog', 'hemiC', 'sky', 'ground'];
 
 let liftY = 0;
@@ -350,11 +370,14 @@ export const Scene = {
     const E = Engine;
     E.torch.intensity = 0; E.sun.position.set(-5, 10, 4);
     E.scene.background = new THREE.Color(BASE.top);
-    sky = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: canvasTex(4, 4, () => {}), fog: false, depthWrite: false, depthTest: false }));
+    // 絵の 上のはしが 見えないように、上へ 半分だけ 折りかえして つづける
+    const sg = new THREE.PlaneGeometry(1, 1.5); sg.translate(0, 0.25, 0); { const u = sg.attributes.uv; for (let i = 0; i < u.count; i++) u.setY(i, u.getY(i) * 1.5); }
+    sky = new THREE.Mesh(sg, new THREE.MeshBasicMaterial({ map: canvasTex(4, 4, () => {}), fog: false, depthWrite: false, depthTest: false }));
     sky.renderOrder = -10; sky.frustumCulled = false; E.scene.add(sky);
     // 星空: mood の night(0〜1)で ふつうの空に かさなる
     nightM = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: canvasTex(256, 256, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#0a1034'); g.addColorStop(0.4, '#152a5e'); g.addColorStop(0.62, '#2a4a86'); g.addColorStop(1, '#1c2c5e'); c.fillStyle = g; c.fillRect(0, 0, w, h); for (let i = 0; i < 130; i++) { c.globalAlpha = 0.4 + Math.random() * 0.6; c.fillStyle = i % 5 ? '#ffffff' : '#ffe9b0'; const s = Math.random() < 0.12 ? 1.8 : 0.9; c.fillRect(Math.random() * w, Math.random() * h * 0.6, s, s); } c.globalAlpha = 1; c.fillStyle = '#3a5a94'; c.beginPath(); c.moveTo(0, h * 0.68); for (let x = 0; x <= w; x += 12) c.lineTo(x, h * (0.6 - 0.05 * Math.abs(Math.sin(x * 0.09)) - 0.03 * Math.sin(x * 0.31))); c.lineTo(w, h * 0.7); c.lineTo(0, h * 0.7); c.fill(); }), fog: false, depthWrite: false, transparent: true, opacity: 0 }));      // depthTest は 切らない(切ると とうめいの物は さいごに描かれるので、ボスや敵の上に かぶさってしまう)
     nightM.renderOrder = -9; nightM.frustumCulled = false; nightM.scale.set(748, 398, 1); nightM.visible = false; E.scene.add(nightM);
+    moonInit(E.scene, canvasTex);      // うらステージの 見ている 月
     // トンネルの いちばん奥: かすみの色で ふさぐ(空の絵が 四角く のぞかないように)
     capM = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), bendy(new THREE.MeshBasicMaterial({ fog: false }))); capM.frustumCulled = false; capM.visible = false; E.scene.add(capM);
     // どくの きり(むらさきの 波)
@@ -383,7 +406,7 @@ export const Scene = {
   setTheme(theme = {}) {
     T = Object.assign({}, BASE, theme); const E = Engine, my = ++gen;
     E.scene.background.set(T.top); topC.set(T.top); E.hemi.groundColor.set(T.hemiG); E.sun.color.set(T.sunC);
-    const swap = (mat, tex) => { if (mat.map) mat.map.dispose(); mat.map = tex; };
+    const swap = (mat, tex) => { if (mat.map) mat.map.dispose(); mat.map = tex; if (mat === sky.material) tex.wrapT = THREE.MirroredRepeatWrapping; };
     // 空(まず色のグラデーション。絵が読めたら貼りかえる)
     skyReady = false; swap(sky.material, canvasTex(8, 128, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, T.grad[0]); g.addColorStop(0.45, T.grad[1]); g.addColorStop(0.6, T.grad[2]); g.addColorStop(0.64, T.fog); g.addColorStop(1, T.fog); c.fillStyle = g; c.fillRect(0, 0, w, h); }));
     sky.scale.set(700, 260, 1);
@@ -469,6 +492,7 @@ export const Scene = {
   },
 
   update(dt, dtReal, camX, camY) {
+    roadK = S.foot && S.t < 1 ? 1 : damp(roadK, S.foot ? 1 : 0, S.foot ? 1.8 : 0.8, dt);
     const dd = S.v * dt, LV = LIVE[zone] || {};
     this.bk = damp(this.bk, S.phase === 'boss' ? 1 : S.phase === 'mid' ? 0.5 : 0, 0.7, dt); this.bolt = Math.max(0, this.bolt - dt * 2.6);
     if (zone === 'thunder' && (boltT -= dt) < 0) { boltT = boltT < -0.02 ? rnd(4, 8) : 0.16; this.bolt = 0.42; }      // 遠くの いなびかり
@@ -483,6 +507,7 @@ export const Scene = {
     skyPan = damp(skyPan, 0, 0.15, dt);
     sky.position.set(camX + skyPan, camY + (skyReady ? 300 * (0.5 - T.horizon) : 30) + bend.value.y * 9000, -330);
     let el = -1; for (let q = 60; q <= 390; q += 30) el = Math.max(el, (bend.value.y * q * q + mood.gy - camY) / (q + 14.5)); hazeM.position.set(camX, camY + 40 * 0.36 + el * 341 + 1, -327);      // 坂で 上下した 地面の 見える はしに あわせる
+    moonUpdate(T.moon && !this.inShell(), camX, camY, skyPan, dtReal);
     nightM.visible = mood.night > 0.01; if (nightM.visible) { nightM.material.opacity = mood.night; nightM.position.set(camX + skyPan * 1.2, camY + 64 + bend.value.y * 10800, -400); }
     mistM.visible = S.mist > -2; if (mistM.visible) { mistM.position.y = S.mist + 0.15 * Math.sin(S.time * 2); const mp = mistM.material.map; mp.offset.y = (S.dist / 20) % 1; mp.offset.x = (S.time * 0.03) % 1; mistM.material.opacity = clamp((S.mist + 2) * 0.4, 0, 0.8); }
     // 速さの線: カメラのまわりを 奥から手前へ流れる。はやい所ほど 長く・こく
@@ -511,7 +536,7 @@ export const Scene = {
     const ov = s.strip && s !== floorS ? 6 : 0, zN = clamp(-(s.d0 - ov - S.dist), -300, 40), zF = clamp(-(s.d1 + ov - S.dist), -300, 40), len = zN - zF;
     if (!(len > 0.5)) { s.m.visible = false; if (s.face) s.face.visible = false; return; }
     s.m.visible = true;
-    s.m.scale.set(s.w, s.h || 1, len); s.m.position.z = (zN + zF) / 2; if (s.strip) this.shapeStrip(s, len, zN < 39.9, zF > -299);
+    s.m.scale.set(s === strips.road ? damp2(s) : s.w, s.h || 1, len); s.m.position.z = (zN + zF) / 2; if (s.strip) this.shapeStrip(s, len, zN < 39.9, zF > -299);
     if (s.face) { s.face.visible = zN < 39.9 && zN > -290; if (s.face.visible) { s.face.scale.set(s.w, s.h, 1); s.face.position.set(0, -0.4, zN + 0.05); } }
     s.tex.repeat.set(1, len / s.tile);
     s.tex.offset.y = (((S.dist - zN) / s.tile + flow) % 1 + 1) % 1;

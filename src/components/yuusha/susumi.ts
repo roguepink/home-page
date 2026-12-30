@@ -4,7 +4,7 @@
 //     jotai: "ok" できた / "ima" いま作っている / "mada" これから(ぜんぶ ok になったら カードの字は 自動で「もうすぐ 遊べます」に変わる)
 //     news:  新しいものを 上に足す(2つまで見せる)
 //   ★ 公開しなおすとき: JUNBI を false にする → トップは もとのカード(YuushaCard)、ゲーム一覧は「あそぶ」ボタンに 戻る。
-export const JUNBI = true;
+export const JUNBI = false;
 
 export type Susumi = { na: string; jotai: "ok" | "ima" | "mada" };
 export const SUSUMI: Susumi[] = [

@@ -59,6 +59,9 @@ const DEF = {
 const last = {};
 let recent = 0, recentT = 0;
 
+// 音楽に うもれないように 大きくする音(ばい)
+const OOKIKU = { warn: 2.6, hurt: 1.9, graze: 1.7, heal: 1.5, ultready: 1.7, weak: 1.5, power: 1.6, block: 1.7, ring: 1.3, ng: 1.4, pick: 1.4, form: 1.4, combo: 1.4, wind: 1.8, splash: 1.8 };
+const DAIJI = new Set(['hurt', 'warn', 'heal', 'ult', 'ultready', 'bossin', 'bossdown', 'down', 'over', 'clear', 'block', 'weak', 'power']);
 export const Sfx = {
   play(name) {
     if (!Sound.ctx || Sound.paused) return;
@@ -67,9 +70,11 @@ export const Sfx = {
     if (last[name] != null && now - last[name] < d[0]) return;
     // 0.1秒に 6つまで(うるさくしない)
     if (now - recentT > 0.1) { recentT = now; recent = 0; }
-    if (++recent > 6) return;
+    if (++recent > 6 && !DAIJI.has(name)) return;      // だいじな音(当たった・あぶない・ひっさつ など)は いつも 鳴らす
     last[name] = now;
+    Sound.k = OOKIKU[name] || 1;
     try { d[1](); } catch (e) { /* 音は失敗してもゲームを止めない */ }
+    Sound.k = 1;
   },
 };
 
