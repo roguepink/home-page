@@ -52,8 +52,8 @@ const BTN = [0.25, FLAT, 1.98], NIWA = [-1.6, FLAT, 2.0], ONI = [1.6, FLAT, 1.8]
 const BP = [0, 2.3, -1.2]; // 「大型アップデート!」の札
 const DICE = [{ p: [-2.4, 2.15, -1.2], h: 0.3, ry: 0.62 }, { p: [2.42, 2.4, -1.4], h: 0.25, ry: -0.7 }];
 // 時刻(秒)。字幕の番号: 1 見た目 / 2 宝さがし / 3 庭 / 4 BGM / 5 節分 / 0 なし
-const T = { land: TX.map((_, k) => 0.85 + k * 0.17), btn: 1.25, cat: 1.75, glow: 2.2, seed: 2.55, niwa: 3.1, bgm: 4.45, oni: 5.6, beans: [5.95, 6.1, 6.25], run: 6.32, fuku: 6.75, badge: 7.0, end: 8.6 };
-const STEPS = [[0.85, 1], [2.3, 2], [3.15, 3], [4.4, 4], [5.55, 5], [7.0, 0]];
+const T = { land: TX.map((_, k) => 0.85 + k * 0.17), btn: 1.25, cat: 1.75, glow: 2.2, seed: 2.55, niwa: 3.1, bgm: 4.45, oni: 5.45, beans: [5.85, 6.05, 6.25], run: 6.55, fuku: 6.95, badge: 7.15, end: 8.8 };
+const STEPS = [[0.85, 1], [2.3, 2], [3.15, 3], [4.4, 4], [5.4, 5], [7.15, 0]];
 const stepAt = (t) => { let s = 0; for (const [a, n] of STEPS) if (t >= a) s = n; return s; };
 
 // ---------------------------------------------------------------- 角の丸い箱(r = 半分なら 玉)。part = 面の番号(0 上 / 1 前 / 2 右 / 3 左 / 4 うしろ / 5 下)
@@ -286,7 +286,7 @@ export function createPop(canvas, box, fonts = {}, sheet = null, onStep = null) 
     const fin = t - T.badge - 0.35;
     if (fin > 0) [[-2.05, 0.35, 0, 4], [2.1, 0.3, 1.3, 5], [1.3, 0.62, 2.2, 6]].forEach(([x, y, d, s], i) => { const k = back(range(fin, i * 0.12, i * 0.12 + 0.4)); q(x, BP[1] + y + Math.sin(tt * 2.4 + d) * 0.06, BP[2] + 0.4, 0, s, 1, 0, 0.21 * k, 1, Math.sin(tt * 2 + d) * 0.15); });
     // 豆
-    T.beans.forEach((b, i) => { const u = range(t, b, b + 0.3); if (t < b || u >= 1 || !C) return; const s = [C.p[0] + 0.35, C.p[1] + 0.75, C.p[2]], e = [ONI[0] - 0.1 + i * 0.08, FLAT + 0.6 + i * 0.12, ONI[2] + 0.1]; q(lerp(s[0], e[0], u), lerp(s[1], e[1], u) + 0.5 * arc(u), lerp(s[2], e[2], u), 1, MAME[0], MAME[1], MAME[2], 0.055, 1, t * 8); });
+    T.beans.forEach((b, i) => { const u = range(t, b, b + 0.3); if (t < b || u >= 1 || !C) return; const s = [C.p[0] + 0.35, C.p[1] + 0.75, C.p[2]], e = [ONI[0] - 0.1 + i * 0.08, FLAT + 0.6 + i * 0.12, ONI[2] + 0.1]; q(lerp(s[0], e[0], u), lerp(s[1], e[1], u) + 0.5 * arc(u), lerp(s[2], e[2], u), 1, MAME[0], MAME[1], MAME[2], 0.085, 1, t * 8); });
     // 鬼が逃げたあとの お多福と きらきら
     const fk = back(range(t, T.fuku, T.fuku + 0.45));
     if (fk) { q(ONI[0], FLAT + 0.01, ONI[2], 4, 0.45 * fk, 0, 0, 0.45); q(ONI[0], FLAT + 0.52 * fk, ONI[2], 0, 3, 1, 0, 0.53 * fk); }
