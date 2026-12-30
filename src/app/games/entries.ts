@@ -1,3 +1,5 @@
+import { JUNBI } from "@/components/yuusha/susumi";
+
 export type GameEntry = {
   slug: string;
   /** カードの上に小さく出る、どんな遊びかの一言 */
@@ -18,6 +20,8 @@ export type GameEntry = {
   /** 一覧に出すアイコン。ゲームに付いているものを使う。
    *  ⚠ キノコ・ゆうしゃ・ジャンケンには無かったので、こちらで描いた仮のもの(icon.svg) */
   icon: string;
+  /** 作り込み中で 中に入れないとき、「あそぶ」の代わりに出す言葉 */
+  junbi?: string;
   /** ホームページに載せた日(YYYY-MM-DD)。一覧はこの日付の新しい順に自動で並ぶ(src/lib/newest.ts) */
   published: string;
 };
@@ -146,7 +150,8 @@ export const GAME_ENTRIES: GameEntry[] = [
     slug: "yuusha",
     published: "2026-12-30",
     icon: "/games/yuusha/icon-192.png",
-    eyebrow: "空を飛ぶ 3D シューティング",
+    eyebrow: JUNBI ? "ただいま 作り込み中です" : "空を飛ぶ 3D シューティング",
+    junbi: JUNBI ? "作り込み中(まだ 遊べません)" : undefined,
     name: "ゆうしゃの たいれつ",
     description:
       "ドット絵だった勇者たちが、3Dになって帰ってきました。勇者・戦士・魔法使い・僧侶の4人で空を飛び、魔物の群れを打ちぬいて、魔王の城をめざします。攻撃は自動。指でなぞって動かすだけです。全部で10のステージ。",
