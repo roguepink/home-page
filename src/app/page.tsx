@@ -28,6 +28,7 @@ import WeeklyGou from "@/components/sections/WeeklyGou";
 import HakaiCard from "@/components/sections/HakaiCard";
 import NengaCard from "@/components/sections/NengaCard";
 import HanetsukiCard from "@/components/sections/HanetsukiCard";
+import NanpurePopCard from "@/components/sections/NanpurePopCard";
 import YuushaCard from "@/components/sections/YuushaCard";
 import YuushaKouji from "@/components/sections/YuushaKouji";
 import { JUNBI } from "@/components/yuusha/susumi";
@@ -49,6 +50,8 @@ export default function Home() {
         <HeroIntro />
         {/* お正月版: キャラクターが 1画面まるごとで ごあいさつ(2026-12-27 ノブさん「今回はメインで挨拶までさせたい」) */}
         <SgGoaisatsu />
+        {/* 2026-12-31 ノブさん「いちばん力を入れた感じで。いきなり 3D が現れて アップデートしました、の形で」→ やさしいナンプレの大型アップデート(いちばん新しいので いちばん上) */}
+        <NanpurePopCard />
         {/* 2026-12-30 ノブさん「カードの一番上に。お正月に遊べるアプリ 作ってみました、の形で、3D を駆使して」→ はねつき大勝負。1月15日がすぎると自分で消える */}
         <HanetsukiCard />
         {/* 2026-12-30 ノブさん「羽子板アプリの1個下に。伝説の あのアプリが 3D になって帰ってきた、みたいな ちょっと大げさな形で。3D のイメージのカードで」→ ゆうしゃの たいれつ */}
