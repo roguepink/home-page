@@ -9,9 +9,9 @@ import { maru, mincho, pop } from "@/lib/fonts";
 
 const URL = "/games/yuusha/index.html";
 const SHOTS = [
-  { src: "/games/yuusha/s1.webp", alt: "空の城へ向かって、光の輪をくぐりながら飛んでいる画面", k: "空を 飛ぶ", tf: "rotateY(18deg)" },
-  { src: "/games/yuusha/s2.webp", alt: "火山の前で、巨大な竜のボスと戦っている画面", k: "巨大な 竜", tf: "translateY(-10px) scale(1.06)" },
-  { src: "/games/yuusha/s3.webp", alt: "森の中で、敵の群れをまとめて倒した画面", k: "まとめて 全滅", tf: "rotateY(-18deg)" },
+  { src: "/games/yuusha/s1.webp", alt: "草原の道を走って、「こうげき +28%」の門をくぐるところの画面", k: "走って 強くなる", tf: "rotateY(18deg)" },
+  { src: "/games/yuusha/s2.webp", alt: "火山の前で、巨大な竜のボスと戦っている画面", k: "巨大な ボス", tf: "translateY(-10px) scale(1.06)" },
+  { src: "/games/yuusha/s3.webp", alt: "目玉の月の下で、角のあるどくろの悪魔と戦っている裏ステージの画面", k: "裏ステージ", tf: "rotateY(-18deg)" },
 ];
 // 字の厚み: 1px ずつ ずらした影を重ねる
 const atsumi = (n: number, c: string, last: string) => [...Array.from({ length: n }, (_, i) => `0 ${i + 1}px 0 ${c}`), last].join(",");
