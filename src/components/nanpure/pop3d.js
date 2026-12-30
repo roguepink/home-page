@@ -48,12 +48,12 @@ const CELLS = [...BAN].map((ch, i) => {
 const TX = [-1.62, -0.54, 0.54, 1.62], TZ = -1.55, TH = 0.5, TOP = CH * 2; // 札(盤の奥に立つ)
 const TCOL = [PINK, KI, MINT, MIZU], TRZ = [0.07, -0.04, 0.05, -0.07], TRY = [0.14, 0.05, -0.05, -0.14];
 const FLAT = CH * 0.24; // 平らなマスの上
-const BTN = [0.25, FLAT, 1.98], NIWA = [-1.6, FLAT, 2.0], ONI = [1.6, FLAT, 1.8]; // 手前: ボタン(ねこ)・庭・鬼
+const BTN = [0.2, FLAT, 1.98], NIWA = [-1.52, FLAT, 2.0], ONI = [1.6, FLAT, 2.08]; // 手前: ボタン(ねこ)・庭・鬼
 const BP = [0, 2.3, -1.2]; // 「大型アップデート!」の札
 const DICE = [{ p: [-2.4, 2.15, -1.2], h: 0.3, ry: 0.62 }, { p: [2.42, 2.4, -1.4], h: 0.25, ry: -0.7 }];
 // 時刻(秒)。字幕の番号: 1 見た目 / 2 宝さがし / 3 庭 / 4 BGM / 5 節分 / 0 なし
-const T = { land: TX.map((_, k) => 0.85 + k * 0.17), btn: 1.25, cat: 1.75, glow: 2.2, seed: 2.55, niwa: 3.1, bgm: 4.45, oni: 5.45, beans: [5.85, 6.05, 6.25], run: 6.55, fuku: 6.95, badge: 7.15, end: 8.8 };
-const STEPS = [[0.85, 1], [2.3, 2], [3.15, 3], [4.4, 4], [5.4, 5], [7.15, 0]];
+const T = { land: TX.map((_, k) => 0.85 + k * 0.17), btn: 1.25, cat: 1.75, glow: 2.2, seed: 2.55, niwa: 3.1, bgm: 4.2, oni: 5.0, beans: [5.4, 5.75, 6.1], run: 6.5, fuku: 7.05, badge: 7.25, end: 8.9 };
+const STEPS = [[0.85, 1], [2.3, 2], [3.15, 3], [4.15, 4], [4.95, 5], [7.25, 0]];
 const stepAt = (t) => { let s = 0; for (const [a, n] of STEPS) if (t >= a) s = n; return s; };
 
 // ---------------------------------------------------------------- 角の丸い箱(r = 半分なら 玉)。part = 面の番号(0 上 / 1 前 / 2 右 / 3 左 / 4 うしろ / 5 下)
@@ -246,9 +246,9 @@ export function createPop(canvas, box, fonts = {}, sheet = null, onStep = null) 
     return chain(move(lerp(a[0], b[0], u), lerp(a[1], b[1], u) + 1.7 * arc(u) - sink * 0.12, lerp(a[2], b[2], u)), rotZ(t * 9), ell(0.09 * (1 - sink * 0.6), 0.12 * (1 - sink * 0.6), 0.09));
   }
   function oni(t) { // 鬼: 出る → 豆が当たる → 逃げる
-    if (t < T.oni || t > T.run + 0.75) return null;
-    const s = back(range(t, T.oni, T.oni + 0.35)), r = range(t, T.run, T.run + 0.7), hit = T.beans.reduce((v, b) => v + boing(t - b - 0.28, 0.12, 30, 10), 0);
-    return { p: [ONI[0] + r * r * 2.6, ONI[1] + 0.3 * Math.abs(Math.sin(r * PI * 3)), ONI[2] - r * 0.3], s, run: t > T.run, sx: 1 + hit };
+    if (t < T.oni || t > T.run + 0.95) return null;
+    const s = back(range(t, T.oni, T.oni + 0.4)), r = range(t, T.run, T.run + 0.9), hit = T.beans.reduce((v, b) => v + boing(t - b - 0.28, 0.12, 30, 10), 0);
+    return { p: [ONI[0] + r * 0.5, ONI[1] + 0.28 * Math.abs(Math.sin(r * PI * 4)), ONI[2] - r * r * 3.0], s, run: t > T.run, sx: 1 + hit, a: 1 - range(r, 0.65, 1) }; // 奥へ 逃げて 消える
   }
   function badge(t) {
     const e = t - T.badge; if (e < 0) return null;
@@ -271,8 +271,8 @@ export function createPop(canvas, box, fonts = {}, sheet = null, onStep = null) 
     const tt = Math.min(t, T.end);
     // 影
     TX.forEach((x, n) => { const Tl = tile(n, t); if (!Tl) return; const k = clamp(1 - (Tl.y - TOP) / 3); q(x, TOP + 0.012, TZ + 0.05, 4, 0.5 * k + 0.08, 0, 0, TH * (0.9 + 0.5 * k)); });
-    if (C) q(C.p[0], C.p[1] + 0.01, C.p[2], 4, 0.55, 0, 0, 0.42);
-    if (O) q(O.p[0], FLAT + 0.01, O.p[2], 4, 0.5 * O.s, 0, 0, 0.45);
+    if (C) q(C.p[0], C.p[1] + 0.01, C.p[2], 4, 0.55, 0, 0, 0.55);
+    if (O) q(O.p[0], FLAT + 0.01, O.p[2], 4, 0.5 * O.s * O.a, 0, 0, 0.7);
     // 札が落ちた所の 輪
     T.land.forEach((L, n) => { const e = t - L; if (e < 0 || e > 0.7) return; const k = 1 - e / 0.7, col = TCOL[n]; q(TX[n], TOP + 0.02, TZ, 3 + 0.49 * k, col[0], col[1], col[2], 0.5 + 1.1 * out3(e / 0.7)); });
     // 宝さがしマスの 光と、たねが出るときの きらきら
@@ -280,17 +280,17 @@ export function createPop(canvas, box, fonts = {}, sheet = null, onStep = null) 
     if (gl0) { q(tk.x, FLAT + 0.2, tk.z, 2, pul, pul * 0.85, pul * 0.35, 0.45 + 0.15 * pul); q(tk.x, FLAT + 0.02, tk.z, 3.45, 1, 0.85, 0.3, 0.32 + 0.06 * Math.sin(tt * 5)); }
     const se = t - T.seed; if (se > 0 && se < 0.6) for (let i = 0; i < 8; i++) { const a = (i / 8) * PI * 2, r = 0.2 + out3(se / 0.6) * 0.7, k = 1 - se / 0.6; q(tk.x + Math.cos(a) * r, FLAT + 0.3 + se, tk.z + Math.sin(a) * r * 0.6, 2, k, k * 0.9, k * 0.5, 0.12); }
     // 花が ひらいたときの きらきら
-    const fe = t - T.niwa - 0.75; if (fe > 0 && fe < 0.8) for (let i = 0; i < 6; i++) { const a = (i / 6) * PI * 2 + 0.4, r = 0.3 + out3(fe / 0.8) * 0.5, k = 1 - fe / 0.8; q(NIWA[0] + Math.cos(a) * r, 1.2 + Math.sin(a) * r * 0.7, NIWA[2] + 0.2, 2, k, k * 0.7, k * 0.85, 0.12); }
+    const fe = t - T.niwa - 0.75; if (fe > 0 && fe < 0.8) for (let i = 0; i < 6; i++) { const a = (i / 6) * PI * 2 + 0.4, r = 0.3 + out3(fe / 0.8) * 0.5, k = 1 - fe / 0.8; q(NIWA[0] + Math.cos(a) * r, 1.5 + Math.sin(a) * r * 0.7, NIWA[2] + 0.2, 2, k, k * 0.7, k * 0.85, 0.12); }
     // 音符: BGM で 札から ふわっと上がる / 最後は 札のまわりに のこる
     TX.forEach((x, n) => { const e = t - beat(n) - 0.1; if (e < 0 || e > 1.4) return; const a = smooth(range(e, 0, 0.25)) * (1 - smooth(range(e, 1.0, 1.4))); q(x + Math.sin(e * 5 + n) * 0.18, TOP + 1.2 + e * 1.1, TZ + 0.5, 0, 4 + n, a, 0, 0.24 * back(range(e, 0, 0.35))); });
     const fin = t - T.badge - 0.35;
     if (fin > 0) [[-2.05, 0.35, 0, 4], [2.1, 0.3, 1.3, 5], [1.3, 0.62, 2.2, 6]].forEach(([x, y, d, s], i) => { const k = back(range(fin, i * 0.12, i * 0.12 + 0.4)); q(x, BP[1] + y + Math.sin(tt * 2.4 + d) * 0.06, BP[2] + 0.4, 0, s, 1, 0, 0.21 * k, 1, Math.sin(tt * 2 + d) * 0.15); });
     // 豆
-    T.beans.forEach((b, i) => { const u = range(t, b, b + 0.3); if (t < b || u >= 1 || !C) return; const s = [C.p[0] + 0.35, C.p[1] + 0.75, C.p[2]], e = [ONI[0] - 0.1 + i * 0.08, FLAT + 0.6 + i * 0.12, ONI[2] + 0.1]; q(lerp(s[0], e[0], u), lerp(s[1], e[1], u) + 0.5 * arc(u), lerp(s[2], e[2], u), 1, MAME[0], MAME[1], MAME[2], 0.085, 1, t * 8); });
+    T.beans.forEach((b, i) => { const u = range(t, b, b + 0.3); if (t < b || u >= 1 || !C) return; const s = [C.p[0] + 0.35, C.p[1] + 0.75, C.p[2]], e = [ONI[0] - 0.25 + i * 0.1, FLAT + 0.75 + i * 0.15, ONI[2] + 0.15]; q(lerp(s[0], e[0], u), lerp(s[1], e[1], u) + 0.5 * arc(u), lerp(s[2], e[2], u), 1, MAME[0], MAME[1], MAME[2], 0.12, 1, t * 8); });
     // 鬼が逃げたあとの お多福と きらきら
     const fk = back(range(t, T.fuku, T.fuku + 0.45));
-    if (fk) { q(ONI[0], FLAT + 0.01, ONI[2], 4, 0.45 * fk, 0, 0, 0.45); q(ONI[0], FLAT + 0.52 * fk, ONI[2], 0, 3, 1, 0, 0.53 * fk); }
-    const fe2 = t - T.fuku; if (fe2 > 0) for (let i = 0; i < 4; i++) { const k = fe2 < 1 ? 1 - fe2 : Math.pow(Math.max(0, Math.sin(tt * 2.6 + i * 1.7)), 3) * 0.8; q(ONI[0] + (rnd(i) - 0.5) * 1.2, FLAT + 0.4 + rnd(i + 4) * 1.0, ONI[2] + 0.3, 2, k, k * 0.8, k * 0.9, 0.12 + 0.06 * rnd(i + 2)); }
+    if (fk) { q(ONI[0], FLAT + 0.01, ONI[2], 4, 0.45 * fk, 0, 0, 0.7); q(ONI[0], FLAT + 0.83 * fk, ONI[2], 0, 3, 1, 0, 0.85 * fk); }
+    const fe2 = t - T.fuku; if (fe2 > 0) for (let i = 0; i < 4; i++) { const k = fe2 < 1 ? 1 - fe2 : Math.pow(Math.max(0, Math.sin(tt * 2.6 + i * 1.7)), 3) * 0.8; q(ONI[0] + (rnd(i) - 0.5) * 1.6, FLAT + 0.5 + rnd(i + 4) * 1.4, ONI[2] + 0.3, 2, k, k * 0.8, k * 0.9, 0.12 + 0.06 * rnd(i + 2)); }
     // 紙ふぶき(やさしめ)
     const e = t - T.badge - 0.1;
     if (e > 0 && e < 1.5) for (let i = 0; i < 44; i++) {
@@ -301,8 +301,8 @@ export function createPop(canvas, box, fonts = {}, sheet = null, onStep = null) 
     // 札の まわりの きらきら(止まっても のこる)
     if (t > T.badge + 0.3) for (let i = 0; i < 6; i++) { const k = Math.pow(Math.max(0, Math.sin(tt * 2.6 + i * 1.9)), 3) * 0.9 + 0.1; q(BP[0] + (rnd(i + 3) - 0.5) * 4.2, BP[1] + (rnd(i + 8) - 0.5) * 1.3, BP[2] + 0.3, 2, k, k * 0.9, k * 0.55, 0.1 + 0.1 * rnd(i)); }
     // 絵: ねこ・鬼(いちばん最後。手前に)
-    if (O) q(O.p[0], O.p[1] + 0.5 * O.s, O.p[2], 0, O.run ? 2 : 1, 1, 0, 0.5 * O.s, O.sx);
-    if (C) q(C.p[0], C.p[1] + 0.6 * C.sy, C.p[2] + 0.02, 0, 0, 1, 0, 0.62 * C.sy, 1 / Math.max(0.75, C.sy * C.sy), C.rot);
+    if (O) q(O.p[0], O.p[1] + 0.8 * O.s, O.p[2], 0, O.run ? 2 : 1, O.a, 0, 0.8 * O.s, O.sx);
+    if (C) q(C.p[0], C.p[1] + 0.78 * C.sy, C.p[2] + 0.02, 0, 0, 1, 0, 0.8 * C.sy, 1 / Math.max(0.75, C.sy * C.sy), C.rot);
     return new Float32Array(o);
   }
 
@@ -353,14 +353,14 @@ export function createPop(canvas, box, fonts = {}, sheet = null, onStep = null) 
     // 庭: 土の山 → 芽 → 花(2つ)
     const ms = back(range(t, T.niwa - 0.35, T.niwa));
     if (ms) {
-      setBox(o, "ball", chain(move(NIWA[0], FLAT, NIWA[2]), ell(0.7 * ms, 0.26 * ms, 0.5 * ms)), six(KUSA), none, SHIRO);
-      for (const f of [flower(t, [-0.14, 0.08], 0, 1.25), flower(t, [0.34, -0.1], 0.25, 0.88)]) {
+      setBox(o, "ball", chain(move(NIWA[0], FLAT, NIWA[2]), ell(0.88 * ms, 0.3 * ms, 0.6 * ms)), six(KUSA), none, SHIRO);
+      for (const f of [flower(t, [-0.16, 0.08], 0, 1.62), flower(t, [0.42, -0.1], 0.25, 1.15)]) {
         if (!f.stem) continue;
         const x = NIWA[0] + f.at[0], z = NIWA[2] + f.at[1], y0 = FLAT + 0.18, len = 0.75 * f.sz * f.stem, sw = Math.sin(tt * 2 + f.at[0] * 9) * 0.05;
         setBox(o, "ball", chain(move(x, y0 + len / 2, z), rotZ(sw), ell(0.035, len / 2 + 0.02, 0.035)), six(HA), none, SHIRO);
         if (f.leaf) for (const s of [1, -1]) setBox(o, "ball", chain(move(x + s * 0.1 * f.sz, y0 + len * 0.45, z), rotZ(-s * 0.8), ell(0.06 * f.leaf * f.sz, 0.14 * f.leaf * f.sz, 0.03)), six(HA), none, SHIRO);
         const top = [x - sw * len, y0 + len, z], b = f.bloom, r = 0.13 * f.sz;
-        if (b) for (let i = 0; i < 5; i++) setBox(o, "ball", chain(move(...top), rotX(-0.55), rotZ((i / 5) * PI * 2 + tt * 0.3), move(0, r * 1.25 * b, 0), ell(r * 0.75 * b, r * 1.05 * b, r * 0.35)), six(f.sz < 1 ? MIZU : HANA2), none, SHIRO);
+        if (b) for (let i = 0; i < 5; i++) setBox(o, "ball", chain(move(...top), rotX(-0.55), rotZ((i / 5) * PI * 2 + tt * 0.3), move(0, r * 1.25 * b, 0), ell(r * 0.75 * b, r * 1.05 * b, r * 0.35)), six(f.sz < 1.4 ? MIZU : HANA2), none, SHIRO);
         setBox(o, "ball", chain(move(...top), ell(r * (0.5 + 0.35 * b), r * (0.5 + 0.35 * b), r * (0.5 + 0.35 * b))), six(b ? KI : HA), none, SHIRO, b * 0.08);
       }
     }
