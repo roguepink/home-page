@@ -699,12 +699,12 @@ function Maker() {
             </div>
 
             <p className="text-center text-[13px] leading-relaxed text-[#5a4a44]">
-              本物のお花が咲く、特別な動画の年賀状は
+              本物のお花が咲く 動くお手紙は、
               <br />
-              <Link href="/flower-letter#chumon" className="font-bold text-[#c8283f] underline underline-offset-4">
-                フラワーレターで ご注文
+              <Link href="/hana" className="font-bold text-[#c8283f] underline underline-offset-4">
+                フラワーレター
               </Link>
-              いただけます(無料)。
+              でも つくれます(無料)。
             </p>
           </section>
         </div>
