@@ -11,6 +11,7 @@ import { Kakomi, PAPER_GRID, RinRingLink } from "@/components/flower-letter/Kaza
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import SampleVideo from "./SampleVideo";
+import { FLOWER_LETTER_LINE_URL } from "@/lib/flower-letter";
 
 
 const TITLE = "フラワーレター | ROGUE PINK";
@@ -216,9 +217,23 @@ export default function FlowerLetterPage() {
             <p className={`${script.className} relative text-[28px] leading-none text-[#b08d4a]`}>Flower Letter</p>
             <p className={`${mincho.className} relative mt-1 text-2xl font-bold text-[#5e1a2e]`}>この場でつくる</p>
             <p className="relative mt-2 text-sm text-[#5a4640]"><span className="inline-block">お花をえらんで、</span><span className="inline-block">手紙を書くだけです。</span><span className="inline-block">無料です。</span></p>
-            <Link href="/hana" className="relative mt-5 inline-flex items-center gap-2 rounded-full bg-[#8e2c48] px-9 py-4 text-lg font-bold text-white shadow-[0_12px_28px_-10px_rgba(94,26,46,0.9)] ring-2 ring-[#e2c690]/70">
+            <Link href="/hana" className="relative mt-5 inline-flex items-center gap-2 rounded-full bg-[#8e2c48] whitespace-nowrap px-8 py-4 text-lg font-bold text-white shadow-[0_12px_28px_-10px_rgba(94,26,46,0.9)] ring-2 ring-[#e2c690]/70">
               つくってみる(無料)
             </Link>
+          </section>
+
+          {/* 質問・相談の窓口(2026-12-30 ノブさん)。注文は受けないので、小さく1か所だけ */}
+          <section className="mt-10 text-center">
+            <p className="text-sm text-[#3a2a26]"><span className="inline-block">わからないことは、</span><span className="inline-block">LINE の公式アカウントでどうぞ。</span></p>
+            <a
+              href={FLOWER_LETTER_LINE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-3 inline-block rounded-full border border-[#06c755] px-6 py-2.5 text-sm font-bold text-[#06a548] hover:bg-[#06c755]/10"
+            >
+              LINE で 質問・相談する
+            </a>
+            <p className="mt-2 text-xs text-[#8b7570]">お返事に少しお時間をいただくことがあります。</p>
           </section>
 
           <p className="mt-10 text-center text-xs leading-relaxed text-[#8b7570]">
