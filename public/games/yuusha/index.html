@@ -78,7 +78,7 @@
 <!-- タイトル(絵は img/title.jpg。ゆっくり動く) -->
 <div id="title" class="overlay hidden">
   <div id="tArt"><div class="art"><svg class="kira" viewBox="0 0 1071 1920" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="ato"><path pathLength="100" d="M75 1175C200 1040 320 900 470 845C570 825 650 850 712 884"/><path pathLength="100" d="M935 1435C985 1340 1000 1250 980 1180C980 1080 950 970 893 925"/><path pathLength="100" d="M410 1475C440 1360 520 1250 600 1160C670 1085 720 1060 745 1025"/><path pathLength="100" d="M700 1262C745 1215 800 1150 820 1060C828 1010 810 975 770 970"/></g><g><path pathLength="100" d="M75 1175C200 1040 320 900 470 845C570 825 650 850 712 884"/><path pathLength="100" d="M935 1435C985 1340 1000 1250 980 1180C980 1080 950 970 893 925"/><path pathLength="100" d="M410 1475C440 1360 520 1250 600 1160C670 1085 720 1060 745 1025"/><path pathLength="100" d="M700 1262C745 1215 800 1150 820 1060C828 1010 810 975 770 970"/></g><g class="hoshi"><path d="M712 814L719 877L782 884L719 891L712 954L705 891L642 884L705 877Z"/><path d="M893 865L899 919L953 925L899 931L893 985L887 931L833 925L887 919Z"/><path d="M745 980L749 1021L790 1025L749 1029L745 1070L741 1029L700 1025L741 1021Z"/><path d="M770 900L777 963L840 970L777 977L770 1040L763 977L700 970L763 963Z"/></g></svg></div><div class="motes"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
-  <div class="logo"><h1><span class="l1">ゆうしゃの</span><span class="l2">たいれつ</span></h1><small>そらを とぶ 3D シューティング</small></div>
+  <div class="logo"><h1><span class="l1">ゆうしゃの</span><span class="l2">たいれつ</span></h1><small>はしって とぶ 3D シューティング</small></div>
   <div class="title-btns"><button id="tStart" class="mbtn big" type="button">はじめる</button><button id="tMura" class="mbtn hidden" type="button">むらへ</button></div>
   <p class="credit">むりょう ・ こうこくなし ・ とうろくなし ・ NOBU</p>
 </div>
@@ -214,11 +214,11 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || /[#&]sw\b
   // はじめの画面(Google Play 風: インストール / このまま遊ぶ)。install.js が出す。#play / #auto / #noinstall では出ない
   window.INSTALL_GATE = {
     id: 'dorakue', name: 'ゆうしゃの たいれつ', icon: 'icon-192.png', color: '#3a6cf0',
-    tagline: 'そらを とぶ 3D シューティング',
+    tagline: 'はしって とぶ 3D シューティング',
     badges: ['むりょう', 'こうこくなし', 'とうろくなし', 'スマホは たてむき'],
     dev: 'NOBU',
     shots: ['shots/1.jpg', 'shots/2.jpg', 'shots/3.jpg', 'shots/4.jpg', 'shots/5.jpg'],
-    desc: 'ゆうしゃたちが「そらとぶ マント」で そらを とぶよ。ゆびを すべらせて うごき、とんでくる たまや ふうしゃを すれすれで よけよう。てきに ねらいを かさねて ゆびを はなすと、ひかりが いっせいに とんでいく「ロックオン」! もらった G で つよくなって、まおうの しろを めざそう。',
+    desc: 'ゆうしゃたちが はしって つよくなり、「そらとぶ マント」で そらへ とびだすよ。ゆびを すべらせて うごき、とんでくる たまや ふうしゃを すれすれで よけよう。てきに ねらいを かさねて ゆびを はなすと、ひかりが いっせいに とんでいく「ロックオン」! もらった G で つよくなって、まおうの しろを めざそう。',
     points: ['ゆびを すべらせて うごく(こうげきは じどう)', 'まとめて ロックオンすると てんが たかい', 'よこに さっと はらうと「くるりん」で たまを はじく', '「たいれつ」は たて・よこ・わ の 3つ', 'ホームがめんに いれると でんぱが なくても あそべる'],
     playLabel: 'このまま あそぶ', installLabel: 'インストール', laterLabel: 'あとで(このまま あそぶ)'
   };
