@@ -1,10 +1,10 @@
 "use client";
 // お正月版の飾り・コーナー(期間中だけ読みこむ。ふだんの日は 1バイトも読まない)。入口は index.tsx
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Yuji_Syuku, Zen_Old_Mincho } from "next/font/google";
+import { Zen_Old_Mincho } from "next/font/google";
+import { fude } from "@/lib/fonts";
 import { Fuukei, Hagoita, Hitsuji, Kadomatsu, Kagamimochi, Mizuhiki, Shishi, Tsuru, Ume, UmeEda } from "./e";
 
-const fude = Yuji_Syuku({ weight: "400", subsets: ["latin"], display: "swap", preload: false, variable: "--sg-fude" });
 const mincho = Zen_Old_Mincho({ weight: "500", subsets: ["latin"], display: "swap", preload: false, variable: "--sg-mincho" });
 
 /** お正月の文字を ページ全体に効かせる */

@@ -10,6 +10,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Zen_Maru_Gothic, Klee_One, Shippori_Mincho, Kiwi_Maru, Yomogi } from "next/font/google";
 import { GENTEI, activeGentei, useGentei, untilText, type Gentei } from "@/lib/flower-letter-gentei";
+import { chiisai } from "@/lib/chiisai";
 
 // 書体の見本(動画と同じ5つ。見本のカードにだけ使う。preload しないので、選ぶ画面を開いた人だけが読みこむ)
 const fZen = Zen_Maru_Gothic({ weight: "700", subsets: ["latin"], display: "swap", preload: false });
@@ -647,7 +648,7 @@ export default function OrderForm() {
               className={`relative overflow-hidden rounded-2xl bg-[#fbf6ee] text-left ${on ? "ring-[3px] ring-[#8e2c48]" : "ring-1 ring-[#8e2c48]/20"}`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`${V}hana_${f.id}.jpg`} alt="" loading="lazy" width={540} height={960} className="block aspect-[9/16] h-auto w-full object-cover" />
+              <img src={`${V}hana_${f.id}.jpg`} {...chiisai(`${V}hana_${f.id}.jpg`, "(min-width: 640px) 215px, 33vw")} alt="" loading="lazy" width={540} height={960} className="block aspect-[9/16] h-auto w-full object-cover" />
               <span className={`block whitespace-nowrap px-0.5 py-2 text-center text-[min(3.15vw,0.95rem)] font-bold ${on ? "text-[#8e2c48]" : "text-[#3a2a26]"}`}>{f.name}</span>
               {on && <Check />}
             </button>

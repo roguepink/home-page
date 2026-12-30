@@ -6,13 +6,11 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { Yuji_Syuku, Shippori_Mincho, Zen_Maru_Gothic, Great_Vibes } from "next/font/google";
+import { fude as brush, maru, mincho, minchoNenga, script } from "@/lib/fonts";
 import { CardArt, NB_CSS, type Card, type Fonts } from "@/app/nenga/designs";
 
-const brush = Yuji_Syuku({ weight: "400", subsets: ["latin"], display: "swap", preload: false });
-const min = Shippori_Mincho({ weight: ["500", "600", "800"], subsets: ["latin"], display: "swap", preload: false });
-const maru = Zen_Maru_Gothic({ weight: ["500", "700"], subsets: ["latin"], display: "swap", preload: false });
-const script = Great_Vibes({ weight: "400", subsets: ["latin"], display: "swap", preload: false });
+// 明朝は 500・800(minchoNenga)と 600(mincho)の2つを合わせて使う
+const min = { className: `${mincho.className} ${minchoNenga.className}`, style: minchoNenga.style };
 const FONTS: Fonts = { brush: brush.style.fontFamily, min: min.style.fontFamily, maru: maru.style.fontFamily, script: script.style.fontFamily };
 
 /** この時刻をすぎたら カードは出ない(小正月の終わり) */

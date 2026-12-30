@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#08081a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="ゆうしゃ">
+<meta name="description" content="勇者の隊列が 奥へ奥へと走る 3D アクション。指1本でよけて、門を選び、3択で育てて、じゅもんと ひっさつで まおうに いどめ。無料・広告なし・登録なし。">
+<title>ゆうしゃの たいれつ はしる ばん</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+<div id="app"></div>
+<div id="touch"></div>
+<div id="gateLabels"></div>
+<div id="floats"></div>
+<div id="flash"></div>
+
+<!-- あそんでいる間の表示 -->
+<div id="hud" class="hidden">
+  <div id="topbar">
+    <div id="progRow"><div id="prog"><div id="progFill"></div><div id="progMarks"></div><div id="progMe"></div></div><button id="btnPause" type="button" aria-label="ちゅうだん">II</button></div>
+    <div id="chips"></div>
+    <div id="stats">
+      <div id="mpBar" class="bar"><i></i><span></span></div>
+      <div id="lvBar" class="bar"><i></i><span></span></div>
+      <div id="gold">0G</div>
+    </div>
+  </div>
+  <div id="bossBar" class="hidden"><span id="bossName"></span><div class="bar"><i></i></div></div>
+  <div id="combo" class="hidden"></div>
+  <div id="toast" class="win hidden"></div>
+  <div id="banner" class="hidden"><b></b><span></span></div>
+  <button id="btnForm" class="rbtn" type="button"><span class="fico"><i></i><i></i><i></i></span><b>たて</b><small>たいれつ</small></button>
+  <button id="btnUlt" class="rbtn" type="button"><b>ひっさつ</b><small></small></button>
+  <button id="btnSpell" class="rbtn" type="button"><b>じゅもん</b><small>MP</small></button>
+  <div id="spellMenu" class="win hidden"></div>
+</div>
+
+<!-- 3択・わかれ道・やどや など(時間が止まる) -->
+<div id="cards" class="overlay hidden">
+  <div class="cards-in">
+    <h2 id="cardsTitle"></h2>
+    <p id="cardsSub"></p>
+    <div id="cardsList"></div>
+    <button id="cardsReroll" class="sbtn hidden" type="button"></button>
+  </div>
+</div>
+
+<!-- 中断(いまの ちから が見える) -->
+<div id="pause" class="overlay hidden">
+  <div class="win box">
+    <h2>ちゅうだん</h2>
+    <div id="pInfo"></div>
+    <button id="pResume" class="mbtn big" type="button">▶ つづける</button>
+    <div class="row2"><button id="pRetry" class="mbtn" type="button">さいしょから</button><button id="pMura" class="mbtn" type="button">むらへ</button></div>
+    <div class="toggles"><button id="pBgm" class="sbtn" type="button"></button><button id="pSfx" class="sbtn" type="button"></button><button id="pShake" class="sbtn" type="button"></button></div>
+    <p class="keys">キーボード: ← → うごく / C たいれつ / X じゅもん / スペース ひっさつ</p>
+  </div>
+</div>
+
+<!-- タイトル(絵は img/title-hashiru.jpg。ゆっくり動く) -->
+<div id="title" class="overlay hidden">
+  <div id="tArt"><div class="art"></div><div class="motes"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+  <div class="logo"><h1><span class="l1">ゆうしゃの</span><span class="l2">たいれつ</span></h1><small>まえへ まえへ! 3D ぼうけん</small></div>
+  <div class="title-btns">
+    <button id="tStart" class="mbtn big" type="button">▶ はじめる</button>
+    <button id="tClassic" class="lbtn" type="button">シューティングへ もどる</button>
+  </div>
+  <p class="credit">むりょう・こうこく なし・とうろく なし ・ NOBU</p>
+</div>
+
+<!-- むら(うしろは 3D: 夕方の村と たき火を かこむ隊。js/murascene.js) -->
+<div id="mura" class="overlay hidden">
+  <div id="muraTop"><b>むら</b><span id="mGold">0G</span></div>
+  <div id="muraMenu">
+    <p id="muraTip" class="hidden"></p>
+    <button id="mGo" class="mbtn big" type="button">ぼうけんに でる</button>
+    <div class="mrow">
+      <button class="mcell" type="button" data-p="kajiya"><i class="mi-kajiya"></i>かじや</button>
+      <button class="mcell" type="button" data-p="hensei"><i class="mi-hensei"></i>へんせい</button>
+      <button class="mcell" type="button" data-p="zukan"><i class="mi-zukan"></i>ずかん</button>
+      <button class="mcell" type="button" data-p="kiroku"><i class="mi-kiroku"></i>きろく</button>
+      <button class="mcell" type="button" data-p="settei"><i class="mi-settei"></i>せってい</button>
+    </div>
+  </div>
+  <div id="muraPanel" class="hidden">
+    <div class="win box wide">
+      <h2 id="mpTitle"></h2>
+      <div id="mpBody"></div>
+      <button id="mpBack" class="mbtn" type="button">もどる</button>
+    </div>
+  </div>
+</div>
+
+<!-- けっか -->
+<div id="result" class="overlay hidden">
+  <div class="win box">
+    <h2 id="rTitle">クリア!</h2>
+    <p id="rSub"></p>
+    <div id="rMedals"></div>
+    <div id="rStats"></div>
+    <div id="rNews" class="news"></div>
+    <button id="rNext" class="mbtn big" type="button">つぎの しょうへ ▶</button>
+    <div class="row2"><button id="rRetry" class="mbtn" type="button">もういちど</button><button id="rMura" class="mbtn" type="button">むらへ</button></div>
+  </div>
+</div>
+
+<!-- 負けた(「どこまでも」は ここに きょりが出る) -->
+<div id="over" class="overlay hidden">
+  <div class="win box">
+    <h2 id="oTitle">ぜんめつ…</h2>
+    <div id="oDist" class="hidden"></div>
+    <p id="oSub"></p>
+    <div id="oStats"></div>
+    <div id="oNews" class="news"></div>
+    <button id="oRetry" class="mbtn big" type="button">もういちど</button>
+    <div class="row2"><button id="oShare" class="mbtn hidden" type="button">けっかを おくる</button><button id="oMura" class="mbtn" type="button">むらへ</button></div>
+  </div>
+</div>
+
+<!-- よみこみ中(js/main.js が始まったら消える) -->
+<div id="loading" class="overlay"><p>よみこみちゅう…</p></div>
+
+<!-- 3D が動かないときの代わりの画面(字と絵は 下の古い書き方のスクリプトが入れる) -->
+<div id="fallback" class="overlay hidden">
+  <canvas id="fbCanvas"></canvas>
+  <div class="win box">
+    <h2>この たんまつでは<br>3D が うごきませんでした</h2>
+    <p id="fbText">Safari か Chrome で ひらきなおすと うごくことが あります</p>
+    <a id="fbClassic" class="mbtn big" href="classic/">むかしの 2D ばんで あそぶ</a>
+    <button id="fbRetry" class="sbtn" type="button">もういちど ためす</button>
+  </div>
+</div>
+
+<script>
+'use strict';
+// 代わりの画面(古い iPhone でも動くよう var と function だけで書く)。3D が作れない・読みこめない ときに出す。ここから むかしの 2D 版へ行ける
+window.__showFallback = function (reason) {
+  var fb = document.getElementById('fallback'); if (!fb) return;
+  var ids = ['title', 'mura', 'hud', 'pause', 'result', 'over', 'cards', 'loading'];
+  for (var i = 0; i < ids.length; i++) { var el = document.getElementById(ids[i]); if (el) el.className += ' hidden'; }
+  fb.className = fb.className.replace(/\bhidden\b/g, '');
+  window.__fbReason = reason || '';
+  var t = document.getElementById('fbText'), h2 = fb.getElementsByTagName('h2')[0];
+  if (reason === 'timeout') { h2.textContent = 'よみこみに じかんが かかっています'; t.textContent = 'でんぱが よわいようです。このまま まつか、もういちど ためしてください'; }
+  else if (/ Line\//i.test(navigator.userAgent)) t.textContent = 'みぎうえの … から「Safari で ひらく」(Android は Chrome)を えらぶと うごくことが あります';
+  var cv = document.getElementById('fbCanvas');
+  try {
+    var w = cv.width = innerWidth, h = cv.height = innerHeight, c = cv.getContext('2d');
+    var g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#1a1c40'); g.addColorStop(1, '#08081a');
+    c.fillStyle = g; c.fillRect(0, 0, w, h);
+    c.fillStyle = 'rgba(226,196,106,0.35)';
+    for (var k = 0; k < 40; k++) c.fillRect((k * 97) % w, (k * 53) % (h * 0.6), 2, 2);
+  } catch (e) {}
+  var b = document.getElementById('fbRetry'); if (b) b.onclick = function () { location.reload(); };
+  if (reason) console.warn('fallback:', reason);
+};
+// 30秒たっても始まらなければ 代わりの画面(あとで読みこめたら js/main.js が消して始める)
+setTimeout(function () { if (!window.__game) window.__showFallback('timeout'); }, 30000);
+if (/[#&]fallback\b/.test(location.hash)) window.__showFallback('hash');
+// three.js は class の static { } を使う。読めない古い iPhone(iOS 16.4 より前)は すぐ代わりの画面に
+try { new Function('class A { stat' + 'ic { } }'); } catch (e) { window.__showFallback('old-browser'); }
+window.addEventListener('error', function (e) { var m = (e && e.message) || ''; if (!window.__game && /binding|SyntaxError|import/i.test(m)) window.__showFallback('load-error'); });
+// ホーム画面に入れたあと、電波がなくても開けるようにする(sw.js)。#sw は 手元での確かめ用
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || /[#&]sw\b/.test(location.hash))) {
+  addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+    // いま読んだファイルの一覧を sw.js に送って、覚えてもらう(章のファイルが増えても sw.js を直さなくてよい)
+    setTimeout(function () {
+      try {
+        navigator.serviceWorker.ready.then(function (reg) {
+          var es = performance.getEntriesByType('resource'), urls = [];
+          for (var i = 0; i < es.length; i++) urls.push(es[i].name);
+          if (reg.active) reg.active.postMessage({ type: 'warm', urls: urls });
+        });
+      } catch (e) {}
+    }, 5000);
+  });
+}
+</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

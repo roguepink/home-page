@@ -21,6 +21,7 @@ import { pop } from "@/lib/fonts";
 import { ANIME30EN_LYRICS as LYRICS } from "@/lib/anime30en-lyrics";
 import { ANIME30EN_EPISODES, ANIME30EN_NEXT_COMING, anime30enChain } from "@/lib/anime30en-episodes";
 import { announcePlay } from "@/lib/mediaBus";
+import { chiisai } from "@/lib/chiisai";
 
 // 話の一覧は src/lib/anime30en-episodes.ts(新しい話はそこに1行足す)
 const EPISODES = ANIME30EN_EPISODES;
@@ -473,7 +474,7 @@ export default function Anime30enCard() {
                         className={`group relative block w-full cursor-pointer overflow-hidden rounded-xl text-left transition ${cur ? "ring-[3px] ring-[#ff5aa5]" : "ring-1 ring-[#9fd0ff] hover:ring-2 hover:ring-[#ff7ab8]"}`}
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={e.poster} alt="" loading="lazy" className="block aspect-[9/16] w-full object-cover" />
+                        <img src={e.poster} {...chiisai(e.poster, "120px")} alt="" loading="lazy" className="block aspect-[9/16] w-full object-cover" />
                         <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#1d2a63]/85 to-transparent px-1.5 pb-1.5 pt-6 text-center text-[11px] font-black leading-tight text-white">
                           第{e.no}話
                           <span className="mt-0.5 block text-[10px] font-bold text-[#ffe066]">{cur ? "▶ いまここ" : "▶ ここから見る"}</span>
