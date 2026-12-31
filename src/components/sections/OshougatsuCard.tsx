@@ -3,6 +3,9 @@
 //   ボタンが今まで小さすぎて 目立たなかったので、そこを調整して」
 //   → 元日0時に自分で出る、お正月だけの1枚。まん中の大きな再生ボタンと、下の大きな横長のボタン(どちらを押しても同じ曲)。
 //     曲に合わせて絵が切りかわり、歌詞が1行ずつ ぽんぽんと出る。下の線で 好きな所へ進める。本編の動画も このカードの中で見られる。
+// 2027-01-01 ノブさん:「曲を聴くものがメインで、動画を見るのが小さくなっている。逆にして、動画を見るボタンを 3D で。もう少し分かりやすく」
+//   → 主役は動画。表紙の絵の上に、サイコロが転がってきて乗る 立体の台のボタン(sugoroku/saikoro3d.ts)。表紙のどこを押しても動画が始まる。
+//     曲は 下の小さなボタンに。曲を流している間は、同じ枠に 絵と歌詞が出る。
 //   中身(曲・絵の順番・歌詞の時刻・YouTube の番号・出す日)は src/lib/anime30en-oshougatsu.ts。
 //   曲は押したときだけ鳴る。「動きを減らす」設定では 絵の寄り・ぽんぽんは止まる。
 
@@ -11,6 +14,7 @@ import { SgWaku } from "@/components/oshougatsu";
 import { useAida } from "@/lib/toki";
 import { pop } from "@/lib/fonts";
 import YouTubeEmbed from "@/components/YouTubeEmbed";
+import type { Saikoro } from "@/components/sugoroku/saikoro3d";
 import { announcePlay, onOtherPlay } from "@/lib/mediaBus";
 import { OSHOUGATSU as O, OSHOUGATSU_LYRICS as LYRICS, OSHOUGATSU_SCENES as SCENES } from "@/lib/anime30en-oshougatsu";
 
@@ -26,6 +30,75 @@ const sceneAt = (t: number) => {
   return k;
 };
 const lineAt = (t: number) => LYRICS.findIndex((l, i) => t >= l.t0 - LEAD && t < Math.min(l.t1 + 0.35, (LYRICS[i + 1]?.t0 ?? Infinity) - LEAD));
+
+// 動画の表紙。押すと動画。立体のボタンは 見えたときに1回だけ転がり、もう一度見えたときは 小さくはねる(止まったら計算しない)
+function Hyoushi({ onOpen }: { onOpen: () => void }) {
+  const cv = useRef<HTMLCanvasElement>(null);
+  const sai = useRef<Saikoro | null>(null);
+  const [katachi, setKatachi] = useState<"" | "rittai" | "taira">(""); // 立体が使えるか分かるまで ""
+  useEffect(() => {
+    const c = cv.current;
+    if (!c) return;
+    let off = false;
+    let io: IntersectionObserver | null = null;
+    const lost = () => setKatachi("taira");
+    c.addEventListener("saikoro-lost", lost);
+    import("@/components/sugoroku/saikoro3d").then(
+      ({ makeSaikoro }) => {
+        if (off) return;
+        const s = makeSaikoro(c, pop.style.fontFamily);
+        if (!s) return setKatachi("taira");
+        sai.current = s;
+        setKatachi("rittai");
+        if (typeof IntersectionObserver === "undefined" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return s.still();
+        let first = true;
+        // 絵の下のほう(ボタンの所)が見えたら 動かす
+        io = new IntersectionObserver((es) => {
+          if (!es[es.length - 1].isIntersecting) return;
+          if (first) s.play();
+          else s.hop();
+          first = false;
+        }, { threshold: 0.75 });
+        io.observe(c);
+      },
+      () => !off && setKatachi("taira"),
+    );
+    return () => {
+      off = true;
+      io?.disconnect();
+      c.removeEventListener("saikoro-lost", lost);
+      sai.current?.dispose();
+      sai.current = null;
+    };
+  }, []);
+  const osu = () => sai.current?.press(true);
+  const hanasu = () => sai.current?.press(false);
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      onPointerDown={osu}
+      onPointerUp={hanasu}
+      onPointerLeave={hanasu}
+      onPointerCancel={hanasu}
+      onPointerEnter={(e) => e.pointerType === "mouse" && sai.current?.hop()}
+      aria-label="特別編の動画を見る(約11分)"
+      className="absolute inset-0 z-10 h-full w-full cursor-pointer overflow-hidden"
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={O.COVER} alt="" width={720} height={1280} className="absolute inset-0 h-full w-full object-cover" style={{ transform: "translateY(-4.5%) scale(1.5)", transformOrigin: "55% 100%" }} />
+      <span aria-hidden className="absolute inset-x-0 bottom-0 h-[46%] bg-gradient-to-t from-[#3a0d1c]/80 to-transparent" />
+      <span className={`${pop.className} absolute left-3 top-3 rounded-full bg-[#b3162a] px-4 py-2 text-[clamp(14px,4.2vw,18px)] leading-none text-white shadow-[0_4px_12px_-3px_rgba(0,0,0,0.6)]`}>アニメ 約11分</span>
+      <canvas ref={cv} aria-hidden className={`absolute inset-0 block h-full w-full ${katachi === "taira" ? "hidden" : ""}`} />
+      {katachi === "taira" && (
+        <span className={`${pop.className} absolute inset-x-[6%] bottom-[7%] flex min-h-[84px] items-center justify-center gap-3 rounded-2xl border-[3px] border-[#ffd56b] bg-[linear-gradient(180deg,#f04a45,#c4152a)] text-[clamp(24px,7.4vw,32px)] text-white shadow-[0_8px_0_#7c0d1c,0_20px_30px_-8px_rgba(0,0,0,0.7)]`}>
+          <PlayIcon className="h-10 w-10 shrink-0 fill-white" />
+          動画を見る
+        </span>
+      )}
+    </button>
+  );
+}
 
 function PlayIcon({ className }: { className: string }) {
   return (
@@ -81,6 +154,14 @@ export default function OshougatsuCard() {
     sync();
   };
   // 前の絵を下に残したまま 次の絵を重ねる(残さないと、切りかわりで一瞬 うしろの表紙が見える)。次の絵は先に読んでおく
+  const song = started && !ended; // 曲を開いている間は、同じ枠に 絵と歌詞を出す
+  const openMovie = () => {
+    audio.current?.pause();
+    if (audio.current) audio.current.currentTime = 0;
+    setStarted(false);
+    announcePlay(`yt-${O.VIDEO}`);
+    setMovie(true);
+  };
   const near = started ? [scene - 1, scene, scene + 1].filter((i) => i >= 0 && i < SCENES.length) : [];
   let n = 0;
 
@@ -99,9 +180,13 @@ export default function OshougatsuCard() {
               <YouTubeEmbed id={O.VIDEO} vertical autoPlay poster={O.POSTER} />
             ) : (
               <div className="osc-frame relative mx-auto aspect-[9/16] w-full max-w-[400px] overflow-hidden rounded-2xl bg-[#2a1230]">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={O.POSTER} alt="灯台のある港で、みんなが初日の出を見ている" width={720} height={1280} className="absolute inset-0 h-full w-full object-cover" />
-                {near.map((i) => (
+                {!song && O.VIDEO ? (
+                  <Hyoushi onOpen={openMovie} />
+                ) : (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={O.POSTER} alt="灯台のある港で、みんなが初日の出を見ている" width={720} height={1280} className="absolute inset-0 h-full w-full object-cover" />
+                )}
+                {song && near.map((i) => (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     key={i}
@@ -111,22 +196,16 @@ export default function OshougatsuCard() {
                     style={{ transformOrigin: SCENES[i].at, animationPlayState: playing ? "running" : "paused" }}
                   />
                 ))}
-                <div aria-hidden className={`absolute inset-0 transition-colors duration-500 ${playing ? "bg-transparent" : "bg-[#2a0d1e]/35"}`} />
-                <div aria-hidden className="absolute inset-x-0 bottom-0 h-[38%] bg-gradient-to-t from-[#1c0a24]/85 to-transparent" />
-
-                {/* 絵のどこを押しても 流す・止める */}
-                <button type="button" onClick={toggle} aria-label={playing ? "曲を止める" : "オープニング曲を流す"} className="absolute inset-0 z-10 flex h-full w-full cursor-pointer flex-col items-center justify-center">
-                  {!playing && (
-                    <>
-                      <span className="osc-play relative flex h-[clamp(104px,33vw,140px)] w-[clamp(104px,33vw,140px)] items-center justify-center rounded-full bg-[linear-gradient(180deg,#ff6a55,#d01f30)]">
-                        <PlayIcon className="ml-2 h-[52%] w-[52%] fill-white" />
-                      </span>
-                      <span className={`${pop.className} mt-5 rounded-full bg-white px-5 py-2.5 text-[clamp(17px,5.2vw,23px)] leading-tight text-[#b3162a] shadow-[0_8px_24px_-6px_rgba(0,0,0,0.6)]`}>
-                        {ended ? "♪ もう一度 聴く" : started ? "♪ つづきを 聴く" : "♪ 曲を 流す"}
-                      </span>
-                    </>
-                  )}
-                </button>
+                {(song || !O.VIDEO) && (
+                  <>
+                    <div aria-hidden className={`absolute inset-0 transition-colors duration-500 ${playing ? "bg-transparent" : "bg-[#2a0d1e]/35"}`} />
+                    <div aria-hidden className="absolute inset-x-0 bottom-0 h-[38%] bg-gradient-to-t from-[#1c0a24]/85 to-transparent" />
+                    {/* 絵のどこを押しても 流す・止める */}
+                    <button type="button" onClick={toggle} aria-label={playing ? "曲を止める" : "オープニング曲を流す"} className="absolute inset-0 z-10 flex h-full w-full cursor-pointer items-center justify-center">
+                      {!playing && <span className={`${pop.className} rounded-full bg-white px-6 py-3 text-[clamp(17px,5.2vw,23px)] leading-tight text-[#b3162a] shadow-[0_8px_24px_-6px_rgba(0,0,0,0.6)]`}>♪ つづきを 聴く</span>}
+                    </button>
+                  </>
+                )}
 
                 {/* 歌詞 */}
                 <div className="pointer-events-none absolute inset-x-0 bottom-[6%] z-20 flex min-h-[5rem] items-end justify-center px-3">
@@ -155,49 +234,33 @@ export default function OshougatsuCard() {
               </div>
             )}
 
-            {/* 大きいボタン2つ */}
             <div className="mx-auto mt-5 flex w-full max-w-[400px] flex-col gap-3">
-              <button
-                type="button"
-                onClick={toggle}
-                className={`${pop.className} osc-btn flex min-h-[68px] w-full cursor-pointer items-center justify-center gap-3 rounded-2xl bg-[linear-gradient(180deg,#ffe99a,#ffc53d)] px-2 text-[clamp(15px,5vw,23px)] whitespace-nowrap leading-tight text-[#8d1226] shadow-[0_5px_0_#b97a12,0_14px_30px_-10px_rgba(0,0,0,0.6)] active:translate-y-[3px] active:shadow-[0_2px_0_#b97a12]`}
-              >
-                {playing ? (
-                  <svg viewBox="0 0 24 24" className="h-8 w-8 shrink-0 fill-current" aria-hidden>
-                    <path d="M6 5h4v14H6zM14 5h4v14h-4z" />
-                  </svg>
-                ) : (
+              {/* 曲を聴いている間も、動画の入り口は大きく残す */}
+              {song && O.VIDEO && (
+                <button
+                  type="button"
+                  onClick={openMovie}
+                  className={`${pop.className} flex min-h-[64px] w-full cursor-pointer items-center justify-center gap-3 rounded-2xl bg-[linear-gradient(180deg,#ffe99a,#ffc53d)] px-2 text-[clamp(18px,5.8vw,24px)] text-[#8d1226] shadow-[0_5px_0_#b97a12,0_14px_30px_-10px_rgba(0,0,0,0.6)] active:translate-y-[3px] active:shadow-[0_2px_0_#b97a12]`}
+                >
                   <PlayIcon className="h-9 w-9 shrink-0 fill-current" />
-                )}
-                <span>
-                  <span className="block">{playing ? "曲を とめる" : started && !ended ? "つづきを 聴く" : "オープニング曲を聴く"}</span>
-                  {!started && <span className="mt-0.5 block text-[12px] tracking-wide text-[#a24a12]">2分37秒・歌詞つき</span>}
-                </span>
-              </button>
-              {started && (
+                  動画を見る
+                </button>
+              )}
+              {song && (
                 <div className="flex items-center gap-3 px-1 text-[13px] font-bold tabular-nums">
                   <span>{mmss(sec)}</span>
                   <input type="range" min={0} max={O.SONG_SECONDS} step={1} value={Math.min(sec, O.SONG_SECONDS)} onChange={(e) => seek(Number(e.target.value))} aria-label="曲の好きな所へ進める" className="osc-range h-11 min-w-0 flex-1" />
                   <span>{mmss(O.SONG_SECONDS)}</span>
                 </div>
               )}
-              {O.VIDEO && !movie && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    audio.current?.pause();
-                    announcePlay(`yt-${O.VIDEO}`);
-                    setMovie(true);
-                  }}
-                  className={`${pop.className} flex min-h-[68px] w-full cursor-pointer items-center justify-center gap-3 rounded-2xl bg-white px-2 text-[clamp(15px,5vw,23px)] whitespace-nowrap leading-tight text-[#b3162a] shadow-[0_5px_0_#d9b8b8,0_14px_30px_-10px_rgba(0,0,0,0.6)] active:translate-y-[3px]`}
-                >
-                  <PlayIcon className="h-9 w-9 shrink-0 fill-current" />
-                  <span>
-                    <span className="block">特別編の動画を見る</span>
-                    <span className="mt-0.5 block text-[12px] tracking-wide text-[#a25a5a]">約11分</span>
-                  </span>
-                </button>
-              )}
+              {/* 曲は わき役。小さめの ふちだけのボタン */}
+              <button
+                type="button"
+                onClick={toggle}
+                className="mx-auto min-h-[46px] cursor-pointer rounded-full border border-[#ffe08a]/70 px-5 text-[14px] font-bold leading-tight text-[#ffe08a] active:bg-white/10"
+              >
+                {playing ? "曲を とめる" : song ? "♪ つづきを 聴く" : ended ? "♪ オープニング曲を もう一度" : "♪ オープニング曲だけ聴く(2分37秒)"}
+              </button>
             </div>
             <audio
               ref={audio}
@@ -224,9 +287,6 @@ export default function OshougatsuCard() {
       <style>{`
         .osc-card { background: linear-gradient(160deg,#fff1b8,#e8b85a 40%,#fff1b8 60%,#c98a1e); box-shadow: 0 0 60px -6px rgba(255,190,90,.5), 0 30px 70px -30px rgba(200,32,44,.7); }
         .osc-frame { box-shadow: 0 0 0 3px #ffe08a; }
-        .osc-play { box-shadow: 0 0 0 5px #fff, 0 0 0 10px rgba(255,224,138,.9), 0 16px 40px -8px rgba(0,0,0,.7); }
-        .osc-play::after { content: ""; position: absolute; inset: -10px; border-radius: 9999px; border: 4px solid #ffe08a; animation: osc-wa 1.5s ease-out 5 both; }
-        @keyframes osc-wa { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(1.45); opacity: 0; } }
         .osc-now { animation-duration: .5s, 9s; animation-timing-function: ease, linear; animation-fill-mode: both; }
         .osc-in { animation-name: osc-fade, osc-yoru; }
         .osc-out { animation-name: osc-fade, osc-hiku; }
@@ -238,7 +298,7 @@ export default function OshougatsuCard() {
         .osc-hi { color: #ffe066; }
         @keyframes osc-pop { 0% { opacity: 0; transform: translateY(18px) scale(.5) rotate(-8deg); } 60% { opacity: 1; transform: translateY(-3px) scale(1.12) rotate(2deg); } 100% { opacity: 1; transform: none; } }
         .osc-range { accent-color: #ffe08a; cursor: pointer; }
-        @media (prefers-reduced-motion: reduce) { .osc-play::after, .osc-ch { animation: none; } .osc-now { animation: osc-fade .3s both; } }
+        @media (prefers-reduced-motion: reduce) { .osc-ch { animation: none; } .osc-now { animation: osc-fade .3s both; } }
       `}</style>
     </section>
   );
