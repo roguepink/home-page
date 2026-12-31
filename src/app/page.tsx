@@ -28,6 +28,7 @@ import WeeklyGou from "@/components/sections/WeeklyGou";
 import HakaiCard from "@/components/sections/HakaiCard";
 import NengaCard from "@/components/sections/NengaCard";
 import HanetsukiCard from "@/components/sections/HanetsukiCard";
+import NanpurePopCard from "@/components/sections/NanpurePopCard";
 import NenmatsuShippitsuCard from "@/components/sections/NenmatsuShippitsuCard";
 import YuushaCard from "@/components/sections/YuushaCard";
 import YuushaKouji from "@/components/sections/YuushaKouji";
@@ -54,6 +55,8 @@ export default function Home() {
         {/* 2026-12-31 ノブさん「年末ということもあって、いつもの執筆の出し方と違って 3D で大きめに。デザインも一新」→ 執筆「くだらない話が、宝物だ」の大きな1枚。1月15日がすぎると自分で消える */}
         <NenmatsuShippitsuCard />
         <HanetsukiCard />
+        {/* 2026-12-31 ノブさん「羽子板のカードの下に。なんと ナンプレのアプリが ものすごいアップデートをしました、の形で。新しい仕組みを 3D で」→ やさしいナンプレの大型アップデート */}
+        <NanpurePopCard />
         {/* 2026-12-30 ノブさん「羽子板アプリの1個下に。伝説の あのアプリが 3D になって帰ってきた、みたいな ちょっと大げさな形で。3D のイメージのカードで」→ ゆうしゃの たいれつ */}
         {/* 作り込みの間は 中に入れない(切りかえは yuusha/susumi.ts の JUNBI) */}
         {JUNBI ? <YuushaKouji /> : <YuushaCard />}
