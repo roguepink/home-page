@@ -483,7 +483,7 @@ function ArtKadomatsu({ id }: { id: string }) {
 }
 
 /** ② 鶴と朱赤(朱の地に 金の日と 舞う鶴) */
-function ArtTsuruAka({ id }: { id: string }) {
+function ArtTsuruAka({ id, dai }: { id: string; dai?: ReactNode }) {
   return (
     <>
       <defs>
@@ -522,6 +522,7 @@ function ArtTsuruAka({ id }: { id: string }) {
       <KinKumo x={-40} y={700} w={330} h={30} delay={0.5} id={id} />
       <KinKumo x={520} y={150} w={360} h={28} delay={0.6} id={id} />
       <KinKumo x={-40} y={1010} w={300} h={28} delay={0.7} id={id} />
+      {dai}
       <Frame color="#f1d38a" />
       <Tsuru x={560} y={290} s={1.45} delay={1.0} />
       <Tsuru x={330} y={640} s={1.05} delay={1.5} />
@@ -548,7 +549,7 @@ function ArtTsuruAka({ id }: { id: string }) {
 
 /** ③ ひらく扇(一本ずつ骨が開いて、金の波と梅の扇になる) */
 const FAN = { px: 500, py: 1062, R: 540, r0: 175, N: 12, span: 112 };
-function ArtOugi({ id }: { id: string }) {
+function ArtOugi({ id, dai }: { id: string; dai?: ReactNode }) {
   const { px, py, R, r0, N, span } = FAN;
   const step = span / N;
   const ang = (i: number) => -span / 2 + (i + 0.5) * step;
@@ -587,6 +588,7 @@ function ArtOugi({ id }: { id: string }) {
       <KinKumo x={700} y={440} w={340} h={28} delay={0.4} id={id} />
       <KinKumo x={660} y={1330} w={380} h={26} delay={0.5} id={id} />
       <KinKumo x={-40} y={1300} w={230} h={24} delay={0.5} id={id} />
+      {dai}
       <Frame color="#c9a24f" />
       {/* 床の影 */}
       <g className="nb-fade" style={dl(open + 1)}>
@@ -649,7 +651,7 @@ function ArtOugi({ id }: { id: string }) {
 }
 
 /** ④ 羽子板(赤と紺の羽子板に押絵の花。羽根が飛んでくる) */
-function ArtHagoita({ id }: { id: string }) {
+function ArtHagoita({ id, dai }: { id: string; dai?: ReactNode }) {
   const tiles: ReactNode[] = [];
   for (let ty = 0; ty < H; ty += 80) for (let tx = 0; tx < W; tx += 80) if (((tx + ty) / 80) % 2 === 0) tiles.push(<rect key={`${tx}-${ty}`} x={tx} y={ty} width={80} height={80} />);
   return (
@@ -673,6 +675,7 @@ function ArtHagoita({ id }: { id: string }) {
       <Sprinkles seed={59} n={70} box={[40, 40, 960, 1440]} colors={["#d6b25e", "#e8cf8a", "#c79a3a"]} delay={0.2} />
       <KinKumo x={-40} y={240} w={300} h={28} delay={0.4} id={id} />
       <KinKumo x={560} y={1050} w={480} h={28} delay={0.5} id={id} />
+      {dai}
       <Frame color="#c9a24f" />
       <Hagoita x={530} y={830} s={0.82} rot={13} delay={0.6} id={id} kind="kon" />
       <Hagoita x={300} y={770} s={0.95} rot={-13} delay={0.9} id={id} kind="aka" />
@@ -686,7 +689,7 @@ function ArtHagoita({ id }: { id: string }) {
 /** ⑤ 紅白の水引(白い和紙に、水引が結ばれていく) */
 const AWAJI = "M -290 220 C -200 120 -120 60 -40 10 C 40 -40 60 -140 -20 -170 C -110 -205 -210 -150 -200 -60 C -192 10 -100 40 0 40 C 100 40 192 10 200 -60 C 210 -150 110 -205 20 -170 C -60 -140 -40 -40 40 10 C 120 60 200 120 290 220";
 const AWAJI_TOP = "M -44 -150 C -84 -282 84 -282 44 -150";
-function ArtMizuhiki({ id }: { id: string }) {
+function ArtMizuhiki({ id, dai }: { id: string; dai?: ReactNode }) {
   const cord = (d: string, delay: number) => (
     <>
       <path d={d} pathLength={1} className="nb-draw" style={dl(delay)} stroke="#b8862b" strokeWidth={40} fill="none" strokeLinecap="round" />
@@ -711,6 +714,7 @@ function ArtMizuhiki({ id }: { id: string }) {
         ))}
       </g>
       <Sprinkles seed={61} n={50} box={[40, 40, 960, 1440]} colors={["#d6b25e", "#e8cf8a"]} delay={0.2} />
+      {dai}
       <Frame color="#c9a24f" />
       {/* 水引の影 */}
       <g className="nb-fade" style={dl(1.8)}>
@@ -962,7 +966,7 @@ function ArtShashinKadomatsu({ id, photo }: { id: string; photo?: string }) {
   );
 }
 
-export const MORE_ART: Record<string, (p: { id: string; photo?: string }) => ReactNode> = {
+export const MORE_ART: Record<string, (p: { id: string; photo?: string; dai?: ReactNode }) => ReactNode> = {
   kadomatsu: ArtKadomatsu,
   tsuru: ArtTsuruAka,
   ougi: ArtOugi,
