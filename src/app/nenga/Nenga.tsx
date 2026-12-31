@@ -261,7 +261,8 @@ const PAGE_BG: Partial<Record<DesignId, string>> = {
   mokomoko: "#e6f2fd",
   shashin_kadomatsu: "#efe0b8",
 };
-function Receive({ card }: { card: Card }) {
+/** 受け取る画面。preview のときは「送る前の見本」として、作る画面の中に出す(写真はまだ預けていないので、手元の写真を使う) */
+function Receive({ card, preview }: { card: Card; preview?: { photo?: string } }) {
   const [open, setOpen] = useState(false);
   const [play, setPlay] = useState(0);
   const [png, setPng] = useState<Png | null>(null);
@@ -269,7 +270,7 @@ function Receive({ card }: { card: Card }) {
   const svg = useRef<SVGSVGElement | null>(null);
   const id = useId().replace(/:/g, "");
   const dark = card.d === "tsubaki" || card.d === "hinode" || card.d === "kadomatsu" || card.d === "tsuru" || card.d === "kinsen";
-  const photo = card.p ? photoUrl(card.p) : undefined;
+  const photo = preview ? preview.photo : card.p ? photoUrl(card.p) : undefined;
   const now = useBgmNow();
   const song = BGMS.find((x) => x.n === card.b);
   useEffect(() => () => bgmStop(), []);
@@ -289,9 +290,9 @@ function Receive({ card }: { card: Card }) {
     setBusy(false);
   };
   return (
-    <main className="min-h-[100svh] px-4 py-6" style={{ background: PAGE_BG[card.d] ?? "#f3e9d8" }}>
+    <main className={preview ? "rounded-2xl px-3 py-6" : "min-h-[100svh] px-4 py-6"} style={{ background: PAGE_BG[card.d] ?? "#f3e9d8" }}>
       {!open ? (
-        <div className="mx-auto flex min-h-[85svh] max-w-md flex-col items-center justify-center text-center">
+        <div className={`mx-auto flex max-w-md flex-col items-center justify-center text-center ${preview ? "min-h-[440px]" : "min-h-[85svh]"}`}>
           <div className="relative w-64 rounded-xl bg-[#c8283f] px-6 pb-8 pt-10 shadow-xl">
             <div className="absolute inset-x-0 top-0 h-16 rounded-t-xl bg-[#a91d33] [clip-path:polygon(0_0,100%_0,50%_100%)]" />
             <div className="relative mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#f1d38a] text-3xl font-bold text-[#7a1f33]" style={{ fontFamily: FONTS.min }}>
@@ -335,10 +336,18 @@ function Receive({ card }: { card: Card }) {
               <button type="button" onClick={() => setPlay((n) => n + 1)} className={`rounded-full px-5 py-2.5 text-sm ring-1 ${dark ? "text-[#f1d38a] ring-[#f1d38a]/60" : "text-[#7a1f33] ring-[#7a1f33]/40"}`}>
                 もう一度 見る
               </button>
-              <button type="button" onClick={save} disabled={busy} className={`rounded-full px-5 py-2.5 text-sm ring-1 ${dark ? "text-[#f1d38a] ring-[#f1d38a]/60" : "text-[#7a1f33] ring-[#7a1f33]/40"}`}>
-                {busy ? "つくっています…" : "画像で保存"}
-              </button>
+              {preview ? (
+                <button type="button" onClick={() => (bgmStop(), setOpen(false))} className={`rounded-full px-5 py-2.5 text-sm ring-1 ${dark ? "text-[#f1d38a] ring-[#f1d38a]/60" : "text-[#7a1f33] ring-[#7a1f33]/40"}`}>
+                  封筒から 見なおす
+                </button>
+              ) : (
+                <button type="button" onClick={save} disabled={busy} className={`rounded-full px-5 py-2.5 text-sm ring-1 ${dark ? "text-[#f1d38a] ring-[#f1d38a]/60" : "text-[#7a1f33] ring-[#7a1f33]/40"}`}>
+                  {busy ? "つくっています…" : "画像で保存"}
+                </button>
+              )}
             </div>
+            {!preview && (
+              <>
             {/* 同じ /nenga の中で # だけ消えるので、Link では画面が切りかわらない(# の変化の知らせが出ない)。自分で知らせる */}
             <a
               href="/nenga"
@@ -353,6 +362,8 @@ function Receive({ card }: { card: Card }) {
               わたしも 動く年賀状をつくる(無料)
             </a>
             <p className={`text-center text-xs ${dark ? "text-[#c9bfa8]" : "text-[#8a7a70]"}`}>フラワーレター 年賀状 / ROGUE PINK</p>
+              </>
+            )}
           </div>
         </div>
       )}
@@ -565,6 +576,104 @@ const chip = (on: boolean) =>
   `rounded-full px-4 py-2 text-[14px] ring-1 transition ${on ? "bg-[#c8283f] font-bold text-white ring-[#c8283f]" : "bg-white text-[#4a3832] ring-[#c8b8a8]"}`;
 const inputCls = "w-full rounded-xl border border-[#d8c8b8] bg-white px-3 py-3 text-[16px] text-[#2a1f1c] outline-none focus:border-[#c8283f]";
 
+// ---------- 送る前の見本(2026-12-31 ノブさん「LINE で送る前に、送る見本を表示して」) ----------
+// 「LINE で送る」を押すと、すぐ LINE をひらかずに、まずこの画面を出す。
+// ① LINE に届くときの見え方(文とリンクのカード) ② 相手が封筒を「ひらく」と見える年賀状(受け取る画面と同じ部品)。
+// 「これで送る」を押して はじめて 写真を預け、LINE をひらく(見るだけなら どこにも送らない)。
+type SendMode = "line" | "other";
+function MihonSheet({ card, photo, mode, text, busy, err, done, onSend, onClose }: { card: Card; photo?: string; mode: SendMode; text: string; busy: string; err: string; done: boolean; onSend: () => void; onClose: () => void }) {
+  const box = useRef<HTMLDivElement | null>(null);
+  const closeRef = useRef(onClose);
+  useEffect(() => {
+    closeRef.current = onClose;
+  }, [onClose]);
+  // スマホの「戻る」は 見本を閉じるだけ(ページから出ない)
+  const isMine = () => (window.history.state as { nbMihon?: number } | null)?.nbMihon === 1;
+  const requestClose = () => (isMine() ? window.history.back() : onClose());
+  useEffect(() => {
+    const old = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    box.current?.scrollTo(0, 0);
+    window.history.pushState({ ...(window.history.state ?? {}), nbMihon: 1 }, "");
+    const onPop = () => closeRef.current();
+    window.addEventListener("popstate", onPop);
+    return () => {
+      document.body.style.overflow = old;
+      window.removeEventListener("popstate", onPop);
+      if (isMine()) window.history.back();
+    };
+  }, []);
+  const lines = text.split("\n");
+  return (
+    <div ref={box} role="dialog" aria-modal="true" aria-label="送る前の見本" data-mihon className="fixed inset-0 z-50 overflow-y-auto bg-[#f6efe4]">
+      <div className="sticky top-0 z-10 border-b border-[#e6d8c8] bg-[#f6efe4] px-4 pb-2.5 pt-[max(10px,env(safe-area-inset-top))]">
+        <div className="mx-auto flex max-w-md items-center justify-between gap-3">
+          <p className="text-[16px] font-bold text-[#7a1f33]">送る前の 見本</p>
+          <button type="button" onClick={requestClose} className="rounded-full px-4 py-1.5 text-[13px] font-bold text-[#7a1f33] ring-1 ring-[#c8283f]/40">
+            ✕ なおす
+          </button>
+        </div>
+      </div>
+      <div className="mx-auto grid max-w-md gap-6 px-4 pb-44 pt-4">
+        <section>
+          <h3 className="text-[14px] font-bold text-[#4a3832]">① {mode === "line" ? "LINE では" : "LINE などでは"} こう とどきます</h3>
+          <div className="mt-2 rounded-2xl bg-[#8fa9cf] p-3">
+            <div className="ml-auto max-w-[88%]">
+              <div className="rounded-2xl rounded-tr-sm bg-[#8de055] px-3.5 py-2.5 text-[14px] leading-relaxed text-[#1d2a12] shadow-sm">
+                {lines.map((l, i) =>
+                  l.startsWith("https://") ? (
+                    <span key={i} className="block break-all text-[#1a4fb0] underline">
+                      {l.length > 46 ? `${l.slice(0, 44)}…` : l}
+                    </span>
+                  ) : (
+                    <span key={i} className="block">
+                      {l}
+                    </span>
+                  ),
+                )}
+              </div>
+              <div className="mt-1.5 overflow-hidden rounded-xl bg-white shadow-sm">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/nenga/ogp.jpg" alt="" className="block aspect-[1200/630] w-full object-cover" />
+                <div className="px-3 py-2">
+                  <p className="text-[13px] font-bold leading-snug text-[#222]">年賀状が とどきました | 花がひらく、動く年賀状</p>
+                  <p className="mt-0.5 text-[11px] text-[#888]">www.roguepink.com</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p className="mt-1.5 text-[11px] text-[#9a8a80]">※ 見え方は だいたいです(スマホによって 少しちがいます)。</p>
+        </section>
+        <section>
+          <h3 className="text-[14px] font-bold text-[#4a3832]">② 相手が リンクをひらくと こう 見えます</h3>
+          <p className="mt-0.5 text-[12px] text-[#8a7a70]">「ひらく」を押して、たしかめてみてください{card.b ? "(音楽も流れます)" : ""}。</p>
+          <div className="mt-2 overflow-hidden rounded-2xl shadow-[0_0_0_1px_rgba(200,40,63,0.15)]">
+            <Receive card={card} preview={{ photo }} />
+          </div>
+        </section>
+      </div>
+      <div className="fixed inset-x-0 bottom-0 z-10 border-t border-[#e6d8c8] bg-white px-4 pb-[max(14px,env(safe-area-inset-bottom))] pt-3 shadow-[0_-6px_20px_-12px_rgba(40,20,10,0.4)]">
+        <div className="mx-auto max-w-md">
+          {err && <p className="mb-2 rounded-xl bg-[#fbe6ea] px-3 py-2 text-center text-[13px] font-bold text-[#a3243a]">{err}</p>}
+          {done ? (
+            <p className="mb-2 text-center text-[13px] font-bold text-[#2e7d32]">✓ {mode === "line" ? "LINE をひらきました" : "送る準備ができました"}。ほかの人にも送るときは「なおす」で 相手の名前を かえてください。</p>
+          ) : (
+            <p className="mb-2 text-center text-[12px] text-[#8a7a70]">この見本のとおりに とどきます。よければ 送ってください。</p>
+          )}
+          <div className="grid grid-cols-[auto_1fr] gap-2">
+            <button type="button" onClick={requestClose} className="rounded-full px-5 py-3.5 text-[15px] font-bold text-[#7a1f33] ring-1 ring-[#c8283f]/50">
+              なおす
+            </button>
+            <button type="button" onClick={onSend} disabled={!!busy} className={`rounded-full px-4 py-3.5 text-[16px] font-bold text-white shadow-md disabled:opacity-60 ${mode === "line" ? "bg-[#06c755]" : "bg-[#c8283f]"}`}>
+              {busy || (mode === "line" ? "これで LINE で送る" : "これで送る")}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function Maker() {
   const [c, setC] = useState<Card>(FIRST);
   const [loaded, setLoaded] = useState(false);
@@ -582,6 +691,8 @@ function Maker() {
   const [photo, setPhoto] = useState("");
   const [tall, setTall] = useState(false);
   const [luck, setLuck] = useState<{ t: string; k: number } | null>(null);
+  const [mihon, setMihon] = useState<SendMode | null>(null);
+  const [sentOk, setSentOk] = useState(false);
   const sent = useRef<{ data: string; id: string } | null>(null);
   const svg = useRef<SVGSVGElement | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
@@ -690,26 +801,45 @@ function Maker() {
     setPngNote("いま 写真つきの「動く年賀状」のリンクを作れませんでした。かわりに、写真入りの はがきの画像で送れます。");
     await save();
   };
+  // 送るボタン → まず見本を出す(名前・写真が足りないときは、見本の前に そこへ案内する)
+  const openMihon = (m: SendMode) => {
+    if (!ready()) return;
+    bgmStop();
+    setErr("");
+    setSentOk(false);
+    setMihon(m);
+  };
+  const closeMihon = () => {
+    bgmStop();
+    setErr("");
+    setMihon(null);
+  };
   const sendLine = async () => {
     if (!ready()) return;
     const u = await makeUrl();
-    if (!u) return photoFallback();
+    if (!u) return (setMihon(null), photoFallback());
+    bgmStop();
+    setSentOk(true);
     window.location.assign(`https://line.me/R/share?text=${encodeURIComponent(shareTextOf(u))}`);
   };
   const shareOther = async () => {
     if (!ready()) return;
     const u = await makeUrl();
-    if (!u) return photoFallback();
+    if (!u) return (setMihon(null), photoFallback());
+    bgmStop();
     const nav = navigator as Navigator & { share?: (d: ShareData) => Promise<void> };
     if (nav.share) {
       try {
         await nav.share({ title: "年賀状", text: shareTextOf("").trim(), url: u });
+        setSentOk(true);
       } catch {}
       return;
     }
     try {
       await navigator.clipboard.writeText(shareTextOf(u));
       setCopied(true);
+      setSentOk(true);
+      setErr("");
     } catch {
       setErr("コピーできませんでした。「LINE で送る」をお使いください。");
     }
@@ -902,14 +1032,15 @@ function Maker() {
 
             <div className="rounded-2xl bg-white p-4 shadow-[0_0_0_1px_rgba(200,40,63,0.18)]">
               {err && <p className="mb-3 rounded-xl bg-[#fbe6ea] px-3 py-2 text-center text-[13px] font-bold text-[#a3243a]">{err}</p>}
-              <button type="button" onClick={sendLine} disabled={!!busy} className="w-full rounded-full bg-[#06c755] px-6 py-4 text-lg font-bold text-white shadow-md disabled:opacity-60">
+              <button type="button" onClick={() => openMihon("line")} disabled={!!busy} className="w-full rounded-full bg-[#06c755] px-6 py-4 text-lg font-bold text-white shadow-md disabled:opacity-60">
                 {busy || "LINE で送る"}
               </button>
+              <p className="mt-1.5 text-center text-[12px] text-[#8a7a70]">押すと、送る前に 見本が出ます</p>
               <div className="mt-3 grid grid-cols-2 gap-2">
                 <button type="button" onClick={() => (setPngNote(""), save())} disabled={!!busy} className="rounded-full px-3 py-3 text-[14px] font-bold text-[#7a1f33] ring-1 ring-[#c8283f]/50">
                   はがきの画像にする
                 </button>
-                <button type="button" onClick={shareOther} disabled={!!busy} className="rounded-full px-3 py-3 text-[14px] text-[#5a4a44] ring-1 ring-[#c8b8a8]">
+                <button type="button" onClick={() => openMihon("other")} disabled={!!busy} className="rounded-full px-3 py-3 text-[14px] text-[#5a4a44] ring-1 ring-[#c8b8a8]">
                   {copied ? "✓ コピーしました" : "ほかの方法で送る"}
                 </button>
               </div>
@@ -929,6 +1060,19 @@ function Maker() {
           </section>
         </div>
       </div>
+      {mihon && (
+        <MihonSheet
+          card={c}
+          photo={design.photo ? photo : undefined}
+          mode={mihon}
+          text={shareTextOf(`${BASE_URL}#…`)}
+          busy={busy}
+          err={err}
+          done={sentOk}
+          onSend={mihon === "line" ? sendLine : shareOther}
+          onClose={closeMihon}
+        />
+      )}
       {png && <SaveSheet png={png} note={pngNote} onClose={() => (setPng(null), setPngNote(""))} />}
     </main>
   );
