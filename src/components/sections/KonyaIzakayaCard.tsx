@@ -1,11 +1,15 @@
 "use client";
 // 2026-12-31 ノブさん:「今日の夜10時からオープンで。今夜 始めます、みたいな形で。文章はちゃんと考えて、ちょっとかっこいい形で。一番上に」
 //   → 居酒屋ノブの はじめての開店のお知らせ。絵は 本物のお店の中(3D)を写したもの。見えたときに1回だけ、明かりがつき のれんがゆれる。
+// 同じ日の夜 ノブさん:「一番上のカードを、今回プレオープンします、の形で かっこよく作り込んで。ちょっとだけ 3D を取り入れて。今日の10時からプレオープンします、の文言も かっこよく」
+//   → 言葉を「プレオープン」に。のれんの奥に 立体の赤ちょうちん(izakaya/chochin3d.ts・外の部品なし)を下げた。
+//     見えたときに くるっと回って明かりがつき、おもての「ノブ」を向いて止まる。さわると もう一度回る。止まったら何も計算しない。
 //   時刻は src/lib/izakaya-konya.ts。開店前 → 営業中 → 夜11時すぎ で言葉が変わり、0時に自分で消える。見本は ?toki=2026-12-31T22:10:00
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { fude, maru } from "@/lib/fonts";
 import { tokiNow, useAida } from "@/lib/toki";
 import { KONYA } from "@/lib/izakaya-konya";
+import type { Chochin } from "@/components/izakaya/chochin3d";
 import "./konya.css";
 
 const NOREN = ["居", "酒", "屋", "ノ", "ブ"];
@@ -28,6 +32,9 @@ export default function KonyaIzakayaCard() {
   const stage = useRef<HTMLDivElement>(null);
   const [akari, setAkari] = useState(""); // "" = はじめから明るい / kn-machi = 明かりを待つ / kn-tsuku = ついた
   const [now, setNow] = useState<number | null>(null);
+  const cv = useRef<HTMLCanvasElement>(null);
+  const cho = useRef<Chochin | null>(null);
+  const [cho3d, setCho3d] = useState(false); // 立体のちょうちんが使える
 
   useEffect(() => {
     const t0 = window.setTimeout(() => setNow(tokiNow()), 0);
@@ -56,6 +63,35 @@ export default function KonyaIzakayaCard() {
     return () => io.disconnect();
   }, []);
 
+  // 立体のちょうちん(使えない端末では 何も出さない)
+  useEffect(() => {
+    const c = cv.current;
+    if (!c) return;
+    let dead = false;
+    import("@/components/izakaya/chochin3d").then(
+      (m) => {
+        if (dead) return;
+        const s = m.makeChochin(c, fude.style.fontFamily);
+        if (!s) return;
+        cho.current = s;
+        setCho3d(true);
+      },
+      () => {},
+    );
+    return () => {
+      dead = true;
+      cho.current?.dispose();
+      cho.current = null;
+    };
+  }, [over]);
+  useEffect(() => {
+    const s = cho.current;
+    if (!s || !cho3d) return;
+    if (akari === "kn-tsuku") s.play(true);
+    else if (akari === "kn-machi") s.dark();
+    else s.still();
+  }, [akari, cho3d]);
+
   if (over) return null;
   const nokoriMs = now === null ? 0 : Date.parse(KONYA.OPEN) - now;
 
@@ -64,7 +100,7 @@ export default function KonyaIzakayaCard() {
       <article className={`kn-card relative rounded-[28px] p-[3px] ${akari}`}>
         <div className="rounded-[25px] bg-[#140b12] text-[#fff4e0]">
           <div className={`${maru.className} flex items-center justify-between gap-2 px-5 py-4 text-[clamp(11px,3.2vw,14px)] font-bold sm:px-7`}>
-            <span className="whitespace-nowrap rounded-full bg-[#c8261c] px-3 py-1 text-white">{open ? "ただいま 営業中" : "今夜 はじめての開店"}</span>
+            <span className="whitespace-nowrap rounded-full bg-[#c8261c] px-3 py-1 text-white">{open ? "ただいま プレオープン中" : "今夜 プレオープン"}</span>
             <span className="whitespace-nowrap text-[#ffcf8a]">12月31日 大みそか</span>
           </div>
 
@@ -77,6 +113,9 @@ export default function KonyaIzakayaCard() {
             </div>
             {/* のれん(竹ざおは カードの外まで出る) */}
             <span aria-hidden className="kn-sao absolute -left-3 -right-3 top-0 z-10 block h-[10px] rounded-full" />
+            {/* 立体の赤ちょうちん(のれんの奥に下がる。カードの右に少し はみ出す) */}
+            <span aria-hidden className={`kn-hikari absolute left-[55%] top-[8%] block h-[54%] w-[48%] ${cho3d ? "" : "hidden"}`} />
+            <canvas ref={cv} aria-hidden onClick={() => cho.current?.play(false)} className={`absolute left-[55%] top-0 block h-[60%] w-[48%] ${cho3d ? "" : "invisible"}`} />
             <div aria-hidden className="kn-noren absolute inset-x-[4%] top-[8px] flex h-[17%] gap-[3px]">
               {NOREN.map((c, i) => (
                 <span key={c} style={{ "--i": i } as React.CSSProperties} className={`${fude.className} kn-nuno kn-ji flex flex-1 items-center justify-center rounded-b-[5px] text-[clamp(34px,11vw,60px)] leading-none`}>
@@ -98,8 +137,9 @@ export default function KonyaIzakayaCard() {
                   </>
                 ) : (
                   <>
+                    <span className={`${maru.className} kn-pre mb-[0.9em] block whitespace-nowrap text-[clamp(11px,3.3vw,15px)] font-bold`}>PRE OPEN</span>
                     <span className="block whitespace-nowrap text-[clamp(46px,16vw,96px)]">今夜10時<Ten c="、" /></span>
-                    <span className="block whitespace-nowrap text-[clamp(26px,9.2vw,56px)]">のれんを出します<Ten c="。" /></span>
+                    <span className="block whitespace-nowrap text-[clamp(36px,12.4vw,76px)]">プレオープン<Ten c="。" /></span>
                   </>
                 )}
               </h2>
@@ -115,11 +155,16 @@ export default function KonyaIzakayaCard() {
               <Ku>大将ノブが、中で待っています。</Ku>
             </p>
             <p className="mt-4 text-[clamp(15px,4.2vw,18px)] leading-[2] text-[#ffdcae]">
+              <Ku>正式な開店の前に、</Ku>
+              <br />
+              <Ku>今夜は ひと足早く、</Ku>
+              <Ku>のれんを出します。</Ku>
+              <br />
               <Ku>今年のこと、来年のこと、</Ku>
               <Ku>なんでもない話。</Ku>
               <br />
               <Ku>年越しの前に、</Ku>
-              <Ku>ちょっと寄っていきませんか。</Ku>
+              <Ku>一杯 やっていきませんか。</Ku>
             </p>
 
             {!doors && nokoriMs > 0 && (
