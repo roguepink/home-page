@@ -17,6 +17,7 @@ import InstallGate from "@/components/InstallGate";
 import XmasCorner from "@/components/season/XmasCorner";
 import LightUp from "@/components/season/LightUp";
 import FlowerLetterCard from "@/components/sections/FlowerLetterCard";
+import Ep06Card from "@/components/sections/Ep06Card";
 import NenmatsuCard from "@/components/sections/NenmatsuCard";
 import OshougatsuCard from "@/components/sections/OshougatsuCard";
 import Anime30enCard from "@/components/sections/Anime30enCard";
@@ -51,6 +52,8 @@ export default function Home() {
         <HeroIntro />
         {/* お正月版: キャラクターが 1画面まるごとで ごあいさつ(2026-12-27 ノブさん「今回はメインで挨拶までさせたい」) */}
         <SgGoaisatsu />
+        {/* 2026-12-31 ノブさん「第6話を ホームページにも。今までとちょっと違う感じで、年末なので イメージを変えて」→ 30円の先生 第6話だけの大きな1枚(立体のボールが とびだす)。1月10日が終わると 自分で消える */}
+        <Ep06Card />
         {/* 2026-12-30 ノブさん「カードの一番上に。お正月に遊べるアプリ 作ってみました、の形で、3D を駆使して」→ はねつき大勝負。1月15日がすぎると自分で消える */}
         {/* 2026-12-31 ノブさん「年末ということもあって、いつもの執筆の出し方と違って 3D で大きめに。デザインも一新」→ 執筆「くだらない話が、宝物だ」の大きな1枚。1月15日がすぎると自分で消える */}
         <NenmatsuShippitsuCard />
