@@ -41,7 +41,7 @@ export const C = {
   // 仲間の とくぎ: lock 印の数 / lockTime 印が つくまで(倍) / roll くるりんの待ち(秒) / heavy ロックオンの強さ(倍) / slow 敵の弾の おそさ(倍) / burn 印の敵が 燃える(1秒の強さ, 秒)
   TRAIT: {
     allen: {}, garudo: { heavy: 1.15 }, mina: { lock: 2 }, clif: {},
-    leaf: { lockTime: 0.5 }, jin: { roll: -0.5 }, lulu: { slow: 1.25 }, drako: { burn: 26, burnT: 2.5 },
+    leaf: { lockTime: 0.5 }, jin: { roll: -0.4 }, lulu: { slow: 1.25 }, drako: { burn: 26, burnT: 2.5 },
   },
   WEAPON_MAX: 5,
   LV_AT: [0.14, 0.6, 1.0, 1.45],      // ぶき Lv 2・3・4・5 に なってよい所(0〜1 中ボスまで、1〜2 ボスまで)。それより早い ちからの玉は ほうせき(点)に かわる
@@ -58,8 +58,12 @@ export const C = {
   POW_PTS: 2.5,          // ちから(ほし・わかれた弾・もえる火・くるりんの波など)が 印なしで 倒した時の 点の倍率
   DROP_N: 26,            // この数 倒すと ちからの玉(ロックオンで倒すと 2つ分に数える)
   CHAIN_ORB: 4,          // 一度に この数 ロックオンで倒すと ちからの玉
-  // くるりん
-  ROLL: { time: 0.5, cd: 2.0, dash: 4.2, reflect: 2.8 },
+  // バリア と キラキラ(右下のボタン。しくみは baria.js)
+  //   time 玉が 出ている秒 / stock つづけて おせる 回数 / cd 1つ もどる秒 / gap つぎに おせるまで / r 玉の大きさ(= はじける 広さ) / nami 光の波の 痛さ
+  //   kin キラキラまでに ためる数(おす +1・はじく +1〜2) / waza 大きな わざを ふせいだ時 / pita 「いま!」で 押した おまけ / now 当たる 何秒前から「いま!」と 出すか
+  //   kiraT キラキラの 間 いたくない秒 / coin 敵 1体の コイン / suu すいこむ 広さ / coinG 何まいで 1G か / goldMax 1面で もらえる G の 上限(見た目は 豪華・お金は 少し)
+  BARIA: { time: 0.6, stock: 3, cd: 1.8, gap: 0.3, r: 3.2, nami: 10, kin: 20, waza: 2, pita: 2, now: 0.42, kiraT: 1.5, coin: 8, suu: 7.5, coinG: 5, goldMax: 40 },
+  ROLL: { time: 0.5, dash: 4.2 },      // 体が くるりんと まわる長さ / 横に はらった時に とぶ 長さ(ボタンで 出した時は 動かない)
   // ひっさつ
   //   dmg / boss = アレンの ひかりの大剣(ひとりぶん)。ADD = 隊に いると 足される物(name は 画面に出る)
   //   stop はじめの 止め(秒) / each ひとりぶんの 長さ(秒)

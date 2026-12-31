@@ -26,7 +26,7 @@ export function uraDefs({ A, jidou, koe, ude, kagi, tubasa, hinoko, okoru, hasir
       kakusei: { at: 0.5, attacks: [
         function* (b) { A.say(b, 'まわる しせん! いっしょに まわれ'); P(b, 'hoeru', 0.6, 1, 4); A.spin(b, 1.5, 4.0, 0.72); yield 6.0; },
         function* (b) { A.warp(b, off(4)); yield 0.9; A.say(b, 'めだまの うずまき!'); P(b, 'kakageru', 0.4, 1, 2.6); yield* A.uzu(b, 26, 1.9); yield 2.0; },
-        function* (b) { A.say(b, 'なみだの たま! うちかえせ!'); P(b, 'kakageru', 0.9); A.hajiki(b, 5.2, 420); yield 5.8; },
+        function* (b) { A.say(b, 'なみだの たま! バリアで かえせ!'); P(b, 'kakageru', 0.9); A.hajiki(b, 5.2, 420); yield 5.8; },
       ] },
     },
     yagiAkuma: {
@@ -50,7 +50,7 @@ export function uraDefs({ A, jidou, koe, ude, kagi, tubasa, hinoko, okoru, hasir
         function* (b) { A.say(b, 'まわりこんで くる!'); A.pass(b); yield 4.4; aite(b, 3.6); yield 1.3; },
         function* (b) { A.say(b, 'じわれが はしる! うえへ'); P(b, 'tate', 0.8); yield* hasiru(b, true, 6, 0.24); A.say(b, 'こんどは うえだ! したへ'); P(b, 'yoko', 0.8); yield* hasiru(b, false, 6, 0.24); aite(b, 3.4); yield 1.2; },
         function* (b) { A.say(b, 'つめの 4れんげき!'); for (const a of [0.7, -0.7, 0.35, -0.35]) { A.slash(b, a, 1.45, 1.1); pose(b, 'tate', { t: 0.7, T: 0.7 }, a > 0 ? 1 : -1, 0.2); yield 0.95; } yield 1.4; aite(b, 3.8); yield 1.4; },
-        function* (b) { A.say(b, 'じごくの ひのたま! うちかえせ!'); P(b, 'kakageru', 0.9); A.hajiki(b, 5.0, 700); yield 5.8; },
+        function* (b) { A.say(b, 'じごくの ひのたま! バリアで かえせ!'); P(b, 'kakageru', 0.9); A.hajiki(b, 5.0, 700); yield 5.8; },
         function* (b) { A.say(b, 'のろいの あめ!'); P(b, 'kakageru', 0.4, 1, 2.6); yield* A.ame(b, 20, 1.75); yield 0.8; juuji(b, 1.6); yield 2.4; aite(b, 3.8); yield 1.3; },
       ] },
     },

@@ -22,7 +22,7 @@ export const S = {
   score: 0, combo: 0, comboT: 0, maxCombo: 0, kills: 0, hits: 0, rings: 0, ringsAll: 0, maxLock: 0, graze: 0,
   foot: 0, fk: 0, launch: 0, atk: 0, goldAdd: 0, ura: false,      // 地面モード(ashi.js)・門で ふえた こうげき・うらステージ
   hp: 5, hpMax: 5, lv: 1, ult: 0, shards: 0,
-  lockMax: C.LOCK.max, rollCd: C.ROLL.cd, pierce: 0, extra: 0,
+  lockMax: C.LOCK.max, rollCd: C.BARIA.cd, bariT: 0, bariS: C.BARIA.stock, bariC: 0, bariG: 0, coin: 0, coinG: 0, kiraN: 0, bossB: null, bariId: 0, bariNow: false, pierce: 0, extra: 0,
   route: null,           // わかれ道で えらんだ道('a' = てき おおい / 'b' = たから)
   continued: false, checkT: 0,
   result: null,
@@ -33,6 +33,8 @@ export const bend = { value: new THREE.Vector2(0, 0) };
 export function bendy(mat) {
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.uBend = bend;
+    // 色の 赤が 40より 大きい物 = 金色に ぬりかえる(キラキラで かたまった 敵。緑 = 明るさ)
+    sh.vertexShader = sh.vertexShader.replace('#include <color_vertex>', '#include <color_vertex>\n#if defined( USE_COLOR ) && defined( USE_INSTANCING_COLOR )\nif ( instanceColor.r > 40.0 ) vColor.rgb = mix( vec3( 0.62, 0.27, 0.01 ), vec3( 1.5, 1.05, 0.22 ), clamp( dot( color.rgb, vec3( 0.45, 0.6, 0.3 ) ) * 1.3, 0.0, 1.0 ) ) * instanceColor.g;\n#endif');
     sh.vertexShader = 'uniform vec2 uBend;\n' + sh.vertexShader.replace('#include <project_vertex>', [
       'vec4 mvPosition = vec4( transformed, 1.0 );',
       '#ifdef USE_INSTANCING',

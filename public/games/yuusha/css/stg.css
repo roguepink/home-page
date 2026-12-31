@@ -131,14 +131,35 @@ h1, h2, h3, p { margin: 0; }
 @keyframes bannerHuge { 0% { opacity: 0; transform: scale(1.4); } 10% { opacity: 1; transform: scale(1); } 40% { transform: scale(1); } 50% { opacity: 1; transform: scale(0.68); } 85% { opacity: 1; transform: scale(0.68); } 100% { opacity: 0; transform: scale(0.68); } }
 @keyframes bannerIn { 0% { opacity: 0; transform: scale(1.6); } 12% { opacity: 1; transform: scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-1rem); } }
 
-/* ---- 下のボタン3つ(左 たいれつ / まん中 ひっさつ / 右 くるりん)。下の線を そろえる */
+/* ---- 下のボタン3つ(左 たいれつ / まん中 ひっさつ / 右 バリア)。下の線を そろえる */
 .rbtn { pointer-events: auto; position: absolute; bottom: calc(var(--s3) + var(--ab)); width: 4.75rem; height: 4.25rem; padding: 0; border-radius: 1.125rem; background: rgba(14, 16, 44, 0.66); border: var(--b) solid rgba(226, 196, 106, 0.85); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; overflow: hidden; }
 .rbtn > * { position: relative; } .rbtn b { font-size: max(0.875rem, 13px); line-height: 1.2; white-space: nowrap; text-shadow: 0 0.0625rem 0.125rem rgba(0, 0, 0, 0.7); } .rbtn small { font-size: var(--f4); line-height: 1.2; letter-spacing: -0.05em; color: var(--usui); white-space: nowrap; text-shadow: 0 0.0625rem 0.125rem rgba(0, 0, 0, 0.7); }
 .rbtn .fill { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transform-origin: 0 100%; }
 #btnForm { left: var(--s3); } #btnForm.glow { animation: formGlow 0.6s ease-in-out 6; }
 @keyframes formGlow { 50% { transform: scale(1.12); border-color: #fff; background: rgba(150, 120, 20, 0.85); } }
-#btnRoll { right: var(--s3); } #btnRoll .fill { transform: scaleY(var(--g, 0)); background: linear-gradient(180deg, rgba(90, 190, 255, 0.62), rgba(40, 104, 232, 0.62)); } #btnRoll .rico { width: 1.375rem; height: 1.375rem; }
-#btnRoll.wait { border-color: var(--fuchi); } #btnRoll.wait b, #btnRoll.wait small, #btnRoll.wait .rico { opacity: 0.6; }
+/* 右下の いちばん 大事な ボタン(ほかより 大きい): ok 青「おせる!」/ now 赤と黄「いま!」/ on 白く 光る「まもってる」/ wait くらい「ためてる」/ kin 金色「キラキラ おして!」。下の 点 = のこりの 回数 */
+#btnRoll { right: var(--s2); width: 5.75rem; height: 5.75rem; border-radius: 1.6rem; border: 0.1875rem solid #bfeaff; gap: 0; } #btnRoll .fill { transform: scaleY(var(--g, 0)); } #btnRoll .rico { width: 1.875rem; height: 1.875rem; stroke-width: 2.2; } #btnRoll b { font-size: max(1.0625rem, 15px); line-height: 1.15; } #btnRoll small { font-size: max(0.8125rem, 13px); line-height: 1.2; color: #fff; }
+#bariS { position: relative; display: flex; gap: 0.3125rem; margin-top: 0.1875rem; } #bariS i { width: 0.625rem; height: 0.625rem; border-radius: 50%; background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(255, 255, 255, 0.6); box-sizing: border-box; } #bariS i.on { background: #fff; box-shadow: 0 0 0.3125rem #9fe6ff; }
+#btnRoll.b-kin { border-color: #fffbe0; box-shadow: 0 0 0 0.25rem rgba(255, 214, 70, 0.6), 0 0 1.75rem #ffc21a; animation: bariNow 0.32s ease-in-out infinite alternate; } #btnRoll.b-kin .fill { background: linear-gradient(115deg, #e08a00 0%, #ffc21a 30%, #fff6b0 48%, #ffc21a 62%, #e08a00 100%); background-size: 260% 100%; animation: kinhika 1.1s linear infinite; } #btnRoll.b-kin b, #btnRoll.b-kin small { color: #5a2a00; text-shadow: 0 0 0.25rem #fff6c0, 0 1px 0 #fff6c0; } #btnRoll.b-kin small { font-size: max(1rem, 15px); } #btnRoll.b-kin .rico { color: #fff; fill: #fff; filter: drop-shadow(0 0 0.25rem #b06000); } #btnRoll.b-kin #bariS { display: none; }
+@keyframes kinhika { from { background-position: 130% 0; } to { background-position: -130% 0; } }
+#btnRoll.b-ok { box-shadow: 0 0 0.875rem rgba(80, 190, 255, 0.75); } #btnRoll.b-ok .fill { background: linear-gradient(180deg, #38a8ff, #1c5ce0); }
+#btnRoll.b-now { border-color: #fff; box-shadow: 0 0 0 0.25rem rgba(255, 60, 60, 0.75), 0 0 1.25rem #ff5a3a; animation: bariNow 0.2s ease-in-out infinite alternate; } #btnRoll.b-now .fill { background: linear-gradient(180deg, #ffb020, #f0401c); } #btnRoll.b-now small { font-size: max(1.125rem, 16px); color: #fff6a0; }
+#btnRoll.b-on { border-color: #fff; box-shadow: 0 0 1.25rem rgba(190, 240, 255, 0.95); } #btnRoll.b-on .fill { background: linear-gradient(180deg, #a8ecff, #3cb4f4); } #btnRoll.b-on b, #btnRoll.b-on small { text-shadow: 0 0 0.25rem #06386a, 0 0.0625rem 0.125rem #06386a; }
+#btnRoll.b-wait { border-color: rgba(255, 255, 255, 0.35); } #btnRoll.b-wait .fill { background: rgba(110, 130, 180, 0.5); } #btnRoll.b-wait b, #btnRoll.b-wait .rico { opacity: 0.5; }
+#btnRoll.pon { animation: ultPon 0.32s ease-out; } #btnRoll.b-now.pon { animation: bariNow 0.2s ease-in-out infinite alternate; }
+@keyframes bariNow { from { transform: scale(1); } to { transform: scale(1.09); } }
+/* ポーズの 画面: ボタンの せつめい */
+.bset { margin: 0; padding: var(--s2); border-radius: var(--r2); background: rgba(255, 214, 90, 0.12); font-size: var(--f4); line-height: 1.55; text-align: center; color: #fff; } .bset b { color: #ffd84a; }
+/* キラキラの ゲージ(ボタンの すぐ上): おす・はじくで たまる → いっぱいで ボタンが 金色 */
+#bariG { position: absolute; right: var(--s2); bottom: calc(var(--s3) + var(--ab) + 6.125rem); width: 5.75rem; height: 1.375rem; box-sizing: border-box; padding: 0 0.3125rem; display: flex; align-items: center; gap: 0.1875rem; border-radius: 0.75rem; background: rgba(14, 16, 44, 0.72); border: var(--b1) solid rgba(255, 214, 90, 0.8); transform-origin: 80% 50%; }
+#bariP { flex: 1; min-width: 0; display: flex; gap: 0.0625rem; height: 0.6875rem; } #bariP i { flex: 1; border-radius: 0.0625rem; background: rgba(255, 255, 255, 0.2); } #bariP i.on { background: #ffc82a; }
+#bariG .i { flex: none; width: 1rem; height: 1rem; color: #ffd84a; fill: #ffd84a; } #bariG.man { border-color: #fff; box-shadow: 0 0 0.75rem #ffc21a; } #bariG.man #bariP i { background: #fff0a0; }
+#tobuH { position: absolute; left: 0; top: 0; width: 2rem; height: 2rem; color: #ff5a8a; fill: #ff5a8a; opacity: 0; filter: drop-shadow(0 0 0.375rem #fff); }
+/* はじめての「いま!」: まわりを 暗くして ボタンを ゆびさす */
+#osie { position: absolute; right: 0.25rem; bottom: calc(var(--s3) + var(--ab) + 7.75rem); width: 6.75rem; text-align: center; animation: osieY 0.35s ease-in-out infinite alternate; } #osie b { display: block; padding: 0.375rem 0; border-radius: var(--r2); background: #fff06a; color: #6a1a00; font-size: max(1.125rem, 16px); line-height: 1.25; box-shadow: 0 0.1875rem 0 #b06a00; } #osie i { display: block; width: 0; height: 0; margin: 0 auto; border: 0.75rem solid transparent; border-top-color: #fff06a; border-bottom: 0; } #osie.hidden { display: none; }
+#hud.osie::before { content: ""; position: absolute; left: 0; right: 0; top: 0; bottom: 0; background: radial-gradient(circle at 84% 90%, rgba(4, 6, 30, 0) 22%, rgba(4, 6, 30, 0.62) 46%); } #hud.osie #bariG { visibility: hidden; }
+@keyframes osieY { from { transform: none; } to { transform: translateY(0.5rem); } }
+.num.haji { color: #ffe98a; font-size: max(1.3rem, 17px); text-shadow: 0 0.12rem 0 #0c4a8a, 0 0 0.6rem #38b0ff, 0 0 0.2rem #06224a; } .num.coin { color: #ffe45a; font-size: max(1.3rem, 17px); text-shadow: 0 0.12rem 0 #8a4a00, 0 0 0.6rem #ffb020, 0 0 0.2rem #4a2400; } .num.pika { color: #fff; font-size: max(3.25rem, 46px); text-shadow: -0.09rem -0.09rem 0 #a85a00, 0.09rem -0.09rem 0 #a85a00, -0.09rem 0.09rem 0 #a85a00, 0.09rem 0.09rem 0 #a85a00, 0 0.24rem 0 #7a3c00, 0 0 1.4rem #ffb000; }
 /* ひっさつ: たまるほど 左から 明るくなり、下に % 。いっぱいで 金色に光り「おせる!」 */
 #btnUlt { left: 50%; margin-left: -3.25rem; width: 6.5rem; height: max(2.875rem, 44px); border-radius: 9rem; background: rgba(14, 16, 44, 0.3); }      /* 低く・うすく: 隊の 4人目を かくさない */
 #btnUlt .fill { transform-origin: 0 0; transform: scaleX(var(--g, 0)); background: linear-gradient(180deg, rgba(255, 176, 60, 0.55), rgba(240, 84, 36, 0.55)); }
@@ -164,7 +185,7 @@ h1, h2, h3, p { margin: 0; }
 .num.heal { color: #7affb0; } .num.hurt { color: #ff6a5a; font-size: 1.15rem; } .num.pt { color: #fff; font-size: var(--f4); }
 @media (max-width: 359px) {      /* 小さい画面: 世界の字を 2割 小さく(敵を かくさない)。ボタンは 少し下へ */
   .num.big { font-size: 13px; } .num.chain { font-size: 1.84rem; } .num.lock, .num.chain.sm { font-size: 1.08rem; } .num.chain small, .num.chain.sm small { font-size: 13px; } .num.just { font-size: 1.36rem; }
-  .rbtn { bottom: calc(0.375rem + var(--ab)); }
+  .rbtn { bottom: calc(0.375rem + var(--ab)); } #bariG { bottom: calc(0.375rem + var(--ab) + 6.125rem); }
 }
 .flabel { position: absolute; left: 0; top: 0; padding: 0.1875rem var(--s2); border-radius: var(--r1); border: var(--b1) solid #fff; font-size: var(--f3); white-space: nowrap; transform: translate(-50%, -100%); } .flabel.a { background: rgba(214, 48, 60, 0.92); } .flabel.b { background: rgba(36, 110, 230, 0.92); }
 

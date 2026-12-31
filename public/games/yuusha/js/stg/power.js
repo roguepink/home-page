@@ -16,7 +16,7 @@ export const POWERS = [
   { id: 'koori', name: 'こおりの しるし', max: 3, ico: 'snow', c: '#8ae4ff', magic: true, desc: ['しるしの ついた てきが こおって とまる', 'もっと ながく こおる', 'もっと もっと ながく こおる'] },
   { id: 'bakuhatsu', name: 'はじける ほのお', max: 3, ico: 'burst', c: '#ff7a3a', magic: true, desc: ['ロックオンで たおすと ばくはつ! まわりにも あたる', 'ばくはつが おおきくなる', 'ばくはつが もっと おおきくなる'] },
   { id: 'honoo', name: 'ほのおの しっぽ', max: 3, ico: 'flame', c: '#ff4a2a', magic: true, desc: ['おいかける ひかりに ふれた てきも もえる', 'ほのおが つよくなる', 'ほのおが もっと つよくなる'] },
-  { id: 'nami', name: 'くるりん ウェーブ', max: 3, ico: 'ring', c: '#5ac8ff', magic: true, desc: ['くるりんで ちかくの たまと てきを ふきとばす', 'なみが つよくなる', 'なみが もっと つよくなる'] },
+  { id: 'nami', name: 'バリア ウェーブ', max: 3, ico: 'ring', c: '#5ac8ff', magic: true, desc: ['バリアを だすと なみが ひろがって てきを ふきとばす', 'なみが つよくなる', 'なみが もっと つよくなる'] },
   { id: 'hoshi', name: 'おともの ほし', max: 3, ico: 'star', c: '#ffe06a', magic: true, desc: ['ほしが 1つ ついてきて じぶんで うつ', 'ほしが 2つに なる', 'ほしが 3つに なる'] },
   { id: 'wakare', name: 'わかれる たま', max: 3, ico: 'fork', c: '#7affb0', magic: true, desc: ['たまが あたると 2つに わかれて となりへ とぶ', 'わかれた たまが つよくなる', '3つに わかれる'] },
   { id: 'ougi', name: 'おうぎの たま', max: 3, ico: 'fan', c: '#bfe6ff', desc: ['アレンの たまが ななめにも 2つ とぶ', 'ななめに 4つ とぶ', 'ななめに 6つ とぶ'] },
@@ -27,12 +27,12 @@ export const POWERS = [
   { id: 'charge', name: 'ひっさつ チャージ', max: 3, ico: 'gauge', c: '#ffb03a', desc: ['ひっさつが 1.3ばい はやく たまる', 'ひっさつが 1.6ばい はやく たまる', 'ひっさつが 2ばい はやく たまる'] },
   { id: 'lock', name: 'しるし +2', max: 2, ico: 'mark', c: '#ffb03a', desc: ['ロックオンの しるしが 2つ ふえる', 'しるしが もう 2つ ふえる'], can: () => S.lockMax < 11, apply: () => { S.lockMax += 2; } },
   { id: 'heart', name: 'ハート +1', max: 3, ico: 'heart', c: '#ff5a8a', desc: ['ハートが 1つ ふえて 2つ かいふく', 'ハートが もう 1つ ふえる', 'ハートが もう 1つ ふえる'], apply: () => { S.hpMax++; S.hp = Math.min(S.hpMax, S.hp + 2); } },
-  { id: 'roll', name: 'はやい くるりん', max: 2, ico: 'swirl', c: '#5ac8ff', desc: ['くるりんが すぐ また つかえる', 'もっと すぐ つかえる'], can: () => S.rollCd > 0.75, apply: () => { S.rollCd = Math.max(0.7, S.rollCd - 0.7); } },
+  { id: 'roll', name: 'はやい バリア', max: 2, ico: 'swirl', c: '#5ac8ff', desc: ['バリアが すぐ また つかえる', 'もっと すぐ つかえる'], can: () => S.rollCd > 1.0, apply: () => { S.rollCd = Math.max(0.9, S.rollCd - 0.45); } },
   { id: 'atsume', name: 'あつめる かぜ', max: 1, ico: 'wind', c: '#a8f0ff', desc: ['ハートや たまが じぶんから よってくる'] },
 ];
 const BY = {}; for (const p of POWERS) BY[p.id] = p;
 
-const arcs = [], blasts = [], rolls = [];        // いま見えている かみなり・ばくはつ・くるりんの波
+const arcs = [], blasts = [], rolls = [];        // いま見えている かみなり・ばくはつ・バリアの波
 const YEL = [1, 0.9, 0.35], ICE = [0.5, 0.86, 1], FIRE = [1, 0.42, 0.08], GREEN = [0.55, 1, 0.8], CY = [0.45, 0.85, 1];
 let iceB = null, starCd = 0, slowCd = 0, slowOn = 0, slowMax = 1, last3 = [];
 
@@ -113,7 +113,7 @@ export const Pow = {
       if (shots.length < 260) shots.push(c);
     }
   },
-  // くるりん: 波で ふきとばす
+  // バリア: 波で ふきとばす
   onRoll(x, y) {
     const n = this.lv('nami'); if (!n) return; rolls.push({ x, y, t: 0, n }); Sfx.play('wind'); Engine.shake(0.4);
     for (let i = EB.list.length - 1; i >= 0; i--) { const b = EB.list[i]; if (b.z > -34 && Math.hypot(b.x - x, b.y - y) < 9 + n) { Fx.burst(b.x, b.y, b.z, '#bfeaff', 3, 5, 0.7, 0.3); EB.list.splice(i, 1); S.score += 30; } }

@@ -2,6 +2,7 @@
 //   やること: あぶない物(弾・よける物・ぶつかる敵・ボスのわざ)を見て にげる → 輪・玉へ行く → 敵に ねらいを重ねる。
 import { C } from './cfg.js';
 import { S } from './core.js';
+import { Baria } from './baria.js';
 import { Pl } from './player.js';
 import { Enemies, EB } from './enemy.js';
 import { Objs } from './objs.js';
@@ -20,27 +21,7 @@ export const Auto = {
   // このコマの動き [x, y](世界の長さ)
   move(dt) {
     const R = this.rate, px = Pl.x, py = Pl.y, speed = 3 + 15 * R, look = 0.3 + 1.2 * R, blind = (1 - R) * 0.55;
-    // ---- あぶない物を集める
-    th.length = 0;
-    for (const b of EB.list) { if (b.z >= 0 || b.vz <= 0) continue; if (b.am == null) b.am = Math.random() < blind; if (b.am) continue; const tt = -b.z / b.vz; if (tt < look) th.push({ k: 0, x: b.x + b.vx * tt, y: Math.max(b.r, b.y + b.vy * tt - (b.g ? 0.5 * b.g * tt * tt : 0)), r: b.r + C.HIT_R, tt, win: 0.16 }); }
-    for (const h of EB.traps) { if (h.am == null) h.am = Math.random() < blind * 0.6; if (h.am || h.done || h.t > h.follow + 0.1) continue; th.push(h.kind === 'v' ? { k: 3, c: h.c, hw: h.hw, tt: h.t, win: 0.25 } : { k: 0, x: h.x, y: h.y, r: h.r + C.HIT_R, tt: h.t, win: 0.25 }); }
-    for (const o of Objs.obs) { if (o.passed || o.z == null) continue; if (o.am == null) o.am = Math.random() < blind * 0.5; if (o.am) continue; const tt = -o.z / Math.max(1, S.v); if (tt < look + 0.5) th.push({ k: 1, o, tt, win: 0.2 }); }
-    for (const e of Enemies.list) {
-      if (e.part || e.dead || e.hit || e.z < -22 * (0.4 + R) || e.z > 0) continue;
-      if (e.beh === 'side' || ((e.beh === 'hover' || e.beh === 'behind') && e.st < 2)) continue;
-      th.push({ k: 0, x: e.x, y: e.y, r: e.r * 0.8 + C.HIT_R + (e.beh === 'hop' ? 0.8 : 0.2), tt: Math.min(look, -e.z / 30), win: 0.5 });
-    }
-    for (const h of Boss.haz) {
-      if (h.am == null) h.am = Math.random() < blind * 0.6; if (h.am || h.t > look + 0.3 || h.kind === 'mark') continue;
-      if (KINDS[h.kind]) { th.push({ k: 9, h, tt: Math.max(0.05, h.kind === 'ten' ? h.t : h.t - h.D), win: 0.3 }); continue; }
-      if (h.follow && h.kind !== 'slam' && h.t > h.follow + 0.1) continue;
-      if (h.kind === 'rects') { th.push({ k: 5, rects: h.rects, tt: h.t, win: 0.3 }); continue; }
-      if (h.kind === 'h') th.push({ k: 2, c: h.c, hw: h.hw, tt: h.t, win: 0.25 });
-      else if (h.kind === 'd') th.push({ k: 6, h, hw: h.hw, tt: h.t, win: 0.25 });
-      else if (h.kind === 'v') th.push({ k: 3, y1: h.y1, c: h.c, hw: h.hw, tt: h.t, win: 0.25 });
-      else if (h.kind === 'slam' && h.t < h.follow + 0.1) th.push({ k: 0, x: h.x, y: h.y, r: h.r + C.HIT_R, tt: h.t, win: 0.3 });
-      else if (h.kind === 'hole') th.push({ k: 4, x: h.x, y: h.y, r: h.r, tt: h.t, win: 0.3 });
-    }
+    atume(th, look, R, blind);
 
     // ---- 行きたい所(考えるのは 少しおき。へたな人ほど おそい・ずれる)
     thinkT -= dt;
@@ -96,12 +77,16 @@ export const Auto = {
     return d > mx ? [dx / d * mx, dy / d * mx] : [dx, dy];
   },
 
-  // ボタンを押す(くるりん・ひっさつ・たいれつ)・ロックオンを放つ
+  // ボタンを押す(バリア・ひっさつ・たいれつ)・ロックオンを放つ
   act(dt) {
     const R = this.rate;
-    // もうすぐ当たる → くるりん
-    if (Pl.rollCd <= 0 && Pl.rollT <= 0 && Pl.inv <= 0) {
-      for (const t of th) if (t.tt < 0.2 && bad1(t, Pl.x, Pl.y, 0.05)) { if (Math.random() < 0.25 + 0.75 * R) Pl.roll(Pl.x > 0 ? -1 : 1); break; }
+    // もうすぐ当たる → バリア
+    // 金色の ボタン: 敵が 集まった時・ハートが へった時・ボス
+    if (Baria.man()) { let n = 0; for (const e of Enemies.list) if (!e.part && !e.dead && e.z < -4) n++; kinT += dt; if (n >= 5 || S.hp < S.hpMax - 1 || kinT > 6) { kinT = 0; Pl.oshita(); } } else kinT = 0;
+    // のこりが いっぱいの 時は どんどん 押す
+    if (S.bariS >= C.BARIA.stock && R > 0.3) { osuT -= dt; if (osuT <= 0) { osuT = 1 + Math.random() * 2; Pl.roll(0); } }
+    if (S.bariS > 0 && Pl.rollCd <= 0 && Pl.inv <= 0 && S.bariT <= 0) {
+      for (const t of th) if (t.tt < 0.2 && bad1(t, Pl.x, Pl.y, 0.05)) { if (Math.random() < 0.25 + 0.75 * R) Pl.roll(0); break; }
     }
     // ひっさつ: ピンチ・弾だらけ・ボス
     if (S.ult >= 100 && (S.hp <= 2 || EB.list.length > 10 || (Boss.cur && Boss.cur.state === 'fight') || Enemies.list.length > 9)) Pl.ult();
@@ -125,6 +110,36 @@ export const Auto = {
     } else fireT = 0;
   },
 };
+
+let kinT = 0, osuT = 2;
+// あぶない物を集める。blind = 見おとす わりあい(人の「いま!」の しらべ = -1 なら 見おとさない)
+function atume(out, look, R, blind) {
+  out.length = 0; const see = blind >= 0;
+  for (const b of EB.list) { if (b.z >= 0 || b.vz <= 0) continue; if (see && b.am == null) b.am = Math.random() < blind; if (see && b.am) continue; const tt = -b.z / b.vz; if (tt < look) out.push({ k: 0, x: b.x + b.vx * tt, y: Math.max(b.r, b.y + b.vy * tt - (b.g ? 0.5 * b.g * tt * tt : 0)), r: b.r + C.HIT_R, tt, win: 0.16 }); }
+  for (const h of EB.traps) { if (see && h.am == null) h.am = Math.random() < blind * 0.6; if (see && h.am || h.done || h.t > h.follow + 0.1) continue; out.push(h.kind === 'v' ? { k: 3, c: h.c, hw: h.hw, tt: h.t, win: 0.25 } : { k: 0, x: h.x, y: h.y, r: h.r + C.HIT_R, tt: h.t, win: 0.25 }); }
+  for (const o of Objs.obs) { if (o.passed || o.z == null) continue; if (see && o.am == null) o.am = Math.random() < blind * 0.5; if (see && o.am) continue; const tt = -o.z / Math.max(1, S.v); if (tt < look + 0.5) out.push({ k: 1, o, tt, win: 0.2 }); }
+  for (const e of Enemies.list) {
+    if (e.part || e.dead || e.hit || e.z < -22 * (0.4 + R) || e.z > 0) continue;
+    if (e.beh === 'side' || ((e.beh === 'hover' || e.beh === 'behind') && e.st < 2)) continue;
+    out.push({ k: 0, x: e.x, y: e.y, r: e.r * 0.8 + C.HIT_R + (e.beh === 'hop' ? 0.8 : 0.2), tt: Math.min(look, -e.z / 30), win: 0.5 });
+  }
+  for (const h of Boss.haz) {
+    if (see && h.am == null) h.am = Math.random() < blind * 0.6; if (see && h.am || h.t > look + 0.3 || h.kind === 'mark') continue;
+    if (KINDS[h.kind]) { out.push({ k: 9, h, tt: Math.max(0.05, h.kind === 'ten' ? h.t : h.t - h.D), win: 0.3 }); continue; }
+    if (h.follow && h.kind !== 'slam' && h.t > h.follow + 0.1) continue;
+    if (h.kind === 'rects') { out.push({ k: 5, rects: h.rects, tt: h.t, win: 0.3 }); continue; }
+    if (h.kind === 'h') out.push({ k: 2, c: h.c, hw: h.hw, tt: h.t, win: 0.25 });
+    else if (h.kind === 'd') out.push({ k: 6, h, hw: h.hw, tt: h.t, win: 0.25 });
+    else if (h.kind === 'v') out.push({ k: 3, y1: h.y1, c: h.c, hw: h.hw, tt: h.t, win: 0.25 });
+    else if (h.kind === 'slam' && h.t < h.follow + 0.1) out.push({ k: 0, x: h.x, y: h.y, r: h.r + C.HIT_R, tt: h.t, win: 0.3 });
+    else if (h.kind === 'hole') out.push({ k: 4, x: h.x, y: h.y, r: h.r, tt: h.t, win: 0.3 });
+  }
+  // ボスの 大玉
+  const oo = Boss.cur && Boss.cur.oo; if (oo && !oo.back && oo.gx != null) { const tt = oo.T - oo.t; if (tt < look) out.push({ k: 0, x: oo.gx, y: oo.gy, r: 4.2, tt: Math.max(0.02, tt), win: 0.3 }); }
+}
+// このままだと あと 何秒で 当たるか(sec 秒より 先なら 9)。バリアの ボタンの「いま!」に 使う
+const th2 = [];
+export function kiken(sec) { atume(th2, sec, 1, -1); let m = 9; for (const q of th2) if (q.tt < m && q.tt < sec && bad1(q, Pl.x, Pl.y, 0)) m = q.tt; return m; }
 
 function bad1(t, x, y, m) {
   if (t.k === 0) { const dx = x - t.x, dy = y - t.y, r = t.r + m; return dx * dx + dy * dy < r * r; }

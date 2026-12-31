@@ -101,7 +101,7 @@ export function moreDefs({ A, haz, hop, makeGuard, armsFly, sayBand }) {
         function* (b) { A.say(b, 'きゅうこうか 3れんぞく!'); for (const T of [1.7, 1.6, 1.5]) { A.dive(b, T); yield 3.15; } yield 0.5; },
         function* (b) { A.say(b, 'まわりこむぞ!'); A.pass(b); yield 4.4; },
         function* (b) { A.say(b, 'やみの うずまき!'); P(b, 'kakageru', 0.4, 1, 2.8); yield* A.uzu(b, 28, 1.95); yield 2.0; },
-        function* (b) { A.say(b, 'まんげつの たま! うちかえせ!'); P(b, 'kakageru', 0.9); A.hajiki(b, 5.4, 620); yield 6.0; },
+        function* (b) { A.say(b, 'まんげつの たま! バリアで かえせ!'); P(b, 'kakageru', 0.9); A.hajiki(b, 5.4, 620); yield 6.0; },
         function* (b) { A.say(b, 'つよい かぜ! はんたいへ'); const d = side(); A.gust(b, d, 2.5); yield 2.8; A.say(b, 'ぎゃくの かぜ!'); A.gust(b, -d, 2.5); yield 3.0; },
       ] },
     },
@@ -139,7 +139,7 @@ export function moreDefs({ A, haz, hop, makeGuard, armsFly, sayBand }) {
         function* (b) { A.say(b, 'りょううで パンチ!'); A.punch(b, 'l', 1.6); yield 1.3; A.punch(b, 'r', 1.6); yield 2.2; aite(b, 3.5); yield 3.0; },
         function* (b) { A.say(b, 'まわりが はれつ! まんなかへ'); P(b, 'hoeru', 1.4, 1, 0.8); yield* donut(b, 1.7); aite(b, 3); yield 1.5; },
         function* (b) { A.say(b, 'いせきの レーザー! いっしょに まわれ'); pose(b, 'hoeru', A.spin(b, 1.7, 4.2, 0.68), 1, 0.4); yield 5.8; aite(b, 3); yield 1.2; },
-        function* (b) { A.say(b, 'おおいわ! うちかえせ!'); P(b, 'kakageru', 1.0); A.hajiki(b, 5.6, 640); yield 6.2; },
+        function* (b) { A.say(b, 'おおいわ! バリアで かえせ!'); P(b, 'kakageru', 1.0); A.hajiki(b, 5.6, 640); yield 6.2; },
         function* (b) { A.say(b, 'とまると あぶない! うごきつづけろ'); yield* oikake(b, 8, 0.42); aite(b, 3); yield 1.6; },
       ] },
     },
@@ -188,7 +188,7 @@ export function moreDefs({ A, haz, hop, makeGuard, armsFly, sayBand }) {
         function* (b) { A.say(b, 'ぶんしん! ひかる いしが ほんもの'); A.clones(b, 7); yield 1.4; P(b, 'hoeru'); A.wa(b, 3, 10, 2.0); yield 1.9; A.snipe(b); yield 2.6; A.fan(b, 3, 5); yield 1.6; },
         function* (b) { A.say(b, 'ろうそくの はな! すきまへ'); P(b, 'hoeru', 0.4, 1, 2.6); yield* A.hana(b, 4, 2.2); yield 1.8; },
         function* (b) { A.say(b, 'はさむ! 2れんぞく'); A.clap(b, 1.6); yield 2.3; A.clap(b, 1.5); yield 2.6; },
-        function* (b) { A.say(b, 'のろいの ひのたま! うちかえせ!'); P(b, 'kakageru', 0.9); A.hajiki(b, 5.3, 560); yield 6.0; },
+        function* (b) { A.say(b, 'のろいの ひのたま! バリアで かえせ!'); P(b, 'kakageru', 0.9); A.hajiki(b, 5.3, 560); yield 6.0; },
         function* (b) { A.say(b, 'ひとだまの かべ 2れんぞく!'); A.curtain(b, S.px + off(3.4), S.py + off(1.6), 2.3, 2.2); yield 1.6; A.curtain(b, S.px + off(3.4), S.py + off(1.6), 2.3, 2.2); yield 2.7; },
         function* (b) { A.say(b, 'いた ところが はれつ! とまるな'); yield* oikake(b, 8, 0.42); yield 0.5; },
       ] },
@@ -225,7 +225,7 @@ export function moreDefs({ A, haz, hop, makeGuard, armsFly, sayBand }) {
       ],
       kakusei: { at: 0.4, heal: 0.2, grow: 1.12, on: okoru, attacks: [
         function* (b) { A.say(b, 'おうふく ひの いき!'); const d = S.px > 0 ? -1 : 1; A.breath(b, d, 1.6, 0.45); yield 3.1; A.breath(b, -d, 1.6, 0.45); yield 3.7; },
-        function* (b) { A.say(b, 'りゅうの ひのたま! うちかえせ!'); P(b, 'kakageru', 0.9); A.hajiki(b, 5.2, 640); yield 6.0; },
+        function* (b) { A.say(b, 'りゅうの ひのたま! バリアで かえせ!'); P(b, 'kakageru', 0.9); A.hajiki(b, 5.2, 640); yield 6.0; },
         function* (b) { A.say(b, 'マグマの はしら! あいた ところへ'); yield* rane(b, 3, 2.2, 1.6); },
         function* (b) { A.say(b, 'ひのこの うずまき!'); P(b, 'hoeru', 0.4, 1, 3); yield* A.uzu(b, 30, 1.9); yield 2.0; },
         function* (b) { A.say(b, 'まわりが ふんか! まんなかへ'); P(b, 'kakageru', 1.4); yield* donut(b, 1.6); yield 0.6; },
@@ -245,7 +245,7 @@ export function moreDefs({ A, haz, hop, makeGuard, armsFly, sayBand }) {
       kakusei: { at: 0.45, attacks: [
         function* (b) { A.say(b, 'じひびき ジャンプ! おりたら わが ひろがる'); for (let i = 0; i < 2; i++) { A.slam(b, 3.0, 1.5); yield 1.6; A.wa(b, 3.8, 10, 1.6); yield 1.2; } yield 0.8; },
         function* (b) { A.say(b, 'つららの じゅうたん! まるの そとへ'); pose(b, 'kakageru', A.ichi(b, 0, 1.7)); yield 1.35; pose(b, 'kakageru', A.ichi(b, 1, 1.6)); yield 2.5; },
-        function* (b) { A.say(b, 'おおゆきだま! うちかえせ!'); P(b, 'kakageru', 0.9); A.hajiki(b, 5.4, 420); yield 6.0; },
+        function* (b) { A.say(b, 'おおゆきだま! バリアで かえせ!'); P(b, 'kakageru', 0.9); A.hajiki(b, 5.4, 420); yield 6.0; },
       ] },
     },
     iceGolem: {
@@ -303,7 +303,7 @@ export function moreDefs({ A, haz, hop, makeGuard, armsFly, sayBand }) {
         function* (b) { A.say(b, 'うしろから くる!'); A.pass(b); yield 4.5; aite(b, 3.4); yield 1.2; },
         function* (b) { A.say(b, 'はがねの うずまき!'); P(b, 'kakageru', 0.4, 1, 3); yield* A.uzu(b, 30, 1.8); yield 1.6; aite(b, 3); yield 0.9; },
         function* (b) { A.say(b, 'つめの 3だん ぎり!'); for (const a of [0.75, -0.75, 0.1]) { A.slash(b, a, 1.5, 1.1); yield 0.95; } yield 1.6; aite(b, 3.4); yield 1.2; },
-        function* (b) { A.say(b, 'たつまきの たま! うちかえせ!'); P(b, 'kakageru', 0.9); A.hajiki(b, 5.0, 660); yield 5.8; },
+        function* (b) { A.say(b, 'たつまきの たま! バリアで かえせ!'); P(b, 'kakageru', 0.9); A.hajiki(b, 5.0, 660); yield 5.8; },
       ] },
     },
     // ================================================ 8面 やみのもり
@@ -338,7 +338,7 @@ export function moreDefs({ A, haz, hop, makeGuard, armsFly, sayBand }) {
       ],
       kakusei: { at: 0.5, grow: 1.1, on: okoru, attacks: [
         function* (b) { A.say(b, 'ふかい きり! うえで よけろ'); A.mist(b, 4.8, 7.5); yield 1.6; A.snipe(b, 1.4, 1.7); yield 2.0; A.snipe(b, 1.4, 1.6); yield 3.4; },
-        function* (b) { A.say(b, 'やみの たいよう! うちかえせ!'); P(b, 'kakageru', 0.9); A.hajiki(b, 5.4, 720); yield 6.2; },
+        function* (b) { A.say(b, 'やみの たいよう! バリアで かえせ!'); P(b, 'kakageru', 0.9); A.hajiki(b, 5.4, 720); yield 6.2; },
         function* (b) { A.say(b, 'つめ 3れんぞく!'); for (const a of [0.8, -0.8, 0.8]) { A.slash(b, a, 1.7, 1.15); yield 1.25; } yield 1.7; },
         function* (b) { A.say(b, 'おうふく やみの いき!'); const d = S.px > 0 ? -1 : 1; A.breath(b, d, 1.8, 0.5); yield 3.5; A.breath(b, -d, 1.8, 0.5); yield 4.0; },
         function* (b) { A.say(b, 'やみの うずまき!'); P(b, 'hoeru', 0.4, 1, 3.2); yield* A.uzu(b, 32, 1.9); yield 2.0; },
@@ -380,7 +380,7 @@ export function moreDefs({ A, haz, hop, makeGuard, armsFly, sayBand }) {
         function* (b) { A.say(b, 'やみの けん! あいた ところへ'); yield* rane(b, 3, 2.1, 1.5); aite(b, 4); yield 1.2; },
         function* (b) { A.say(b, 'じゅうじぎり 3れんぞく! ななめへ'); for (const T of [1.7, 1.6, 1.5]) { juuji(b, T); yield T + 0.1; } yield 0.9; aite(b, 4.2); yield 1.4; },
         function* (b) { A.say(b, 'かいてんぎり! いっしょに まわれ'); pose(b, 'yoko', A.spin(b, 1.5, 4.0, 0.72), 1, 0.4); yield 5.6; aite(b, 3.6); yield 1.2; },
-        function* (b) { A.say(b, 'やみの たま! うちかえせ!'); P(b, 'kakageru', 0.9); A.hajiki(b, 5.0, 720); yield 5.8; },
+        function* (b) { A.say(b, 'やみの たま! バリアで かえせ!'); P(b, 'kakageru', 0.9); A.hajiki(b, 5.0, 720); yield 5.8; },
       ] },
     },
     // ================================================ 10面 まおうのしろ
@@ -419,7 +419,7 @@ export function moreDefs({ A, haz, hop, makeGuard, armsFly, sayBand }) {
             function* (b) { A.say(b, 'とっしん! よこへ'); A.dive(b, 1.6); yield 3.4; },
             function* (b) { A.say(b, 'つえが まわって もどる! よこへ'); A.boom(b, 1.6); yield 4.6; },
             function* (b) { A.say(b, 'まかいの うずまき!'); P(b, 'hoeru', 0.4, 1, 3); yield* A.uzu(b, 32, 1.85); yield 1.8; },
-            function* (b) { A.say(b, 'くろい たいよう! うちかえせ!'); P(b, 'kakageru', 0.9); A.hajiki(b, 5.2, 700); yield 6.0; },
+            function* (b) { A.say(b, 'くろい たいよう! バリアで かえせ!'); P(b, 'kakageru', 0.9); A.hajiki(b, 5.2, 700); yield 6.0; },
           ] },
         { at: 0.36, grow: 1.2, on(b) { okoru(b, 'ikari3'); makeGuard(b); }, text: 'まわりの いしを こわそう!',
           attacks: [

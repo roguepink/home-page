@@ -10,6 +10,7 @@ import { S, View, lam } from './core.js';
 import { Fx, rgb, WHITE } from './fx.js';
 import { Enemies, EB } from './enemy.js';
 import { Pow } from './power.js';
+import { Baria } from './baria.js';
 import { Waza } from './waza.js';
 import { Sfx } from '../sfx.js';
 import { clamp, damp, rnd, TAU } from '../util.js';
@@ -60,7 +61,7 @@ export const In = {
   },
   // はらい = くるりん。はらった指の分は 隊を動かさない(くるりんの 決まった長さだけ 動く)。くるりんが まだ使えない時は ふつうに動く
   toss(dir, back) {
-    if (Pl.rollCd > 0 || this.flick) return;
+    if (Pl.rollCd > 0 || S.bariS <= 0 || this.flick) return;
     const now = performance.now(); this.flick = dir; this.dx = 0; this._mute = now + 130; this.flickX = 0;
     for (const [t, x] of this._log) if (now - t < back && Math.sign(x) === dir) this.flickX += x;
     this._log.length = 0;
@@ -68,7 +69,7 @@ export const In = {
   // このコマの動き(世界の長さ)
   take(dtReal) {
     // とても速い 横の動きは 少しずつ使う(のこりは つぎのコマへ)。はらい(くるりん)だと 分かったら のこりは すてる → 隊が 大きく 飛んで 戻らない
-    const cap = !S.auto && Pl.rollCd <= 0 ? 2.1 * Engine.w * Math.min(dtReal, 0.034) : 1e9, mx = Math.max(-cap, Math.min(cap, this.dx));
+    const cap = !S.auto && Pl.rollCd <= 0 && S.bariS > 0 ? 2.1 * Engine.w * Math.min(dtReal, 0.034) : 1e9, mx = Math.max(-cap, Math.min(cap, this.dx));
     let x = mx * View.perPxX * this.sens, y = -this.dy * View.perPxY * this.sens; this.dx -= mx; this.dy = 0;
     if (x) { this._log.push([performance.now(), x]); if (this._log.length > 24) this._log.shift(); }
     const k = this.keys, sp = 15 * dtReal;
@@ -130,7 +131,7 @@ export const Pl = {
     capeB = new Batch(merge([-2, -1, 0, 1, 2].map((i) => P(box(0.24, 0.05, 1), i % 2 ? '#ffffff' : '#dcdcdc', { p: [i * 0.2, -0.035 * i * i - (i % 2 ? 0 : 0.03), 0.5], r: [0, i * 0.05, -i * 0.16], shade: 0.75 }))), lam(), 4 * 2);
   },
   reset() {
-    this.x = 0; this.y = 4.2; this.vx = this.vy = 0; this.form = 'tate'; this.inv = 0; this.rollT = 0; this.rollCd = 0; this.barrier = 0; this.t = 0; this.hurtT = this.land = this.was = this.hurtX = 0;
+    this.x = 0; this.y = 4.2; this.vx = this.vy = 0; this.form = 'tate'; this.inv = 0; this.rollT = 0; this.rollCd = 0; this.wantR = 0; Baria.reset(); this.barrier = 0; this.t = 0; this.hurtT = this.land = this.was = this.hurtX = 0;
     shots.length = 0; lasers.length = 0; marks.length = 0; ghost = 0; strikes.length = 0; ultT = 0; ultUse = 0; S.volPts = 0; S.nice = 0; markT = 0; fullT = 0; rainT = 0; S.cloneT = S.songT = 0; S.slowEB = this.trait.slow;
     for (const m of members) { m.x = 0; m.y = this.y; m.z = m.i * 1.2; m.away = 0; m.outer.visible = true; }
     S.px = this.x; S.py = this.y;
@@ -148,12 +149,16 @@ export const Pl = {
     const a = t * 2.4 + (i - 1) * TAU / (n - 1); return [Math.cos(a) * 1.5, Math.sin(a) * 1.5, 0.3];
   },
 
+  // 右下の ボタン: 金色なら キラキラ、ふつうは バリア
+  oshita() { return Baria.kira() || this.roll(0); },
   // did = はらった指で もう 動いてしまった分(その分は くるりんの 動きから 引く)
   roll(dir, did = 0) {
-    if (this.rollCd > 0 || S.phase === 'dead') return false;
-    this.rollDir = dir || this.lastDir || 1; this.rollT = C.ROLL.time; this.rollCd = S.rollCd; this.rollV = this.rollDir * Math.max(0, C.ROLL.dash - Math.max(0, did * this.rollDir)) / C.ROLL.time;      // のこりの分だけ 同じ向きへ(逆には 動かない。はしでは その場で まわる)
+    if (S.phase === 'dead') return false;
+    if (this.rollCd > 0) { this.wantR = 0.3; this.wantD = dir; return S.bariS > 0; }      // つづけて 押した 時は おぼえておいて、すぐ 出す
+    if (S.bariS <= 0) { if (S.rollCd - S.bariC < 0.25) { this.wantR = 0.3; this.wantD = dir; return true; } return false; }
+    // ボタン(dir = 0)は その場で。はらった時だけ はらった方へ とぶ
+    this.rollDir = dir || this.lastDir || 1; this.rollT = C.ROLL.time; this.rollCd = C.BARIA.gap; S.bariS--; this.rollV = dir ? this.rollDir * Math.max(0, C.ROLL.dash - Math.max(0, did * this.rollDir)) / C.ROLL.time : 0; S.bariId++; Baria.start(S.bariNow);      // のこりの分だけ 同じ向きへ(逆には 動かない。はしでは その場で まわる)
     Pow.onRoll(this.x, this.y);
-    Sfx.play('roll'); Fx.g(this.x, this.y, 0, 7, CY, 0.8);
     return true;
   },
   ult() {
@@ -180,7 +185,8 @@ export const Pl = {
   },
 
   hurt(src) {
-    if (this.inv > 0 || this.rollT > 0 || S.phase === 'clear' || S.phase === 'dead') return false;
+    if (S.bariT > 0 && S.phase !== 'clear' && S.phase !== 'dead') { Baria.fusegu(src); return false; }      // バリアの 間は 何が 来ても へいき
+    if (this.inv > 0 || S.phase === 'clear' || S.phase === 'dead') return false;
     if (Pow.guard()) { this.inv = 1.0; Sfx.play('block'); Engine.shake(0.4); Fx.num(this.x, this.y + 1.6, 0, 'たてが まもった!', 'heal'); Fx.burst(this.x, this.y, 0, '#9affd0', 14, 9, 0.9, 0.5); return false; }
     S.hp--; S.hits++; S.combo = 0; this.inv = C.INV; if (S.lv > 1) S.lv--;
     Engine.shake(0.9); Engine.hitStop(0.06); View.kickBack(1.6); Fx.edge(); Sfx.play('hurt'); this.hurtT = 0.55; this.hurtX = rnd(0, 1) < 0.5 ? -1 : 1;
@@ -232,7 +238,8 @@ export const Pl = {
     // ---- 動く(指の動きと同じだけ。にぶさ・すべり なし)
     let nx = this.x + mv[0], ny = this.y + mv[1];
     if (this.rollT > 0) { this.rollT -= dt; nx += this.rollV * dt; }
-    if (this.rollCd > 0) this.rollCd -= dt;
+    if (this.rollCd > 0) this.rollCd -= dt; if (S.phase !== 'dead') Baria.tameru(dt);
+    if (this.wantR > 0) { this.wantR -= dtReal; if (this.rollCd <= 0 && S.bariS > 0) { this.wantR = 0; this.roll(this.wantD); } }
     if ((S.gust || S.wind) && this.rollT <= 0) nx += ((S.gust || 0) + (S.wind || 0)) * dt;      // ボスの 風で 流される
     const XM = C.X + (C.FOOT.X - C.X) * S.fk; nx = clamp(nx, -XM, XM);
     // 地面モード: 高さは きまった所(指は 左右だけ)。とびたつ時は しぜんに 上へ
@@ -308,6 +315,7 @@ export const Pl = {
       if (s.home) { s.life -= dt; if (!gone && !s.home.dead && Math.hypot(s.home.x - s.x, s.home.y - s.y, s.home.z - s.z) < s.home.r + 1.4) { Enemies.damage(s.home, s.dmg, 'shot', { id: s.id, pw: s.kid }); Fx.spark(s.x, s.y, s.z, '#ffe0a0', 1.6, 0.16); Sfx.play('stghit'); s.home = null; gone = true; } if (s.life <= 0) gone = true; }
       if (s.grow) { s.r = Math.min(s.r + s.grow * dt, 3.2); s.w = s.r; }
       if (gone || s.z < s.zEnd) { shots[i] = shots[shots.length - 1]; shots.pop(); continue; }
+      if (s.tg) Baria.steer(s);
       if (near && !s.ref && !s.home) { s.vx = damp(s.vx, clamp((near.x - s.x) * 6, -C.ASSIST, C.ASSIST), 10, dt); s.vy = damp(s.vy, clamp((near.y - s.y) * 6, -C.ASSIST, C.ASSIST), 10, dt); }
       s.x += s.vx * dt; s.y += s.vy * dt; s.z += s.vz * dt;
     }
@@ -351,14 +359,7 @@ export const Pl = {
       }
     }
 
-    // ---- くるりん: まわっている間、近くの小さい弾を はじき返す
-    if (this.rollT > 0) for (let i = EB.list.length - 1; i >= 0; i--) {
-      const b = EB.list[i]; if (!b.small || b.z < -9 || b.z > 2) continue;
-      if (Math.hypot(b.x - this.x, b.y - this.y) < C.ROLL.reflect + b.r) {
-        shots.push({ zEnd: -90, x: b.x, y: b.y, z: b.z, vx: 0, vy: 0, vz: -70, dmg: 30, r: 1.0, pierce: 2, c: PINK, w: 1.2, len: 2.6, id: 'ref', ref: true, hit: null });
-        EB.list.splice(i, 1); Sfx.play('reflect'); S.score += 50; S.reflects = (S.reflects || 0) + 1; Fx.g(b.x, b.y, b.z, 4, WHITE, 1);
-      }
-    }
+    Baria.update(dt, dtReal, shots);
     // 「わ」: 回っている仲間が 弾を受け止める(その仲間は 少しの間 ぬける)
     if (this.form === 'wa') for (let i = EB.list.length - 1; i >= 0; i--) {
       const b = EB.list[i]; if (b.z < -2.5 || b.z > 1 || !b.small) continue;
@@ -383,7 +384,7 @@ export const Pl = {
 
   draw(t) {
     const n = members.length, F = C.FORMS[this.form];
-    const ht = this.hurtT > 0 ? this.hurtT / 0.55 : 0, blink = ultT <= 0 && this.inv > 0 && this.rollT <= 0 && ht < 0.35 && Math.floor(t * 16) % 2 === 0;
+    const ht = this.hurtT > 0 ? this.hurtT / 0.55 : 0, blink = ultT <= 0 && this.inv > 0 && S.bariT <= 0 && ht < 0.35 && Math.floor(t * 16) % 2 === 0;
     { const r = ht > 0 ? ht * (0.55 + 0.45 * Math.sin(t * 40)) : 0, em = lambert().emissive; em.setRGB(r * 0.9, r * 0.05, r * 0.08); }      // 当たった: 赤く 点めつ
     // 飛ぶ姿勢: 体を ぐっと前へたおす・動いた方へ 体ごと かたむく・上下で 頭が上がる/下がる・くるりん で1回転
     const fk = S.fk, HS = C.HERO_S + (C.FOOT.hero - C.HERO_S) * fk, fast = 1 + clamp(S.speed - 1, 0, 0.8), cs = HS / 0.6, still = clamp(1 - Math.hypot(this.vx, this.vy) * 0.25, 0, 1);
@@ -425,7 +426,7 @@ export const Pl = {
     Fx.hr(this.x, this.y, 0.4, C.HIT_R * 2.4, C.HIT_R * 2.4, WHITE, 0.5);
     if (!S.sky && fk < 0.5) Fx.l(this.x, this.y - 0.5, this.x, 0.1, 0.2, 0.09, WHITE, 0.4);
     if (!S.sky) Fx.gring.add(this.x, 0.09, 0.2, 2.2, 1, 2.2, 0, 0, 0, 0.5, 0.9, 1);
-    if (this.rollT > 0) { const k = this.rollT / C.ROLL.time; Fx.hr(this.x, this.y, 0, C.ROLL.reflect * 2 * (1.2 - k * 0.4), C.ROLL.reflect * 2 * (1.2 - k * 0.4), CY, k, t * 9); Fx.g(this.x, this.y, 0, 6, CY, k * 0.6); }
+    Baria.draw(t);
     if (S.songT > 0) { const k = (t * 1.6) % 1; Fx.hr(this.x, this.y, 0, 2 + k * 5, 2 + k * 5, [1, 0.6, 0.85], 0.8 * (1 - k)); }
     if (S.cloneT > 0) for (const q of [-2.6, 2.6]) { Fx.hg(this.x + q, this.y, 0, 2.2, [1, 0.75, 0.3], 0.55 + 0.15 * Math.sin(t * 18)); Fx.hg(this.x + q, this.y + 0.5, 0, 0.8, WHITE, 0.6); }
     if (this.barrier > 0) Fx.hr(this.x, this.y, 0, 3.4, 3.4, [0.6, 1, 0.8], 0.6);
@@ -467,6 +468,7 @@ export const Pl = {
       if (split && !s.kid && s.id === 'allen') for (const q of [-1, 1]) Fx.star.add(s.x + q * 0.55, s.y + 0.1, s.z + 0.3, 0.75, 0.75, 1, 0, 0, t * 9 * q, 0.3, 1, 0.5);      // わかれる たま: 緑の ほしを 2つ つれている
       if (s.id === 'kid') { Fx.star.add(s.x, s.y, s.z, 1.9, 1.9, 1, 0, 0, t * 16 + s.x, 0.25, 1, 0.45); Fx.star.add(s.x, s.y, s.z + 0.1, 0.9, 0.9, 1, 0, 0, t * 16 + s.x, 0.9, 1, 0.92); Fx.l(s.x, s.y, s.x - s.vx * 0.05, s.y - s.vy * 0.05, s.z, 0.5, [0.3, 1, 0.5], 0.9); continue; }      // わかれた あとの たま
       if (s.tw) Fx.r(s.x, s.y, s.z, 1.5, 1.5, PINK, 0.95);      // ふたごの たま: 2つめは ももいろの わっかつき
+      if (s.ref) { const q = s.w; Fx.star.add(s.x, s.y, s.z, 2 * q, 2 * q, 1, 0, 0, t * 16, 1, 0.86, 0.25); Fx.star.add(s.x, s.y, s.z + 0.1, q, q, 1, 0, 0, -t * 12, 1, 1, 0.9); Fx.g(s.x, s.y, s.z, 3 * q, GOLD, 0.6); for (let j = 1; j < 6; j++) Fx.g(s.x - s.vx * 0.014 * j, s.y - s.vy * 0.014 * j, s.z + 1.4 * j, (1.9 - j * 0.24) * q, j < 3 ? HEAD : OR, 0.8 - j * 0.12); continue; }      // バリアで はねかえした 弾
       if (s.id === 'hoshi') { Fx.star.add(s.x, s.y, s.z, 1.7, 1.7, 1, 0, 0, t * 14, 1, 0.86, 0.25); Fx.g(s.x, s.y, s.z, 2, GOLD, 0.4); continue; }      // おともの ほし
       if (s.id === 'lulu') { for (let q = 0; q < 2 + L; q++) Fx.r(s.x, s.y, s.z + q * 0.5, s.r * (2.3 - q * 0.62), s.r * (2.3 - q * 0.62), q % 2 && L ? GOLD : c, 0.85 - q * 0.18, (q % 2 ? -3 : 3) * t); if (L > 1) Fx.star.add(s.x, s.y, s.z, s.r, s.r, 1, 0, 0, t * 5, 1, 0.6, 0.85); continue; }                       // 音の輪
       if (s.id === 'jin') { const a = t * 26 + s.x, w = 0.95 + 0.3 * L; if (L) { Fx.star.add(s.x, s.y, s.z, 2 * w, 2 * w, 1, 0, 0, a, 1, L > 1 ? 0.9 : 0.72, L > 1 ? 0.4 : 0.15); Fx.r(s.x, s.y, s.z, 2.5 * w, 2.5 * w, c, 0.6); } else for (let q = 0; q < 2; q++) Fx.l(s.x - Math.cos(a + q * 1.57) * w, s.y - Math.sin(a + q * 1.57) * w, s.x + Math.cos(a + q * 1.57) * w, s.y + Math.sin(a + q * 1.57) * w, s.z, 0.42, c, 1); Fx.g(s.x, s.y, s.z, 1.3, c, 0.5); continue; }      // しゅりけん
@@ -478,7 +480,7 @@ export const Pl = {
       if (s.id === 'clif' && L) { Fx.r(s.x, s.y, s.z, s.w * 2, s.w * 2, L > 1 ? GOLD : c, 0.9, t * 6); if (L > 1) Fx.star.add(s.x, s.y, s.z, s.w * 1.5, s.w * 1.5, 1, 0, 0, t * 4, 0.7, 1, 0.8); }
       if (s.id === 'mina' && L) Fx.star.add(s.x, s.y, s.z, 0.8 + 0.3 * L, 0.8 + 0.3 * L, 1, 0, 0, t * 9 + s.x, 1, L > 1 ? 0.7 : 0.4, L > 1 ? 0.25 : 0.8);
       if (s.id === 'leaf' && L) { const h = 0.5 + 0.2 * L; Fx.l(s.x - h, s.y - h * 0.6, s.x, s.y + h * 0.4, s.z, 0.3, L > 1 ? GOLD : c, 1); Fx.l(s.x + h, s.y - h * 0.6, s.x, s.y + h * 0.4, s.z, 0.3, L > 1 ? GOLD : c, 1); }      // 矢じり
-      if (s.id === 'garudo' || s.id === 'clif' || s.ref) Fx.g(s.x, s.y, s.z, s.w * 2.2, c, 0.7);
+      if (s.id === 'garudo' || s.id === 'clif' ) Fx.g(s.x, s.y, s.z, s.w * 2.2, c, 0.7);
     }
     // 追いかける光(大きく曲がる 長い尾。先は白く、尾は だいだい色で 細くなる)
     for (const l of lasers) {
