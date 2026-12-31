@@ -310,7 +310,7 @@ export const Enemies = {
 
   // src: 'shot' / 'lock' / 'ult' / 'reflect'。info = { n: 同時ロックの数 }
   damage(e, dmg, src, info) {
-    if (e.dead || (e.mini && e.t < 0.3)) return;
+    if (e.dead || e.gold || (e.mini && e.t < 0.3)) return;
     if (this.onDamage) this.onDamage(e, dmg, src, info);
     if (e.onDamage) { e.onDamage(dmg, src, info); return; }
     if (e.def.hard && src === 'shot') dmg *= 0.25;          // よろいの敵は 自動の弾が ほとんど効かない(ロックオンで)
@@ -326,12 +326,13 @@ export const Enemies = {
     if (kind === 'hard') { Fx.shards(e.x, e.y, e.z, D.col, 8, 10, e.r * 0.5, 0.75); Fx.shards(e.x, e.y, e.z, '#8a90a8', 4, 7, e.r * 0.36, 0.7); }
     else if (kind === 'fluff') { Fx.puffs(e.x, e.y, e.z, '#ffffff', 6, 11, e.r * 1.5, 0.6); Fx.puffs(e.x, e.y, e.z, D.col, 2, 6, e.r * 1.2, 0.5); }
     else if (kind === 'ghost') Fx.puffs(e.x, e.y - 0.4 * e.r, e.z, D.col, 3, 4, e.r * 1.2, 0.6);
-    if (!e.hide && e.y > -2 && corpses.length < 24) corpses.push({ type: e.type, d: D, kind, x: e.x, y: e.y, z: e.z, s: e.s, r: e.r, ry: e.ry, rx: e.rx || 0, rz: e.rz || 0, t: 0, T: DIE_T[kind], vx: clamp((e.x - S.px) * 1.4, -9, 9) + rnd(-3, 3), vy: 10, w: rnd(0, 1) < 0.5 ? -17 : 17 });
+    if (src !== 'kira' && !e.hide && e.y > -2 && corpses.length < 24) corpses.push({ type: e.type, d: D, kind, x: e.x, y: e.y, z: e.z, s: e.s, r: e.r, ry: e.ry, rx: e.rx || 0, rz: e.rz || 0, t: 0, T: DIE_T[kind], vx: clamp((e.x - S.px) * 1.4, -9, 9) + rnd(-3, 3), vy: 10, w: rnd(0, 1) < 0.5 ? -17 : 17 });
+    if (src === 'kira') { Fx.burst(e.x, e.y, e.z, '#ffe06a', 9, 14, 1.1 * e.r, 0.55); Fx.shards(e.x, e.y, e.z, '#ffd23a', 7, 13, e.r * 0.42, 0.8); Fx.pop(e.x, e.y, e.z + 0.6, e.r, e.r * 6, 0.34, '#fff0a0', 1); if (this.onKira) this.onKira(e); }
     const gr = e.g && groups[e.g]; let wipe = false;
     if (gr) { gr.killed++; if (gr.killed === gr.n && gr.n >= 3 && !gr.lost) wipe = true; }
     if (this.onKill) this.onKill(e, src, info, wipe);
-    if (D.wakare && !e.mini && src !== 'ult' && e.z < -16 && list.length < 48) for (const q of [-1, 1]) this.spawn(e.type, { mini: 1, beh: e.beh === 'march' ? 'march' : 'come', vz: e.beh === 'march' ? e.vz : 22, x: e.x + q * 1.3, y: e.y, z: e.z - 3, s: e.s * 0.6, r: e.r * 0.7, hp: e.maxHp * 0.3, pts: 40 });      // たおすと 2つに わかれる
-    if (S.D.revenge && e.z < -26 && src !== 'ult') EB.aim(e);
+    if (D.wakare && !e.mini && src !== 'ult' && src !== 'kira' && e.z < -16 && list.length < 48) for (const q of [-1, 1]) this.spawn(e.type, { mini: 1, beh: e.beh === 'march' ? 'march' : 'come', vz: e.beh === 'march' ? e.vz : 22, x: e.x + q * 1.3, y: e.y, z: e.z - 3, s: e.s * 0.6, r: e.r * 0.7, hp: e.maxHp * 0.3, pts: 40 });      // たおすと 2つに わかれる
+    if (S.D.revenge && e.z < -26 && src !== 'ult' && src !== 'kira') EB.aim(e);
   },
 
   // かたい物に はじかれた「カン」
@@ -352,6 +353,8 @@ export const Enemies = {
       if (e.dead || e.gone) { if (e.gone && !e.dead) { const gr = e.g && groups[e.g]; if (gr) gr.lost++; } list.splice(i, 1); continue; }
       e.t += dt; if (e.flash > 0) e.flash -= dt; if (e.tink > 0) e.tink -= dt; if (e.ck > 0) e.ck -= dt; if (e.kick > 0) e.kick -= dt; if (e.rec > 0) e.rec -= dt;
       if (e.part) continue;                       // ボスの的は ボスが動かす
+      if (e.lit2 > 0) e.lit2 -= dt;
+      if (e.gold) { e.gold -= dt; e.z = Math.min(-2, e.z + S.v * 0.12 * dt); if (e.gold <= 0) this.kill(e, 'kira'); continue; }      // キラキラ: 金色に かたまって → はじけて コインに
       const pz = e.z;
       BEH[e.beh](e, dt);
       if (dt > 0) e.vzN = (e.z - pz) / dt;
@@ -372,10 +375,15 @@ export const Enemies = {
       // カメラ(z = 14.5)の すぐ前まで 来た敵は、横へ それながら 小さく(画面が 1色に ならないように。見た目だけ)
       // 画面の高さの 2割より 大きくは 見せない(近いほど 体を 小さく)。隊を 通りすぎたら すぐ 上と横へ ぬけて 消える(下の ボタンと 隊を かくさない)
       const nz = clamp((2.6 - e.z) / 2.2, 0, 1) * (1 - 0.22 * clamp((e.z + 7) / 7, 0, 1)) * Math.min(1, (14.5 - e.z) * 0.13 / (e.r * 1.95)); if (nz <= 0) continue; const past = Math.max(0, e.z - 0.6), X = e.x + (e.x < View.x ? -1 : 1) * past * 1.2, Y = e.y + past * 2.2;
-      const b = batches[e.type], d = e.def, f = e.flash > 0 ? 2.2 : e.tink > 0 ? 1.6 : e.lit === 0 ? 0.62 : e.lit ? 1.5 : 1 + 0.45 * charge(e), sc = e.s / d.s;
+      const b = batches[e.type], d = e.def, f = e.flash > 0 ? 2.2 : e.lit2 > 0 ? 1.9 : e.tink > 0 ? 1.6 : e.lit === 0 ? 0.62 : e.lit ? 1.5 : 1 + 0.45 * charge(e), sc = e.s / d.s;
       // こうげきの前の ため(ふくらんで 光る)→ うった 反動(ちぢむ)。当たると のけぞる。出てくる時は ぽんと 大きく
       const cw = charge(e) * nz, rc2 = e.rec > 0 ? e.rec / 0.18 : 0, kk = e.kick > 0 ? Math.min(1, e.kick / 0.12) : 0, ap = nz * (e.t < 0.34 ? Math.max(0.02, backOut(e.t / 0.34)) : 1);
       let sx = e.s * ap * (1 + 0.2 * cw + 0.16 * rc2 + 0.1 * kk), sy = e.s * ap * (1 + 0.2 * cw - 0.2 * rc2 - 0.07 * kk), rz = (e.rz || 0) + (cw > 0 ? Math.sin(t * 46) * 0.07 * cw : 0), rx = (e.rx || 0) - 0.32 * kk;
+      if (e.gold) {      // 金色: 止まって ふるえ、はじける 前に ふくらむ。足元から 光の柱
+        const u = clamp(1 - e.gold / 0.22, 0, 1), q = 1.12 + 0.35 * u, br = 1.05 + 0.35 * Math.max(0, Math.sin(t * 14 + e.ph * 3)) + u; sx = e.s * nz * q; sy = sx; rz = Math.sin(t * 50) * 0.05 * u;
+        b.add(X, Y, e.z, sx, sy, sx, e.ry, 0, rz, 50, br, 1); hulls[e.type].add(X, Y, e.z, sx * 1.09, sy * 1.09, sx * 1.09, e.ry, 0, rz, 1.6, 1.35, 0.55);
+        Fx.g(e.x, e.y, e.z - 0.6, e.r * 5, [1, 0.72, 0.2], 0.6); Fx.l(e.x, 0.2, e.x, e.y + 16, e.z - 1, e.r * 0.55, [1, 0.8, 0.3], 0.34); Fx.star.add(e.x + e.r * 0.6, e.y + e.r * 0.7, e.z + e.r, 2.6 + u * 2, 2.6 + u * 2, 1, 0, 0, t * 6 + e.ph, 1, 0.97, 0.75); continue;
+      }
       if (d.flap) { sx *= 0.65 + 0.4 * Math.abs(Math.sin(e.t * d.flap + e.ph)); rz = Math.sin(e.t * 5 + e.ph) * 0.15; }
       if (e.sq != null) { const q = 1 + 0.25 * (e.sq - 0.5); sy *= q; sx *= 2 - q; }
       if (e.grow != null) { sy *= Math.max(0.05, e.grow); }

@@ -19,7 +19,8 @@ import { Boss } from './boss.js';
 import { Stage } from './stage.js';
 import { Hud } from './hud.js';
 import { ic, fade, more, show as uiShow } from './ui.js';
-import { Auto } from './auto.js';
+import { Auto, kiken } from './auto.js';
+import { Baria } from './baria.js';
 import { STAGES, STAGE_NAMES } from './stages/index.js';
 import { URA_HP, URA_SHOOT, URA_TT, URA_SAKA, URA_NO, menName, omoteOf } from './stages/uramen.js';
 import { Stg, JOIN, LAST } from './save.js';
@@ -54,6 +55,7 @@ function addScore(n) { S.score += Math.round(n); }
 // 最初の案内: 前の字を 消して 1.2秒 あけてから 次を 出す
 function tutSay(html) { const k = tut, n = S.time; Hud.tip(''); setTimeout(() => { if (tut === k && S.time >= n) Hud.tip(html, 0); }, 1200); }
 function ultGain(n) { n *= pow.ult * Pow.ultK(); if (!Pl.ulting()) { const was = S.ult; S.ult = Math.min(100, S.ult + n); if (was < 100 && S.ult >= 100) { Sfx.play('ultready'); if (!S.ultTip && !tut) { S.ultTip = 1; tipT0 = S.time; Hud.tip('<b>ひっさつ</b> が つかえる!', 2.2); } } } }
+let nowT = 0, osie = 0, kosie = 0, osieCd = 0;      // バリアの「いま!」/ はじめての おしえ
 function heal(n, x, y) { if (S.hp < S.hpMax) { S.hp = Math.min(S.hpMax, S.hp + n); Sfx.play('heal'); Fx.num(x, y + 1.2, 0, 'ハート +' + n, 'heal'); return true; } return false; }
 
 const Game = {
@@ -74,13 +76,14 @@ const Game = {
       mist: -3, mistTo: -3, wind: 0, phase: 'fly', modal: null, t: t0, time: 0, dist: 0, speed: 1, speedTo: 1, v: C.V, yMax: C.Y1, yMaxTo: C.Y1,
       score: 0, combo: 0, comboT: 0, maxCombo: 0, kills: 0, hits: cont ? S.hits : 0, rings: 0, ringsAll: 0, maxLock: 0, graze: 0, passes: 0,
       hp: C.HEARTS[S.diff] + pow.hearts, hpMax: C.HEARTS[S.diff] + pow.hearts, lv: Math.max(pow.lv, t0 > 30 ? Math.max(3, Stage.wantLv(t0, stage) - 1) : 1), ult: t0 > 30 ? 60 : 0, shards: 0,
-      lockMax: C.LOCK.max + Pl.trait.lock + pow.lock, rollCd: C.ROLL.cd + Pl.trait.roll, pierce: 0, extra: 0, route: null, continued: cont, checkT: cont ? t0 : 0,
+      lockMax: C.LOCK.max + Pl.trait.lock + pow.lock, rollCd: C.BARIA.cd + Pl.trait.roll, bariS: C.BARIA.stock, bariC: 0, bariG: 0, coin: 0, coinG: 0, kiraN: 0, bossB: null, bariHeal: 0, bariBlock: 0, bariNow: false, pierce: 0, extra: 0, route: null, continued: cont, checkT: cont ? t0 : 0,
       result: null, lvLog: null, bossLog: null, hitBy: {}, bossHits: {}, fillN: 0, lowBonus: false, lowN: 0, reflects: 0, blocks: 0, dmgBoss: 0, flat: false, wipes: 0, lockKills: 0, volleys: 0, chains: 0, chainPts: 0, maxChain: 0, tipSeen: {}, ultTip: 0, volPts: 0, bannerOn: false, foot: 0, fk: 0, launch: 0, atk: 0, goldAdd: 0, gates: 0,
     });
     // ちから(ごほうび): つづきからは 取った物を もう一度つける。とおし・ラッシュは 引きつぐ
     Pow.reset(); if (keepPw) Pow.restore(keepPw); const bev = stage.events.find((x) => x.boss); bossT = bev ? bev.t : 1e9; got = keepGot;
     if (keepPw) S.hp = S.hpMax; for (const q of (hashValue('pw') || '').split(',')) { const [id, n] = q.split(':'); for (let i = 0; i < (+n || 1); i++) Pow.take(id); }
     if (inRun && run.carry) { Object.assign(S, run.carry, { hp: Math.min(run.carry.hpMax, run.carry.hp + 1), pw: Object.assign({}, run.carry.pw) }); }      // ハート・ぶき などは 引きつぐ(面のあいだで ハートが 1つ もどる)
+    nowT = osie = kosie = osieCd = 0; Hud.osie(false);
     endT = -1; endKind = null; cardT = 0; dropN = 0; orbT = 0; View.low = View.lowTo = 0; lvWas = S.lv;
     if (!cont && !(inRun && run.i > 0)) finds = []; spots = run && run.kind === 'rush' ? [] : spotsOf(stage.no).filter((x) => !d.zukan.spot[x.id]);
     bend.value.set(0, 0);
@@ -149,13 +152,22 @@ const Game = {
     if (S.phase === 'title') mv = [(Math.sin(S.time * 0.7) * 3 - Pl.x) * dt * 2, (4.4 + Math.sin(S.time * 1.1) * 1.2 - Pl.y) * dt * 2];
     else if (S.auto && live) { mv = Auto.move(dt); Auto.act(dt); }
     else if (!live) mv = [0, 0];
+    // バリアの「いま!」: このままだと すぐ 当たる・バリアが 使える
+    { const k = live && Baria.can() && S.bariT <= 0 && Pl.inv <= 0 && !Pl.ulting() && !S.hush ? kiken(C.BARIA.now) : 9; if (k < 9) nowT = 0.16; else if (nowT > 0) nowT -= dt; S.bariNow = nowT > 0 && Baria.can() && S.bariT <= 0 && live; }
+    // はじめての「いま!」: 時間を ゆっくりにして 押す所を おしえる(1回 はじけたら おわり。4回まで)
+    const hb = Save.data.stg.hints;
+    if (osie > 0) { osie -= dtReal; if (S.bariT > 0 || osie <= 0 || !live) { if (S.bariT <= 0) hb.bariaN = (hb.bariaN || 0) + 1; osie = 0; osieCd = 6; Engine.slowT = 0; Hud.osie(false); } }
+    else if (osieCd > 0) osieCd -= dtReal;
+    else if (S.bariNow && !S.auto && !hb.baria && (hb.bariaN || 0) < 4 && tut !== 1 && tut !== 2) { osie = 3; Engine.slow(0.07, 3); Hud.osie(true); Sfx.play('warn'); }
+    if (kosie > 0) { kosie -= dtReal; if (!Baria.man() || kosie <= 0 || !live) { kosie = 0; Engine.slowT = 0; Hud.osie(false); osieCd = 5; } }
+    else if (live && !S.auto && Baria.man() && osie <= 0 && osieCd <= 0 && (hb.kira || 0) < 1 && !S.hush && Enemies.list.filter((e) => !e.part && !e.dead && e.z < -6).length >= 3) { kosie = 3; Engine.slow(0.12, 3); Hud.osie(true, true); Sfx.play('kinok'); }
     if (In.flick && live && !S.auto) { Pl.roll(In.flick, In.flickX); } In.flick = 0;
     moved += Math.abs(mv[0]) + Math.abs(mv[1]);
     if (tut === 2 && In.released && Pl.marks.length) In.letGo = true;
 
     if (S.phase !== 'title') Stage.update(dt); else { bend.value.x = damp(bend.value.x, Math.sin(S.time * 0.3) * 0.0008, 1, dt); }
     Ashi.blend(dt); Pl.update(dt, dtReal, mv); Ashi.update(dt, Pl.shots);
-    Enemies.update(dt); Objs.update(dt, Pl.x, Pl.y); Boss.update(dt);
+    Enemies.update(dt); Objs.update(dt, Pl.x, Pl.y); Boss.update(dt); S.bossB = Boss.cur;
     Fx.update(dt); Scene.update(dt, dtReal, View.x, View.y);
 
     if (live && S.mist > 0 && Pl.y < S.mist - 0.2 && Pl.hurt('mist')) Fx.num(Pl.x, Pl.y + 1.5, 0, 'どくの きり! うえへ', 'hurt');
@@ -167,8 +179,8 @@ const Game = {
     if (tut) {
       tutT += dt;
       if (tut === 1 && ((moved > 9 && tutT > 1.8) || tutT > 6)) { tut = 2; tutT = 0; In.letGo = false; tutSay('<b>ねらい</b>を てきに かさねると ロックオン!<br>ゆびを <b>はなす</b>と はっしゃ'); }
-      else if (tut === 2 && ((S.maxLock >= 1 && In.letGo && tutT > 3.5) || tutT > 12)) { tut = 3; tutT = 0; tutSay('すばやく <b>よこに はらう</b>と くるりん!<br>たまを はじきかえす'); }
-      else if (tut === 3 && (Pl.rollT > 0 || tutT > 7)) { tut = 0; Hud.tip(''); tipT0 = S.time; }
+      else if (tut === 2 && ((S.maxLock >= 1 && In.letGo && tutT > 3.5) || tutT > 12)) { tut = 3; tutT = 0; tutSay('みぎの <b>バリア</b>を おしてみよう!<br>なんども おせるよ'); Hud.glowBaria(); }
+      else if (tut === 3 && (S.bariT > 0 || tutT > 7)) { tut = 0; Hud.tip(''); tipT0 = S.time; }
     }
     if (endT >= 0) { endT -= dtReal; if (endT < 0) Game.ended(); }
   },
@@ -202,7 +214,7 @@ const Game = {
     const bonus = win ? Math.max(0, C.SCORE.nomiss - C.SCORE.miss * S.hits) : 0; S.score = Math.round((S.score + bonus) / 10) * 10;
     const R = stage.rank || [60000, 40000, 22000];
     const rank = win ? rankOf(S.score) : '-';
-    const res = { result: win ? 'win' : 'lose', stage: stage.no, diff: S.diff, rate: S.auto ? Auto.rate : null, time: +S.time.toFixed(1), t: +S.t.toFixed(1), phase: S.phase, score: Math.round(S.score), rank, bonus, hits: S.hits, hitBy: S.hitBy,
+    const res = { result: win ? 'win' : 'lose', stage: stage.no, diff: S.diff, rate: S.auto ? Auto.rate : null, time: +S.time.toFixed(1), t: +S.t.toFixed(1), phase: S.phase, score: Math.round(S.score), rank, bonus, kira: S.kiraN || 0, coin: S.coin || 0, hits: S.hits, hitBy: S.hitBy,
       maxCombo: S.maxCombo, maxLock: S.maxLock, lockKills: S.lockKills, volleys: S.volleys, chains: S.chains, chainPts: S.chainPts, maxChain: S.maxChain, rings: S.rings, ringsAll: S.ringsAll, passes: S.passes, kills: S.kills, wipes: S.wipes, graze: S.graze, nice: S.nice, pw: S.pw, reflects: S.reflects, blocks: S.blocks, low: S.lowN, lv: S.lv, hp: S.hp, route: S.route, continued: S.continued,
       boss: Boss.cur ? +(Boss.cur.hp / Boss.cur.maxHp).toFixed(2) : null, fps: Engine.fps, fpsMin: st.fpsMin, calls: Engine.calls, callsMax: st.callsMax };
     // つぎの ランクまで あと なにが足りないか
@@ -249,7 +261,7 @@ const Game = {
     run.gold += run.kind === 'rush' ? (win ? 60 : 0) : Stg.goldFor({ result: 'lose', score: add }, R, stage.no);
     if (win) run.cleared++;
     if (win && run.i < run.list.length - 1) {
-      run.i++; run.carry = {}; for (const k of ['score', 'hp', 'hpMax', 'lv', 'ult', 'lockMax', 'rollCd', 'pierce', 'pw', 'maxCombo', 'maxLock']) run.carry[k] = S[k];
+      run.i++; run.carry = {}; for (const k of ['score', 'hp', 'hpMax', 'lv', 'ult', 'lockMax', 'rollCd', 'bariG', 'coin', 'kiraN', 'pierce', 'pw', 'maxCombo', 'maxLock']) run.carry[k] = S[k];
       saveSave(); Game.nextRun(); return true;
     }
     if (win) S.phase = 'clear';
@@ -271,6 +283,7 @@ function wire() {
     if (src === 'shot') { ultGain(C.ULT.hit); if (info && info.id === 'clif' && ++S.shards >= C.CLIF_SHARDS * S.K.care) { S.shards = 0; heal(1, Pl.x, Pl.y); } }
   };
   Enemies.onKill = (e, src, info, wipe) => {
+    if (src === 'kira') { S.kills++; S.combo++; S.comboT = C.COMBO_T; if (S.combo > S.maxCombo) S.maxCombo = S.combo; find('enemy', e.type); addScore(Math.round((e.pts || e.def.score) / 10) * 10); ultGain(C.ULT.kill * 0.4); return; }      // 金色で はじけた: ごほうびは コイン
     S.kills++; S.combo++; S.comboT = C.COMBO_T; if (S.combo > S.maxCombo) S.maxCombo = S.combo;
     find('enemy', e.type);
     // ロックオンで倒すと得: 点は 同時の数 倍(1つでも 1.5倍)・ひっさつゲージ・ちからの玉が 多い
@@ -310,7 +323,12 @@ function wire() {
     else { addScore(C.SCORE.orb); Sfx.play('pick'); Fx.num(Pl.x, Pl.y + 1.2, 0, '+' + C.SCORE.orb, 'pt'); }
     ultGain(3);
   };
-  Pl.onHurt = () => { Pl.inv += pow.inv; if (keep > 0 && S.lv < lvWas) { keep--; S.lv = lvWas; } if (S.hp === 1) Hud.tip('ピンチ! <b>くるりん</b>で よけよう', 2.5); };
+  // バリア・キラキラ: はじめての 時に ひとことで おしえる
+  Baria.onHaji = (n) => { ultGain(n * 0.6); Hud.haji(); const h = Save.data.stg.hints; if (!S.auto && !h.baria) { h.baria = 1; saveSave(); tipT0 = S.time; Hud.tip('はじいた! ゲージが いっぱいに なると<br>ボタンが <b>きんいろ</b>に なるよ', 4.5); } };
+  Baria.onKira = () => { S.kiraKill = 0; Hud.haji(); const h = Save.data.stg.hints; if (!S.auto && (h.kira || 0) < 2) { h.kira = (h.kira || 0) + 1; h.baria = 1; saveSave(); } };
+  Baria.onHeal = () => { Hud.kaifuku(); };
+  Enemies.onKira = (e) => { S.kiraKill = (S.kiraKill || 0) + 1; Sfx.kin && Sfx.kin(S.kiraKill); Baria.coin(e.x, e.y, e.z, S.kiraKill > 10 ? 4 : C.BARIA.coin, 8 + e.r * 2); Engine.shake(0.12); };
+  Pl.onHurt = () => { Pl.inv += pow.inv; if (keep > 0 && S.lv < lvWas) { keep--; S.lv = lvWas; } if (S.hp === 1) Hud.tip('ピンチ! <b>きんいろの ボタン</b>で ハートが もどるよ', 3); };
   Pl.onDead = () => { if (endKind) return; S.phase = 'dead'; endKind = 'lose'; endT = 1.5; Engine.slow(0.3, 1.5); Sound.bgm(null); Sfx.play('over'); };
   Boss.onHit = (src) => { Pl.hurt(src); };
   Boss.onHurt = (b, d, src) => { addScore(d * 2); if (src === 'shot') ultGain(C.ULT.hit * 0.6); };
@@ -404,7 +422,7 @@ function boot() {
   View.fit(); addEventListener('resize', () => View.fit());
   S.auto = hashFlag('auto'); Auto.rate = S.rate = clamp(hashNum('rate', 0.6), 0, 1);
   if (hashValue('party')) Pl.setParty(hashValue('party').split(','));      // 確かめ用: #party=allen,leaf,jin,lulu
-  Scene.init(stage.theme); Fx.init(); Objs.init(); Enemies.init(); Pl.init(); Pow.init(); Ashi.init(); Boss.init(); Hud.init(); Mura.init();
+  Scene.init(stage.theme); Fx.init(); Objs.init(); Enemies.init(); Pl.init(); Baria.init(); Pow.init(); Ashi.init(); Boss.init(); Hud.init(); Mura.init();
   In.init($('touch'));
   In.onFirst = () => Sound.init();
   addEventListener('pointerdown', () => Sound.init(), { once: true, capture: true });
@@ -413,7 +431,8 @@ function boot() {
   const live = () => (S.phase === 'fly' || S.phase === 'mid' || S.phase === 'boss') && !S.modal;
   const press = (id, fn) => $(id).addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); Sound.init(); fn(); });
   press('btnForm', () => { if (live()) Hud.setForm(Pl.nextForm()); });
-  press('btnRoll', () => { if (live() && !Pl.roll(0)) Sfx.play('ng'); });
+  const osuBaria = () => { if (Pl.oshita()) Hud.osu(true); else { Hud.osu(false); Sfx.play('ng'); } };      // 右下のボタンも X キーも 同じ動き
+  press('btnRoll', () => { if (live()) osuBaria(); });
   press('btnUlt', () => { if (live() && !Pl.ult()) Sfx.play('ng'); });
   press('btnPause', () => Game.pause(true));
   const click = (id, fn) => $(id).addEventListener('click', () => { Sound.init(); Sfx.play('btn'); fn(); });
@@ -442,7 +461,7 @@ function boot() {
     if (c === 'Escape' || c === 'KeyP') { Game.pause(S.modal !== 'pause'); return; }
     if (!live()) return;
     if (c === 'KeyC') Hud.setForm(Pl.nextForm());
-    else if (c === 'KeyX' || c === 'ShiftLeft') { if (!Pl.roll(0)) Sfx.play('ng'); }
+    else if (c === 'KeyX' || c === 'ShiftLeft') osuBaria();
     else if (c === 'Space') { if (!Pl.ult()) Sfx.play('ng'); }
   };
   document.addEventListener('visibilitychange', () => {

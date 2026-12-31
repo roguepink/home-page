@@ -145,6 +145,8 @@ export const Fx = {
     const p = View.toScreen(x, y, z); if (!p.ok) return;
     this.numAt(p.x, p.y, text, cls);
   },
+  // いま 出ている字(el)を 書きかえて 出しなおす。el が 無ければ 新しく
+  num2(x, y, z, text, cls, el) { const p = View.toScreen(x, y, z); return p.ok ? this.numAt(p.x, p.y, text, cls, '', el) : null; },
   // 同じ種類の字を つづけて出さない(sec 秒の間に 2回目なら true)
   hold(k, sec) { const now = performance.now(), was = held[k] || -1e9; if (now - was < sec * 1000) return true; held[k] = now; return false; },
   // 倒した点: 同じ むれ(すぐ近く・すぐあと)は 1つの字に まとめて 足していく
@@ -168,6 +170,7 @@ export const Fx = {
     const bi = busy.findIndex((b) => b.el === el); if (bi >= 0) busy.splice(bi, 1); busy.push({ el, ch, x: sx, y: sy, t: now, ms: ch ? 750 : 420 });
     el.textContent = text; if (sub) { const q = document.createElement('small'); q.textContent = sub; el.appendChild(q); } el.className = 'num ' + cls;
     el.style.left = Math.max(Engine.w * 0.2, Math.min(Engine.w * 0.8, sx)).toFixed(0) + 'px'; el.style.top = Math.max(70, sy).toFixed(0) + 'px';
+    if (cls === 'pika') { el.animate([{ transform: 'translate(-50%,-50%) scale(0.2) rotate(-14deg)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1.35) rotate(-6deg)', opacity: 1, offset: 0.12 }, { transform: 'translate(-50%,-50%) scale(1) rotate(-6deg)', opacity: 1, offset: 0.2 }, { transform: 'translate(-50%,-50%) scale(1.06) rotate(-6deg)', opacity: 1, offset: 0.78 }, { transform: 'translate(-50%,-70%) scale(1.5) rotate(-6deg)', opacity: 0 }], { duration: 1500, easing: 'ease-out', fill: 'forwards' }); return el; }
     const nagai = text === 'だいダメージ!';      // ひっさつが ボスに 当たった字は 長く 残す
     const big = cls === 'big' || cls === 'lock' || cls === 'just', chain = cls.startsWith('chain');
     if (chain) {      // 同時ロックオンの数(画面のまん中に 大きく)

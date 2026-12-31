@@ -63,7 +63,7 @@ export const A = {
   wall(b, kind, c, hw, T, o) { haz.push(Object.assign({ kind, c, hw, t: T, T, z0: b.z + b.def.r }, o || {})); Sfx.play('wind'); },
   // なみの輪: 輪の まん中(x, y・半径 r)だけ 安全。まん中を くぐる
   hole(b, x, y, r, T) { haz.push({ kind: 'hole', x: clamp(x, -C.X + r, C.X - r), y: clamp(y, C.Y0 + r * 0.7, S.yMax - r * 0.7), r, t: T, T, z0: b.z + b.def.r }); Sfx.play('wind'); },
-  // のしかかり: 隊のいる所へ とんでくる(着く follow 秒前まで 追いかける。くるりん か 大きく動いて よける)
+  // のしかかり: 隊のいる所へ とんでくる(着く follow 秒前まで 追いかける。バリア か 大きく動いて よける)
   slam(b, r, T, follow = 0.6) { const h = { kind: 'slam', x: S.px, y: S.py, r, t: T, T, follow, b }; haz.push(h); b.leap = h; Sfx.play('warn'); return h; },
   // 回りこみ: 横を すりぬけて うしろへ回り、頭の上を とびこえて 前へ もどる(よこ → うしろ → 上 と 3D で来る)
   pass(b) {
@@ -204,7 +204,7 @@ export const BOSS_DEFS = {
       attacks: [
         function* (b) { A.say(b, 'だいジャンプ 3かい!'); for (let i = 0; i < 3; i++) { A.slam(b, 3.0, 1.5); yield 1.62; A.wa(b, 4.2, 9, 1.6); yield 1.1; } yield 0.8; },
         function* (b) { A.say(b, 'まわる ひかり! いっしょに まわれ'); pose(b, 'hoeru', A.spin(b, 1.6, 4.2, 0.72), 1, 0.4); yield 6.2; },
-        function* (b) { A.say(b, 'だい ひのたま! うちかえせ!'); pose(b, 'kakageru', { t: 0.9, T: 0.9 }); A.hajiki(b, 5.4, 620); yield 6.0; },
+        function* (b) { A.say(b, 'だい ひのたま! バリアで かえせ!'); pose(b, 'kakageru', { t: 0.9, T: 0.9 }); A.hajiki(b, 5.4, 620); yield 6.0; },
         function* (b) { A.say(b, 'したを なぎはらう! うえへ'); pose(b, 'yoko', { t: 1.3, T: 1.3 }, 1); A.sweep(b, true, 1.4, 1.1); yield 2.2; A.say(b, 'こんどは うえだ! したへ'); pose(b, 'yoko', { t: 1.3, T: 1.3 }, -1); A.sweep(b, false, 1.3, 1.1); yield 3.0; },
         function* (b) { A.say(b, 'ひばなの はな! すきまへ'); pose(b, 'hoeru', { t: 0.4, T: 0.4 }, 1, 2.0); yield* A.hana(b, 3, 2.3); yield 1.8; },
         function* (b) { A.say(b, 'まわりこむぞ!'); A.pass(b); yield 4.3; },

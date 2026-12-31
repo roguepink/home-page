@@ -84,6 +84,12 @@ Object.assign(DEF, {
   stghit: [0.05, () => { T({ f: 420, f2: 260, d: 0.04, type: 'square', v: 0.035 }); }],
   stgfire: [0.2, () => { N({ d: 0.3, v: 0.1, f: 900, f2: 4200, hp: true }); T({ f: 300, f2: 1500, d: 0.26, type: 'sawtooth', v: 0.07 }); T({ f: 600, f2: 2400, d: 0.3, type: 'sine', v: 0.06, t: 0.03 }); }],
   roll: [0.3, () => { N({ d: 0.32, v: 0.14, f: 600, f2: 3600 }); T({ f: 500, f2: 1400, d: 0.28, type: 'sine', v: 0.07 }); }],
+  // バリア: 出した / また つかえる
+  baria: [0.2, () => { N({ d: 0.22, v: 0.1, f: 500, f2: 2600 }); T({ f: 330, f2: 990, d: 0.24, type: 'sine', v: 0.13 }); T({ f: 495, f2: 1485, d: 0.3, type: 'triangle', v: 0.07, t: 0.03 }); }],
+  // キラキラ: 金色に なった / 出した
+  kinok: [0.5, () => { [1047, 1319, 1568, 2093].forEach((f, i) => T({ f, d: 0.16, type: 'triangle', v: 0.08, t: i * 0.07 })); }],
+  kira: [0.5, () => { N({ d: 0.9, v: 0.12, f: 600, f2: 7000, hp: true }); T({ f: 196, f2: 784, d: 0.5, type: 'sine', v: 0.16 }); [523, 659, 784, 1047, 1319, 1568, 2093].forEach((f, i) => { T({ f, d: 0.4, type: 'triangle', v: 0.09, t: 0.06 + i * 0.05 }); T({ f: f * 2, d: 0.25, type: 'sine', v: 0.035, t: 0.1 + i * 0.05 }); }); }],
+  bariok: [0.3, () => { T({ f: 880, d: 0.06, type: 'sine', v: 0.06 }); T({ f: 1320, d: 0.12, type: 'sine', v: 0.07, t: 0.06 }); }],
   reflect: [0.06, () => { T({ f: 1700, f2: 2500, d: 0.07, type: 'triangle', v: 0.07 }); }],
   ring: [0.08, () => { T({ f: 1047, d: 0.07, type: 'sine', v: 0.08 }); T({ f: 1568, d: 0.14, type: 'sine', v: 0.08, t: 0.06 }); }],
   power: [0.1, () => { [784, 988, 1319].forEach((f, i) => T({ f, d: 0.09, type: 'square', v: 0.06, t: i * 0.05 })); }],
@@ -107,6 +113,16 @@ Sfx.lockHit = (n) => {
 Object.assign(DEF, {
   tink: [0.07, () => { T({ f: 2600, f2: 1900, d: 0.05, type: 'triangle', v: 0.05 }); T({ f: 3900, d: 0.03, type: 'sine', v: 0.03 }); }],
 });
+// 金色の 敵が はじけた(じゅんに 高く)/ コインを とった
+let coinAt = 0; const DO = [1047, 1175, 1319, 1568, 1760, 2093, 2349, 2637];
+Sfx.kin = (n) => { if (!Sound.ctx || Sound.paused || n > 16) return; const f = DO[(n - 1) % DO.length]; try { T({ f, d: 0.22, type: 'triangle', v: 0.1 }); T({ f: f * 1.5, d: 0.16, type: 'sine', v: 0.05, t: 0.02 }); N({ d: 0.08, v: 0.05, f: 5200, hp: true }); } catch (e) { /* */ } };
+Sfx.coin = (n) => { if (!Sound.ctx || Sound.paused) return; const t = performance.now(); if (t - coinAt < 45) return; coinAt = t; const f = 1568 * (1 + Math.min(n, 24) * 0.018); try { T({ f, d: 0.04, type: 'square', v: 0.032 }); T({ f: f * 1.335, d: 0.1, type: 'square', v: 0.032, t: 0.04 }); } catch (e) { /* */ } };
+// バリアで はじいた: つづけて はじくほど 高い音
+Sfx.haji = (n) => {
+  if (!Sound.ctx || Sound.paused) return;
+  const f = LOCK_SCALE[Math.max(0, Math.min(LOCK_SCALE.length - 1, n - 1))];
+  try { T({ f: f * 1.5, f2: f * 2.2, d: 0.13, type: 'triangle', v: 0.12 }); T({ f: f * 3, d: 0.07, type: 'sine', v: 0.05, t: 0.03 }); N({ d: 0.06, v: 0.07, f: 3400, hp: true }); } catch (e) { /* */ }
+};
 Sfx.chain = (n) => {
   if (!Sound.ctx || Sound.paused) return;
   const k = Math.max(2, Math.min(8, n));

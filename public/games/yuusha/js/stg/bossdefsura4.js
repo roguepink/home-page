@@ -23,7 +23,7 @@ export function uraDefs4({ A, jidou, koe, ude, kagi, tubasa, hinoko, okoru, hasi
       kakusei: { at: 0.5, on(b) { okoru(b); }, attacks: [
         function* (b) { A.say(b, 'まかいの はな! すきまへ'); P(b, 'hoeru', 0.4, 1, 2.4); yield* A.hana(b, 3, 2.0); yield 1.7; },
         function* (b) { A.say(b, 'じわれと かみなり! うえで うごけ'); yield* hasiru(b, true, 5, 0.26); A.bolts(b, 3, 1.6, 0.5); yield 3.0; },
-        function* (b) { A.say(b, 'うらみの たま! うちかえせ!'); P(b, 'kakageru', 0.9); A.hajiki(b, 5.2, 520); yield 5.8; },
+        function* (b) { A.say(b, 'うらみの たま! バリアで かえせ!'); P(b, 'kakageru', 0.9); A.hajiki(b, 5.2, 520); yield 5.8; },
       ] },
     },
     yamiYusha: {
@@ -50,7 +50,7 @@ export function uraDefs4({ A, jidou, koe, ude, kagi, tubasa, hinoko, okoru, hasi
             function* (b) { A.say(b, 'さけびの なみ! すきまへ'); P(b, 'hoeru', 0.3, 1, 3); yield* nami(b, 6, 0.5, 2.0); aite(b, 3.4); yield 1.2; },
             function* (b) { A.say(b, 'とっしん 2れんぞく!'); A.dive(b, 1.6); yield 3.1; A.dive(b, 1.5); yield 3.3; aite(b, 3.6); yield 1.2; },
             function* (b) { A.say(b, 'くろい ほのお! あいた ところへ'); yield* rane(b, 3, 2.0, 1.4, 'fire'); aite(b, 3.4); yield 1.1; },
-            function* (b) { A.say(b, 'なみだの たま! うちかえせ!'); P(b, 'kakageru', 0.9); A.hajiki(b, 5.0, 760); yield 5.8; },
+            function* (b) { A.say(b, 'なみだの たま! バリアで かえせ!'); P(b, 'kakageru', 0.9); A.hajiki(b, 5.0, 760); yield 5.8; },
           ] },
         { at: 0.34, grow: 1.12, on(b) { okoru(b, 'ikari3'); makeGuard(b); }, text: 'まけた ものたちの けんが あつまる!',
           attacks: [
@@ -58,7 +58,7 @@ export function uraDefs4({ A, jidou, koe, ude, kagi, tubasa, hinoko, okoru, hasi
             function* (b) { A.say(b, 'つるぎの あめ! うごきつづけろ'); P(b, 'kakageru', 0.6, 1, 1.8); A.bolts(b, 6, 1.6, 0.42); yield 4.4; aite(b, 3.4); yield 1.0; },
             function* (b) { A.say(b, 'まんなかと そと! よく みて'); P(b, 'kakageru', 1, 1, 1.4); yield* donut(b, 1.6); juuji(b, 1.6); yield 2.4; aite(b, 3.8); yield 1.2; },
             function* (b) { A.say(b, 'ついてくる やみ!'); yield* oikake(b, 7, 0.4, 1.9); A.say(b, 'のろいの うずまき!'); P(b, 'hoeru', 0.4, 1, 3); yield* A.uzu(b, 28, 1.85); yield 1.6; aite(b, 3.6); yield 1.2; },
-            function* (b) { A.say(b, 'さいごの ゆうき! うちかえせ!'); P(b, 'kakageru', 0.9); A.hajiki(b, 5.0, 820); yield 5.8; },
+            function* (b) { A.say(b, 'さいごの ゆうき! バリアで かえせ!'); P(b, 'kakageru', 0.9); A.hajiki(b, 5.0, 820); yield 5.8; },
           ] },
       ],
     },

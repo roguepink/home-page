@@ -29,7 +29,7 @@ export function uraDefs2({ A, jidou, koe, ude, kagi, tori, tobira, tubasa, hinok
       kakusei: { at: 0.5, attacks: [
         function* (b) { A.say(b, 'ねっこの おりだ! わが とおったら でろ'); P(b, 'kakageru', 0.6); yield* kago(b, 3, 11); yield 0.6; },
         function* (b) { A.say(b, 'つるの むち! うえか したへ'); pose(b, 'yoko', A.zan(b, 'h', 1.5, 1.6), 1); yield 1.7; pose(b, 'yoko', A.zan(b, 'h', 1.5, 1.4), -1); yield 2.4; },
-        function* (b) { A.say(b, 'くちの なかの たね! うちかえせ!'); P(b, 'hoeru', 0.9); A.hajiki(b, 5.2, 420); yield 5.8; },
+        function* (b) { A.say(b, 'くちの なかの たね! バリアで かえせ!'); P(b, 'hoeru', 0.9); A.hajiki(b, 5.2, 420); yield 5.8; },
       ] },
     },
     yoruKomori: {
@@ -53,7 +53,7 @@ export function uraDefs2({ A, jidou, koe, ude, kagi, tori, tobira, tubasa, hinok
         function* (b) { A.say(b, 'やみに きえた… うしろだ!'); A.warp(b, off(4.5)); yield 1.0; A.pass(b); yield 4.2; juuji(b, 1.5, 1.15); yield 2.3; aite(b, 4.0); yield 1.4; },
         function* (b) { A.say(b, 'はねの うずまき!'); P(b, 'kakageru', 0.4, 1, 2.6); yield* A.uzu(b, 30, 1.85); yield 1.6; aite(b, 3.8); yield 1.3; },
         function* (b) { A.say(b, 'くびの めの ひかり! ついてくるぞ'); yield* oikake(b, 8, 0.38, 1.85); aite(b, 3.8); yield 1.3; },
-        function* (b) { A.say(b, 'くろい つき! うちかえせ!'); P(b, 'kakageru', 0.9); A.hajiki(b, 5.0, 700); yield 5.8; },
+        function* (b) { A.say(b, 'くろい つき! バリアで かえせ!'); P(b, 'kakageru', 0.9); A.hajiki(b, 5.0, 700); yield 5.8; },
         function* (b) { A.say(b, 'きゅうこうか 3れんぞく!'); for (const T of [1.6, 1.5, 1.4]) { A.dive(b, T); yield T + 1.6; } yield 0.6; aite(b, 4.2); yield 1.4; },
       ] },
     },
@@ -75,7 +75,7 @@ export function uraDefs2({ A, jidou, koe, ude, kagi, tori, tobira, tubasa, hinok
         // この面だけ: まきつく(まわりの はれつ → まん中)
         function* (b) { A.say(b, 'まきついて くる! まんなかへ'); P(b, 'kakageru', 0.8, 1, 1.4); yield* donut(b, 1.6); yield 0.5; },
         function* (b) { A.say(b, 'もぐって まわりこむ!'); A.pass(b); yield 4.6; A.retsu(b, S.py, 1.9); yield 2.2; },
-        function* (b) { A.say(b, 'どくろの たま! うちかえせ!'); P(b, 'kakageru', 0.9); A.hajiki(b, 5.2, 420); yield 5.8; },
+        function* (b) { A.say(b, 'どくろの たま! バリアで かえせ!'); P(b, 'kakageru', 0.9); A.hajiki(b, 5.2, 420); yield 5.8; },
       ] },
     },
     ishiAkuma: {
@@ -96,9 +96,9 @@ export function uraDefs2({ A, jidou, koe, ude, kagi, tori, tobira, tubasa, hinok
         // この面だけ: 手で はさむ → 上から おちる → 下から はしる
         function* (b) { A.say(b, 'うえから したから!'); P(b, 'yoko', 0.8); yield* hasiru(b, false, 6, 0.24); P(b, 'tate', 0.8); A.say(b, 'つぎは したから!'); yield* hasiru(b, true, 6, 0.24); aite(b, 4.0); yield 1.3; },
         function* (b) { A.say(b, 'みどりの いき! はしから くるぞ'); P(b, 'hoeru', 1.0); A.breath(b, off(1), 1.6, 0.48, 'wind'); yield 3.6; aite(b, 3.8); yield 1.3; },
-        function* (b) { A.say(b, 'もえる いわ! うちかえせ!'); P(b, 'kakageru', 0.9); A.hajiki(b, 5.0, 720); yield 5.8; },
+        function* (b) { A.say(b, 'もえる いわ! バリアで かえせ!'); P(b, 'kakageru', 0.9); A.hajiki(b, 5.0, 720); yield 5.8; },
         function* (b) { A.say(b, 'いしの はへん! すきまへ'); P(b, 'hoeru', 0.4, 1, 2.4); yield* A.hana(b, 3, 2.1); yield 1.7; juuji(b, 1.6); yield 2.3; aite(b, 3.8); yield 1.3; },
-        function* (b) { A.say(b, 'のしかかり! くるりんで よけろ'); A.slam(b, 3.3, 1.7); yield 3.2; A.slam(b, 3.3, 1.6); yield 3.4; aite(b, 4.2); yield 1.4; },
+        function* (b) { A.say(b, 'のしかかり! バリアで ふせげ'); A.slam(b, 3.3, 1.7); yield 3.2; A.slam(b, 3.3, 1.6); yield 3.4; aite(b, 4.2); yield 1.4; },
       ] },
     },
     // ================================================================ うら4面
@@ -119,7 +119,7 @@ export function uraDefs2({ A, jidou, koe, ude, kagi, tori, tobira, tubasa, hinok
         // この面だけ: きえた ひつぎが 前に 出て とじこめる
         function* (b) { A.say(b, 'どこへ きえた…?'); A.warp(b, off(4.2)); yield 1.0; A.say(b, 'とじこめる! わが とおったら でろ'); yield* kago(b, 3, 12); yield 0.6; },
         function* (b) { A.say(b, 'さゆうの ふた! ひかる ほうへ'); const s = side(); A.half(b, s, 1.7, 'ghost'); yield 1.5; A.half(b, -s, 1.7, 'ghost'); yield 2.4; },
-        function* (b) { A.say(b, 'のろいの たま! うちかえせ!'); P(b, 'kakageru', 0.9); A.hajiki(b, 5.2, 420); yield 5.8; },
+        function* (b) { A.say(b, 'のろいの たま! バリアで かえせ!'); P(b, 'kakageru', 0.9); A.hajiki(b, 5.2, 420); yield 5.8; },
       ] },
     },
     nagekiHanayome: {
@@ -144,7 +144,7 @@ export function uraDefs2({ A, jidou, koe, ude, kagi, tori, tobira, tubasa, hinok
         function* (b) { A.say(b, 'ほんものは ひとり! いしが ひかる'); A.clones(b, 6); yield 1.6; A.wa(b, 3.0, 12, 2.1); yield 1.8; A.retsu(b, S.py, 2.0); yield 3.0; aite(b, 4.2); yield 1.4; },
         function* (b) { A.say(b, 'さけぶ くち! はしから くるぞ'); P(b, 'hoeru', 1.0); A.breath(b, off(1), 1.55, 0.45, 'ghost'); yield 3.5; aite(b, 3.8); yield 1.3; },
         function* (b) { A.say(b, 'つめの 4れんげき!'); for (const a of [0.7, -0.7, 0.35, -0.35]) { A.slash(b, a, 1.45, 1.1); pose(b, 'tate', { t: 0.7, T: 0.7 }, a > 0 ? 1 : -1, 0.2); yield 0.95; } yield 1.4; aite(b, 3.8); yield 1.3; },
-        function* (b) { A.say(b, 'なみだの たま! うちかえせ!'); P(b, 'kakageru', 0.9); A.hajiki(b, 5.0, 700); yield 5.8; },
+        function* (b) { A.say(b, 'なみだの たま! バリアで かえせ!'); P(b, 'kakageru', 0.9); A.hajiki(b, 5.0, 700); yield 5.8; },
         function* (b) { A.say(b, 'のろいの うずまき!'); P(b, 'hoeru', 0.4, 1, 3); yield* A.uzu(b, 30, 1.85); yield 1.0; juuji(b, 1.6); yield 2.3; aite(b, 4.0); yield 1.4; },
       ] },
     },
@@ -166,7 +166,7 @@ export function uraDefs2({ A, jidou, koe, ude, kagi, tori, tobira, tubasa, hinok
         // この面だけ: 下は スープ・上を ひばしらが はしる
         function* (b) { A.say(b, 'ふきこぼれ! うえで うごきつづけろ'); A.mist(b, 3.4, 5.0); yield 1.4; A.bolts(b, 4, 1.6, 0.5); yield 4.2; },
         function* (b) { A.say(b, 'ひばしらの じゅうじ! ななめへ'); juuji(b, 1.65, 1.2); yield 2.5; juuji(b, 1.5, 1.2); yield 2.5; },
-        function* (b) { A.say(b, 'もえる どくろ! うちかえせ!'); P(b, 'kakageru', 0.9); A.hajiki(b, 5.2, 440); yield 5.8; },
+        function* (b) { A.say(b, 'もえる どくろ! バリアで かえせ!'); P(b, 'kakageru', 0.9); A.hajiki(b, 5.2, 440); yield 5.8; },
       ] },
     },
     youganOni: {
@@ -188,7 +188,7 @@ export function uraDefs2({ A, jidou, koe, ude, kagi, tori, tobira, tubasa, hinok
         function* (b) { A.say(b, 'ようがんが あふれる! うえで よけろ'); P(b, 'tate', 0.8); A.mist(b, 3.6, 5.2); yield 1.6; pose(b, 'tate', A.zan(b, 'v', 1.6, 1.5), 1); yield 1.6; pose(b, 'tate', A.zan(b, 'v', 1.6, 1.4), -1); yield 2.4; aite(b, 4.2); yield 1.4; },
         function* (b) { A.say(b, 'かなぼう ぶんまわし! いっしょに まわれ'); pose(b, 'yoko', A.spin(b, 1.6, 3.8, 0.72), 1, 0.4); yield 5.6; aite(b, 4.0); yield 1.4; },
         function* (b) { A.say(b, 'まわりだけ もえる! まんなかへ'); P(b, 'kakageru', 0.8); yield* donut(b, 1.55); aite(b, 3.8); yield 1.3; },
-        function* (b) { A.say(b, 'じごくの たいよう! うちかえせ!'); P(b, 'kakageru', 0.9); A.hajiki(b, 5.0, 740); yield 5.8; },
+        function* (b) { A.say(b, 'じごくの たいよう! バリアで かえせ!'); P(b, 'kakageru', 0.9); A.hajiki(b, 5.0, 740); yield 5.8; },
         function* (b) { A.say(b, 'おにの とっしん! まわりこんで くる'); A.pass(b); yield 4.4; yield* oikake(b, 5, 0.4, 1.85); aite(b, 4.0); yield 1.4; },
       ] },
     },

@@ -41,7 +41,7 @@ export function addWaza(A, haz) {
     // 剣を なげる: 行き(いる れつ)→ 帰り(うしろから・反対の れつ)
     boom(b, T = 1.7) { const o = b.model.sword || b.model.yari; if (!o) return; b.boom = { o, t: 0, T, T2: T + 1.5, h: this.vv(S.px, 1.5, T, 0.55), par: o.parent, p: o.position.clone(), q: o.rotation.clone(), push: add, say: () => this.say(b, 'うしろから もどってくる!') }; pose(b, 'nage', { t: T * 0.42, T: T * 0.42 }, 1); Sfx.play('warn'); return b.boom; },
     vv(c, hw, T, follow, o) { return add(Object.assign({ kind: 'v', c, hw, t: T, T, follow, silent: true, src: 'slash' }, o)); },
-    // 大玉: こわすと はねかえって ボスに 当たる(ダウン)。こわせないと 目の前で ばくはつ(はしへ にげる)
+    // 大玉: こわすか、着く時に バリアを 出すと はねかえって ボスに 当たる(ダウン)。こわせないと 目の前で ばくはつ(はしへ にげる)
     hajiki(b, T = 5.2, hp = 260) { if (b.oo) return; const q = from(b); b.oo = { t: 0, T, x: q[0], y: q[1], z: q[2], x0: q[0], y0: q[1], z0: q[2], hp: hp * S.D.hp, back: 0, r: 0.2 }; const o = b.oo; o.tg = Enemies.addTarget({ part: true, def: b.def, x: o.x, y: o.y, z: o.z, r: 2.4, lockable: true, mm: 3, onDamage: (d) => { if (o.back || o.t < 1.2) return; o.hp -= d; o.hit = 0.1; if (o.hp <= 0) { o.back = 0.001; o.tg.dead = true; o.bx = o.x; o.by = o.y; o.bz = o.z; Fx.num(o.x, o.y + 2, o.z, 'はねかえした!', 'nice'); Sfx.play('weak'); Engine.hitStop(0.05); } } }); Sfx.play('warn'); },
     // ためうち: T 秒の 間に 体力の hp ぶん けずれば ダウン。まにあわないと ng の 大わざ
     *tame(b, o) { b.brk = { t: 0, T: o.T || 5, hp: b.maxHp * o.hp, max: b.maxHp * o.hp }; const k = b.brk; pose(b, 'kakageru', { t: k.T, T: k.T }); Sfx.play('bossin'); while (b.brk && k.t < k.T) yield 0.1; if (k.hp > 0 && b.stun <= 0) { b.brk = null; this.say(b, o.name); yield* o.ng(b); } },
@@ -58,7 +58,7 @@ export function wazaUpdate(b, dt, hit) {
   if (o) {
     if (o.hit > 0) o.hit -= dt;
     if (o.back) { o.back += dt * 2.6; const e = Math.min(1, o.back); o.x = o.bx + (b.x - o.bx) * e; o.y = o.by + (b.y + b.def.cy - o.by) * e; o.z = o.bz + (b.z + 2 - o.bz) * e * e; if (e >= 1) { b.oo = null; b.take && b.take(b.maxHp * 0.07); Fx.pop(b.x, b.y + b.def.cy, b.z + 4, 3, 22, 0.5, '#fff0b0', 1); if (!(b.stun > 0) && b.state === 'fight') down(b, 3.4); } }
-    else { o.t += dt; const e = o.t / o.T; o.r = 2.5 * Math.min(1, o.t / 0.9); if (e < 0.8) { o.gx = S.px; o.gy = S.py; } const g = smooth(e); o.x = o.x0 + (o.gx - o.x0) * g; o.y = o.y0 + (o.gy - o.y0) * g + Math.sin(e * 3.14) * 1.5; o.z = o.z0 * (1 - e * e); if (e >= 1) { b.oo = null; o.tg.dead = true; if (Math.hypot(S.px - o.x, S.py - o.y) < 4.2) hit('meteor'); Engine.shake(1); Sfx.play('explode'); Fx.pop(o.x, o.y, 0, 2, 13, 0.5, '#ff9a4a', 1); Fx.shards(o.x, o.y, 0, '#ffb060', 12, 16, 0.8, 0.8); } }
+    else { o.t += dt; const e = o.t / o.T; o.r = 2.5 * Math.min(1, o.t / 0.9); if (e < 0.8) { o.gx = S.px; o.gy = S.py; } const g = smooth(e); o.x = o.x0 + (o.gx - o.x0) * g; o.y = o.y0 + (o.gy - o.y0) * g + Math.sin(e * 3.14) * 1.5; o.z = o.z0 * (1 - e * e); if (e >= 1 && S.bariT > 0 && Math.hypot(S.px - o.x, S.py - o.y) < 5) { o.back = 0.001; o.tg.dead = true; o.bx = o.x; o.by = o.y; o.bz = o.z; hit('meteor'); Fx.num(S.px, S.py + 4.2, 0, 'うちかえした!', 'big'); Sfx.play('weak'); Engine.hitStop(0.1); Engine.shake(0.8); } else if (e >= 1) { b.oo = null; o.tg.dead = true; if (Math.hypot(S.px - o.x, S.py - o.y) < 4.2) hit('meteor'); Engine.shake(1); Sfx.play('explode'); Fx.pop(o.x, o.y, 0, 2, 13, 0.5, '#ff9a4a', 1); Fx.shards(o.x, o.y, 0, '#ffb060', 12, 16, 0.8, 0.8); } }
     if (b.oo) { o.tg.x = o.x; o.tg.y = o.y; o.tg.z = o.z; o.tg.r = Math.max(1.2, o.r); }
   }
   const w = b.boom;
