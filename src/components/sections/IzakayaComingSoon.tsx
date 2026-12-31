@@ -98,15 +98,15 @@ export default function IzakayaComingSoon() {
               <p className="text-4xl font-black tracking-[0.15em] sm:text-5xl" style={{ fontFamily: MINCHO }}>準備中</p>
             </div>
           </div>
-          {/* 「近日公開予定」の はんこ */}
+          {/* はんこ(2026-12-31 に はじめて開店したので「近日公開予定」から変えた) */}
           <div
             className="absolute right-3 top-[-6px] flex h-[76px] w-[76px] items-center justify-center rounded-full text-center sm:right-10 sm:h-[88px] sm:w-[88px]"
             style={{ border: "3px solid #ff5a3c", color: "#ff5a3c", transform: "rotate(14deg)", background: "rgba(42,24,16,.55)" }}
           >
             <span className="text-[13px] font-black leading-tight sm:text-sm" style={{ fontFamily: MINCHO }}>
-              近日
+              次の開店を
               <br />
-              公開予定
+              お楽しみに
             </span>
           </div>
         </div>
