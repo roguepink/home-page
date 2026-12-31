@@ -244,19 +244,20 @@ function wrapTsume(text: string, per: number): string[] {
 export function layMsg(text: string): { lines: string[]; step: number; gap: number; name: number } {
   const PER = 19;
   const a = wrapJa(text, PER, 99);
-  if (a.length <= 3) return { lines: a, step: 60, gap: 26, name: 76 };
+  const san = (lines: string[]) => (lines.length <= 2 ? { lines, step: 60, gap: 26, name: 76 } : { lines, step: 56, gap: 24, name: 72 });
+  const yon = (lines: string[]) => ({ lines, step: 48, gap: 16, name: 62 });
+  if (a.length <= 3) return san(a);
   const b = wrapTsume(text, PER);
-  if (b.length <= 3) return { lines: b, step: 60, gap: 26, name: 76 };
-  if (a.length <= 4) return { lines: a, step: 50, gap: 18, name: 64 };
-  if (b.length <= 4) return { lines: b, step: 50, gap: 18, name: 64 };
+  if (b.length <= 3) return san(b);
+  if (a.length <= 4) return yon(a);
+  if (b.length <= 4) return yon(b);
   // 1行を 21字まで ゆるして、切れ目でつめる(「。」の所で行が変わるので 読みやすい)
   const c = wrapTsume(text, 21);
-  if (c.length <= 4) return { lines: c, step: 50, gap: 18, name: 64 };
+  if (c.length <= 4) return yon(c);
   // それでも入らない文(切れ目が少ない)は、行の長さをそろえて 字数でつめる
   const t = text.replace(/\s+/g, " ").trim();
   const n = Array.from(t).length;
-  const lines = wrapChars(t, Math.ceil(n / Math.ceil(n / PER)));
-  return { lines, step: 50, gap: 18, name: 64 };
+  return yon(wrapChars(t, Math.ceil(n / Math.ceil(n / PER))));
 }
 
 /** 長い文を、空白や「、」の切れ目で、なるべく同じ長さに分ける(「…ますよ/うに。」のような切れ方をさける) */
@@ -401,7 +402,7 @@ export function layoutTexts(c: Card): TextItem[] {
   const M = layMsg(c.m);
   const lines = M.lines;
   const my = L.msgY;
-  lines.forEach((s, i) => out.push({ s, x: 500, y: my + i * M.step, size: 38, font: L.msgFont, fill: L.sub, anchor: "middle", weight: 500, delay: 5.0 + i * 0.25, kind: "msg" }));
+  lines.forEach((s, i) => out.push({ s, x: 500, y: my + i * M.step, size: 38, font: L.msgFont, fill: L.sub, anchor: "middle", weight: L.msgFont === "maru" ? 500 : 600, delay: 5.0 + i * 0.25, kind: "msg" }));
   const ly = my + Math.max(lines.length, 1) * M.step + M.gap;
   out.push({ s: L.dateText, x: 500, y: ly, size: 30, font: L.msgFont, fill: L.date, anchor: "middle", weight: 500, delay: 5.7, kind: "sub", spacing: 4 });
   if (c.f) out.push({ s: c.f, x: 500, y: ly + M.name, size: 44, font: L.msgFont, fill: L.sub, anchor: "middle", weight: L.msgFont === "maru" ? 700 : 600, delay: 6.0, kind: "sub", spacing: 4 });
@@ -410,6 +411,34 @@ export function layoutTexts(c: Card): TextItem[] {
     out.push({ s: c.t, x: ax, y: ay, size: 36, font: L.msgFont, fill: c.d === "hinode" ? "#fffaf0" : L.sub, anchor: "start", weight: L.msgFont === "maru" ? 700 : 600, delay: 5.9, kind: "sub" });
   }
   return out;
+}
+
+/**
+ * 文字の台: ひとこと・日付・名前の うしろに敷く、地の色の やわらかい帯。
+ * 絵の線や模様(波・写りこみ・金の帯)が 文字にかぶって読みにくいのを ふせぐ。
+ * ぼかしのフィルターは使わない(iPhone で黒い四角になる)。少しずつ小さい角丸を 重ねて ふちを やわらげる。
+ * 色は そのデザインの 文字のあたりの地の色。mokomoko は もとから白い台があるので 敷かない。
+ */
+const DAI: Partial<Record<DesignId, string>> = {
+  ume: "#f9f1e2", tsubaki: "#0c142c", botan: "#f6e3a8", hinode: "#fbf4e6", fukujuso: "#ffffff", suisen: "#eff2ea", hanawa: "#fff7ec",
+  shashin_ume: "#f9f1e2", shashin_hana: "#fff5ec", kadomatsu: "#22120f", tsuru: "#a4182a", ougi: "#f6e9cf", hagoita: "#f6e9d0",
+  mizuhiki: "#f9f3e6", hinomaru: "#fcf9f2", kinsen: "#0b1530", kagami: "#fde8df", temari: "#fcf8ee", shashin_kadomatsu: "#f1d894",
+};
+const DAI_N = 8; // 重ねる枚数
+/** 台を 絵の途中に敷くデザイン(それぞれの絵の中で {dai} を置いている)。ほかは 絵のいちばん上に敷く */
+const DAI_NAKA = new Set<DesignId>(["ume", "tsubaki", "hinode", "suisen", "shashin_ume", "tsuru", "ougi", "hagoita", "mizuhiki"]);
+export function daiOf(d: DesignId, texts: TextItem[]): { fill: string; x: number; y: number; w: number; h: number }[] {
+  const fill = DAI[d];
+  const mid = texts.filter((t) => (t.kind === "msg" || t.kind === "sub") && t.anchor === "middle");
+  if (!fill || !mid.length) return [];
+  const top = Math.min(...mid.map((t) => t.y - t.size)) - 12;
+  const bot = Math.max(...mid.map((t) => t.y + t.size * 0.28)) + 4;
+  // 外がわ(いちばん うすい)→ 内がわの順。ふちは 左右 48・上下 30 の はばで うすくなる
+  return Array.from({ length: DAI_N }, (_, k) => {
+    const fx = 48 - k * (48 / DAI_N);
+    const fy = 30 - k * (30 / DAI_N);
+    return { fill, x: 112 - fx, y: top - fy, w: 776 + fx * 2, h: bot - top + fy * 2 };
+  });
 }
 
 export function sealOf(d: DesignId) {
@@ -851,7 +880,7 @@ export function Tama({ seed, n, box, colors, delay }: { seed: number; n: number;
 }
 
 // ---------- デザインの絵 ----------
-function ArtUme({ id }: { id: string }) {
+function ArtUme({ id, dai }: { id: string; dai?: ReactNode }) {
   const kou = `url(#${id}-kou)`;
   const shiro = `url(#${id}-shiro)`;
   const blossoms: [number, number, number, string][] = [
@@ -870,6 +899,7 @@ function ArtUme({ id }: { id: string }) {
       <Seigaiha y0={1290} y1={1480} r={44} bg="#f7eedd" line="#d9bd7a" op={0.55} delay={0.3} />
       <rect x={0} y={1286} width={W} height={70} fill={`url(#${id}-washiFade)`} />
       <Sprinkles seed={7} n={70} box={[40, 40, 960, 1440]} colors={["#d6b25e", "#e8cf8a", "#c79a3a"]} delay={0.2} />
+      {dai}
       <KinKumo x={-40} y={655} w={330} h={30} delay={0.5} id={id} />
       <KinKumo x={560} y={1045} w={480} h={30} delay={0.6} id={id} />
       <KinKumo x={-40} y={110} w={260} h={26} delay={0.7} id={id} />
@@ -906,7 +936,7 @@ export function Frame({ color, inset = 34 }: { color: string; inset?: number }) 
   );
 }
 
-function ArtTsubaki({ id }: { id: string }) {
+function ArtTsubaki({ id, dai }: { id: string; dai?: ReactNode }) {
   return (
     <>
       <rect width={W} height={H} fill={`url(#${id}-kon)`} />
@@ -921,6 +951,7 @@ function ArtTsubaki({ id }: { id: string }) {
       <Sprinkles seed={11} n={90} box={[40, 40, 960, 1440]} colors={["#e9c46a", "#f6dc8f", "#b98b2e"]} delay={0.2} />
       <KinKumo x={-40} y={420} w={320} h={28} delay={0.5} id={id} />
       <KinKumo x={700} y={880} w={340} h={28} delay={0.6} id={id} />
+      {dai}
       <rect x={34} y={34} width={W - 68} height={H - 68} fill="none" stroke="#d9b25c" strokeWidth={3} className="nb-fade" style={dl(0.1)} />
       <rect x={48} y={48} width={W - 96} height={H - 96} fill="none" stroke="#d9b25c" strokeWidth={1.2} className="nb-fade" style={dl(0.2)} />
       {/* 右上 */}
@@ -1069,7 +1100,7 @@ const SNOW_STREAKS: [number, number, number, number, number][] = [
   [596, 664, 640, 730, 6], [386, 656, 352, 706, 5], [640, 642, 680, 690, 5], [492, 660, 486, 735, 5],
 ];
 
-function ArtHinode({ id }: { id: string }) {
+function ArtHinode({ id, dai }: { id: string; dai?: ReactNode }) {
   const clip = `url(#${id}-fujiclip)`;
   const rays = Array.from({ length: 22 }, (_, i) => {
     const a = (-180 + (i * 180) / 21) * (Math.PI / 180);
@@ -1172,6 +1203,7 @@ function ArtHinode({ id }: { id: string }) {
       {/* 鶴 */}
       <Tsuru x={250} y={245} s={0.95} delay={1.9} />
       <Tsuru x={365} y={318} s={0.66} delay={2.2} />
+      {dai}
       <Frame color="#c9a24f" />
       {/* 竹 */}
       <Take x={58} top={600} w={24} delay={0.8} id={id} />
@@ -1279,7 +1311,7 @@ function ArtFukujuso({ id }: { id: string }) {
   );
 }
 
-function ArtSuisen({ id }: { id: string }) {
+function ArtSuisen({ id, dai }: { id: string; dai?: ReactNode }) {
   const leaves = [
     "M290 1075 C 270 900 240 700 190 440 C 250 690 312 900 324 1075Z",
     "M304 1075 C 320 870 370 690 450 500 C 385 720 342 900 334 1075Z",
@@ -1319,7 +1351,10 @@ function ArtSuisen({ id }: { id: string }) {
       </g>
       <Sprinkles seed={41} n={45} box={[40, 40, 960, 1440]} colors={["#c8c2a0", "#d9d4b8", "#b7ae86"]} delay={0.2} />
       <Seigaiha y0={1290} y1={1480} r={42} bg="#eef1ea" line="#cfd4c2" op={0.8} delay={0.3} />
+      {dai}
       <Frame color="#b3a878" />
+      {/* 2027-01-01 ひとことの1行目が 水盤に ふれていたので、水仙と水盤を 14 上げた */}
+      <g transform="translate(0 -14)">
       {leaves.map((d, i) => (
         <path key={i} d={d} fill={`url(#${id}-ha)`} className="nb-grow" style={dl(0.4 + i * 0.12)} />
       ))}
@@ -1334,6 +1369,7 @@ function ArtSuisen({ id }: { id: string }) {
         <path d="M120 1078 L 520 1078 L 490 1120 L 150 1120 Z" fill="#8fb3a3" />
         <ellipse cx={320} cy={1078} rx={200} ry={14} fill="#a9c9ba" />
         {[200, 250, 300, 350, 400, 440].map((x, i) => <ellipse key={x} cx={x} cy={1074 - (i % 2) * 3} rx={16} ry={8} fill={i % 2 ? "#e9e4d6" : "#d9d2c0"} />)}
+      </g>
       </g>
       <Sheep x={640} y={1068} s={0.72} kind="cream" delay={3.0} id={id} />
     </>
@@ -1415,7 +1451,7 @@ export function PhotoFrame({ id, box, photo, round }: { id: string; box: { x: nu
   );
 }
 
-function ArtShashinUme({ id, photo }: { id: string; photo?: string }) {
+function ArtShashinUme({ id, photo, dai }: { id: string; photo?: string; dai?: ReactNode }) {
   const box = PHOTO_BOX.shashin_ume!;
   const kou = `url(#${id}-kou)`;
   const shiro = `url(#${id}-shiro)`;
@@ -1427,6 +1463,7 @@ function ArtShashinUme({ id, photo }: { id: string; photo?: string }) {
       <Sprinkles seed={17} n={60} box={[40, 40, 960, 1440]} colors={["#d6b25e", "#e8cf8a", "#c79a3a"]} delay={0.2} />
       <KinKumo x={-40} y={1150} w={280} h={26} delay={0.5} id={id} />
       <KinKumo x={740} y={1125} w={320} h={26} delay={0.6} id={id} />
+      {dai}
       <Frame color="#c9a24f" />
       <PhotoFrame id={id} box={box} photo={photo} />
       {/* 右上の枝(写真の外) */}
@@ -1703,20 +1740,20 @@ export const NB_CSS = `
 @media (prefers-reduced-motion:reduce){.nb-card *{animation:none!important}}
 `;
 
-function artOf(d: DesignId, id: string, photo?: string): ReactNode {
+function artOf(d: DesignId, id: string, photo?: string, dai?: ReactNode): ReactNode {
   switch (d) {
-    case "ume": return <ArtUme id={id} />;
-    case "tsubaki": return <ArtTsubaki id={id} />;
+    case "ume": return <ArtUme id={id} dai={dai} />;
+    case "tsubaki": return <ArtTsubaki id={id} dai={dai} />;
     case "botan": return <ArtBotan id={id} />;
-    case "hinode": return <ArtHinode id={id} />;
+    case "hinode": return <ArtHinode id={id} dai={dai} />;
     case "fukujuso": return <ArtFukujuso id={id} />;
-    case "suisen": return <ArtSuisen id={id} />;
+    case "suisen": return <ArtSuisen id={id} dai={dai} />;
     case "hanawa": return <ArtHanawa id={id} />;
-    case "shashin_ume": return <ArtShashinUme id={id} photo={photo} />;
+    case "shashin_ume": return <ArtShashinUme id={id} photo={photo} dai={dai} />;
     case "shashin_hana": return <ArtShashinHana id={id} photo={photo} />;
     default: {
       const A = MORE_ART[d];
-      return A ? <A id={id} photo={photo} /> : null;
+      return A ? <A id={id} photo={photo} dai={dai} /> : null;
     }
   }
 }
@@ -1726,10 +1763,18 @@ export function CardArt({ card, fonts, id, still, className, svgRef, photo }: { 
   const texts = layoutTexts(card);
   const seal = texts.find((t) => t.kind === "seal");
   const sc = sealOf(card.d);
+  // 文字の台。ひつじ・花・竹などが 台にかくれないよう、DAI_NAKA のデザインは 絵の途中(背景のすぐ上)に敷く
+  const dai = (
+    <g className="nb-fade" style={dl(4.4)} data-dai="1">
+      {daiOf(card.d, texts).map((r, k) => (
+        <rect key={k} x={r.x} y={r.y} width={r.w} height={r.h} rx={46 - k * 3} fill={r.fill} opacity={0.2} />
+      ))}
+    </g>
+  );
   return (
     <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} className={`nb-card ${still ? "nb-still" : ""} ${className ?? ""}`} role="img" aria-label="年賀状" xmlns="http://www.w3.org/2000/svg">
       <Defs id={id} />
-      {artOf(card.d, id, photo)}
+      {artOf(card.d, id, photo, DAI_NAKA.has(card.d) ? dai : null)}
       {seal && sc && (
         <g transform={`translate(${seal.x} ${seal.y})`}>
           <g className="nb-seal" style={dl(seal.delay)}>
@@ -1739,6 +1784,7 @@ export function CardArt({ card, fonts, id, still, className, svgRef, photo }: { 
         </g>
       )}
       {!still && AMB[card.d] && <Ambient kind={AMB[card.d].kind} color={AMB[card.d].color} seed={card.d.length} />}
+      {!DAI_NAKA.has(card.d) && dai}
       <g data-texts="1">
         {texts.map((t, i) => (
           <text
