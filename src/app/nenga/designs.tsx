@@ -211,6 +211,47 @@ export function wrapJa(text: string, per: number, maxLines: number): string[] {
   return lines.slice(0, maxLines);
 }
 
+/** 「。」「、」や空白の切れ目で、1行に入るだけ つめて並べる */
+function wrapTsume(text: string, per: number): string[] {
+  const parts = text.replace(/\s+/g, " ").trim().match(/[^。!?！？、, ]+[。!?！？、, ]*/g) ?? [];
+  const lines: string[] = [];
+  let cur = "";
+  for (const p of parts) {
+    if (Array.from((cur + p).trimEnd()).length <= per) {
+      cur += p;
+      continue;
+    }
+    if (cur.trim()) lines.push(cur.trim());
+    cur = "";
+    if (Array.from(p.trimEnd()).length <= per) cur = p;
+    else {
+      const w = wrapChars(p, per);
+      lines.push(...w.slice(0, -1));
+      cur = w[w.length - 1] ?? "";
+    }
+  }
+  if (cur.trim()) lines.push(cur.trim());
+  return lines;
+}
+
+/**
+ * ひとことを カードに並べる。書いた字は 1字も消さない。
+ * - ふだん(3行に入る)は 今までどおりの大きさ
+ * - 入りきらないときは 少し小さい字で 4行まで。それでも多ければ 切れ目でつめる → 最後は字数でつめる
+ *   (小さい字は 1行21字。60字なら 字数でつめれば 3行に入るので、かならず全部出る)
+ */
+export function layMsg(text: string): { lines: string[]; size: number; step: number; gap: number } {
+  const big = wrapJa(text, 19, 99);
+  if (big.length <= 3) return { lines: big, size: 38, step: 60, gap: 26 };
+  const big2 = wrapTsume(text, 19);
+  if (big2.length <= 3) return { lines: big2, size: 38, step: 60, gap: 26 };
+  const PER = 21;
+  let lines = wrapJa(text, PER, 99);
+  if (lines.length > 4) lines = wrapTsume(text, PER);
+  if (lines.length > 4) lines = wrapChars(text.replace(/\s+/g, " ").trim(), PER);
+  return { lines, size: 34, step: 46, gap: 18 };
+}
+
 /** 長い文を、空白や「、」の切れ目で、なるべく同じ長さに分ける(「…ますよ/うに。」のような切れ方をさける) */
 function splitNice(text: string, per: number): string[] {
   const ch = Array.from(text);
@@ -349,9 +390,12 @@ export function layoutTexts(c: Card): TextItem[] {
       });
     }
   }
-  const lines = wrapJa(c.m, 19, 3);
-  lines.forEach((s, i) => out.push({ s, x: 500, y: L.msgY + i * 60, size: 38, font: L.msgFont, fill: L.sub, anchor: "middle", weight: 500, delay: 5.0 + i * 0.25, kind: "msg" }));
-  const ly = L.msgY + Math.max(lines.length, 1) * 60 + 26;
+  // 3行に入らない長いひとことは、少し小さい字で 4行まで(下の日付と名前の位置は ほぼ動かない)
+  const M = layMsg(c.m);
+  const lines = M.lines;
+  const my = L.msgY;
+  lines.forEach((s, i) => out.push({ s, x: 500, y: my + i * M.step, size: M.size, font: L.msgFont, fill: L.sub, anchor: "middle", weight: 500, delay: 5.0 + i * 0.25, kind: "msg" }));
+  const ly = my + Math.max(lines.length, 1) * M.step + M.gap;
   out.push({ s: L.dateText, x: 500, y: ly, size: 30, font: L.msgFont, fill: L.date, anchor: "middle", weight: 500, delay: 5.7, kind: "sub", spacing: 4 });
   if (c.f) out.push({ s: c.f, x: 500, y: ly + 76, size: 44, font: L.msgFont, fill: L.sub, anchor: "middle", weight: L.msgFont === "maru" ? 700 : 600, delay: 6.0, kind: "sub", spacing: 4 });
   if (c.t) {
