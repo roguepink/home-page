@@ -357,7 +357,7 @@ export default function Ep06Card() {
                 <>
                   <p className={`${pop.className} mb-3 text-[clamp(16px,4.8vw,22px)] leading-snug text-[#ffe9b8]`} aria-live="polite">
                     <span className="inline-block">第{EPISODES[nagasu.now].no}話</span>{" "}
-                    {EPISODES[nagasu.now].title.split(" ").map((w, i) => (
+                    {EPISODES[nagasu.now].title.replace(/、/g, "、 ").split(/ +/).map((w, i) => (
                       <span key={i} className="inline-block">
                         {w}
                       </span>
