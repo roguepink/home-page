@@ -51,7 +51,7 @@ const GEO = {
   kagebo: () => merge([P(cone(0.62, 1.5, 9), '#3a1a5a', { p: [0, 0.05, 0], shade: 0.5 }), P(sph(0.42, 9, 7), '#4a2470', { p: [0, 0.6, 0] }), P(sph(0.31, 8, 6), '#0e0618', { p: [0, 0.56, 0.18], shade: 1 }), ...both((q) => [P(cone(0.1, 0.44, 5), '#4a2470', { p: [q * 0.32, 1.0, -0.04], r: [0, 0, q * -0.45] }), P(box(0.17, 0.08, 0.06), '#ff3a5a', { p: [q * 0.13, 0.6, 0.47], r: [0, 0, q * 0.35], shade: 1 }), P(cone(0.12, 0.56, 5), '#4a2470', { p: [q * 0.6, 0.12, 0.16], r: [0, 0, q * 1.9] })])]),
   // 火の玉を まわす まほうつかい
   himawashi: () => merge([P(cone(0.52, 1.2, 9), '#c0304a', { p: [0, -0.2, 0] }), P(cyl(0.54, 0.54, 0.08, 9), '#ffd24a', { p: [0, -0.74, 0] }), P(sph(0.32, 9, 7), '#ffe0c0', { p: [0, 0.44, 0.02] }), ...face(0.13, 0.46, 0.29, 0.8), P(cyl(0.52, 0.52, 0.06, 10), '#7a1a3a', { p: [0, 0.66, 0] }), P(cone(0.33, 0.8, 8), '#7a1a3a', { p: [0, 1.06, -0.06], r: [-0.22, 0, 0] }), P(cyl(0.35, 0.35, 0.09, 8), '#ffd24a', { p: [0, 0.74, 0], shade: 1 }), ...both((q) => [P(box(0.5, 0.17, 0.2), '#c0304a', { p: [q * 0.5, 0.18, 0.1], r: [0, 0, q * 0.7] }), P(sph(0.11, 6, 5), '#ffe0c0', { p: [q * 0.72, 0.36, 0.12] })])]),
-  tama: () => merge([P(ico(0.42, 1), '#ff8a1a', { shade: 1 }), P(ico(0.26, 0), '#fff0a0', { p: [0, 0, 0.24], shade: 1 })]),
+  tama: () => merge([P(ico(0.3, 0), '#2a060c', { shade: 1 }), ...[[0, 0, 0], [0, 0, Math.PI], [0, 0, 1.571], [0, 0, -1.571], [1.571, 0, 0], [-1.571, 0, 0]].map((r) => P(cone(0.2, 0.62, 5), '#ff8a1a', { p: [r[2] ? -Math.sin(r[2]) * 0.36 : 0, r[0] ? 0 : Math.cos(r[2]) * 0.36, r[0] ? Math.sin(r[0]) * 0.36 : 0], r, shade: 1 }))]),      // なげる前の ひのたまも とげとげ(敵の こうげきの 形)
 };
 
 // src = 走る版の魔物の名前(形を借りる) / s 大きさ / r 当たりの半径 / off 形の原点から 体のまん中までの高さ
@@ -393,7 +393,7 @@ export const Enemies = {
       // ふち: 遠いほど 太く(小さく見える時も 色で分かる)。印がついた敵は だいだい色
       const far = clamp(-e.z / 120, 0, 1), hk = 1 + (0.08 + rimW + far * (0.08 + rimW * 1.1)) * (S.mure ? 0.5 : 1) * clamp((e.z + 112) / 22, 0, 1) * clamp((4 - e.z) / 10, 0.35, 1), rc = e.marks > 0 ? OR2 : e.tink > 0 ? WHITE : d.rimC, pu = 1.15 + 0.2 * Math.sin(t * 7 + e.ph);
       if (hk > 1.001) hulls[e.type].add(X, Y, e.z, sx * hk, sy * hk, e.s * hk * nz, e.ry, rx, rz, rc[0] * pu, rc[1] * pu, rc[2] * pu);
-      if (e.z > -130 && e.z < 1) Fx.g(e.x, e.y, e.z - 0.6, e.r * (3.6 + far * 2), d.colC, 0.32);
+      if (e.z > -130 && e.z < 1) Fx.g(e.x, e.y, e.z - 0.6, e.r * (3.6 + far * 2), TEKI, 0.34);
       // 光る目(正面を向いている時)
       if (d.eye && Math.abs(e.ry) < 0.4 && e.z < 1 && e.z > -110 && e.grow == null) { const ex = d.eye[0] * sx, ey = (d.eye[1] - d.off) * sy, ez = d.eye[2] * e.s + 0.15, es = 0.34 * e.s * (0.8 + 0.2 * Math.sin(t * 9 + e.ph)); Fx.g(e.x - ex, e.y + ey, e.z + ez, es, EYE, 1); Fx.g(e.x + ex, e.y + ey, e.z + ez, es, EYE, 1); }
       // たて(正面の弾を はじく): 青白い輪
@@ -405,7 +405,7 @@ export const Enemies = {
       }
       if (e.beh === 'bubble') Fx.r(e.x, e.y, e.z, e.r * 3, e.r * 3, [0.6, 0.9, 1], 0.5);
       // もうすぐ 隊のいる面を通る: 通る場所に ちぢむ輪(当たる所なら 赤)
-      if (e.z < 0 && e.vzN > 8 && !e.hit) { const tt = -e.z / e.vzN; if (tt < 0.9) { const rr = e.r * 0.7 + C.HIT_R, hit = Math.hypot(e.x - px, e.y - py) < rr + 0.4, s2 = rr * 2 * (1 + tt * 1.4); Fx.r(e.x, e.y, 0, s2, s2, hit ? RED : d.rimC, (1 - tt * 0.8) * (hit ? 1.3 : 0.6)); if (hit) Fx.r(e.x, e.y, 0, rr * 2, rr * 2, RED, 0.9); } }
+      if (e.z < 0 && e.vzN > 8 && !e.hit) { const tt = -e.z / e.vzN; if (tt < 0.9) { const rr = e.r * 0.7 + C.HIT_R, hit = Math.hypot(e.x - px, e.y - py) < rr + 0.4, s2 = rr * 2 * (1 + tt * 1.4); Fx.r(e.x, e.y, 0, s2, s2, hit ? RED : TEKI, (1 - tt * 0.8) * (hit ? 1.3 : 0.5)); if (hit) Fx.r(e.x, e.y, 0, rr * 2, rr * 2, RED, 0.9); } }
     }
     for (const q of corpses) {
       const cn = clamp((3 - q.z) / 9, 0, 1) * Math.min(1, (14.5 - q.z) * 0.13 / (q.r * 1.95)); if (cn < 0.05) continue;      // 手前で たおれた体は 小さく(画面の 下を ふさがない)
@@ -432,18 +432,30 @@ function charge(e) {
   return 0;
 }
 const OR2 = [1.2, 0.7, 0.15], YEL2 = [1, 0.88, 0.3];
+const TEKI = [1, 0.2, 0.26];      // 敵の しるしの色(うしろの光・通る場所の輪)
 
 // ---- 敵の弾: 大きく・明るく・ゆっくり。隊のいる面に着く前に、着く場所に 輪が ちぢむ
-const BC = { aim: [...rgb('#ff5a9a')], ring: rgb('#ffb03a'), big: rgb('#c86aff'), fire: [1, 0.42, 0.06], ice: [0.35, 0.8, 1], web: [0.9, 0.86, 1] };
+// ★ 見分けの 約束(全部の面で 同じ): 敵の こうげき = 黒い とげとげの玉(とげの先だけ 色)+ 赤い ふち + 赤い光。丸い玉は 使わない(アイテム・くぐる輪と まちがえる)
+const BC = { aim: [...rgb('#ff2f45')], ring: rgb('#ff7a1a'), big: rgb('#ff3ad0'), fire: [1, 0.42, 0.06], ice: [0.62, 0.86, 1], web: [0.95, 0.9, 1] };
+const AKA = [1, 0.1, 0.14];
+// とげとげの 玉: 12本の とげ(かどを 外へ・あいだを 内へ)。とげの先は 明るく・谷は 暗い
+const togeGeo = () => {
+  const g = new THREE.IcosahedronGeometry(1, 1), q = new THREE.IcosahedronGeometry(1, 0).attributes.position, pos = g.attributes.position, col = new Float32Array(pos.count * 3), tips = [];
+  for (let i = 0; i < q.count; i++) { const v = new THREE.Vector3(q.getX(i), q.getY(i), q.getZ(i)).normalize(); if (!tips.some((u) => u.dot(v) > 0.99)) tips.push(v); }
+  const v = new THREE.Vector3();
+  for (let i = 0; i < pos.count; i++) { v.set(pos.getX(i), pos.getY(i), pos.getZ(i)).normalize(); const tip = tips.some((u) => u.dot(v) > 0.99), k = tip ? 1.5 : 0.56, c = tip ? 1 : 0.07; pos.setXYZ(i, v.x * k, v.y * k, v.z * k); col[i * 3] = c; col[i * 3 + 1] = c; col[i * 3 + 2] = c; }
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals(); return g;
+};
 // 弾の 見た目(面の表の theme.eb で 変えられる): rim ふち / glow まわりの光 / body 白っぽさ(0 = こい) / aim ふつうの弾の色。明るい面は こい ふち・暗い面は 白い ふち
-const LOOK = { rim: [1, 1, 1], glow: 0.45, body: 0.2 };
+const LOOK = { rim: [1, 0.13, 0.18], glow: 0.55, body: 0.1 };
 let rimB = null;
 let aimN = 0;      // 3回に1回は 速い弾(速さの だん)
 const kazari = () => { let n = 0; for (const b of bullets) if (b.kz) n++; return n; };      // 両わきの弾(kz)は べつに 14こまで。ねらった弾の 数は へらさない
 export const EB = {
   list: bullets, onHit: null, onGraze: null,
-  init() { bulletB = new Batch(new THREE.IcosahedronGeometry(1, 1), bendy(new THREE.MeshBasicMaterial({ fog: false })), 80); rimB = new Batch(new THREE.IcosahedronGeometry(1, 1), bendy(new THREE.MeshBasicMaterial({ fog: false, side: THREE.BackSide })), 80); },
-  look(o = {}) { LOOK.rim = rgb(o.rim || '#ffffff'); LOOK.glow = o.glow == null ? 0.45 : o.glow; LOOK.body = o.body == null ? 0.2 : o.body; const a = rgb(o.aim || '#ff5a9a'); BC.aim[0] = a[0]; BC.aim[1] = a[1]; BC.aim[2] = a[2]; },
+  init() { const g = togeGeo(); bulletB = new Batch(g, bendy(new THREE.MeshBasicMaterial({ fog: false, vertexColors: true })), 80); rimB = new Batch(g, bendy(new THREE.MeshBasicMaterial({ fog: false, side: THREE.BackSide })), 80); },
+  // 面ごとに 変えられるのは まわりの光の 強さだけ。色と ふちは 全部の面で 同じ(面で 色が 変わると アイテムと まちがえる)
+  look(o = {}) { LOOK.glow = Math.max(0.32, o.glow == null ? 0.55 : o.glow + 0.1); },
   // (x,y,z) から、tt 秒後に 面の (tx,ty) へ着く弾
   fire(x, y, z, tx, ty, tt, o = {}) {
     if (o.kz ? kazari() >= 14 : bullets.length - kazari() >= (o.pat ? 60 : o.small === false || o.arrow ? 18 : 15)) return null; if (z > -8) return null;      // 同時に 18こまで(ふつうの小さい弾は 15こまで)= あんぜんな所が 読める
@@ -485,8 +497,8 @@ export const EB = {
       if (h.kind === 'v') {
         if (h.done) { let x = h.c, y = 17; for (let i = 1; i <= 7; i++) { const ny = 17 - i * 2.4, nx = h.c + (i === 7 ? 0 : (((i * 7919 + Math.floor(q * 9) * 131) % 100) / 50 - 1) * 1.1); Fx.l(x, y, nx, ny, 0, 1.2 * q + 0.2, YEL2, q); Fx.l(x, y, nx, ny, 0, 0.36, WHITE, q); x = nx; y = ny; } continue; }
         redBox(h.c - h.hw, 0.2, h.c + h.hw, 12, 0, 0.24, (0.3 + 0.7 * k) * bl); for (let x = h.c - h.hw + 0.5; x < h.c + h.hw; x += 0.75) Fx.l(x, 0.2, x, 12, 0, 0.42, YEL2, 0.12 + 0.24 * k);
-      } else if (h.done) { const e = h.e; for (let i = 0; i < 16; i++) { const u = i / 16; Fx.g(e.x + (h.x - e.x) * u, e.y + (h.y - e.y) * u, e.z * (1 - u), 3.2 * q + 0.5, [0.4, 1, 0.75], q); } Fx.g(h.x, h.y, 0, h.r * 4 * q, WHITE, q); }
-      else { this.sight(h.e, h.x, h.y, h.r, 0.35 + 0.65 * k, [0.4, 1, 0.75]); Fx.tr(h.x, h.y, 0, h.r * (2 + h.t * 1.2), h.r * (2 + h.t * 1.2), RED); }
+      } else if (h.done) { const e = h.e; for (let i = 0; i < 16; i++) { const u = i / 16; Fx.g(e.x + (h.x - e.x) * u, e.y + (h.y - e.y) * u, e.z * (1 - u), 3.2 * q + 0.5, [1, 0.3, 0.42], q); } Fx.g(h.x, h.y, 0, h.r * 4 * q, WHITE, q); }
+      else { this.sight(h.e, h.x, h.y, h.r, 0.35 + 0.65 * k, [1, 0.3, 0.42]); Fx.tr(h.x, h.y, 0, h.r * (2 + h.t * 1.2), h.r * (2 + h.t * 1.2), RED); }
     }
   },
   update(dt) {
@@ -508,9 +520,11 @@ export const EB = {
     const px = S.px, py = S.py;
     for (const b of bullets) {
       if (b.z > 1.1) continue; const c = b.c, pu = (1 + 0.12 * Math.sin(t * 16 + b.t * 9)) * (b.z > 0 ? 1 - b.z / 1.2 : 1), tk = clamp((-b.z - 6) / 26, 0, 1);      // tk = 遠さ(0 = 目の前)      // 隊を 通りすぎた弾は すぐ ちぢんで 消える
-      bulletB.add(b.x, b.y, b.z, b.r * pu, b.r * pu, b.r * pu, 0, 0, 0, c[0] * 0.85 + LOOK.body * tk, c[1] * 0.85 * (0.55 + 0.45 * tk) + LOOK.body * tk, c[2] * 0.85 * (0.55 + 0.45 * tk) + LOOK.body * tk);
-      const rk = b.r * pu * (1.2 + clamp(-b.z / 70, 0, 1) * 0.22); rimB.add(b.x, b.y, b.z, rk, rk, rk, 0, 0, 0, RM[0], RM[1], RM[2]);
-      Fx.g(b.x, b.y, b.z, b.r * 2.6, c, LOOK.glow); if (tk > 0.4) Fx.g(b.x, b.y, b.z, b.r * 0.9, WHITE, 0.5); else Fx.g(b.x - b.r * 0.34, b.y + b.r * 0.36, b.z + b.r, b.r * 0.8, WHITE, 0.9);
+      // とげとげ: くるくる 回る。まん中は 黒・とげの先は 弾の色(赤の なかま)・ふちと まわりの光は いつも 赤
+      const ry = t * 3.2 + b.t * 2, rx = t * 2.1 + b.t;
+      bulletB.add(b.x, b.y, b.z, b.r * pu, b.r * pu, b.r * pu, ry, rx, 0, c[0] * 1.05 + LOOK.body * tk, c[1] * 1.05 + LOOK.body * tk, c[2] * 1.05 + LOOK.body * tk);
+      const rk = b.r * pu * (1.2 + clamp(-b.z / 70, 0, 1) * 0.2); rimB.add(b.x, b.y, b.z, rk, rk, rk, ry, rx, 0, RM[0], RM[1], RM[2]);
+      Fx.g(b.x, b.y, b.z - 0.3, b.r * 3.6, AKA, LOOK.glow);
       if (b.arrow) { const q = 0.09; Fx.l(b.x, b.y, b.x - b.vx * q * 2.2, b.y - b.vy * q * 2.2, b.z, 0.95, [1, 0.5, 0.3], 1); Fx.l(b.x, b.y, b.x - b.vx * q * 2.2, b.y - b.vy * q * 2.2, b.z, 0.32, WHITE, 1); }
       if (b.fire) for (let q = 1; q < 5; q++) Fx.g(b.x - b.vx * q * 0.035, b.y - b.vy * q * 0.035, b.z - b.vz * q * 0.035, b.r * (3 - q * 0.45), c, 0.8 - q * 0.15);
       Fx.sh(b.x, b.z, b.r * 2.4, b.y);
@@ -522,7 +536,7 @@ export const EB = {
           const lx = b.x + b.vx * tt, ly = Math.max(b.r, b.y + b.vy * tt - (b.g ? 0.5 * b.g * tt * tt : 0)), rr = b.r + C.HIT_R, dd = Math.hypot(lx - px, ly - py), hit = dd < rr + 0.35, s = rr * 2 * (1 + tt * 0.8), k = 1 - tt * 0.7;
           // ほそい線の輪だけ(赤い面は ぬらない = 重なっても すきまが 見える)。当たる弾は 赤・ちかくを通る弾は 白
           if (ly < C.Y0 - 1.4 || Math.abs(lx) > C.X + 2.2) continue;      // 隊が 行けない所の 輪は 出さない(下のボタンに かぶる)
-          if (hit) { Fx.tr(lx, ly, 0, s, s, RED); Fx.tr(lx, ly, 0, rr * 2, rr * 2, RED); if (S.redRim) Fx.tr(lx, ly, 0, rr * 2.35, rr * 2.35, WHITE); } else if (dd < 4.5 && tt < 0.7) Fx.tr(lx, ly, 0, rr * 2, rr * 2, WHITE);
+          if (hit) { Fx.tr(lx, ly, 0, s, s, RED); Fx.tr(lx, ly, 0, rr * 2, rr * 2, RED); if (S.redRim) Fx.tr(lx, ly, 0, rr * 2.35, rr * 2.35, WHITE); } else if (dd < 4.5 && tt < 0.7) Fx.tr(lx, ly, 0, rr * 2, rr * 2, [1, 0.36, 0.34]);
         }
       }
     }

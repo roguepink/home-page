@@ -53,6 +53,8 @@ function find(kind, id) { if (id && Zukan.see(kind, id)) finds.push([kind, id]);
 
 function addScore(n) { S.score += Math.round(n); }
 // 最初の案内: 前の字を 消して 1.2秒 あけてから 次を 出す
+// 見分けの 約束(はじめの 何回かだけ 面の はじめに 出す。ちゅうだんの画面にも 同じ物): 赤い とげ = よける / みどりの泡 = とる / 金の輪 = くぐる
+const MIWAKE = '<span class="mk"><i class="mk-toge"></i>よける</span><span class="mk"><i class="mk-awa"></i>とる</span><span class="mk"><i class="mk-wa"></i>くぐる</span>';
 function tutSay(html) { const k = tut, n = S.time; Hud.tip(''); setTimeout(() => { if (tut === k && S.time >= n) Hud.tip(html, 0); }, 1200); }
 function ultGain(n) { n *= pow.ult * Pow.ultK(); if (!Pl.ulting()) { const was = S.ult; S.ult = Math.min(100, S.ult + n); if (was < 100 && S.ult >= 100) { Sfx.play('ultready'); if (!S.ultTip && !tut) { S.ultTip = 1; tipT0 = S.time; Hud.tip('<b>ひっさつ</b> が つかえる!', 2.2); } } } }
 let nowT = 0, osie = 0, kosie = 0, osieCd = 0;      // バリアの「いま!」/ はじめての おしえ
@@ -95,6 +97,7 @@ const Game = {
     // 最初の案内(動かしながら 3つ)。はじめの2回だけ
     tut = (t0 === 0 && stage.no === 1 && !run && d.plays < 2 && !S.auto) ? 1 : 0; tutT = 0; moved = 0;
     tipT0 = -99; if (tut) Hud.tip('ゆびを <b>すべらせて</b> うごこう', 0);
+    else if (!S.auto && (d.hints.miwake || 0) < 6) { d.hints.miwake = (d.hints.miwake || 0) + 1; Hud.tip(MIWAKE, 8); tipT0 = S.time + 4; }
     d.plays++; saveSave();
     Sound.bgm(stage.bgm || 'field'); Sound.warm(['midboss', stage.bossBgm || 'boss', 'clear', 'mura']);
     window.__stats.result = null;
@@ -180,7 +183,7 @@ const Game = {
       tutT += dt;
       if (tut === 1 && ((moved > 9 && tutT > 1.8) || tutT > 6)) { tut = 2; tutT = 0; In.letGo = false; tutSay('<b>ねらい</b>を てきに かさねると ロックオン!<br>ゆびを <b>はなす</b>と はっしゃ'); }
       else if (tut === 2 && ((S.maxLock >= 1 && In.letGo && tutT > 3.5) || tutT > 12)) { tut = 3; tutT = 0; tutSay('みぎの <b>バリア</b>を おしてみよう!<br>なんども おせるよ'); Hud.glowBaria(); }
-      else if (tut === 3 && (S.bariT > 0 || tutT > 7)) { tut = 0; Hud.tip(''); tipT0 = S.time; }
+      else if (tut === 3 && (S.bariT > 0 || tutT > 7)) { tut = 0; Hud.tip(MIWAKE, 7); tipT0 = S.time + 3; }
     }
     if (endT >= 0) { endT -= dtReal; if (endT < 0) Game.ended(); }
   },

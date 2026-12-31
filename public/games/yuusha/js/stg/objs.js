@@ -253,7 +253,8 @@ const obs = [], rings = [], picks = [], suck = [], bursts = [];      // suck = �
 const SUCKC = { heart: '#ff8ab8', gem: '#7ae8ff', orb: '#ffe06a' };
 const NEAR = -12;      // ここより 手前の よける物は だんだん 半とうめい(0.35)に: 隊と 道の先を ふさがない
 const ob = {}, obN = {}; let nearL = null, nearF = null, bladeB = null, ringB = null, orbB = null, heartB = null, gemB = null;
-const RED = [1, 0.03, 0.04], YEL = [1, 0.85, 0.3], GRN = [0.12, 1, 0.35], RINGC = { ring: rgb('#ffe06a'), a: rgb('#ff6a5a'), b: rgb('#5ac8ff'), heal: rgb('#ff8ab8') };
+const RED = [1, 0.03, 0.04], YEL = [1, 0.85, 0.3], GRN = [0.12, 1, 0.35], RINGC = { ring: rgb('#ffe06a'), a: rgb('#ffa53a'), b: rgb('#5ac8ff'), heal: rgb('#ff8ab8') };      // 輪に 赤は 使わない(赤 = あぶない)
+const TORU = [0.3, 1, 0.5], TORU2 = [0.8, 1, 0.86];      // ★ とる物の しるし = みどりの泡(全部の面で 同じ)
 
 export const Objs = {
   obs, rings, picks,
@@ -393,10 +394,14 @@ export const Objs = {
       b.add(px + o.x * k + Math.cos(a) * w, py + o.y * k + Math.sin(a) * w, 0.6, s, s, s, a); 
     }
     for (const o of picks) {
-      const b = o.kind === 'heart' ? heartB : o.kind === 'gem' ? gemB : orbB, s = 1.5 + 0.15 * Math.sin(o.t * 8);
-      b.add(o.x, o.y + Math.sin(o.t * 4) * 0.2, o.z, s, s, s, o.t * 3);
-      Fx.g(o.x, o.y, o.z, 2.6, o.kind === 'heart' ? RINGC.heal : o.kind === 'gem' ? RINGC.b : YEL, o.kind === 'gem' ? 0.3 : 0.6);
-      Fx.sh(o.x, o.z, 1.2, o.y);
+      // とる物: みどりの泡に 入って ふわふわ。足元から みどりの 光の柱・まわりを キラキラが 回る(敵の弾 = 赤い とげとげ と まちがえない)
+      const b = o.kind === 'heart' ? heartB : o.kind === 'gem' ? gemB : orbB, s = 1.75 + 0.15 * Math.sin(o.t * 8), y = o.y + Math.sin(o.t * 4) * 0.25, ap = Math.min(1, o.t * 5), d = (4.3 + 0.25 * Math.sin(o.t * 6)) * ap;
+      b.add(o.x, y, o.z, s * ap, s * ap, s * ap, o.t * 3);
+      Fx.bub.add(o.x, y, o.z, d, d, 1, 0, 0, 0, TORU[0], TORU[1], TORU[2]);
+      Fx.g(o.x, y, o.z - 0.4, 4.6, TORU, 0.4);
+      if (o.z > -110) Fx.l(o.x, 0.15, o.x, y + 7, o.z - 0.5, 0.75, TORU, 0.3);
+      if (o.z > -80) for (let i = 0; i < 3; i++) { const a = o.t * 2.6 + i * 2.094, q = 0.55 + 0.3 * Math.sin(o.t * 7 + i * 2); Fx.star.add(o.x + Math.cos(a) * 2.35, y + Math.sin(a) * 2.35, o.z + 0.2, q, q, 1, 0, 0, a, TORU2[0], TORU2[1], TORU2[2]); }
+      Fx.sh(o.x, o.z, 1.4, o.y);
     }
     for (const k in ob) ob[k].end(); for (const k in obN) obN[k].end();
     const no = 1 - 0.65 * clamp((nz - NEAR) / 7, 0, 1); if (nearL) nearL.opacity = no; if (nearF) nearF.opacity = no;

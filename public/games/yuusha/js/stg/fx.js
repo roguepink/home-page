@@ -44,6 +44,21 @@ export const Fx = {
       for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4; c.beginPath(); c.arc(64, 64, 50, a - 0.5, a + 0.5); c.stroke(); }
       for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; c.beginPath(); c.moveTo(64 + Math.cos(a) * 60, 64 + Math.sin(a) * 60); c.lineTo(64 + Math.cos(a) * 38, 64 + Math.sin(a) * 38); c.stroke(); }
     });
+    // ねらい(照準): 丸い輪では なく、4つの かど + まん中の 十字(くぐる輪・アイテムと まちがえない)
+    const aimT = canvasTex(128, 128, (c) => {
+      c.lineCap = 'round';
+      for (const [w, col] of [[11, 'rgba(10,20,40,0.55)'], [6, '#fff']]) { c.strokeStyle = col; c.lineWidth = w;
+        for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4; c.beginPath(); c.arc(64, 64, 54, a - 0.46, a + 0.46); c.stroke(); }
+        for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; c.beginPath(); c.moveTo(64 + Math.cos(a) * 18, 64 + Math.sin(a) * 18); c.lineTo(64 + Math.cos(a) * 7, 64 + Math.sin(a) * 7); c.stroke(); } }
+    });
+    // アイテムの泡(とる物は ぜんぶ これに 入っている): うすい 中身 + はっきりした ふち + つや
+    const bubT = canvasTex(128, 128, (c) => {
+      const g = c.createRadialGradient(64, 64, 20, 64, 64, 58); g.addColorStop(0, 'rgba(255,255,255,0.10)'); g.addColorStop(0.8, 'rgba(255,255,255,0.30)'); g.addColorStop(1, 'rgba(255,255,255,0.55)');
+      c.fillStyle = g; c.beginPath(); c.arc(64, 64, 58, 0, 6.283); c.fill();
+      c.strokeStyle = 'rgba(0,40,20,0.5)'; c.lineWidth = 9; c.beginPath(); c.arc(64, 64, 57, 0, 6.283); c.stroke();
+      c.strokeStyle = '#fff'; c.lineWidth = 5; c.beginPath(); c.arc(64, 64, 57, 0, 6.283); c.stroke();
+      c.lineCap = 'round'; c.lineWidth = 6; c.beginPath(); c.arc(64, 64, 44, Math.PI * 1.12, Math.PI * 1.42); c.stroke();
+    });
     const softT = canvasTex(64, 64, (c) => {
       const g = c.createRadialGradient(32, 32, 0, 32, 32, 32);
       g.addColorStop(0, 'rgba(0,0,0,0.55)'); g.addColorStop(0.6, 'rgba(0,0,0,0.4)'); g.addColorStop(1, 'rgba(0,0,0,0)');
@@ -92,7 +107,7 @@ export const Fx = {
     this.streak = new Batch(flat, add(streakT, { side: THREE.DoubleSide }), 420, { order: 5 });
     this.lance = new Batch(flat, opq(streakT, { side: THREE.DoubleSide }), 160, { order: 6 });
     this.moon = new Batch(quad, opq(moonT, { side: THREE.DoubleSide }), 90, { order: 6 });
-    this.star = new Batch(quad, opq(starT, { side: THREE.DoubleSide }), 110, { order: 6 });
+    this.star = new Batch(quad, opq(starT, { side: THREE.DoubleSide }), 190, { order: 6 });
     this.ring = new Batch(quad, opq(ringT, { side: THREE.DoubleSide }), 220, { order: 6 });
     this.thin = new Batch(quad, opq(thinT, { side: THREE.DoubleSide }), 40, { order: 8 });
     this.line = new Batch(quad, opq(lineT, { side: THREE.DoubleSide }), 280, { order: 6 });
@@ -100,8 +115,10 @@ export const Fx = {
     this.hline = new Batch(quad, opq(lineT, { depthTest: false, side: THREE.DoubleSide }), 90, { order: 20 });
     this.hring = new Batch(quad, opq(ringT, { depthTest: false }), 90, { order: 21 });
     this.hmark = new Batch(quad, opq(markT, { depthTest: false }), 24, { order: 22 });
+    this.haim = new Batch(quad, opq(aimT, { depthTest: false }), 12, { order: 21 });
+    this.bub = new Batch(quad, opq(bubT, { side: THREE.DoubleSide }), 44, { order: 6 });
     this.hglow = new Batch(quad, add(glowT, { depthTest: false }), 60, { order: 23 });
-    this.all = [this.shadow, this.gdisc, this.gring, this.streak, this.lance, this.moon, this.star, this.ring, this.thin, this.line, this.glow, this.hline, this.hring, this.hmark, this.hglow, this.shard, this.drop, this.puff];
+    this.all = [this.shadow, this.gdisc, this.gring, this.streak, this.lance, this.moon, this.star, this.ring, this.thin, this.line, this.glow, this.hline, this.hring, this.hmark, this.haim, this.bub, this.hglow, this.shard, this.drop, this.puff];
     const host = document.getElementById('floats');
     for (let i = 0; i < 18; i++) { const d = document.createElement('div'); d.className = 'num'; host.appendChild(d); numEls.push(d); }
     flashEl = document.getElementById('flash');
@@ -223,6 +240,7 @@ export const Fx = {
   // 隊のいる面に平行な輪(sx, sy = 横・たての大きさ)
   r(x, y, z, sx, sy, c, k = 1, rz = 0) { this.ring.add(x, y, z, sx, sy, 1, 0, 0, rz, c[0] * k, c[1] * k, c[2] * k); },
   tr(x, y, z, sx, sy, c) { this.thin.add(x, y, z, sx, sy, 1, 0, 0, 0, c[0], c[1], c[2]); },
+  ha(x, y, z, sx, sy, c, k = 1, rz = 0) { this.haim.add(x, y, z, sx, sy, 1, 0, 0, rz, c[0] * k, c[1] * k, c[2] * k); },
   hr(x, y, z, sx, sy, c, k = 1, rz = 0) { this.hring.add(x, y, z, sx, sy, 1, 0, 0, rz, c[0] * k, c[1] * k, c[2] * k); },
   // 面に平行な線(x0,y0 → x1,y1。z は同じ)
   l(x0, y0, x1, y1, z, w, c, k = 1, b = this.line) {

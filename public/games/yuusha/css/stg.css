@@ -149,6 +149,12 @@ h1, h2, h3, p { margin: 0; }
 #btnRoll.pon { animation: ultPon 0.32s ease-out; } #btnRoll.b-now.pon { animation: bariNow 0.2s ease-in-out infinite alternate; }
 @keyframes bariNow { from { transform: scale(1); } to { transform: scale(1.09); } }
 /* ポーズの 画面: ボタンの せつめい */
+/* 見分けの 約束(小さな絵 + ひとこと): 赤い とげ = よける / みどりの泡 = とる / 金の輪 = くぐる */
+.mk { display: inline-flex; align-items: center; gap: 0.3em; margin: 0 0.4em; white-space: nowrap; } .mk i { display: inline-block; width: 1.2em; height: 1.2em; box-sizing: border-box; flex: none; }
+.mk-toge { background: radial-gradient(circle, #14000a 0 30%, #ff2f45 36% 100%); clip-path: polygon(50% 0, 60% 26%, 85% 15%, 74% 40%, 100% 50%, 74% 60%, 85% 85%, 60% 74%, 50% 100%, 40% 74%, 15% 85%, 26% 60%, 0 50%, 26% 40%, 15% 15%, 40% 26%); }
+.mk-awa { border-radius: 50%; border: 0.11em solid #9dffb8; background: radial-gradient(circle at 34% 30%, #fff 0 13%, rgba(70, 240, 130, 0.5) 16% 100%); box-shadow: 0 0 0.3em #3dff86; }
+.mk-wa { border-radius: 50%; border: 0.24em solid #ffd84a; box-shadow: 0 0 0.2em rgba(255, 216, 74, 0.7); }
+.miwake { margin: 0; padding: var(--s2) 0; font-size: var(--f3); text-align: center; color: #fff; }
 .bset { margin: 0; padding: var(--s2); border-radius: var(--r2); background: rgba(255, 214, 90, 0.12); font-size: var(--f4); line-height: 1.55; text-align: center; color: #fff; } .bset b { color: #ffd84a; }
 /* キラキラの ゲージ(ボタンの すぐ上): おす・はじくで たまる → いっぱいで ボタンが 金色 */
 #bariG { position: absolute; right: var(--s2); bottom: calc(var(--s3) + var(--ab) + 6.125rem); width: 5.75rem; height: 1.375rem; box-sizing: border-box; padding: 0 0.3125rem; display: flex; align-items: center; gap: 0.1875rem; border-radius: 0.75rem; background: rgba(14, 16, 44, 0.72); border: var(--b1) solid rgba(255, 214, 90, 0.8); transform-origin: 80% 50%; }
@@ -187,7 +193,7 @@ h1, h2, h3, p { margin: 0; }
   .num.big { font-size: 13px; } .num.chain { font-size: 1.84rem; } .num.lock, .num.chain.sm { font-size: 1.08rem; } .num.chain small, .num.chain.sm small { font-size: 13px; } .num.just { font-size: 1.36rem; }
   .rbtn { bottom: calc(0.375rem + var(--ab)); } #bariG { bottom: calc(0.375rem + var(--ab) + 6.125rem); }
 }
-.flabel { position: absolute; left: 0; top: 0; padding: 0.1875rem var(--s2); border-radius: var(--r1); border: var(--b1) solid #fff; font-size: var(--f3); white-space: nowrap; transform: translate(-50%, -100%); } .flabel.a { background: rgba(214, 48, 60, 0.92); } .flabel.b { background: rgba(36, 110, 230, 0.92); }
+.flabel { position: absolute; left: 0; top: 0; padding: 0.1875rem var(--s2); border-radius: var(--r1); border: var(--b1) solid #fff; font-size: var(--f3); white-space: nowrap; transform: translate(-50%, -100%); } .flabel.a { background: rgba(206, 112, 14, 0.94); } .flabel.b { background: rgba(36, 110, 230, 0.92); }
 
 /* ---- 3つから1つ */
 .cards-in { width: var(--win); max-width: calc(100% - 1.5rem); display: flex; flex-direction: column; gap: var(--s2); align-items: stretch; }
