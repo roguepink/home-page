@@ -194,7 +194,7 @@ export default function KonyaIzakayaCard() {
                 </>
               ) : (
                 <>
-                  <Ku>夜9時50分から入れます。</Ku>
+                  <Ku>夜10時から入れます。</Ku>
                   <Ku>アバターは、今から作れます。</Ku>
                 </>
               )}
