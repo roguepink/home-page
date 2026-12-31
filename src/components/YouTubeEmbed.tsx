@@ -21,6 +21,8 @@ type YouTubeEmbedProps = {
   autoPlay?: boolean;
   /** この数が変わると、同じ動画を はじめから流しなおす(「もう一度見る」) */
   restartKey?: number;
+  /** 音の合図の名前(書かなければ 動画の ID)。同じ動画を2か所のカードで流せるとき、片方を流したら もう片方が止まるように、別の名前にする */
+  busKey?: string;
 };
 
 /**
@@ -36,7 +38,9 @@ export default function YouTubeEmbed({
   onIndex,
   autoPlay = false,
   restartKey = 0,
+  busKey,
 }: YouTubeEmbedProps) {
+  const oto = busKey ?? `yt-${id}`;
   const [playing, setPlaying] = useState(autoPlay);
   const frameRef = useRef<HTMLIFrameElement>(null);
   const indexRef = useRef(onIndex);
@@ -99,11 +103,11 @@ export default function YouTubeEmbed({
     };
   }, [watch, playing, id, restartKey, list]);
   // ほかの音(BGM など)が鳴りはじめたら、こちらは閉じて止める
-  useEffect(() => onOtherPlay(`yt-${id}`, () => setPlaying(false)), [id]);
+  useEffect(() => onOtherPlay(oto, () => setPlaying(false)), [oto]);
   // ★ ホームページが画面から消えたら(戻る・画面を消す・よそのアプリ)、YouTube の枠ごと閉じて音を止める(SoundGuard・2026-12-13)
   useEffect(() => onStopAll(() => setPlaying(false)), []);
   const start = () => {
-    announcePlay(`yt-${id}`);
+    announcePlay(oto);
     setPlaying(true);
   };
 
