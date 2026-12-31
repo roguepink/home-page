@@ -60,7 +60,6 @@ export const ANIME30EN_EPISODES: Anime30enEpisode[] = [
     no: 5,
     id: "mOOWD_6QHy0", // 2026-12-27 公開
     tsunagi: "V1rGYBlptkg", // 2026-12-31 公開(エンディングを切った 3:33)
-    naka: "85ANhVC6BJw", // 2026-12-31 公開(題名とエンディングを切った 3:18)
     owari: "GDm0c11jBxY", // 2026-12-27 公開(題名を切った 3:45)
     title: "パン屋の売れ残り 後編",
     poster: "/anime-30en/ep05_poster.jpg",
@@ -69,7 +68,6 @@ export const ANIME30EN_EPISODES: Anime30enEpisode[] = [
   {
     no: 6,
     id: "Mdk_jp3Qjew", // 2026-12-31 公開
-    owari: "OWARI6", // 2026-12-31 公開(題名を切った 5:23)
     title: "サッカーボールと、 数字の魔法",
     poster: "/anime-30en/ep06_poster.jpg",
     catch: ["算数のテストは 28点。", "60点とるまで、サッカーは おあずけ。", "嵐が見つけた 教え方は…?"],
