@@ -235,21 +235,28 @@ function wrapTsume(text: string, per: number): string[] {
 }
 
 /**
- * ひとことを カードに並べる。書いた字は 1字も消さない。
- * - ふだん(3行に入る)は 今までどおりの大きさ
- * - 入りきらないときは 少し小さい字で 4行まで。それでも多ければ 切れ目でつめる → 最後は字数でつめる
- *   (小さい字は 1行21字。60字なら 字数でつめれば 3行に入るので、かならず全部出る)
+ * ひとことを カードに並べる。書いた字は 1字も消さない。字の大きさは いつも同じ。
+ * - ふだん(3行に入る)は 今までどおり
+ * - 入りきらないときは 行の間をつめて 4行まで。それでも多ければ 切れ目でつめる → 最後は字数でつめる
+ *   (1行19字、つめるときは21字まで。60字なら 字数でつめれば かならず 4行に入る)
+ * gap = ひとことと日付の間、name = 日付と名前の間(4行のときは つめて、下にはみ出さないようにする)
  */
-export function layMsg(text: string): { lines: string[]; size: number; step: number; gap: number } {
-  const big = wrapJa(text, 19, 99);
-  if (big.length <= 3) return { lines: big, size: 38, step: 60, gap: 26 };
-  const big2 = wrapTsume(text, 19);
-  if (big2.length <= 3) return { lines: big2, size: 38, step: 60, gap: 26 };
-  const PER = 21;
-  let lines = wrapJa(text, PER, 99);
-  if (lines.length > 4) lines = wrapTsume(text, PER);
-  if (lines.length > 4) lines = wrapChars(text.replace(/\s+/g, " ").trim(), PER);
-  return { lines, size: 34, step: 46, gap: 18 };
+export function layMsg(text: string): { lines: string[]; step: number; gap: number; name: number } {
+  const PER = 19;
+  const a = wrapJa(text, PER, 99);
+  if (a.length <= 3) return { lines: a, step: 60, gap: 26, name: 76 };
+  const b = wrapTsume(text, PER);
+  if (b.length <= 3) return { lines: b, step: 60, gap: 26, name: 76 };
+  if (a.length <= 4) return { lines: a, step: 50, gap: 18, name: 64 };
+  if (b.length <= 4) return { lines: b, step: 50, gap: 18, name: 64 };
+  // 1行を 21字まで ゆるして、切れ目でつめる(「。」の所で行が変わるので 読みやすい)
+  const c = wrapTsume(text, 21);
+  if (c.length <= 4) return { lines: c, step: 50, gap: 18, name: 64 };
+  // それでも入らない文(切れ目が少ない)は、行の長さをそろえて 字数でつめる
+  const t = text.replace(/\s+/g, " ").trim();
+  const n = Array.from(t).length;
+  const lines = wrapChars(t, Math.ceil(n / Math.ceil(n / PER)));
+  return { lines, step: 50, gap: 18, name: 64 };
 }
 
 /** 長い文を、空白や「、」の切れ目で、なるべく同じ長さに分ける(「…ますよ/うに。」のような切れ方をさける) */
@@ -390,14 +397,14 @@ export function layoutTexts(c: Card): TextItem[] {
       });
     }
   }
-  // 3行に入らない長いひとことは、少し小さい字で 4行まで(下の日付と名前の位置は ほぼ動かない)
+  // 3行に入らない長いひとことは、行の間をつめて 4行まで(字の大きさは同じ・下の名前の位置は動かない)
   const M = layMsg(c.m);
   const lines = M.lines;
   const my = L.msgY;
-  lines.forEach((s, i) => out.push({ s, x: 500, y: my + i * M.step, size: M.size, font: L.msgFont, fill: L.sub, anchor: "middle", weight: 500, delay: 5.0 + i * 0.25, kind: "msg" }));
+  lines.forEach((s, i) => out.push({ s, x: 500, y: my + i * M.step, size: 38, font: L.msgFont, fill: L.sub, anchor: "middle", weight: 500, delay: 5.0 + i * 0.25, kind: "msg" }));
   const ly = my + Math.max(lines.length, 1) * M.step + M.gap;
   out.push({ s: L.dateText, x: 500, y: ly, size: 30, font: L.msgFont, fill: L.date, anchor: "middle", weight: 500, delay: 5.7, kind: "sub", spacing: 4 });
-  if (c.f) out.push({ s: c.f, x: 500, y: ly + 76, size: 44, font: L.msgFont, fill: L.sub, anchor: "middle", weight: L.msgFont === "maru" ? 700 : 600, delay: 6.0, kind: "sub", spacing: 4 });
+  if (c.f) out.push({ s: c.f, x: 500, y: ly + M.name, size: 44, font: L.msgFont, fill: L.sub, anchor: "middle", weight: L.msgFont === "maru" ? 700 : 600, delay: 6.0, kind: "sub", spacing: 4 });
   if (c.t) {
     const [ax, ay] = L.atena ?? [96, 128];
     out.push({ s: c.t, x: ax, y: ay, size: 36, font: L.msgFont, fill: c.d === "hinode" ? "#fffaf0" : L.sub, anchor: "start", weight: L.msgFont === "maru" ? 700 : 600, delay: 5.9, kind: "sub" });
