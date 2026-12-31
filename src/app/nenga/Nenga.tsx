@@ -906,8 +906,8 @@ function Maker() {
     }
   };
   const needPhoto = design.photo && !photo;
-  // 2027-01-01 ノブさん「LINE に貼ったとき もっとシンプルで分かりやすく」→ 3行だけ(宛名・だれから・押してね)+短いリンク
-  const shareTextOf = (u: string) => `${c.t ? `${c.t}へ\n` : ""}${c.f ? `${c.f}より ` : ""}年賀状です🎍\n▼ 押すと ひらきます\n${u}`;
+  // 2027-01-01 ノブさん「LINE に貼ったとき もっとシンプルで分かりやすく」→ 3行だけ(宛名・だれから・押してね)+短いリンク。同じ日「送る側も さんをつける」→「〇〇さんから」
+  const shareTextOf = (u: string) => `${c.t ? `${c.t}へ\n` : ""}${c.f ? `${c.f}さんから ` : ""}年賀状です🎍\n▼ 押すと ひらきます\n${u}`;
   const ready = () => {
     if (needPhoto) {
       setErr("写真を選んでください(写真のデザインです)。");
