@@ -22,7 +22,12 @@ type FullscreenFrameProps = {
  * - Android・パソコン: 本当の全画面(requestFullscreen)。
  * - iPhone(本当の全画面が使えない): 画面いっぱいに広げる(黒い背景の上に動画)。
  * iframe は同じ場所のまま大きくするだけなので、再生は止まらない。
+ *
+ * ★ 2027-01-01 ノブさん: 「閉じるボタンが右上だと YouTube の設定ボタンが押せない。左上に。全部・今後も」。
+ * 閉じるボタンの場所は下の TOJIRU_BASHO の1か所だけで決める(右上に戻さない)。
+ * ホームページの動画は、かならずこの枠(または YouTubeEmbed)を通す。自分で全画面の枠を作らない。
  */
+export const TOJIRU_BASHO = "left-3 top-3";
 export default function FullscreenFrame({
   vertical = false,
   className = "",
@@ -106,8 +111,8 @@ export default function FullscreenFrame({
           type="button"
           onClick={close}
           aria-label="全画面を閉じる"
-          className="absolute right-3 top-3 z-[1001] flex items-center gap-1 rounded-full bg-black/70 px-3 py-2 text-sm font-bold text-white ring-1 ring-white/40"
-          style={{ marginTop: "env(safe-area-inset-top, 0px)" }}
+          className={`absolute ${TOJIRU_BASHO} z-[1001] flex items-center gap-1 rounded-full bg-black/70 px-3 py-2 text-sm font-bold text-white ring-1 ring-white/40`}
+          style={{ marginTop: "env(safe-area-inset-top, 0px)", marginLeft: "env(safe-area-inset-left, 0px)" }}
         >
           ✕ とじる
         </button>
