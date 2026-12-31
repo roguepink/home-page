@@ -5,7 +5,7 @@
    - プログラム(html・js・css)は、開くたびに まずネットで最新を取りにいく(つながらなければ 覚えている物)。
    - 絵と音楽は 覚えている物を先に出す(通信を使わない)。絵・音楽を入れかえたら VERSION を1つ上げる(古い覚えを 一斉に捨てる)。
    - おまけの むかしの 2D 版(classic/)も 同じ仕組みで動く(前の 走る版 hashiru.html は ファイルだけ 残っている。入り口は 無い)。 */
-const VERSION = 'dorakue-v3-14';
+const VERSION = 'dorakue-v3-15';
 const CORE = ['./', 'index.html', 'install.js', 'manifest.webmanifest', 'css/stg.css',
   'vendor/three/build/three.module.js', 'vendor/three/build/three.core.js',
   'js/stg/main.js', 'js/engine.js', 'js/config.js', 'js/util.js', 'js/audio.js', 'js/save.js', 'js/sfx.js', 'js/stg/cfg.js', 'js/stg/core.js', 'js/stg/fx.js',

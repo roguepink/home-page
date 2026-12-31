@@ -157,6 +157,7 @@ export const Fx = {
   },
   // cls 'chain sm' = ボス戦の間の 小さい「×5!」。sub = 下に小さく つける字。el = いま出ている字を 書きかえる
   numAt(sx, sy, text, cls = '', sub = '', el0 = null) {
+    if (!el0 && numEls[numI] && numEls[numI].className === 'num pika' && numEls[numI].getAnimations().some((a) => a.playState === 'running')) numI = (numI + 1) % numEls.length;      // 「キラキラ!」は 出ている間 使い回さない
     const el = el0 || numEls[numI]; if (!el0) numI = (numI + 1) % numEls.length;
     if (!el || !el.animate) return null;
     // 見出しの 出ている所・いま出たばかりの字とは 重ねない(下へ ずらす)

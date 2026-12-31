@@ -150,14 +150,15 @@ export const Pl = {
   },
 
   // 右下の ボタン: 金色なら キラキラ、ふつうは バリア
-  oshita() { return Baria.kira() || this.roll(0); },
+  oshita() { return Baria.kira() || (Baria.kiraOn() && S.bariT > 0) || this.roll(0); },      // キラキラの 間の 連打は、バリアを むだに 使わない
   // did = はらった指で もう 動いてしまった分(その分は くるりんの 動きから 引く)
   roll(dir, did = 0) {
     if (S.phase === 'dead') return false;
     if (this.rollCd > 0) { this.wantR = 0.3; this.wantD = dir; return S.bariS > 0; }      // つづけて 押した 時は おぼえておいて、すぐ 出す
     if (S.bariS <= 0) { if (S.rollCd - S.bariC < 0.25) { this.wantR = 0.3; this.wantD = dir; return true; } return false; }
     // ボタン(dir = 0)は その場で。はらった時だけ はらった方へ とぶ
-    this.rollDir = dir || this.lastDir || 1; this.rollT = C.ROLL.time; this.rollCd = C.BARIA.gap; S.bariS--; this.rollV = dir ? this.rollDir * Math.max(0, C.ROLL.dash - Math.max(0, did * this.rollDir)) / C.ROLL.time : 0; S.bariId++; Baria.start(S.bariNow);      // のこりの分だけ 同じ向きへ(逆には 動かない。はしでは その場で まわる)
+    const tobi = !dir && this.rollT > 0 && this.rollV;      // 横に とんでいる 間の ボタン: 横とびは そのまま つづける
+    if (!tobi) { this.rollDir = dir || this.lastDir || 1; this.rollT = C.ROLL.time; } this.rollCd = C.BARIA.gap; S.bariS--; if (!tobi) this.rollV = dir ? this.rollDir * Math.max(0, C.ROLL.dash - Math.max(0, did * this.rollDir)) / C.ROLL.time : 0; S.bariId++; Baria.start(S.bariNow);      // のこりの分だけ 同じ向きへ(逆には 動かない。はしでは その場で まわる)
     Pow.onRoll(this.x, this.y);
     return true;
   },
@@ -239,7 +240,7 @@ export const Pl = {
     let nx = this.x + mv[0], ny = this.y + mv[1];
     if (this.rollT > 0) { this.rollT -= dt; nx += this.rollV * dt; }
     if (this.rollCd > 0) this.rollCd -= dt; if (S.phase !== 'dead') Baria.tameru(dt);
-    if (this.wantR > 0) { this.wantR -= dtReal; if (this.rollCd <= 0 && S.bariS > 0) { this.wantR = 0; this.roll(this.wantD); } }
+    if (this.wantR > 0) { this.wantR -= dt; if (this.rollCd <= 0 && S.bariS > 0) { this.wantR = 0; this.roll(this.wantD); } }
     if ((S.gust || S.wind) && this.rollT <= 0) nx += ((S.gust || 0) + (S.wind || 0)) * dt;      // ボスの 風で 流される
     const XM = C.X + (C.FOOT.X - C.X) * S.fk; nx = clamp(nx, -XM, XM);
     // 地面モード: 高さは きまった所(指は 左右だけ)。とびたつ時は しぜんに 上へ
@@ -323,7 +324,7 @@ export const Pl = {
     // ---- ロックオン: ねらいを重ねると 印がつく
     const L = C.LOCK;
     if (live && ultT <= 0 && marks.length + ghost < S.lockMax) for (const e of list) {
-      if (e.dead || !e.lockable || e.z > L.z1 || e.z < L.z0) continue;
+      if (e.dead || e.gold || !e.lockable || e.z > L.z1 || e.z < L.z0) continue;
       if (e.marks >= Math.min(e.mm || 1, S.lockMax)) continue;
       const dx = (e.x - this.x) / (F.rx + e.r * (e.part ? 0.9 : 0.5)), dy = (e.y - this.y) / (F.ry + e.r * (e.part ? 0.9 : 0.5));
       if (dx * dx + dy * dy < 1) {
@@ -331,7 +332,7 @@ export const Pl = {
         if (e.lockT >= (e.marks > 0 ? 0.2 : L.time) * (e.part ? 1 : F.mark || 1) * this.trait.lockTime) { e.lockT = 0; e.marks++; marks.push(e); markT = 0; Pow.onMark(e); Sfx.lock(marks.length + ghost); if (!e.part) Fx.hg(e.x, e.y, e.z, Math.min(e.r, 2) * 3, OR, 0.5); if (S.onMark) S.onMark(marks.length); if (marks.length + ghost >= S.lockMax) break; }
       } else e.lockT = 0;
     }
-    for (let i = marks.length - 1; i >= 0; i--) if (marks[i].dead || marks[i].gone || marks[i].z > -2) { if (marks[i].dead && marks[i].byPow && !marks[i].part) ghost++; marks[i].marks = 0; marks.splice(i, 1); }
+    for (let i = marks.length - 1; i >= 0; i--) if (marks[i].dead || marks[i].gold || marks[i].gone || marks[i].z > -2) { if (marks[i].dead && marks[i].byPow && !marks[i].part) ghost++; marks[i].marks = 0; marks.splice(i, 1); }
     if (marks.length + ghost) {
       markT += dt; if (marks.length + ghost >= S.lockMax) { if (!fullT && !S.auto && S.tip) S.tip('しるしが いっぱい!<br><b>いま はなす</b>と ナイス!'); fullT += dt; } else fullT = 0;
       // 指をはなす / 満タン / しばらく印が増えない → いっせいに放つ

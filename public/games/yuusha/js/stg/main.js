@@ -76,7 +76,7 @@ const Game = {
       mist: -3, mistTo: -3, wind: 0, phase: 'fly', modal: null, t: t0, time: 0, dist: 0, speed: 1, speedTo: 1, v: C.V, yMax: C.Y1, yMaxTo: C.Y1,
       score: 0, combo: 0, comboT: 0, maxCombo: 0, kills: 0, hits: cont ? S.hits : 0, rings: 0, ringsAll: 0, maxLock: 0, graze: 0, passes: 0,
       hp: C.HEARTS[S.diff] + pow.hearts, hpMax: C.HEARTS[S.diff] + pow.hearts, lv: Math.max(pow.lv, t0 > 30 ? Math.max(3, Stage.wantLv(t0, stage) - 1) : 1), ult: t0 > 30 ? 60 : 0, shards: 0,
-      lockMax: C.LOCK.max + Pl.trait.lock + pow.lock, rollCd: C.BARIA.cd + Pl.trait.roll, bariS: C.BARIA.stock, bariC: 0, bariG: 0, coin: 0, coinG: 0, kiraN: 0, bossB: null, bariHeal: 0, bariBlock: 0, bariNow: false, pierce: 0, extra: 0, route: null, continued: cont, checkT: cont ? t0 : 0,
+      lockMax: C.LOCK.max + Pl.trait.lock + pow.lock, rollCd: C.BARIA.cd + Pl.trait.roll, bariS: C.BARIA.stock, bariC: 0, bariG: 0, coin: 0, coinG: cont ? S.coinG || 0 : 0, kiraN: 0, bossB: null, bariHeal: 0, bariBlock: 0, bariNow: false, pierce: 0, extra: 0, route: null, continued: cont, checkT: cont ? t0 : 0,
       result: null, lvLog: null, bossLog: null, hitBy: {}, bossHits: {}, fillN: 0, lowBonus: false, lowN: 0, reflects: 0, blocks: 0, dmgBoss: 0, flat: false, wipes: 0, lockKills: 0, volleys: 0, chains: 0, chainPts: 0, maxChain: 0, tipSeen: {}, ultTip: 0, volPts: 0, bannerOn: false, foot: 0, fk: 0, launch: 0, atk: 0, goldAdd: 0, gates: 0,
     });
     // ちから(ごほうび): つづきからは 取った物を もう一度つける。とおし・ラッシュは 引きつぐ
@@ -159,8 +159,8 @@ const Game = {
     if (osie > 0) { osie -= dtReal; if (S.bariT > 0 || osie <= 0 || !live) { if (S.bariT <= 0) hb.bariaN = (hb.bariaN || 0) + 1; osie = 0; osieCd = 6; Engine.slowT = 0; Hud.osie(false); } }
     else if (osieCd > 0) osieCd -= dtReal;
     else if (S.bariNow && !S.auto && !hb.baria && (hb.bariaN || 0) < 4 && tut !== 1 && tut !== 2) { osie = 3; Engine.slow(0.07, 3); Hud.osie(true); Sfx.play('warn'); }
-    if (kosie > 0) { kosie -= dtReal; if (!Baria.man() || kosie <= 0 || !live) { kosie = 0; Engine.slowT = 0; Hud.osie(false); osieCd = 5; } }
-    else if (live && !S.auto && Baria.man() && osie <= 0 && osieCd <= 0 && (hb.kira || 0) < 1 && !S.hush && Enemies.list.filter((e) => !e.part && !e.dead && e.z < -6).length >= 3) { kosie = 3; Engine.slow(0.12, 3); Hud.osie(true, true); Sfx.play('kinok'); }
+    if (kosie > 0) { kosie -= dtReal; if (!Baria.man() || kosie <= 0 || !live) { if (Baria.man()) hb.kiraN = (hb.kiraN || 0) + 1; kosie = 0; Engine.slowT = 0; Hud.osie(false); osieCd = 5; } }
+    else if (live && !S.auto && Baria.man() && osie <= 0 && osieCd <= 0 && (hb.kira || 0) < 1 && (hb.kiraN || 0) < 3 && !S.hush && Enemies.list.filter((e) => !e.part && !e.dead && e.z < -6).length >= 3) { kosie = 3; Engine.slow(0.12, 3); Hud.osie(true, true); Sfx.play('kinok'); }
     if (In.flick && live && !S.auto) { Pl.roll(In.flick, In.flickX); } In.flick = 0;
     moved += Math.abs(mv[0]) + Math.abs(mv[1]);
     if (tut === 2 && In.released && Pl.marks.length) In.letGo = true;
@@ -259,9 +259,10 @@ const Game = {
     const R = stage.rank || [60000, 40000, 22000], add = S.score - (run.carry ? run.carry.score : 0);
     run.score = S.score;
     run.gold += run.kind === 'rush' ? (win ? 60 : 0) : Stg.goldFor({ result: 'lose', score: add }, R, stage.no);
+    run.gold += S.goldAdd || 0;                       // 門の「おかね」と コインの分(コインは とおしの 合計で 40 まで)
     if (win) run.cleared++;
     if (win && run.i < run.list.length - 1) {
-      run.i++; run.carry = {}; for (const k of ['score', 'hp', 'hpMax', 'lv', 'ult', 'lockMax', 'rollCd', 'bariG', 'coin', 'kiraN', 'pierce', 'pw', 'maxCombo', 'maxLock']) run.carry[k] = S[k];
+      run.i++; run.carry = {}; for (const k of ['score', 'hp', 'hpMax', 'lv', 'ult', 'lockMax', 'rollCd', 'bariG', 'coin', 'coinG', 'kiraN', 'pierce', 'pw', 'maxCombo', 'maxLock']) run.carry[k] = S[k];
       saveSave(); Game.nextRun(); return true;
     }
     if (win) S.phase = 'clear';

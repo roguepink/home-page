@@ -142,7 +142,7 @@ export const Pow = {
 
   draw(t) {
     iceB.begin();
-    for (const e of Enemies.list) if (e.beh === 'frozen' && !e.dead) { const s = e.r * 1.35, k = e.frzT < 0.4 ? 0.06 * Math.sin(t * 60) : 0; iceB.add(e.x + k, e.y, e.z, s, s * 1.1, s, 0.4, 0.2, 0, 0.6, 0.92, 1.15); snow(e.x + k, e.y, e.z + s, e.r * 1.25, e.frzT); }
+    for (const e of Enemies.list) if (e.beh === 'frozen' && !e.dead && !e.gold) { const s = e.r * 1.35, k = e.frzT < 0.4 ? 0.06 * Math.sin(t * 60) : 0; iceB.add(e.x + k, e.y, e.z, s, s * 1.1, s, 0.4, 0.2, 0, 0.6, 0.92, 1.15); snow(e.x + k, e.y, e.z + s, e.r * 1.25, e.frzT); }
     iceB.end();
     // かみなり: ぎざぎざの線(外は 黄色・しんは 白)
     for (const a of arcs) { if (a.t > 0.26) continue; const k = 1 - a.t / 0.26; for (let i = 0; i < a.p.length - 1; i++) { const p = a.p[i], q = a.p[i + 1], z = (p[2] + q[2]) / 2 + 0.6, w = 1 + clamp(-z / 60, 0, 1.2); Fx.l(p[0], p[1], q[0], q[1], z, 0.95 * w, YEL, k); Fx.l(p[0], p[1], q[0], q[1], z + 0.05, 0.36 * w, WHITE, k); } }

@@ -42,7 +42,7 @@ export const Baria = {
 
   // 押した。now = 「いま!」が 出ている時に 押した
   start(now) {
-    S.bariT = B.time; count = 0; pita = !!now; numEl = null; hitK = 0.6; pts[0] = 0; pts[1] = 0; pts[2] = -1; Sfx.play('baria'); for (const k in block) delete block[k];
+    S.bariT = Math.max(S.bariT, B.time); count = 0; pita = !!now; numEl = null; hitK = 0.6; pts[0] = 0; pts[1] = 0; pts[2] = -1; Sfx.play('baria'); for (const k in block) delete block[k];
     Fx.pop(S.px, S.py, 0.2, 1, B.r * 2.6, 0.26, '#8ae4ff', 1); nami = { z: 2, x: S.px, y: S.py, id: S.bariId }; this.gain(1);
   },
   // キラキラ!(金色の ボタンを おした)
@@ -69,7 +69,7 @@ export const Baria = {
     if (Sfx.haji) Sfx.haji(count); Engine.shake(0.22);
     this.gain(n); if (this.onHaji) this.onHaji(n, x, y, z);
   },
-  gain(n) { if (kira) return; const was = this.man(); S.bariG = Math.min(B.kin, (S.bariG || 0) + n); if (!was && this.man()) { Sfx.play('kinok'); Fx.pop(S.px, S.py, 0.2, 1, 9, 0.5, '#ffd84a', 1); } },
+  gain(n) { if (kira && kira.t < B.kiraT) return; const was = this.man(); S.bariG = Math.min(B.kin, (S.bariG || 0) + n); if (!was && this.man()) { Sfx.play('kinok'); Fx.pop(S.px, S.py, 0.2, 1, 9, 0.5, '#ffd84a', 1); } },
   // こうげき(わざ・体当たり)を うけた。同じ わざで 何度も 数えない
   fusegu(src) { const t = S.time; if (block[src] && t - block[src] < 0.8) return; block[src] = t || 0.001; S.bariBlock = (S.bariBlock || 0) + 1; Fx.burst(S.px, S.py, -B.r * 0.8, '#bff0ff', 10, 10, 0.8, 0.4); this.add(B.waza, S.px, S.py, -B.r, true); },
 
@@ -96,7 +96,7 @@ export const Baria = {
   nagare(dt) {
     if (nami) {
       const z0 = nami.z; nami.z -= NAMI_V * dt;
-      for (const e of Enemies.list.slice()) if (!e.dead && !e.part && !e.gold && e.z <= z0 && e.z > nami.z && e.z > -120) { e.lit2 = 0.22; Fx.spark(e.x, e.y, e.z + e.r, '#bff0ff', 1.6, 0.25); Enemies.damage(e, B.nami, 'nami'); }
+      for (const e of Enemies.list.slice()) if (!e.dead && !e.part && !e.gold && !e.hide && !e.noShot && e.z <= z0 && e.z > nami.z && e.z > -120) { e.lit2 = 0.22; Fx.spark(e.x, e.y, e.z + e.r, '#bff0ff', 1.6, 0.25); Enemies.damage(e, B.nami, 'nami'); }
       if (nami.z < -125) nami = null;
     }
     if (kira) {
@@ -125,7 +125,7 @@ export const Baria = {
     coins[i] = coins[coins.length - 1]; coins.pop(); coinN++; coinT = 1; S.coin = (S.coin || 0) + 1; S.score += 20;
     if (S.coin % B.coinG === 0 && (S.coinG || 0) < B.goldMax) { S.coinG = (S.coinG || 0) + 1; S.goldAdd = (S.goldAdd || 0) + 1; }
     if (Sfx.coin) Sfx.coin(coinN); Fx.spark(c.x, c.y, 0.5, '#fff0a0', 1.5, 0.22, rnd(-4, 4), rnd(2, 7), 0);
-    if (coinN % 3 === 1) coinNum = Fx.num2(S.px, S.py + 2.3, 0, 'コイン ×' + coinN, 'coin', coinNum);
+    if (coinN % 3 === 1) coinNum = Fx.num2(S.px, S.py + 2.3, 0, 'コイン ×' + coinN, 'coin', coinNum); else if (coinNum && coinNum.className.includes('coin')) coinNum.textContent = 'コイン ×' + coinN;
   },
   // はねかえす 相手: 弾の 近くに 見える 敵。いなければ ボス
   target(b) { let best = null, bd = 1e9; for (const e of Enemies.list) { if (e.dead || e.noShot || e.z > -10 || e.z < -115) continue; const d = Math.hypot(e.x - b.x, e.y - b.y) - e.z * 0.05 + (e.part ? (e.lockable ? -3 : 6) : 0); if (d < bd) { bd = d; best = e; } } return best; },
