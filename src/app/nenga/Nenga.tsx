@@ -12,7 +12,7 @@
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { fude as brush, maru, mincho, minchoNenga, script } from "@/lib/fonts";
-import { CardArt, DESIGNS, GREETS, MESSAGES, MESSAGE_GROUPS, NB_CSS, PHOTO_BOX, layoutTexts, W, H, type Card, type DesignId, type Fonts, type GreetId } from "./designs";
+import { CATS, CardArt, DESIGNS, GREETS, MESSAGES, MESSAGE_GROUPS, NB_CSS, PHOTO_BOX, layoutTexts, W, H, type Card, type Cat, type DesignId, type Fonts, type GreetId } from "./designs";
 import { BGMS, DEFAULT_BGM, bgmPlay, bgmPlaying, bgmStop, bgmSubscribe, isBgm } from "./bgm";
 
 // 明朝は 500・800(minchoNenga)と 600(mincho)の2つを合わせて使う
@@ -28,7 +28,7 @@ const WORKER = "https://flower-letter-uketsuke.roguepinkstudios.workers.dev";
 const PHOTO_KEY = "nenga-2027-photo";
 const photoUrl = (p: string) => `${WORKER}/n/${p}.jpg`;
 const isPhotoDesign = (d: DesignId) => !!DESIGNS.find((x) => x.id === d)?.photo;
-const FIRST: Card = { d: "ume", g: "kinga", m: MESSAGES[0], f: "", t: "", b: DEFAULT_BGM };
+const FIRST: Card = { d: "kadomatsu", g: "kinga", m: MESSAGES[0], f: "", t: "", b: DEFAULT_BGM };
 const useBgmNow = () => useSyncExternalStore(bgmSubscribe, bgmPlaying, () => 0);
 
 // ---------- リンクの中身 ----------
@@ -93,6 +93,7 @@ async function makePng(svg: SVGSVGElement, card: Card, photo?: string): Promise<
   // 絵: 文字をのぞいて、動きのない形のまま画像にする(CSS を持たないので、咲き終わった見た目になる)
   const clone = svg.cloneNode(true) as SVGSVGElement;
   clone.querySelector("[data-texts]")?.remove();
+  clone.querySelectorAll("[data-amb]").forEach((el) => el.remove());
   clone.querySelectorAll("[data-photo]").forEach((el) => el.remove()); // 写真は あとで canvas に直接描く(iPhone で画像が描けなくなるのをさける)
   clone.setAttribute("width", String(PX_W));
   clone.setAttribute("height", String(PX_H));
@@ -252,6 +253,13 @@ const PAGE_BG: Partial<Record<DesignId, string>> = {
   suisen: "#eef1ea",
   hanawa: "#fdeef3",
   shashin_hana: "#fdeef3",
+  kadomatsu: "#140809",
+  tsuru: "#8e1226",
+  kinsen: "#0c1631",
+  kagami: "#fde6dc",
+  temari: "#eaf5ee",
+  mokomoko: "#e6f2fd",
+  shashin_kadomatsu: "#efe0b8",
 };
 function Receive({ card }: { card: Card }) {
   const [open, setOpen] = useState(false);
@@ -260,7 +268,7 @@ function Receive({ card }: { card: Card }) {
   const [busy, setBusy] = useState(false);
   const svg = useRef<SVGSVGElement | null>(null);
   const id = useId().replace(/:/g, "");
-  const dark = card.d === "tsubaki" || card.d === "hinode";
+  const dark = card.d === "tsubaki" || card.d === "hinode" || card.d === "kadomatsu" || card.d === "tsuru" || card.d === "kinsen";
   const photo = card.p ? photoUrl(card.p) : undefined;
   const now = useBgmNow();
   const song = BGMS.find((x) => x.n === card.b);
@@ -319,9 +327,9 @@ function Receive({ card }: { card: Card }) {
               </button>
             </div>
           )}
-          <div className="overflow-hidden rounded-lg shadow-2xl">
+          <Tilt3D>
             <CardArt key={play} card={card} fonts={FONTS} id={`r${id}`} svgRef={svg} photo={photo} className="block h-auto w-full" />
-          </div>
+          </Tilt3D>
           <div className="mt-5 grid gap-3 pb-6">
             <div className="flex justify-center gap-2">
               <button type="button" onClick={() => setPlay((n) => n + 1)} className={`rounded-full px-5 py-2.5 text-sm ring-1 ${dark ? "text-[#f1d38a] ring-[#f1d38a]/60" : "text-[#7a1f33] ring-[#7a1f33]/40"}`}>
@@ -353,6 +361,205 @@ function Receive({ card }: { card: Card }) {
   );
 }
 
+// ---------- 立体のカード(2026-12-31 ノブさん「3D みたいな形で」) ----------
+// ゆっくり傾いて 光が走る。パソコンはマウスで、Android はスマホを傾けると 動く(iPhone は許可が要るので ゆっくり動くだけ)
+const TILT_CSS = `
+.nb-tilt{perspective:1200px}
+.nb-tilt-in{position:relative;transform-style:preserve-3d;animation:nbTiltIdle 9s ease-in-out infinite;transition:transform .35s ease-out}
+.nb-tilt-back{position:absolute;inset:0;border-radius:10px;background:#4a2e22;transform:translateZ(-14px) translate(6px,8px);box-shadow:0 30px 50px -18px rgba(40,20,10,.55)}
+.nb-tilt-face{position:relative;overflow:hidden;border-radius:10px;box-shadow:0 18px 40px -14px rgba(40,20,10,.5)}
+.nb-sheen{pointer-events:none;position:absolute;inset:0;background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.3) 48%,rgba(255,255,255,.08) 54%,transparent 62%);background-size:300% 100%;animation:nbSheen 7s ease-in-out 1.2s infinite}
+@keyframes nbTiltIdle{0%,100%{transform:rotateX(4deg) rotateY(-6deg)}50%{transform:rotateX(-3deg) rotateY(6deg) translateZ(10px)}}
+@keyframes nbSheen{0%{background-position:130% 0}35%,100%{background-position:-40% 0}}
+.nb-noscroll{scrollbar-width:none}.nb-noscroll::-webkit-scrollbar{display:none}
+.nb-luck{animation:nbLuck .6s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes nbLuck{from{transform:scale(.4) translateY(10px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.nb-tilt-in,.nb-sheen{animation:none!important}}
+`;
+function Tilt3D({ children, className }: { children: React.ReactNode; className?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const tilt = (rx: number, ry: number) => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.animation = "none";
+    el.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+  };
+  const onMove = (e: React.PointerEvent) => {
+    if (e.pointerType !== "mouse" || !ref.current) return;
+    const r = ref.current.getBoundingClientRect();
+    tilt(-((e.clientY - r.top) / r.height - 0.5) * 12, ((e.clientX - r.left) / r.width - 0.5) * 16);
+  };
+  const onLeave = () => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.transform = "";
+    el.style.animation = "";
+  };
+  useEffect(() => {
+    const D = (window as unknown as { DeviceOrientationEvent?: { requestPermission?: unknown } }).DeviceOrientationEvent;
+    if (!D || typeof D.requestPermission === "function") return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    let base: [number, number] | null = null;
+    const on = (e: DeviceOrientationEvent) => {
+      if (e.beta == null || e.gamma == null) return;
+      if (!base) base = [e.beta, e.gamma];
+      tilt(-Math.max(-10, Math.min(10, (e.beta - base[0]) * 0.5)), Math.max(-12, Math.min(12, (e.gamma - base[1]) * 0.6)));
+    };
+    window.addEventListener("deviceorientation", on);
+    return () => window.removeEventListener("deviceorientation", on);
+  }, []);
+  return (
+    <div className={`nb-tilt ${className ?? ""}`} onPointerMove={onMove} onPointerLeave={onLeave}>
+      <div ref={ref} className="nb-tilt-in">
+        <div className="nb-tilt-back" aria-hidden />
+        <div className="nb-tilt-face">
+          {children}
+          <div className="nb-sheen" aria-hidden />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ---------- デザインを選ぶ(くるくる回す・ならべて見る・おみくじ) ----------
+const LUCK = ["大吉", "大吉", "中吉", "吉", "大吉", "中吉"];
+function DesignPicker({ cur, card, photo, onPick, onLuck }: { cur: DesignId; card: Card; photo: string; onPick: (d: DesignId) => void; onLuck: (t: string) => void }) {
+  const [cat, setCat] = useState<Cat | "all">("all");
+  const [grid, setGrid] = useState(false);
+  const [spin, setSpin] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const raf = useRef(0);
+  const uid = useId().replace(/:/g, "");
+  const list = DESIGNS.filter((d) => cat === "all" || d.cat.includes(cat));
+  // まん中から はなれたものほど、奥へ回って 小さく見える
+  const paint = () => {
+    const el = box.current;
+    if (!el) return;
+    const mid = el.scrollLeft + el.clientWidth / 2;
+    el.querySelectorAll<HTMLElement>("[data-id]").forEach((it) => {
+      const d = (it.offsetLeft + it.offsetWidth / 2 - mid) / it.offsetWidth;
+      const a = Math.max(-1.6, Math.min(1.6, d));
+      it.style.transform = `perspective(700px) rotateY(${(-a * 34).toFixed(1)}deg) scale(${(1 - Math.abs(a) * 0.14).toFixed(3)})`;
+      it.style.zIndex = String(100 - Math.round(Math.abs(d) * 10));
+      it.style.opacity = String(1 - Math.abs(a) * 0.22);
+    });
+  };
+  const center = (id: DesignId, smooth = true) => {
+    const el = box.current;
+    const it = el?.querySelector<HTMLElement>(`[data-id="${id}"]`);
+    if (!el || !it) return;
+    el.scrollTo({ left: it.offsetLeft + it.offsetWidth / 2 - el.clientWidth / 2, behavior: smooth ? "smooth" : "auto" });
+  };
+  useEffect(() => {
+    if (grid) return;
+    const first = list.some((d) => d.id === cur) ? cur : list[0]?.id;
+    if (first) center(first, false);
+    paint();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cat, grid]);
+  const onScroll = () => {
+    if (raf.current) return;
+    raf.current = requestAnimationFrame(() => {
+      raf.current = 0;
+      paint();
+    });
+  };
+  const pick = (id: DesignId) => {
+    onPick(id);
+    if (!grid) center(id);
+  };
+  const step = (k: number) => {
+    const i = list.findIndex((d) => d.id === cur);
+    const n = list[(Math.max(i, 0) + k + list.length) % list.length];
+    if (n) pick(n.id);
+  };
+  // おみくじ: くるくる回って、止まったデザインになる
+  const omikuji = () => {
+    if (spin) return;
+    if (grid) setGrid(false);
+    const pool = list.filter((d) => !d.photo || cat === "photo");
+    const goal = pool[Math.floor(Math.random() * pool.length)];
+    if (!goal) return;
+    setSpin(true);
+    let n = 0;
+    const total = 13;
+    const tick = () => {
+      n++;
+      const d = n >= total ? goal : pool[Math.floor(Math.random() * pool.length)];
+      center(d.id);
+      if (n >= total) {
+        onPick(d.id);
+        setSpin(false);
+        onLuck(LUCK[Math.floor(Math.random() * LUCK.length)]);
+        return;
+      }
+      setTimeout(tick, 70 + n * n * 2.4);
+    };
+    setTimeout(tick, grid ? 120 : 0);
+  };
+  const thumb = (d: (typeof DESIGNS)[number]) => (
+    <>
+      <CardArt card={{ ...card, d: d.id, g: d.greets[0], m: "", f: "", t: "" }} fonts={FONTS} id={`t${d.id}${uid}`} still photo={d.photo ? photo || undefined : undefined} className="block h-auto w-full" />
+      {d.photo && <span className="absolute left-1.5 top-1.5 rounded-full bg-[#c8283f] px-2 py-0.5 text-[10px] font-bold text-white">写真</span>}
+      {d.isNew && <span className="absolute right-1.5 top-1.5 rounded-full bg-[#e9c46a] px-2 py-0.5 text-[10px] font-bold text-[#5a3a0a]">NEW</span>}
+    </>
+  );
+  return (
+    <div>
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="text-[15px] font-bold text-[#7a1f33]">① デザイン <span className="text-[12px] font-normal text-[#9a8a80]">(20こ)</span></h2>
+        <button type="button" onClick={() => setGrid((g) => !g)} className="rounded-full px-3 py-1.5 text-[12px] text-[#7a1f33] ring-1 ring-[#7a1f33]/30">
+          {grid ? "くるくる回して見る" : "ならべて見る"}
+        </button>
+      </div>
+      <div className="mt-2 flex flex-wrap gap-1.5">
+        {CATS.map((k) => (
+          <button key={k.k} type="button" onClick={() => setCat(k.k)} className={`rounded-full px-3 py-1.5 text-[13px] ring-1 ${cat === k.k ? "bg-[#7a1f33] font-bold text-white ring-[#7a1f33]" : "bg-white text-[#5a4a44] ring-[#d8c8b8]"}`}>
+            {k.name}
+          </button>
+        ))}
+      </div>
+      {grid ? (
+        <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4">
+          {list.map((d) => (
+            <button key={d.id} type="button" onClick={() => pick(d.id)} className={`relative overflow-hidden rounded-xl bg-white text-left ring-2 ${cur === d.id ? "ring-[#c8283f]" : "ring-transparent"}`}>
+              {thumb(d)}
+              <span className="block px-2 pb-2 pt-1.5 text-[12px] font-bold leading-snug text-[#4a3832]">{d.name}</span>
+            </button>
+          ))}
+        </div>
+      ) : (
+        <div className="relative -mx-4 mt-1 min-w-0 overflow-hidden sm:mx-0">
+          <div ref={box} onScroll={onScroll} className="nb-noscroll flex snap-x snap-mandatory items-center gap-3 overflow-x-auto py-5" style={{ paddingInline: "calc(50% - min(21vw, 92px))" }}>
+            {list.map((d) => (
+              <button
+                key={d.id}
+                data-id={d.id}
+                type="button"
+                onClick={() => pick(d.id)}
+                className={`relative shrink-0 snap-center overflow-hidden rounded-xl bg-white text-left shadow-[0_14px_24px_-14px_rgba(60,30,20,0.6)] ring-[3px] ${cur === d.id ? "ring-[#c8283f]" : "ring-transparent"}`}
+                style={{ width: "min(42vw, 184px)" }}
+              >
+                {thumb(d)}
+                <span className="block truncate px-2 pb-2 pt-1.5 text-center text-[12px] font-bold text-[#4a3832]">{d.name}</span>
+              </button>
+            ))}
+          </div>
+          <button type="button" aria-label="前のデザイン" onClick={() => step(-1)} className="absolute left-1 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-xl text-[#7a1f33] shadow-md">
+            ‹
+          </button>
+          <button type="button" aria-label="次のデザイン" onClick={() => step(1)} className="absolute right-1 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-xl text-[#7a1f33] shadow-md">
+            ›
+          </button>
+        </div>
+      )}
+      <button type="button" onClick={omikuji} disabled={spin} className="mt-2 w-full rounded-full bg-[linear-gradient(135deg,#c8283f,#8e1527)] px-5 py-3 text-[15px] font-bold text-white shadow-md ring-2 ring-[#e9c46a] disabled:opacity-80">
+        {spin ? "🎍 くるくる…" : "🎍 おみくじで えらぶ"}
+      </button>
+    </div>
+  );
+}
+
 // ---------- 作る画面 ----------
 const chip = (on: boolean) =>
   `rounded-full px-4 py-2 text-[14px] ring-1 transition ${on ? "bg-[#c8283f] font-bold text-white ring-[#c8283f]" : "bg-white text-[#4a3832] ring-[#c8b8a8]"}`;
@@ -374,6 +581,7 @@ function Maker() {
   const [photoY, setPhotoY] = useState(30);
   const [photo, setPhoto] = useState("");
   const [tall, setTall] = useState(false);
+  const [luck, setLuck] = useState<{ t: string; k: number } | null>(null);
   const sent = useRef<{ data: string; id: string } | null>(null);
   const svg = useRef<SVGSVGElement | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
@@ -521,6 +729,20 @@ function Maker() {
     setBusy("");
   };
   const curGroup = MESSAGE_GROUPS[group] ?? MESSAGE_GROUPS[0];
+  // 送る相手のグループを選ぶと、そのグループの最初のひとことと、合うあいさつに そろえる(すぐ作れるように)
+  const pickGroup = (i: number) => {
+    setGroup(i);
+    const g = MESSAGE_GROUPS[i];
+    if (!g) return;
+    const greet = g.g.find((x) => design.greets.includes(x));
+    setFree(false);
+    set({ m: g.list.includes(c.m) ? c.m : g.list[0], ...(greet ? { g: greet } : {}) });
+  };
+  const omakase = () => {
+    const list = curGroup.list.filter((m) => m !== c.m);
+    setFree(false);
+    set({ m: list[Math.floor(Math.random() * list.length)] ?? curGroup.list[0] });
+  };
   const now = useBgmNow();
   useEffect(() => () => bgmStop(), []);
   // 曲を選ぶと そのまま試しに流れる。同じ曲をもう一度押すと止まる
@@ -542,18 +764,23 @@ function Maker() {
             <span className="inline-block">動く年賀状</span>
           </h1>
           <p className="mx-auto mt-2 max-w-md text-[14px] leading-relaxed text-[#5a4a44]">
-            ひつじ年の年賀状を、この場で つくれます。
+            ひつじ年の年賀状を、20のデザインから この場で つくれます。
             <br />
             写真も入れられて、LINE で送れて、はがきの画像にもなります。無料です。
           </p>
         </header>
 
-        <div className="mt-6 grid gap-6 md:grid-cols-[minmax(0,420px)_minmax(0,1fr)] md:items-start">
+        <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-[minmax(0,420px)_minmax(0,1fr)] md:items-start">
           {/* できあがり(動く) */}
-          <section className="md:sticky md:top-4">
-            <div className="mx-auto w-full max-w-[340px] overflow-hidden rounded-lg shadow-xl md:max-w-[420px]">
+          <section className="min-w-0 md:sticky md:top-4">
+            <Tilt3D className="mx-auto w-full max-w-[340px] md:max-w-[420px]">
               <CardArt key={`${play}-${c.d}`} card={c} fonts={FONTS} id={`m${id}`} svgRef={svg} photo={design.photo ? photo || undefined : undefined} className="block h-auto w-full" />
-            </div>
+            </Tilt3D>
+            {luck && (
+              <p key={luck.k} className="nb-luck mx-auto mt-3 w-fit rounded-full bg-[#c8283f] px-5 py-2 text-center text-[15px] font-bold text-white shadow-md">
+                🎍 {luck.t}!「{design.name}」
+              </p>
+            )}
             <div className="mt-3 text-center">
               <button type="button" onClick={() => setPlay((n) => n + 1)} className="rounded-full px-4 py-2 text-[13px] text-[#7a1f33] ring-1 ring-[#7a1f33]/30">
                 ▶ 咲くところを もう一度
@@ -562,20 +789,9 @@ function Maker() {
           </section>
 
           {/* 選ぶ・書く */}
-          <section className="grid gap-6">
-            <div>
-              <h2 className="text-[15px] font-bold text-[#7a1f33]">① デザイン</h2>
-              <div className="mt-2 grid grid-cols-3 gap-2">
-                {DESIGNS.map((d) => (
-                  <button key={d.id} type="button" onClick={() => pickDesign(d.id)} className={`relative overflow-hidden rounded-xl bg-white text-left ring-2 ${c.d === d.id ? "ring-[#c8283f]" : "ring-transparent"}`}>
-                    <CardArt card={{ ...c, d: d.id, g: d.greets[0], m: "", f: "", t: "" }} fonts={FONTS} id={`t${d.id}${id}`} still photo={d.photo ? photo || undefined : undefined} className="block h-auto w-full" />
-                    {d.photo && <span className="absolute left-1.5 top-1.5 rounded-full bg-[#c8283f] px-2 py-0.5 text-[10px] font-bold text-white">写真</span>}
-                    <span className="block px-2 pb-2 pt-1.5 text-[12px] font-bold leading-snug text-[#4a3832]">{d.name}</span>
-                  </button>
-                ))}
-              </div>
-              <p className="mt-1.5 text-[12px] text-[#8a7a70]">{design.note}</p>
-            </div>
+          <section className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6">
+            <DesignPicker cur={c.d} card={c} photo={photo} onPick={pickDesign} onLuck={(t) => setLuck({ t, k: Date.now() })} />
+            <p className="-mt-4 text-[12px] text-[#8a7a70]">{design.note}</p>
 
             {design.photo && (
               <div id="nb-photo" className="rounded-2xl bg-white p-4 ring-1 ring-[#e0d2c4]">
@@ -614,9 +830,10 @@ function Maker() {
 
             <div>
               <h2 className="text-[15px] font-bold text-[#7a1f33]">③ ひとこと</h2>
+              <p className="mt-1 text-[12px] text-[#8a7a70]">送る相手を えらぶと、合うひとこと・あいさつに かわります。</p>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {MESSAGE_GROUPS.map((g, i) => (
-                  <button key={g.name} type="button" onClick={() => setGroup(i)} className={`rounded-full px-3 py-1.5 text-[13px] ring-1 ${group === i ? "bg-[#7a1f33] font-bold text-white ring-[#7a1f33]" : "bg-white text-[#5a4a44] ring-[#d8c8b8]"}`}>
+                  <button key={g.name} type="button" onClick={() => pickGroup(i)} className={`rounded-full px-3 py-1.5 text-[13px] ring-1 ${group === i ? "bg-[#7a1f33] font-bold text-white ring-[#7a1f33]" : "bg-white text-[#5a4a44] ring-[#d8c8b8]"}`}>
                     {g.name}
                   </button>
                 ))}
@@ -627,6 +844,9 @@ function Maker() {
                     {m}
                   </button>
                 ))}
+                <button type="button" onClick={omakase} className="rounded-xl bg-[#fff7e6] px-3 py-2.5 text-left text-[14px] font-bold text-[#8a5a14] ring-1 ring-[#e9c46a]">
+                  🎲 おまかせで えらぶ
+                </button>
                 <button type="button" onClick={() => setFree(true)} className={`rounded-xl px-3 py-2.5 text-left text-[14px] ring-1 ${free ? "bg-[#fbe9ec] font-bold text-[#7a1f33] ring-[#c8283f]" : "bg-white text-[#4a3832] ring-[#e0d2c4]"}`}>
                   ✎ 自分で書く
                 </button>
@@ -730,7 +950,7 @@ export default function Nenga() {
   }, [mounted]);
   return (
     <>
-      <style>{NB_CSS}</style>
+      <style>{NB_CSS + TILT_CSS}</style>
       {!checked ? <main className="min-h-[100svh] bg-[#f6efe4]" /> : card ? <Receive card={card} /> : <Maker />}
     </>
   );
