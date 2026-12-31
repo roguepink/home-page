@@ -3,15 +3,20 @@
 //   → いつもの「30円の先生」のカードとは別に、第6話だけの大きな1枚を 一番上に出す。
 //   絵: 第6話の最初の場面(夕やけのグラウンド)。絵の中のボールは消してあり、立体のボールが 颯太の足もとから飛んできて、
 //       カードの外まで とびだす。止まると 中から数字がはじける(題名の「数字の魔法」)。押すと もう一度ける。
+// 2026-12-31 ノブさん(同じ日)「カードの中で 1話から、2話とか3話とかからも見れるように。今の絵とかは そのままで」
+//   → 「第1話から見る」「第6話を見る」のボタンと、全部の話の表紙。押した話から 最新話まで続けて流れる(anime30enChain)。
 //   外の部品なし・canvas に自分で描く立体(切頂二十面体=サッカーボールの形)。動くのは 見えたときと押したときの 5秒だけ。
 //   「動きを減らす」設定では、とびだした形のまま止まっている。1月10日が終わると 自分で消える(アニメのカードには ずっと載っている)。
 import { useCallback, useEffect, useRef, useState } from "react";
 import YouTubeEmbed from "@/components/YouTubeEmbed";
 import { pop, maru } from "@/lib/fonts";
 import { useAida } from "@/lib/toki";
-import { ANIME30EN_EPISODES } from "@/lib/anime30en-episodes";
+import { announcePlay } from "@/lib/mediaBus";
+import { chiisai } from "@/lib/chiisai";
+import { ANIME30EN_EPISODES as EPISODES, anime30enChain } from "@/lib/anime30en-episodes";
 
 const NO = 6;
+const OTO = "ep06-card"; // 下の「30円の先生」のカードと 音が重ならないようにする名前
 const NEWYEAR = "2027-01-01T00:00:00+09:00";
 const END = "2027-01-11T00:00:00+09:00";
 const E = "/anime-30en/ep06_goal.webp"; // 1080x1560
@@ -74,16 +79,33 @@ const TOBU = (
 const T_TOBI = 0.95; // けってから とびだすまで(秒)
 const T_OWARI = 5.2; // 止まるまで(秒)
 
+const BTN = `${pop.className} inline-flex min-h-[68px] w-full max-w-[400px] cursor-pointer items-center justify-center gap-2 rounded-full px-3 text-[clamp(18px,5.6vw,25px)] transition-transform active:translate-y-1`;
+const Sankaku = () => (
+  <svg viewBox="0 0 24 24" className="h-8 w-8 shrink-0 fill-current" aria-hidden>
+    <path d="M8 5v14l11-7z" />
+  </svg>
+);
+
 export default function Ep06Card() {
   const over = useAida(END, "2100-01-01T00:00:00+09:00");
   const aketa = useAida(NEWYEAR, "2100-01-01T00:00:00+09:00");
-  const ep = ANIME30EN_EPISODES.find((e) => e.no === NO);
+  const ep = EPISODES.find((e) => e.no === NO);
   const cv = useRef<HTMLCanvasElement>(null);
   const stage = useRef<HTMLButtonElement>(null);
   const ball = useRef<Men[] | null>(null);
   const raf = useRef(0);
   const last = useRef(0); // いま描いてある時刻(秒)
-  const [open, setOpen] = useState(false);
+  const frame = useRef<HTMLDivElement>(null);
+  // 押した話(流しはじめの話)と、いま流れている話。key は 同じ話を もう一度押したとき はじめから流すため
+  const [nagasu, setNagasu] = useState<{ from: number; now: number; key: number } | null>(null);
+  const playFrom = (i: number) => {
+    announcePlay(OTO); // ほかの音(BGM・下のカードの動画)を止める
+    setNagasu((p) => ({ from: i, now: i, key: (p?.key ?? 0) + 1 }));
+  };
+  const nagasuKey = nagasu?.key;
+  useEffect(() => {
+    if (nagasuKey) frame.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+  }, [nagasuKey]);
 
   const draw = useCallback((t: number) => {
     const c = cv.current;
@@ -286,12 +308,13 @@ export default function Ep06Card() {
   }, [over, draw, keru]);
 
   if (over || !ep) return null;
+  const chain = nagasu && anime30enChain(nagasu.from);
 
   return (
     <section id="ep06" className="mx-auto max-w-xl px-6 pt-28 sm:pt-36">
       <article className="e6-card relative rounded-[28px] p-[3px]">
         <div className="rounded-[25px] overflow-visible bg-[#1a1440] text-white">
-          <div className={`${maru.className} flex items-center justify-between gap-2 px-5 py-4 text-[11px] font-bold tracking-[0.14em] sm:px-7 sm:text-xs`}>
+          <div className={`${maru.className} flex items-center justify-between gap-2 px-4 py-4 text-[clamp(9.5px,2.9vw,12px)] font-bold tracking-[0.08em] min-[380px]:px-5 min-[380px]:tracking-[0.14em] sm:px-7`}>
             <span className="whitespace-nowrap rounded-full bg-[linear-gradient(180deg,#ffe58a,#ffb93c)] px-3 py-1 text-[#5a2408]">{aketa ? "年末の 新作アニメ" : "今年さいごの 新作アニメ"}</span>
             <span className="whitespace-nowrap text-[#ffd9a0]">2026.12.31 公開</span>
           </div>
@@ -329,27 +352,80 @@ export default function Ep06Card() {
               <span className="inline-block">嵐が見つけた 教え方は——</span>
             </p>
 
-            <div className="relative z-20 mt-7">
-              {open ? (
-                <div className="mx-auto max-w-[340px]">
-                  <YouTubeEmbed id={ep.id} vertical autoPlay poster={ep.poster} label="第6話" />
-                </div>
+            <div ref={frame} className="relative z-20 mt-7">
+              {nagasu && chain ? (
+                <>
+                  <p className={`${pop.className} mb-3 text-[clamp(16px,4.8vw,22px)] leading-snug text-[#ffe9b8]`} aria-live="polite">
+                    <span className="inline-block">第{EPISODES[nagasu.now].no}話</span>{" "}
+                    {EPISODES[nagasu.now].title.split(" ").map((w, i) => (
+                      <span key={i} className="inline-block">
+                        {w}
+                      </span>
+                    ))}
+                  </p>
+                  <div className="mx-auto max-w-[340px]">
+                    <YouTubeEmbed
+                      id={chain[0]}
+                      playlist={chain.slice(1)}
+                      onIndex={(k) => setNagasu((p) => p && { ...p, now: Math.min(EPISODES.length - 1, p.from + k) })}
+                      vertical
+                      autoPlay
+                      restartKey={nagasu.key}
+                      busKey={OTO}
+                      poster={EPISODES[nagasu.from].poster}
+                    />
+                  </div>
+                </>
               ) : (
-                <button
-                  type="button"
-                  onClick={() => setOpen(true)}
-                  className={`${pop.className} inline-flex min-h-[68px] w-full max-w-[400px] cursor-pointer items-center justify-center gap-3 rounded-full bg-[linear-gradient(180deg,#ff8a4a,#e23b2e)] px-5 text-[clamp(19px,5.8vw,25px)] text-white shadow-[0_0_0_4px_#ffe58a,0_7px_0_4px_#8a1f1a,0_22px_40px_-12px_rgba(0,0,0,0.8)] transition-transform active:translate-y-1`}
-                >
-                  <svg viewBox="0 0 24 24" className="h-9 w-9 shrink-0 fill-white" aria-hidden>
-                    <path d="M8 5v14l11-7z" />
-                  </svg>
-                  第6話を見る
-                </button>
+                <div className="flex flex-col items-center gap-8">
+                  <button type="button" onClick={() => playFrom(0)} className={`${BTN} bg-[linear-gradient(180deg,#ff8a4a,#e23b2e)] text-white shadow-[0_0_0_4px_#ffe58a,0_7px_0_4px_#8a1f1a,0_22px_40px_-12px_rgba(0,0,0,0.8)]`}>
+                    <Sankaku />
+                    第1話から見る
+                  </button>
+                  <button type="button" onClick={() => playFrom(EPISODES.indexOf(ep))} className={`${BTN} bg-[linear-gradient(180deg,#ffe58a,#ffb93c)] text-[#5a2408] shadow-[0_0_0_4px_#fff6d6,0_7px_0_4px_#a8641a,0_22px_40px_-12px_rgba(0,0,0,0.8)]`}>
+                    <Sankaku />
+                    新しい 第6話を見る
+                  </button>
+                </div>
               )}
             </div>
-            <p className={`${maru.className} mt-6 text-[13px] font-bold text-[#cfc8f5]`}>5分37秒 ・ 音が出ます</p>
-            <a href="#anime-30en" className={`${maru.className} mt-4 inline-block py-2 text-[14px] font-bold text-[#ffd98a] underline decoration-[#ffd98a]/50 underline-offset-4`}>
-              はじめての方は、第1話から
+
+            {/* 話の一覧。押した話から 最新話まで 続けて流れる */}
+            <div className="mt-9 border-t border-white/20 pt-6">
+              <p className={`${pop.className} text-[clamp(17px,5vw,23px)] text-white`}>
+                <span className="inline-block">どの話からでも</span> <span className="inline-block">見られます</span>
+              </p>
+              <p className={`${maru.className} mt-1 text-[13px] font-bold leading-relaxed text-[#cfc8f5]`}>
+                <span className="inline-block">押した話から、</span>
+                <span className="inline-block">続けて流れます ・ 音が出ます</span>
+              </p>
+              <ol className="mx-auto mt-4 grid max-w-[420px] grid-cols-3 gap-2 sm:gap-3">
+                {EPISODES.map((e, i) => {
+                  const cur = nagasu?.now === i;
+                  return (
+                    <li key={e.id}>
+                      <button
+                        type="button"
+                        onClick={() => playFrom(i)}
+                        aria-current={cur ? "true" : undefined}
+                        aria-label={`第${e.no}話「${e.title}」から見る`}
+                        className={`relative block w-full cursor-pointer overflow-hidden rounded-xl transition active:scale-[0.97] ${cur ? "ring-4 ring-[#ff8a4a]" : "ring-2 ring-[#ffe58a]/70 hover:ring-[#ffe58a]"}`}
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={e.poster} {...chiisai(e.poster, "130px")} alt="" loading="lazy" className="block aspect-[9/16] w-full object-cover" />
+                        <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#120c38] via-[#120c38]/85 to-transparent pb-2 pt-9 text-center">
+                          {i === EPISODES.length - 1 && <span className="mb-1.5 inline-block rounded-full bg-[#ffdf5e] px-2 py-0.5 text-[10px] font-black leading-tight text-[#7a1f3a]">新しい</span>}
+                          <span className={`${pop.className} block text-[clamp(16px,5vw,21px)] leading-none text-white`}>第{e.no}話</span>
+                          <span className={`${maru.className} mt-1 block whitespace-nowrap text-[11px] font-bold text-[#ffe58a]`}>{cur ? "いま ここ" : "▶ ここから"}</span>
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ol>
+            </div>
+            <a href="#anime-30en" className={`${maru.className} mt-6 inline-block py-2 text-[14px] font-bold text-[#ffd98a] underline decoration-[#ffd98a]/50 underline-offset-4`}>
+              主題歌と アニメの紹介はこちら
             </a>
           </div>
         </div>
