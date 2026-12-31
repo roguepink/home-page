@@ -9,6 +9,9 @@
 //
 // 中身(あいさつ・ひとこと・名前)は リンクの # のうしろにだけ入れる。# のうしろは どこのサーバーにも送られないので、
 // こちらにも 記録が残らない(ノブさんが受け取りの作業をしなくてよい)。
+// ★ 2027-01-01 ノブさん「LINE に貼ると 英語の文字がいっぱい。もっと分かりやすく・かっこよく」→ 送るときは 中身を 60日だけ預けて
+//   短い番号のリンク(/nenga/k3x9a2mq)にする(src/lib/nenga-store.ts・写真と同じ 60日で自動で消える)。
+//   預けられないときは、今までどおり # のうしろに入れた長いリンクで送る。前に送った長いリンクも そのまま開ける。
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { fude as brush, maru, mincho, minchoNenga, script } from "@/lib/fonts";
@@ -261,6 +264,109 @@ const PAGE_BG: Partial<Record<DesignId, string>> = {
   mokomoko: "#e6f2fd",
   shashin_kadomatsu: "#efe0b8",
 };
+// ---------- 届いた画面(2027-01-01 ノブさん「今のデザインは少し安っぽい。3D を生かして、年賀状が来ました、の形に一新」) ----------
+// 本物の年賀はがきの 宛名の面が、立体で ふわっと届く。「ひらく」を押すと くるっと裏返って、絵の面(動く年賀状)が出る。
+// 外の部品・ぼかしのフィルターは使わない(CSS の立体だけ)。「動きを減らす」設定のときは 動かさない。
+const URA_BG: Record<string, string> = { dark: "linear-gradient(150deg,#3a2230,#1c1226)", light: "linear-gradient(150deg,#d8364c,#a51c33)" };
+function Todoita({ card, dark, song, small, onOpen }: { card: Card; dark: boolean; song: boolean; small: boolean; onOpen: (wait: number) => void }) {
+  const [go, setGo] = useState(false);
+  const to = card.t || "あなたへ";
+  // はがきの幅を 232 としたときの 字の大きさ。長い名前は 小さくして 1行に入れる(宛名は 高さ 200・差出人は 150 まで)
+  const toSize = Math.min(30, 196 / (Math.max(Array.from(to).length, 1) * 1.12));
+  const fromLen = Array.from(card.f).length;
+  const fromSize = Math.min(13.5, 150 / (Math.max(fromLen, 1) * 1.1));
+  const push = () => {
+    if (go) return;
+    const calm = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    setGo(true);
+    onOpen(calm ? 0 : 620);
+  };
+  const ink = dark ? "#f6ead0" : "#5a1626";
+  return (
+    <div className={`nh ${go ? "nh-go" : ""} mx-auto flex max-w-md flex-col items-center justify-center text-center ${small ? "min-h-[560px]" : "min-h-[88svh]"}`} style={{ ["--nh-w" as string]: small ? "184px" : "min(56vw, 232px, 31svh)" }}>
+      <div className="nh-hikari" aria-hidden style={{ background: dark ? "radial-gradient(closest-side,rgba(241,211,138,.22),transparent)" : "radial-gradient(closest-side,rgba(255,255,255,.85),transparent)" }} />
+      <div className="relative" style={{ fontFamily: FONTS.min, color: ink }}>
+        {card.f ? (
+          <p className="nh-moji text-[17px] font-bold" style={{ animationDelay: ".55s" }}>
+            <span className={fromLen > 10 ? "text-[18px]" : "text-[23px]"}>{card.f}</span> さんから
+          </p>
+        ) : null}
+        <h1 className="nh-moji mt-1 text-[27px] font-bold tracking-[0.06em]" style={{ animationDelay: ".7s" }}>
+          年賀状が 届きました
+        </h1>
+        <div className="nh-moji mx-auto mt-2 flex items-center justify-center gap-2" style={{ animationDelay: ".85s" }} aria-hidden>
+          <span className="h-px w-12 bg-[#c9a24f]" />
+          <span className="text-[11px] text-[#c9a24f]">◆</span>
+          <span className="h-px w-12 bg-[#c9a24f]" />
+        </div>
+      </div>
+      <div className="nh-wrap mt-7" aria-hidden>
+        {["12%,-6%,0s", "92%,8%,.9s", "-6%,58%,1.6s", "104%,66%,.4s", "90%,-9%,2.1s"].map((v) => {
+          const [l, t, d] = v.split(",");
+          return (
+            <span key={v} className="nh-kira" style={{ left: l, top: t, animationDelay: d }}>
+              ✦
+            </span>
+          );
+        })}
+        <div className="nh-kage" />
+        <div className="nh-in">
+          <div className="nh-fuwa">
+            {[-5, -3, -1, 1, 3].map((z) => (
+              <div key={z} className="nh-atsumi" style={{ transform: `translateZ(${z}px)` }} />
+            ))}
+            {/* 絵の面(裏返る間だけ 見える) */}
+            <div className="nh-ura" style={{ background: dark ? URA_BG.dark : URA_BG.light }}>
+              <span className="nh-ura-in" />
+              <span className="nh-ura-ga" style={{ fontFamily: FONTS.min }}>
+                賀
+              </span>
+            </div>
+            {/* 宛名の面 */}
+            <div className="nh-face" style={{ fontFamily: FONTS.min }}>
+              <div className="nh-kitte">
+                <span style={{ fontFamily: FONTS.brush }}>未</span>
+              </div>
+              <span className="nh-nenga">年賀</span>
+              <div className="nh-yubin">
+                {[0, 1, 2, 3, 4, 5, 6].map((n) => (
+                  <i key={n} className={n === 3 ? "nh-yubin-ma" : ""} />
+                ))}
+              </div>
+              <span className="nh-atena" style={{ fontFamily: FONTS.brush, fontSize: `calc(var(--nh-w) * ${(toSize / 232).toFixed(4)})` }}>
+                {to}
+              </span>
+              {card.f ? (
+                <span className="nh-okuri" style={{ fontFamily: FONTS.brush, fontSize: `calc(var(--nh-w) * ${(fromSize / 232).toFixed(4)})` }}>
+                  {card.f}
+                </span>
+              ) : null}
+              <span className="nh-shita">2027 ひつじ年 元旦</span>
+              <span className="nh-teri" />
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="nh-btnw nh-moji" style={{ animationDelay: "1.15s" }}>
+        <button type="button" onClick={push} className="nh-btn" style={{ fontFamily: FONTS.maru }}>
+          <span className="nh-btnf">
+            <span className="nh-btn-teri" aria-hidden />
+            <span className="relative">ひらく</span>
+            <span className="nh-ya" aria-hidden>
+              ▶
+            </span>
+          </span>
+        </button>
+      </div>
+      {song && (
+        <p className="nh-moji mt-4 text-[12px]" style={{ animationDelay: "1.3s", color: dark ? "#c9bfa8" : "#8a7a70" }}>
+          ♪ ひらくと お正月の音楽が流れます
+        </p>
+      )}
+    </div>
+  );
+}
+
 /** 受け取る画面。preview のときは「送る前の見本」として、作る画面の中に出す(写真はまだ預けていないので、手元の写真を使う) */
 function Receive({ card, preview }: { card: Card; preview?: { photo?: string } }) {
   const [open, setOpen] = useState(false);
@@ -274,10 +380,11 @@ function Receive({ card, preview }: { card: Card; preview?: { photo?: string } }
   const now = useBgmNow();
   const song = BGMS.find((x) => x.n === card.b);
   useEffect(() => () => bgmStop(), []);
-  // 「ひらく」を押したときに 曲も流す(押したときなので iPhone でも鳴る)
-  const openCard = () => {
-    setOpen(true);
+  // 「ひらく」を押したときに 曲も流す(押したときなので iPhone でも鳴る)。はがきが くるっと裏返ってから 絵の面を出す
+  const openCard = (wait: number) => {
     if (song) bgmPlay(song.n);
+    if (wait > 0) window.setTimeout(() => setOpen(true), wait);
+    else setOpen(true);
   };
   const save = async () => {
     if (!svg.current) return;
@@ -292,27 +399,7 @@ function Receive({ card, preview }: { card: Card; preview?: { photo?: string } }
   return (
     <main className={preview ? "rounded-2xl px-3 py-6" : "min-h-[100svh] px-4 py-6"} style={{ background: PAGE_BG[card.d] ?? "#f3e9d8" }}>
       {!open ? (
-        <div className={`mx-auto flex max-w-md flex-col items-center justify-center text-center ${preview ? "min-h-[440px]" : "min-h-[85svh]"}`}>
-          <div className="relative w-64 rounded-xl bg-[#c8283f] px-6 pb-8 pt-10 shadow-xl">
-            <div className="absolute inset-x-0 top-0 h-16 rounded-t-xl bg-[#a91d33] [clip-path:polygon(0_0,100%_0,50%_100%)]" />
-            <div className="relative mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#f1d38a] text-3xl font-bold text-[#7a1f33]" style={{ fontFamily: FONTS.min }}>
-              賀
-            </div>
-            <p className="relative mt-5 text-[15px] leading-relaxed text-white" style={{ fontFamily: FONTS.min }}>
-              {card.f ? (
-                <>
-                  <b className="text-lg">{card.f}</b> さんから
-                  <br />
-                </>
-              ) : null}
-              年賀状が とどきました
-            </p>
-          </div>
-          <button type="button" onClick={openCard} className="mt-8 rounded-full bg-[#c8283f] px-12 py-4 text-lg font-bold text-white shadow-lg ring-2 ring-[#f1d38a]">
-            ひらく
-          </button>
-          {song && <p className={`mt-3 text-[12px] ${dark ? "text-[#c9bfa8]" : "text-[#8a7a70]"}`}>♪ ひらくと お正月の音楽が流れます</p>}
-        </div>
+        <Todoita card={card} dark={dark} song={!!song} small={!!preview} onOpen={openCard} />
       ) : (
         <div className="mx-auto max-w-md">
           {song && (
@@ -328,9 +415,11 @@ function Receive({ card, preview }: { card: Card; preview?: { photo?: string } }
               </button>
             </div>
           )}
-          <Tilt3D>
-            <CardArt key={play} card={card} fonts={FONTS} id={`r${id}`} svgRef={svg} photo={photo} className="block h-auto w-full" />
-          </Tilt3D>
+          <div className="nh-deru">
+            <Tilt3D>
+              <CardArt key={play} card={card} fonts={FONTS} id={`r${id}`} svgRef={svg} photo={photo} className="block h-auto w-full" />
+            </Tilt3D>
+          </div>
           <div className="mt-5 grid gap-3 pb-6">
             <div className="flex justify-center gap-2">
               <button type="button" onClick={() => setPlay((n) => n + 1)} className={`rounded-full px-5 py-2.5 text-sm ring-1 ${dark ? "text-[#f1d38a] ring-[#f1d38a]/60" : "text-[#7a1f33] ring-[#7a1f33]/40"}`}>
@@ -349,9 +438,11 @@ function Receive({ card, preview }: { card: Card; preview?: { photo?: string } }
             {!preview && (
               <>
             {/* 同じ /nenga の中で # だけ消えるので、Link では画面が切りかわらない(# の変化の知らせが出ない)。自分で知らせる */}
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- 番号のページからは 読みこみ直して 作る画面へ(曲も止まる) */}
             <a
               href="/nenga"
               onClick={(e) => {
+                if (window.location.pathname.replace(/\/$/, "") !== "/nenga") return; // 番号のページ(/nenga/xxxx)からは ふつうに移る
                 e.preventDefault();
                 window.history.pushState(null, "", "/nenga");
                 window.dispatchEvent(new HashChangeEvent("hashchange"));
@@ -386,6 +477,52 @@ const TILT_CSS = `
 .nb-luck{animation:nbLuck .6s cubic-bezier(.3,1.5,.5,1) both}
 @keyframes nbLuck{from{transform:scale(.4) translateY(10px);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.nb-tilt-in,.nb-sheen{animation:none!important}}
+.nh{position:relative;overflow:hidden;padding:18px 0 26px}
+.nh-hikari{position:absolute;left:50%;top:46%;width:150%;aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none}
+.nh-moji{position:relative;opacity:0;animation:nhMoji .7s ease-out both}
+.nh-wrap{position:relative;width:var(--nh-w);height:calc(var(--nh-w) * 1.48);perspective:1100px}
+.nh-in,.nh-fuwa{position:absolute;inset:0;transform-style:preserve-3d}
+.nh-in{animation:nhTodoku 1.3s cubic-bezier(.2,.85,.25,1) both}
+.nh-fuwa{animation:nhFuwa 6.5s ease-in-out infinite}
+.nh-face,.nh-ura,.nh-atsumi{position:absolute;inset:0;border-radius:calc(var(--nh-w) * .03)}
+.nh-atsumi{background:#d8c7a2}
+.nh-face{overflow:hidden;transform:translateZ(5px);backface-visibility:hidden;-webkit-backface-visibility:hidden;background:linear-gradient(140deg,#fffefb 0%,#fbf5e9 52%,#f1e5cd 100%);box-shadow:inset 0 0 0 1px rgba(170,130,70,.28)}
+.nh-ura{overflow:hidden;transform:rotateY(180deg) translateZ(7px);backface-visibility:hidden;-webkit-backface-visibility:hidden;display:grid;place-items:center}
+.nh-ura-in{position:absolute;inset:5%;border:1.5px solid rgba(241,211,138,.75);border-radius:calc(var(--nh-w) * .02)}
+.nh-ura-ga{display:grid;place-items:center;width:calc(var(--nh-w) * .36);height:calc(var(--nh-w) * .36);border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#f1d38a 55%,#c99a3a);color:#7a1f33;font-size:calc(var(--nh-w) * .2);font-weight:800}
+.nh-kitte{position:absolute;left:7.5%;top:4.8%;width:17%;aspect-ratio:5/6;display:grid;place-items:center;background:#c8283f;color:#f6dc8f;font-size:calc(var(--nh-w) * .095);outline:calc(var(--nh-w) * .008) dotted #fffdf6;outline-offset:calc(var(--nh-w) * -.012);box-shadow:0 0 0 calc(var(--nh-w) * .012) #fffdf6,0 1px 3px rgba(60,30,10,.35)}
+.nh-nenga{position:absolute;left:7.5%;top:18.6%;width:17%;text-align:center;color:#c8283f;font-weight:800;font-size:calc(var(--nh-w) * .062);letter-spacing:.08em}
+.nh-yubin{position:absolute;right:6.5%;top:5.4%;display:flex;gap:calc(var(--nh-w) * .012)}
+.nh-yubin i{display:block;width:calc(var(--nh-w) * .062);height:calc(var(--nh-w) * .086);border:calc(var(--nh-w) * .006) solid #d2475a;border-radius:1px}
+.nh-yubin i.nh-yubin-ma{margin-left:calc(var(--nh-w) * .022)}
+.nh-atena{position:absolute;left:0;right:0;top:19%;bottom:19%;margin:auto;width:fit-content;writing-mode:vertical-rl;text-orientation:upright;white-space:nowrap;display:flex;align-items:center;justify-content:center;color:#2a1c18;letter-spacing:.12em;line-height:1}
+.nh-okuri{position:absolute;left:11%;bottom:15%;writing-mode:vertical-rl;text-orientation:upright;white-space:nowrap;color:#4a3832;font-size:calc(var(--nh-w) * .058);letter-spacing:.1em;line-height:1}
+.nh-shita{position:absolute;left:7%;right:7%;bottom:4.5%;padding-top:calc(var(--nh-w) * .022);border-top:1px solid #d2475a;color:#c8283f;font-size:calc(var(--nh-w) * .046);letter-spacing:.16em;font-weight:700}
+.nh-teri{position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 36%,rgba(255,255,255,.75) 48%,rgba(255,244,200,.25) 54%,transparent 64%);background-size:300% 100%;animation:nhTeri 5.5s ease-in-out 1.6s infinite}
+.nh-kage{position:absolute;left:4%;right:4%;bottom:-13%;height:11%;border-radius:50%;background:radial-gradient(closest-side,rgba(40,18,10,.42),rgba(40,18,10,.12) 60%,transparent);animation:nhKageIn 1.3s ease-out both,nhKage 6.5s ease-in-out 1.3s infinite}
+.nh-kira{position:absolute;color:#e2b84f;font-size:calc(var(--nh-w) * .085);opacity:0;animation:nhKira 3.2s ease-in-out infinite;text-shadow:0 0 6px rgba(255,236,170,.9)}
+.nh-btnw{perspective:600px;margin-top:calc(var(--nh-w) * .2)}
+.nh-btn{display:inline-block;border-radius:999px;padding:0 0 7px;background:#6c0e1e;transform:rotateX(13deg);box-shadow:0 16px 22px -10px rgba(60,10,20,.6);animation:nhUki 3.2s ease-in-out infinite;-webkit-tap-highlight-color:transparent}
+.nh-btnf{position:relative;display:flex;align-items:center;gap:12px;overflow:hidden;border-radius:999px;padding:15px 22px 15px 42px;font-size:23px;font-weight:700;letter-spacing:.22em;color:#fff6d8;background:linear-gradient(180deg,#ef6072,#d0304a 46%,#a81a33);box-shadow:inset 0 2px 0 rgba(255,255,255,.45),inset 0 0 0 2px rgba(241,211,138,.9);animation:nhOsu 3.2s ease-in-out infinite}
+.nh-btn-teri{position:absolute;inset:0;background:linear-gradient(110deg,transparent 40%,rgba(255,255,255,.5) 50%,transparent 60%);background-size:280% 100%;animation:nhTeri 3.2s ease-in-out infinite}
+.nh-ya{position:relative;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#f6dc8f;color:#8a0f22;font-size:13px;letter-spacing:0;padding-left:2px;animation:nhYa 1.6s ease-in-out infinite}
+.nh-btn:active{padding-bottom:2px;margin-top:5px;animation:none}
+.nh-go .nh-fuwa{animation:nhMekuru .62s cubic-bezier(.45,0,.75,.5) both}
+.nh-go .nh-kage,.nh-go .nh-kira,.nh-go .nh-btnw,.nh-go .nh-moji{transition:opacity .3s;opacity:0!important;animation:none}
+.nh-deru{animation:nhDeru .55s cubic-bezier(.2,.9,.3,1) both}
+@keyframes nhMoji{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes nhTodoku{0%{opacity:0;transform:translate3d(70%,-130%,-760px) rotateZ(30deg) rotateY(-80deg) rotateX(35deg)}35%{opacity:1}78%{transform:translate3d(0,3%,0) rotateZ(-2deg) rotateY(10deg)}100%{transform:none}}
+@keyframes nhFuwa{0%,100%{transform:translateY(0) rotateX(8deg) rotateY(-15deg) rotateZ(-1.5deg)}50%{transform:translateY(-4%) rotateX(3deg) rotateY(13deg) rotateZ(1.2deg)}}
+@keyframes nhKageIn{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
+@keyframes nhKage{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.86);opacity:.7}}
+@keyframes nhKira{0%,100%{opacity:0;transform:scale(.4) rotate(0)}50%{opacity:1;transform:scale(1) rotate(40deg)}}
+@keyframes nhTeri{0%{background-position:130% 0}40%,100%{background-position:-40% 0}}
+@keyframes nhUki{0%,100%{transform:rotateX(13deg) translateY(0)}50%{transform:rotateX(13deg) translateY(-4px)}}
+@keyframes nhOsu{0%,82%,100%{transform:translateY(0)}88%{transform:translateY(5px)}94%{transform:translateY(0)}}
+@keyframes nhYa{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
+@keyframes nhMekuru{from{transform:rotateX(4deg) rotateY(0)}to{transform:translateY(-5%) scale(1.28) rotateX(0) rotateY(-180deg)}}
+@keyframes nhDeru{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.nh-in,.nh-fuwa,.nh-kage,.nh-kira,.nh-teri,.nh-btn,.nh-btnf,.nh-btn-teri,.nh-ya,.nh-deru{animation:none!important}.nh-moji{animation:none!important;opacity:1}.nh-kira{opacity:.8}.nh-fuwa{transform:rotateX(6deg) rotateY(-12deg)}}
 `;
 function Tilt3D({ children, className }: { children: React.ReactNode; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -623,7 +760,7 @@ function MihonSheet({ card, photo, mode, text, busy, err, done, onSend, onClose 
                 {lines.map((l, i) =>
                   l.startsWith("https://") ? (
                     <span key={i} className="block break-all text-[#1a4fb0] underline">
-                      {l.length > 46 ? `${l.slice(0, 44)}…` : l}
+                      {l.replace("https://", "")}
                     </span>
                   ) : (
                     <span key={i} className="block">
@@ -634,15 +771,17 @@ function MihonSheet({ card, photo, mode, text, busy, err, done, onSend, onClose 
               </div>
               <div className="mt-1.5 overflow-hidden rounded-xl bg-white shadow-sm">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/nenga/ogp.jpg" alt="" className="block aspect-[1200/630] w-full object-cover" />
+                <img src="/nenga/todoita.jpg" alt="" className="block aspect-[1200/630] w-full object-cover" />
                 <div className="px-3 py-2">
-                  <p className="text-[13px] font-bold leading-snug text-[#222]">年賀状が とどきました | 花がひらく、動く年賀状</p>
+                  <p className="text-[13px] font-bold leading-snug text-[#222]">{card.f ? `${card.f}さんから 年賀状が届きました` : "年賀状が届きました"}</p>
+                  <p className="mt-0.5 text-[11px] leading-snug text-[#666]">押すと ひらきます。花がひらく、動く年賀状。</p>
                   <p className="mt-0.5 text-[11px] text-[#888]">www.roguepink.com</p>
                 </div>
               </div>
             </div>
           </div>
           <p className="mt-1.5 text-[11px] text-[#9a8a80]">※ 見え方は だいたいです(スマホによって 少しちがいます)。</p>
+          <p className="mt-0.5 text-[11px] text-[#9a8a80]">※ 送った年賀状は、相手が見られるように 60日だけ預かり、そのあと自動で消えます。</p>
         </section>
         <section>
           <h3 className="text-[14px] font-bold text-[#4a3832]">② 相手が リンクをひらくと こう 見えます</h3>
@@ -767,7 +906,8 @@ function Maker() {
     }
   };
   const needPhoto = design.photo && !photo;
-  const shareTextOf = (u: string) => `${c.t ? `${c.t}へ\n` : ""}あけましておめでとうございます。\n${c.f ? `${c.f}より、` : ""}動く年賀状をお送りします。ひらいてみてください。\n${u}`;
+  // 2027-01-01 ノブさん「LINE に貼ったとき もっとシンプルで分かりやすく」→ 3行だけ(宛名・だれから・押してね)+短いリンク。同じ日「送る側も さんをつける」→「〇〇さんから」
+  const shareTextOf = (u: string) => `${c.t ? `${c.t}へ\n` : ""}${c.f ? `${c.f}さんから ` : ""}年賀状です🎍\n▼ 押すと ひらきます\n${u}`;
   const ready = () => {
     if (needPhoto) {
       setErr("写真を選んでください(写真のデザインです)。");
@@ -781,9 +921,30 @@ function Maker() {
     }
     return true;
   };
+  /** 中身を預けて 短いリンクにする。できないときは 今までの長いリンク(# のうしろに中身)をそのまま返す */
+  const short = useRef<{ key: string; url: Promise<string> } | null>(null);
+  const shorten = (card: Card): Promise<string> => {
+    const long = `${BASE_URL}#${encodeCard(card)}`;
+    const key = JSON.stringify(card);
+    if (short.current?.key === key) return short.current.url;
+    const url = (async () => {
+      try {
+        const ctl = new AbortController();
+        const timer = window.setTimeout(() => ctl.abort(), 6000);
+        const r = await fetch("/api/nenga", { method: "POST", headers: { "content-type": "application/json" }, body: key, signal: ctl.signal });
+        window.clearTimeout(timer);
+        const j = (await r.json()) as { id?: string | null };
+        if (r.ok && typeof j.id === "string" && /^[a-z0-9]{8}$/.test(j.id)) return `${BASE_URL}/${j.id}`;
+      } catch {}
+      if (short.current?.key === key) short.current = null; // 次に押したとき もう一度ためす
+      return long;
+    })();
+    short.current = { key, url };
+    return url;
+  };
   /** 送るリンクを作る(写真のデザインは、写真を預けてから) */
   const makeUrl = async (): Promise<string | null> => {
-    if (!design.photo) return `${BASE_URL}#${encodeCard(c)}`;
+    if (!design.photo) return shorten(c);
     if (sent.current?.data !== photo) {
       setBusy("写真を送っています…");
       try {
@@ -795,7 +956,7 @@ function Maker() {
         setBusy("");
       }
     }
-    return `${BASE_URL}#${encodeCard({ ...c, p: sent.current!.id })}`;
+    return shorten({ ...c, p: sent.current!.id });
   };
   const photoFallback = async () => {
     setPngNote("いま 写真つきの「動く年賀状」のリンクを作れませんでした。かわりに、写真入りの はがきの画像で送れます。");
@@ -808,6 +969,7 @@ function Maker() {
     setErr("");
     setSentOk(false);
     setMihon(m);
+    if (!design.photo) void shorten(c);
   };
   const closeMihon = () => {
     bgmStop();
@@ -1065,7 +1227,7 @@ function Maker() {
           card={c}
           photo={design.photo ? photo : undefined}
           mode={mihon}
-          text={shareTextOf(`${BASE_URL}#…`)}
+          text={shareTextOf(`${BASE_URL}/…`)}
           busy={busy}
           err={err}
           done={sentOk}
@@ -1078,20 +1240,21 @@ function Maker() {
   );
 }
 
-export default function Nenga() {
+/** saved … 番号のページ(/nenga/xxxx)が 預かっていた中身を渡す。ふつうの /nenga では 無し */
+export default function Nenga({ saved }: { saved?: { [k: string]: unknown } }) {
   const mounted = useMounted();
   const [card, setCard] = useState<Card | null>(null);
   const [checked, setChecked] = useState(false);
   useEffect(() => {
     if (!mounted) return;
     const read = () => {
-      setCard(decodeCard(window.location.hash));
+      setCard(saved ? clean(saved as Partial<Card>) : decodeCard(window.location.hash));
       setChecked(true);
     };
     read();
     window.addEventListener("hashchange", read);
     return () => window.removeEventListener("hashchange", read);
-  }, [mounted]);
+  }, [mounted, saved]);
   return (
     <>
       <style>{NB_CSS + TILT_CSS}</style>
