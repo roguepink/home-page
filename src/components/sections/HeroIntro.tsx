@@ -153,7 +153,7 @@ function Hero({ haru }: { haru: boolean }) {
           <span className="h-px w-8 bg-current opacity-60 sm:w-12" />
         </motion.p>
 
-        <p className="mt-6 max-w-xl text-lg font-medium leading-relaxed text-pink-light sm:text-2xl">
+        <p className="hero-kotoba mt-5">
           {/* 1行目は外側の帯と同じ左から、2行目は内側の帯と同じ右から */}
           <motion.span
             className="block whitespace-nowrap"
@@ -161,7 +161,7 @@ function Hero({ haru }: { haru: boolean }) {
             animate={{ x: 0, opacity: 1 }}
             transition={{ duration: t.slow, delay: at(t.line1), ease: EASE_GLIDE }}
           >
-            ありがとうと言ってもらいたい。
+            <Rittai>ありがとうと言ってもらいたい。</Rittai>
           </motion.span>
           <motion.span
             className="block whitespace-nowrap"
@@ -169,7 +169,7 @@ function Hero({ haru }: { haru: boolean }) {
             animate={{ x: 0, opacity: 1 }}
             transition={{ duration: t.slow, delay: at(t.line2), ease: EASE_GLIDE }}
           >
-            そして、ありがとうと言いたい。
+            <Rittai>そして、ありがとうと言いたい。</Rittai>
           </motion.span>
         </p>
 
@@ -214,6 +214,16 @@ function Hero({ haru }: { haru: boolean }) {
         </div>
       </motion.div>
     </section>
+  );
+}
+
+/** 少しだけ立体に見える文字。色と影は globals.css の .hero-rittai
+ *  2026-12-31 ノブさん「ピンクがずっと続くと面白みに欠ける。でも強調したいわけではない。そこだけ 3D に」 */
+function Rittai({ children }: { children: string }) {
+  return (
+    <span className="hero-rittai" data-t={children}>
+      {children}
+    </span>
   );
 }
 
