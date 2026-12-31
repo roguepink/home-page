@@ -1,6 +1,6 @@
 // 2026-12-27 ノブさん「年賀状を簡単に出せる仕組み。フラワーレターならではの花を咲かせる・羊年(2027 未)の干支・ちゃちゃっと作れる」
 // 同じ日の2回目「写真を入れて そのまま LINE で送れる形・言葉をたくさん・花が咲くものを何種類も」
-// 動く年賀状の絵(9つのデザイン)。外の絵や部品は使わず、ここで線と形から描く(軽い・はがきの画像にしても くっきり)。
+// 動く年賀状の絵(20のデザイン。2026-12-31 に9→20。新しい11個は more.tsx)。外の絵や部品は使わず、ここで線と形から描く(軽い・はがきの画像にしても くっきり)。
 //
 // 作りの決まり
 // - はがきと同じ縦横(100×148mm)= viewBox 1000×1480。
@@ -9,8 +9,12 @@
 // - 文字の置き場所は LAY(デザインごとの決まり)にまとめた。
 // - ぼかしのフィルターは使わない(iPhone で黒い四角が出たことがある)。
 import type { CSSProperties, ReactNode } from "react";
+import { AMB, Ambient, MORE_ART } from "./more";
 
-export type DesignId = "ume" | "tsubaki" | "botan" | "hinode" | "fukujuso" | "suisen" | "hanawa" | "shashin_ume" | "shashin_hana";
+export type DesignId =
+  | "ume" | "tsubaki" | "botan" | "hinode" | "fukujuso" | "suisen" | "hanawa" | "shashin_ume" | "shashin_hana"
+  // 2026-12-31 に足した11個
+  | "kadomatsu" | "tsuru" | "ougi" | "hagoita" | "mizuhiki" | "hinomaru" | "kinsen" | "kagami" | "temari" | "mokomoko" | "shashin_kadomatsu";
 export type GreetId = "kinga" | "kyoga" | "geishun" | "shoshun" | "hatsuharu" | "gasho" | "akeome" | "happy" | "akeome2";
 export type FontKey = "brush" | "min" | "maru" | "script";
 export type Fonts = Record<FontKey, string>;
@@ -21,16 +25,39 @@ export type Card = { d: DesignId; g: GreetId; m: string; f: string; t: string; p
 const TATE: GreetId[] = ["kinga", "kyoga", "akeome", "geishun", "shoshun", "hatsuharu", "gasho"];
 const YOKO: GreetId[] = ["kinga", "kyoga", "akeome2", "geishun", "shoshun", "hatsuharu", "gasho", "happy"];
 
-export const DESIGNS: { id: DesignId; name: string; note: string; greets: GreetId[]; photo?: boolean }[] = [
-  { id: "ume", name: "紅梅とひつじ", note: "白い和紙に、紅梅がひらく", greets: TATE },
-  { id: "tsubaki", name: "椿と金のひつじ", note: "紺に金、椿が咲く 大人の年賀状", greets: TATE },
-  { id: "botan", name: "金屏風に牡丹", note: "金のびょうぶに、大輪の牡丹がひらく 華やかな年賀状", greets: TATE },
-  { id: "hinode", name: "初日の出と松竹梅", note: "富士に初日がのぼり、松と竹と梅がそろう", greets: TATE },
-  { id: "fukujuso", name: "雪と福寿草", note: "雪の中に、春をよぶ 黄色い福寿草", greets: YOKO },
-  { id: "suisen", name: "水仙", note: "すっと立つ水仙。静かで 上品な年賀状", greets: TATE },
-  { id: "hanawa", name: "花かんむりのひつじ", note: "花の輪が 順に咲く、やさしい色", greets: ["akeome2", "happy", "kinga", "geishun", "hatsuharu"] },
-  { id: "shashin_ume", name: "写真と紅梅", note: "ご家族の写真を入れて、まわりに紅梅が咲く", greets: YOKO, photo: true },
-  { id: "shashin_hana", name: "写真と花の額", note: "写真のまわりを、やさしい色の花がかこむ", greets: YOKO, photo: true },
+export type Cat = "gouka" | "hana" | "simple" | "kawaii" | "photo";
+export const CATS: { k: Cat | "all"; name: string }[] = [
+  { k: "all", name: "すべて" },
+  { k: "gouka", name: "豪華" },
+  { k: "hana", name: "お花" },
+  { k: "simple", name: "シンプル" },
+  { k: "kawaii", name: "かわいい" },
+  { k: "photo", name: "写真入り" },
+];
+const POP: GreetId[] = ["akeome2", "happy", "kinga", "geishun", "hatsuharu", "gasho"];
+
+// 並びは「選ぶ画面」の順(2026-12-31 に20個へ。豪華なものから)
+export const DESIGNS: { id: DesignId; name: string; note: string; greets: GreetId[]; cat: Cat[]; photo?: boolean; isNew?: boolean }[] = [
+  { id: "kadomatsu", name: "門松と金箔", note: "漆の黒に金箔。門松が 床に映る、いちばん豪華な年賀状", greets: TATE, cat: ["gouka"], isNew: true },
+  { id: "botan", name: "金屏風に牡丹", note: "金のびょうぶに、大輪の牡丹がひらく 華やかな年賀状", greets: TATE, cat: ["gouka", "hana"] },
+  { id: "tsuru", name: "鶴と朱赤", note: "朱赤の地に 金の日。三羽の鶴が 舞う", greets: TATE, cat: ["gouka"], isNew: true },
+  { id: "ougi", name: "ひらく扇", note: "扇が 一本ずつ開いて、金の波と梅が うかぶ", greets: YOKO, cat: ["gouka", "hana"], isNew: true },
+  { id: "hagoita", name: "羽子板と羽根", note: "押絵の花の羽子板に、羽根が 飛んでくる", greets: TATE, cat: ["gouka", "hana"], isNew: true },
+  { id: "tsubaki", name: "椿と金のひつじ", note: "紺に金、椿が咲く 大人の年賀状", greets: TATE, cat: ["gouka", "hana"] },
+  { id: "hinode", name: "初日の出と松竹梅", note: "富士に初日がのぼり、松と竹と梅がそろう", greets: TATE, cat: ["gouka"] },
+  { id: "ume", name: "紅梅とひつじ", note: "白い和紙に、紅梅がひらく", greets: TATE, cat: ["hana"] },
+  { id: "suisen", name: "水仙", note: "すっと立つ水仙。静かで 上品な年賀状", greets: TATE, cat: ["hana", "simple"] },
+  { id: "fukujuso", name: "雪と福寿草", note: "雪の中に、春をよぶ 黄色い福寿草", greets: YOKO, cat: ["hana"] },
+  { id: "mizuhiki", name: "紅白の水引", note: "白い和紙に、水引が 結ばれていく。上品でシンプル", greets: YOKO, cat: ["simple"], isNew: true },
+  { id: "hinomaru", name: "朱の丸", note: "白に 朱の日がのぼる。いちばんシンプル", greets: YOKO, cat: ["simple"], isNew: true },
+  { id: "kinsen", name: "紺に金の線", note: "線で描いた ひつじと梅。モダンな年賀状", greets: YOKO, cat: ["simple"], isNew: true },
+  { id: "kagami", name: "鏡餅とひつじ", note: "お餅が ぽよんと のる、かわいい年賀状", greets: POP, cat: ["kawaii"], isNew: true },
+  { id: "temari", name: "手まり ころころ", note: "手まりが 転がってきて、椿が咲く", greets: POP, cat: ["kawaii", "hana"], isNew: true },
+  { id: "hanawa", name: "花かんむりのひつじ", note: "花の輪が 順に咲く、やさしい色", greets: ["akeome2", "happy", "kinga", "geishun", "hatsuharu"], cat: ["kawaii", "hana"] },
+  { id: "mokomoko", name: "もこもこ ひつじ", note: "虹の野原で、ひつじが ぴょんぴょん", greets: POP, cat: ["kawaii"], isNew: true },
+  { id: "shashin_kadomatsu", name: "写真と門松", note: "金の地に 写真。左右に 小さな門松", greets: YOKO, cat: ["photo"], photo: true, isNew: true },
+  { id: "shashin_ume", name: "写真と紅梅", note: "ご家族の写真を入れて、まわりに紅梅が咲く", greets: YOKO, cat: ["photo", "hana"], photo: true },
+  { id: "shashin_hana", name: "写真と花の額", note: "写真のまわりを、やさしい色の花がかこむ", greets: YOKO, cat: ["photo", "hana"], photo: true },
 ];
 
 export const GREETS: Record<GreetId, { label: string; note: string }> = {
@@ -47,25 +74,28 @@ export const GREETS: Record<GreetId, { label: string; note: string }> = {
 
 // 年賀状のことばの決まり: 「去年」は使わない(昨年・旧年)、「新年あけまして」は重ねことばなので使わない、
 // 「よいお年を」は年末のあいさつなので使わない
-export const MESSAGE_GROUPS: { name: string; list: string[] }[] = [
+// 2026-12-31 見直し: 送る相手を選ぶと、そのグループの ひとこと と、合うあいさつ(g の順で、デザインにあるもの)に そろう
+export const MESSAGE_GROUPS: { name: string; g: GreetId[]; list: string[] }[] = [
   {
     name: "目上の方・お仕事",
+    g: ["kinga", "kyoga"],
     list: [
       "昨年は大変お世話になりました。本年もどうぞよろしくお願いいたします。",
       "旧年中は格別のご厚情を賜り、厚く御礼申し上げます。",
       "皆さまのご健康とご多幸を、心よりお祈り申し上げます。",
       "本年も変わらぬお引き立てのほど、よろしくお願い申し上げます。",
-      "穏やかな新春をお迎えのことと、お慶び申し上げます。",
+      "本年も より一層 精進してまいります。どうぞよろしくお願いいたします。",
       "貴社のますますのご発展を、心よりお祈り申し上げます。",
       "寒さ厳しき折、どうぞご自愛くださいませ。",
     ],
   },
   {
     name: "親せき・ご近所",
+    g: ["kinga", "akeome", "akeome2"],
     list: [
       "旧年中はありがとうございました。今年もよろしくお願いします。",
       "皆さまお元気でお過ごしでしょうか。本年もどうぞよろしく。",
-      "昨年は いろいろと ありがとうございました。今年もよろしくね。",
+      "今年も みんなで集まれるのを、楽しみにしています。",
       "今年こそ ゆっくり会えるのを、楽しみにしています。",
       "家族みんな元気にしています。本年もどうぞよろしく。",
       "穏やかで あたたかい一年に なりますように。",
@@ -74,17 +104,19 @@ export const MESSAGE_GROUPS: { name: string; list: string[] }[] = [
   },
   {
     name: "お友だち",
+    g: ["akeome", "akeome2", "happy", "gasho"],
     list: [
       "今年も たくさん会えますように。どうぞよろしくね。",
       "今年も いっぱい笑おうね。よろしく!",
       "昨年は ありがとう。今年も どうぞよろしく!",
       "今年は どこか一緒に出かけようね。",
-      "今年も 変わらず なかよくしてね。",
+      "また ごはん行こうね。今年もよろしく!",
       "新しい一年が、すてきな年になりますように。",
     ],
   },
   {
     name: "家族へ",
+    g: ["akeome", "akeome2", "happy"],
     list: [
       "いつも ありがとう。今年も 元気に過ごそうね。",
       "今年も 家族みんな 笑顔で過ごせますように。",
@@ -96,6 +128,7 @@ export const MESSAGE_GROUPS: { name: string; list: string[] }[] = [
   },
   {
     name: "近況・ご報告",
+    g: ["kinga", "akeome", "akeome2"],
     list: [
       "おかげさまで、家族みんな元気に過ごしております。",
       "昨年 引っ越しをしました。お近くにお越しの際は、ぜひお立ち寄りください。",
@@ -107,9 +140,11 @@ export const MESSAGE_GROUPS: { name: string; list: string[] }[] = [
   },
   {
     name: "ひつじ年らしく",
+    g: ["akeome", "akeome2", "kinga"],
     list: [
       "ひつじのように、穏やかで やさしい一年になりますように。",
       "もこもこの ひつじのように、あたたかい一年を。",
+      "ふわふわ もこもこ、幸せいっぱいの一年に。",
       "未年の今年も、一歩ずつ 前へ進んでいきます。",
       "家族そろって、ひつじのように なかよく過ごします。",
       "ひつじ年も、のんびり 笑顔で いきましょう。",
@@ -117,6 +152,7 @@ export const MESSAGE_GROUPS: { name: string; list: string[] }[] = [
   },
   {
     name: "みじかく",
+    g: ["geishun", "gasho", "shoshun"],
     list: ["本年もよろしくお願いいたします。", "今年もよろしくね。", "ご多幸をお祈りいたします。", "よい一年になりますように。", "笑顔あふれる一年に。"],
   },
 ];
@@ -129,6 +165,7 @@ export const H = 1480;
 export const PHOTO_BOX: Partial<Record<DesignId, { x: number; y: number; w: number; h: number }>> = {
   shashin_ume: { x: 110, y: 300, w: 780, h: 585 },
   shashin_hana: { x: 140, y: 350, w: 720, h: 540 },
+  shashin_kadomatsu: { x: 110, y: 300, w: 780, h: 585 },
 };
 
 // ---------- 文字の並び(画面の SVG と、はがきの画像の canvas で同じものを使う) ----------
@@ -257,6 +294,18 @@ const LAY: Record<DesignId, Lay> = {
   hanawa: { fam: "yoko", ink: "#b0466a", sub: "#5a4048", date: "#c48aa0", dateText: "2027 ひつじ年 元旦", msgFont: "maru", msgY: 1170, yokoY: 232, yokoFont: "maru", atena: [90, 110] },
   shashin_ume: { fam: "yoko", ink: "#1f1a17", sub: "#3a2e28", date: "#8a6a3c", dateText: "令和九年 元旦", msgFont: "min", msgY: 1010, yokoY: 140, yokoFont: "brush", atena: [80, 96], yokoK: [108, 128] },
   shashin_hana: { fam: "yoko", ink: "#b0466a", sub: "#5a4048", date: "#c48aa0", dateText: "2027 ひつじ年 元旦", msgFont: "maru", msgY: 1030, yokoY: 140, yokoFont: "maru", atena: [80, 92], yokoK: [112, 132] },
+  // 2026-12-31 に足した11個
+  kadomatsu: { fam: "tate", ink: "#f3d68e", sub: "#f4ead6", date: "#d9bb72", dateText: "令和九年 元旦", msgFont: "min", msgY: 1150, gx: 500, topK: 180, k4: [128, 132], topA: 165, a2: [72, 52], seal: { bg: "#e2bd62", line: "#2a1216", ink: "#2a1216", side: true } },
+  tsuru: { fam: "tate", ink: "#fff4dc", sub: "#fff1df", date: "#f3d38a", dateText: "令和九年 元旦", msgFont: "min", msgY: 1150, gx: 820, topK: 360, k4: [124, 130], topA: 340, a2: [70, 52], seal: { bg: "#f1d38a", line: "#a5162c", ink: "#a5162c" } },
+  ougi: { fam: "yoko", ink: "#8e1a2a", sub: "#3a2a22", date: "#9a7a3c", dateText: "令和九年 元旦", msgFont: "min", msgY: 1160, yokoY: 190, yokoFont: "brush" },
+  hagoita: { fam: "tate", ink: "#2a1a12", sub: "#3a2a1e", date: "#8a6a3c", dateText: "令和九年 元旦", msgFont: "min", msgY: 1150, gx: 810, topK: 330, k4: [128, 132], topA: 300, a2: [72, 54], seal: { bg: "#c8283f", line: "#fffaf2", ink: "#fffaf2" } },
+  mizuhiki: { fam: "yoko", ink: "#a3172b", sub: "#3a2e28", date: "#8a6a3c", dateText: "令和九年 元旦", msgFont: "min", msgY: 1090, yokoY: 760, yokoFont: "brush" },
+  hinomaru: { fam: "yoko", ink: "#b3202c", sub: "#2a2320", date: "#8a6a3c", dateText: "令和九年 元旦", msgFont: "min", msgY: 1110, yokoY: 900, yokoFont: "brush" },
+  kinsen: { fam: "yoko", ink: "#f1d38a", sub: "#f4ead6", date: "#d9bb72", dateText: "令和九年 元旦", msgFont: "min", msgY: 1150, yokoY: 200, yokoFont: "min" },
+  kagami: { fam: "yoko", ink: "#d2304a", sub: "#5a3a36", date: "#c0808a", dateText: "2027 ひつじ年 元旦", msgFont: "maru", msgY: 1160, yokoY: 230, yokoFont: "maru", atena: [84, 176] },
+  temari: { fam: "yoko", ink: "#c0395a", sub: "#4a3a40", date: "#b08aa0", dateText: "2027 ひつじ年 元旦", msgFont: "maru", msgY: 1160, yokoY: 230, yokoFont: "maru", atena: [200, 108] },
+  mokomoko: { fam: "yoko", ink: "#e8487a", sub: "#5a4048", date: "#c48aa0", dateText: "2027 ひつじ年 元旦", msgFont: "maru", msgY: 1160, yokoY: 230, yokoFont: "maru", atena: [90, 110] },
+  shashin_kadomatsu: { fam: "yoko", ink: "#7a1420", sub: "#3a2614", date: "#7a5a2c", dateText: "令和九年 元旦", msgFont: "min", msgY: 1010, yokoY: 140, yokoFont: "brush", atena: [80, 96], yokoK: [108, 128] },
 };
 
 export function layoutTexts(c: Card): TextItem[] {
@@ -317,17 +366,17 @@ export function sealOf(d: DesignId) {
 }
 
 // ---------- 小さな道具 ----------
-function rnd(seed: number) {
+export function rnd(seed: number) {
   let s = seed >>> 0;
   return () => {
     s = (s * 1664525 + 1013904223) >>> 0;
     return s / 4294967296;
   };
 }
-const dl = (sec: number): CSSProperties => ({ animationDelay: `${sec.toFixed(2)}s` });
+export const dl = (sec: number): CSSProperties => ({ animationDelay: `${sec.toFixed(2)}s` });
 
 /** 梅の花(5枚の丸い花びら) */
-function Ume({ x, y, r, rot = 0, delay, fill, center = "#f4c95d", stamen = "#a8781e" }: { x: number; y: number; r: number; rot?: number; delay: number; fill: string; center?: string; stamen?: string }) {
+export function Ume({ x, y, r, rot = 0, delay, fill, center = "#f4c95d", stamen = "#a8781e" }: { x: number; y: number; r: number; rot?: number; delay: number; fill: string; center?: string; stamen?: string }) {
   const petals = [0, 1, 2, 3, 4].map((i) => {
     const a = ((i * 72 - 90) * Math.PI) / 180;
     return <circle key={i} cx={Math.cos(a) * r * 0.52} cy={Math.sin(a) * r * 0.52} r={r * 0.5} fill={fill} />;
@@ -353,7 +402,7 @@ function Ume({ x, y, r, rot = 0, delay, fill, center = "#f4c95d", stamen = "#a87
   );
 }
 
-function Bud({ x, y, r, fill, delay }: { x: number; y: number; r: number; fill: string; delay: number }) {
+export function Bud({ x, y, r, fill, delay }: { x: number; y: number; r: number; fill: string; delay: number }) {
   return (
     <g transform={`translate(${x} ${y})`}>
       <g className="nb-pop" style={dl(delay)}>
@@ -365,7 +414,7 @@ function Bud({ x, y, r, fill, delay }: { x: number; y: number; r: number; fill: 
 }
 
 /** 椿(外と内の花びら・黄色いしべ) */
-function Tsubaki({ x, y, r, rot = 0, delay, id }: { x: number; y: number; r: number; rot?: number; delay: number; id: string }) {
+export function Tsubaki({ x, y, r, rot = 0, delay, id }: { x: number; y: number; r: number; rot?: number; delay: number; id: string }) {
   const petal = (k: number, scale: number, fill: string, off: number) =>
     [0, 1, 2, 3, 4].map((i) => (
       <path
@@ -395,7 +444,7 @@ function Tsubaki({ x, y, r, rot = 0, delay, id }: { x: number; y: number; r: num
   );
 }
 
-function Leaf({ x, y, len, rot, delay, fill = "#1d4a37", vein = "#c9a64a" }: { x: number; y: number; len: number; rot: number; delay: number; fill?: string; vein?: string }) {
+export function Leaf({ x, y, len, rot, delay, fill = "#1d4a37", vein = "#c9a64a" }: { x: number; y: number; len: number; rot: number; delay: number; fill?: string; vein?: string }) {
   const s = len / 120;
   return (
     <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`}>
@@ -408,7 +457,7 @@ function Leaf({ x, y, len, rot, delay, fill = "#1d4a37", vein = "#c9a64a" }: { x
 }
 
 /** やさしい色の小花(花かんむり) */
-function Koban({ x, y, r, rot = 0, delay, fill, center = "#fff4c2" }: { x: number; y: number; r: number; rot?: number; delay: number; fill: string; center?: string }) {
+export function Koban({ x, y, r, rot = 0, delay, fill, center = "#fff4c2" }: { x: number; y: number; r: number; rot?: number; delay: number; fill: string; center?: string }) {
   return (
     <g transform={`translate(${x} ${y}) rotate(${rot})`}>
       <g className="nb-bloom" style={dl(delay)}>
@@ -423,7 +472,7 @@ function Koban({ x, y, r, rot = 0, delay, fill, center = "#fff4c2" }: { x: numbe
 }
 
 /** ひつじ(座ったすがた・正面)。outline だけ外側に出す描き方: ふち色の丸を太く→上から中の色の丸 */
-function Sheep({ x, y, s, kind, delay, id }: { x: number; y: number; s: number; kind: "cream" | "gold" | "crown"; delay: number; id: string }) {
+export function Sheep({ x, y, s, kind, delay, id }: { x: number; y: number; s: number; kind: "cream" | "gold" | "crown"; delay: number; id: string }) {
   const wool = kind === "gold" ? `url(#${id}-gold)` : "#fffaf1";
   const edge = kind === "gold" ? "#8a6414" : kind === "crown" ? "#e7c6d2" : "#dccbb4";
   const face = kind === "gold" ? "#f6e7c4" : "#f2d9bf";
@@ -525,7 +574,7 @@ function Sheep({ x, y, s, kind, delay, id }: { x: number; y: number; s: number; 
   );
 }
 
-function Sprinkles({ seed, n, box, colors, delay }: { seed: number; n: number; box: [number, number, number, number]; colors: string[]; delay: number }) {
+export function Sprinkles({ seed, n, box, colors, delay }: { seed: number; n: number; box: [number, number, number, number]; colors: string[]; delay: number }) {
   const r = rnd(seed);
   return (
     <g>
@@ -561,7 +610,7 @@ function petalRing(n: number, d: string, scale: number, off: number, fill: strin
 
 const BOTAN_P = "M0 0 C -30 -10 -62 -48 -58 -82 C -50 -98 -38 -92 -30 -100 C -20 -108 -10 -100 0 -106 C 10 -100 20 -108 30 -100 C 38 -92 50 -98 58 -82 C 62 -48 30 -10 0 0Z";
 /** 牡丹(フリルの花びらが外から内へ順にひらく) */
-function Botan({ x, y, r, rot = 0, delay, id }: { x: number; y: number; r: number; rot?: number; delay: number; id: string }) {
+export function Botan({ x, y, r, rot = 0, delay, id }: { x: number; y: number; r: number; rot?: number; delay: number; id: string }) {
   return (
     <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${r / 100})`}>
       {petalRing(9, BOTAN_P, 1, 0, `url(#${id}-bo1)`, delay, 0.06, "#8e1240")}
@@ -614,7 +663,7 @@ function Suisen({ x, y, r, rot = 0, delay, id }: { x: number; y: number; r: numb
 }
 
 /** 松の葉(扇のように広がる針の葉) */
-function Matsu({ x, y, r, rot = 0, delay }: { x: number; y: number; r: number; rot?: number; delay: number }) {
+export function Matsu({ x, y, r, rot = 0, delay }: { x: number; y: number; r: number; rot?: number; delay: number }) {
   return (
     <g transform={`translate(${x} ${y}) rotate(${rot})`}>
       <g className="nb-pop" style={dl(delay)}>
@@ -669,7 +718,7 @@ function Snow({ seed, n }: { seed: number; n: number }) {
 }
 
 /** ひらひら舞う花びら */
-function Hira({ seed, n, box, fill }: { seed: number; n: number; box: [number, number, number, number]; fill: string }) {
+export function Hira({ seed, n, box, fill }: { seed: number; n: number; box: [number, number, number, number]; fill: string }) {
   const r = rnd(seed);
   return (
     <g>
@@ -688,7 +737,7 @@ function Hira({ seed, n, box, fill }: { seed: number; n: number; box: [number, n
 
 // ---------- 背景の部品(2026-12-27 3回目「全体的に作り込んで」) ----------
 /** 青海波(せいがいは)の帯。下の段ほど手前に重なる */
-function Seigaiha({ y0, y1, r, bg, line, op = 1, delay = 0.2, x0 = 0, x1 = W }: { y0: number; y1: number; r: number; bg: string; line: string; op?: number; delay?: number; x0?: number; x1?: number }) {
+export function Seigaiha({ y0, y1, r, bg, line, op = 1, delay = 0.2, x0 = 0, x1 = W }: { y0: number; y1: number; r: number; bg: string; line: string; op?: number; delay?: number; x0?: number; x1?: number }) {
   const waves: ReactNode[] = [];
   let row = 0;
   for (let y = y0 + r; y <= y1 + r; y += r / 2, row++) {
@@ -730,7 +779,7 @@ function Kessho({ x, y, s, color, delay, op = 1 }: { x: number; y: number; s: nu
 }
 
 /** ぼんやり光る玉(ぼかしは使わず、うすい丸を重ねる) */
-function Tama({ seed, n, box, colors, delay }: { seed: number; n: number; box: [number, number, number, number]; colors: string[]; delay: number }) {
+export function Tama({ seed, n, box, colors, delay }: { seed: number; n: number; box: [number, number, number, number]; colors: string[]; delay: number }) {
   const r = rnd(seed);
   return (
     <g className="nb-fade" style={dl(delay)}>
@@ -797,7 +846,7 @@ function ArtUme({ id }: { id: string }) {
   );
 }
 
-function Frame({ color, inset = 34 }: { color: string; inset?: number }) {
+export function Frame({ color, inset = 34 }: { color: string; inset?: number }) {
   return (
     <>
       <rect x={inset} y={inset} width={W - inset * 2} height={H - inset * 2} fill="none" stroke={color} strokeWidth={3} className="nb-fade" style={dl(0.1)} />
@@ -883,7 +932,7 @@ function ArtBotan({ id }: { id: string }) {
 }
 
 /** 屏風の金の雲(すやり霞): 長い帯の上に 短い段がのる形 */
-function KinKumo({ x, y, w, h, delay, id }: { x: number; y: number; w: number; h: number; delay: number; id: string }) {
+export function KinKumo({ x, y, w, h, delay, id }: { x: number; y: number; w: number; h: number; delay: number; id: string }) {
   return (
     <g className="nb-fade" style={dl(delay)}>
       <rect x={x + w * 0.16} y={y - h * 0.62} width={w * 0.52} height={h} rx={h / 2} fill={`url(#${id}-kinkumo)`} stroke="#c9993a" strokeWidth={1.4} />
@@ -895,7 +944,7 @@ function KinKumo({ x, y, w, h, delay, id }: { x: number; y: number; w: number; h
 }
 
 /** 空を飛ぶ鶴(左へ飛ぶ・横から見たすがた) */
-function Tsuru({ x, y, s, delay }: { x: number; y: number; s: number; delay: number }) {
+export function Tsuru({ x, y, s, delay }: { x: number; y: number; s: number; delay: number }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`}>
       <g className="nb-fly" style={dl(delay)}>
@@ -1279,7 +1328,7 @@ function ArtHanawa({ id }: { id: string }) {
 }
 
 /** 写真の額。飾りは白いふちと外だけ(顔にかけない) */
-function PhotoFrame({ id, box, photo, round }: { id: string; box: { x: number; y: number; w: number; h: number }; photo?: string; round?: boolean }) {
+export function PhotoFrame({ id, box, photo, round }: { id: string; box: { x: number; y: number; w: number; h: number }; photo?: string; round?: boolean }) {
   const b = 22;
   const rx = round ? 26 : 4;
   return (
@@ -1575,6 +1624,30 @@ export const NB_CSS = `
 @keyframes nbSeal{from{transform:scale(1.8);opacity:0}to{transform:none;opacity:1}}
 @keyframes nbSnow{from{transform:translateY(-50px);opacity:0}12%{opacity:1}88%{opacity:1}to{transform:translateY(90px);opacity:0}}
 @keyframes nbSway{0%{transform:translate(0,-30px) rotate(0);opacity:0}15%{opacity:.9}50%{transform:translate(24px,20px) rotate(120deg)}85%{opacity:.9}100%{transform:translate(-10px,70px) rotate(240deg);opacity:0}}
+/* 2026-12-31 に足した動き */
+.nb-card .nb-driftA{transform-box:fill-box;transform-origin:center;animation:nbDriftA 12s linear infinite both}
+.nb-card .nb-driftB{transform-box:fill-box;transform-origin:center;animation:nbDriftB 12s linear infinite both}
+.nb-card .nb-tw{transform-box:fill-box;transform-origin:center;animation:nbTw 3s ease-in-out infinite both}
+.nb-card .nb-spin{transform-box:fill-box;transform-origin:center;animation:nbSpin 60s linear infinite}
+.nb-card .nb-float{animation:nbFloat2 7s ease-in-out infinite alternate}
+.nb-card .nb-rollL{transform-box:fill-box;transform-origin:center;animation:nbRollL 1.5s cubic-bezier(.25,.8,.3,1) both}
+.nb-card .nb-rollR{transform-box:fill-box;transform-origin:center;animation:nbRollR 1.5s cubic-bezier(.25,.8,.3,1) both}
+.nb-card .nb-hane{transform-box:fill-box;transform-origin:center;animation:nbHane 1.8s cubic-bezier(.2,.7,.3,1) both}
+.nb-card .nb-drop{transform-box:fill-box;transform-origin:center bottom;animation:nbDrop 1s cubic-bezier(.3,1.5,.5,1) both}
+.nb-card .nb-hop{transform-box:fill-box;transform-origin:center bottom;animation:nbHop 1.6s ease-in-out infinite}
+.nb-card .nb-walk{animation:nbWalk 2.4s cubic-bezier(.3,.8,.3,1) both}
+.nb-card.nb-still .nb-amb{display:none}
+@keyframes nbDriftA{from{transform:translate(0,0) rotate(0);opacity:0}8%{opacity:.9}88%{opacity:.85}to{transform:translate(90px,1560px) rotate(560deg);opacity:0}}
+@keyframes nbDriftB{from{transform:translate(0,0) rotate(0);opacity:0}8%{opacity:.9}88%{opacity:.85}to{transform:translate(-90px,1560px) rotate(-520deg);opacity:0}}
+@keyframes nbTw{0%,100%{transform:scale(.1);opacity:0}50%{transform:scale(1);opacity:.95}}
+@keyframes nbSpin{to{transform:rotate(360deg)}}
+@keyframes nbFloat2{from{transform:translateX(-14px)}to{transform:translateX(14px)}}
+@keyframes nbRollL{from{transform:translateX(-620px) rotate(-420deg);opacity:0}20%{opacity:1}to{transform:none;opacity:1}}
+@keyframes nbRollR{from{transform:translateX(620px) rotate(420deg);opacity:0}20%{opacity:1}to{transform:none;opacity:1}}
+@keyframes nbHane{from{transform:translate(-520px,620px) rotate(-260deg);opacity:0}25%{opacity:1}to{transform:none;opacity:1}}
+@keyframes nbDrop{from{transform:translateY(-360px);opacity:0}40%{opacity:1}to{transform:none;opacity:1}}
+@keyframes nbHop{0%,55%,100%{transform:none}25%{transform:translateY(-34px)}}
+@keyframes nbWalk{from{transform:translateX(-260px);opacity:0}25%{opacity:1}to{transform:none;opacity:1}}
 .nb-card.nb-still *{animation:none!important}
 @media (prefers-reduced-motion:reduce){.nb-card *{animation:none!important}}
 `;
@@ -1590,6 +1663,10 @@ function artOf(d: DesignId, id: string, photo?: string): ReactNode {
     case "hanawa": return <ArtHanawa id={id} />;
     case "shashin_ume": return <ArtShashinUme id={id} photo={photo} />;
     case "shashin_hana": return <ArtShashinHana id={id} photo={photo} />;
+    default: {
+      const A = MORE_ART[d];
+      return A ? <A id={id} photo={photo} /> : null;
+    }
   }
 }
 
@@ -1610,6 +1687,7 @@ export function CardArt({ card, fonts, id, still, className, svgRef, photo }: { 
           </g>
         </g>
       )}
+      {!still && AMB[card.d] && <Ambient kind={AMB[card.d].kind} color={AMB[card.d].color} seed={card.d.length} />}
       <g data-texts="1">
         {texts.map((t, i) => (
           <text

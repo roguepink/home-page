@@ -16,7 +16,7 @@ const FONTS: Fonts = { brush: brush.style.fontFamily, min: min.style.fontFamily,
 /** この時刻をすぎたら カードは出ない(小正月の終わり) */
 const END = "2027-01-16T00:00:00+09:00";
 
-const FRONT: Card = { d: "hinode", g: "kinga", m: "本年も どうぞよろしく お願いいたします。", f: "ROGUE PINK", t: "" };
+const FRONT: Card = { d: "kadomatsu", g: "kinga", m: "本年も どうぞよろしく お願いいたします。", f: "ROGUE PINK", t: "" };
 const BACK: Card = { d: "ume", g: "akeome", m: "", f: "", t: "" };
 
 export default function NengaCard() {
@@ -68,7 +68,7 @@ export default function NengaCard() {
                 {play ? <CardArt key={`b${play}`} card={BACK} fonts={FONTS} id="hpnb" className="block h-auto w-full" /> : <div style={{ aspectRatio: "1000 / 1480" }} className="bg-[#fdf8ee]" />}
               </div>
               <div className="absolute right-[2%] top-0 w-[74%] rotate-[5deg] overflow-hidden rounded-[10px] bg-white shadow-[0_14px_30px_-8px_rgba(0,0,0,0.6)] ring-1 ring-[#e9c46a]/70">
-                {play ? <CardArt key={`f${play}`} card={FRONT} fonts={FONTS} id="hpnf" className="block h-auto w-full" /> : <div style={{ aspectRatio: "1000 / 1480" }} className="bg-[#1d2a5c]" />}
+                {play ? <CardArt key={`f${play}`} card={FRONT} fonts={FONTS} id="hpnf" className="block h-auto w-full" /> : <div style={{ aspectRatio: "1000 / 1480" }} className="bg-[#1e0d10]" />}
               </div>
             </Link>
 
@@ -89,7 +89,7 @@ export default function NengaCard() {
                 <span className="inline-block">お正月の音楽つき。</span>
               </p>
               <ul className={`${maru.className} mt-4 flex flex-wrap justify-center gap-2 text-[12px] font-bold text-[#7e0c1f] sm:justify-start`}>
-                {["デザイン 9種", "ひとこと 42", "お正月の音楽 10曲"].map((t) => (
+                {["デザイン 20種", "ひとこと 43", "お正月の音楽 10曲"].map((t) => (
                   <li key={t} className="rounded-full bg-[linear-gradient(180deg,#fff6d8,#f1cf7a)] px-3 py-1 shadow-sm">
                     {t}
                   </li>
