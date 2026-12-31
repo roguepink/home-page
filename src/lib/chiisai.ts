@@ -3,6 +3,7 @@
 //   使い方: <img src={src} {...chiisai(src, "33vw")} />。sizes = 画面の中での幅。
 //   一覧に無い絵は もとのまま出る(新しい絵を足しても こわれない)。小さい版を足すとき: python3 scripts/make-chiisai.py public/…/絵.jpg(この一覧も書きかわる)
 const MOTO: Record<string, number> = {
+  "/anime-30en/ep06_poster.jpg": 720,
   "/anime-30en/ep01_poster.jpg": 720,
   "/anime-30en/ep02_poster.jpg": 720,
   "/anime-30en/ep03_poster.jpg": 720,

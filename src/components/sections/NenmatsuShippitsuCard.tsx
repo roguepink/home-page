@@ -130,7 +130,7 @@ export default function NenmatsuShippitsuCard() {
   const [lead, ...rest] = entry.paragraphs;
 
   return (
-    <section id="nenmatsu-shippitsu" className="mx-auto max-w-3xl px-6 pt-28 sm:pt-36">
+    <section id="nenmatsu-shippitsu" className="mx-auto max-w-3xl px-6 pt-16 sm:pt-24">
       <article className="ns-card relative rounded-[28px] p-[2px] shadow-[0_30px_70px_-26px_rgba(10,6,40,0.9)]">
         <div className="relative overflow-hidden rounded-[26px] bg-[linear-gradient(180deg,#0a0f2e_0%,#151a46_42%,#2b1638_78%,#1a0f24_100%)] text-[#fdf3e3]">
           {/* 上の札 */}
