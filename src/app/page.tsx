@@ -10,6 +10,8 @@ import Contact from "@/components/sections/Contact";
 import FlowingName from "@/components/FlowingName";
 import Reveal from "@/components/Reveal";
 import IzakayaComingSoon from "@/components/sections/IzakayaComingSoon";
+import KonyaIzakayaCard from "@/components/sections/KonyaIzakayaCard";
+import KonyaMade from "@/components/sections/KonyaMade";
 import { IS_SEASON, IS_XMAS } from "@/lib/season";
 import XmasDivider from "@/components/season/XmasDivider";
 import Snowfall from "@/components/season/Snowfall";
@@ -50,6 +52,8 @@ export default function Home() {
       <main>
         {/* 最初の画面: 立体のロゴ(2026-12-26 作りなおし。中身は intro/stage3d.js) */}
         <HeroIntro />
+        {/* 2026-12-31 ノブさん「今日の夜10時からオープン。今夜 始めます、の形で一番上に」→ 居酒屋ノブの開店のお知らせ。0時に自分で消える(src/lib/izakaya-konya.ts) */}
+        <KonyaIzakayaCard />
         {/* お正月版: キャラクターが 1画面まるごとで ごあいさつ(2026-12-27 ノブさん「今回はメインで挨拶までさせたい」) */}
         <SgGoaisatsu />
         {/* 2026-12-31 ノブさん「第6話を ホームページにも。今までとちょっと違う感じで、年末なので イメージを変えて」→ 30円の先生 第6話だけの大きな1枚(立体のボールが とびだす)。1月10日が終わると 自分で消える */}
@@ -116,6 +120,7 @@ export default function Home() {
             来年また出すときは ChristmasSpotlight の section を ここに もどす */}
         {/* 2026-11-19 ノブさん: 上のほうに「居酒屋ノブ」のカード。いまは「ただいま準備中・近日公開予定」。
             開店するときは IzakayaCard(news.json を読んで 次の開店日・マスターの回を出す)に差しかえる */}
+        <KonyaMade>
         <section id="izakaya" className="mx-auto max-w-3xl px-6 pt-12 sm:pt-16">
           {IS_XMAS && <XmasDivider kind="stocking" />}
           <Reveal>
@@ -124,6 +129,7 @@ export default function Home() {
             </SgWaku>
           </Reveal>
         </section>
+        </KonyaMade>
         {/* 2026-12-18 ノブさん: トップを整理。ナンプレ・ゾンビ無双のお知らせは /games、新しい執筆の札は /writing、
             オブラ・エテルナ(工事のようす・思想)は /obra-eterna にまとめた。トップには まとまった1枚(ObraTopCard)を置き、そこから飛ぶ */}
         <section id="obra-eterna" className="mx-auto max-w-3xl px-6 pt-12 sm:pt-16">

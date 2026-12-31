@@ -1,0 +1,17 @@
+/* 居酒屋ノブ「今夜 開店」のカード。見えたときに1回だけ、明かりがつき のれんがゆれる。あとは止まっている */
+.kn-card { background: linear-gradient(150deg, #ffcf7a, #b3261a 38%, #3a1420 70%, #e8a33d); box-shadow: 0 26px 60px -18px rgba(190, 50, 24, 0.55); }
+.kn-stage { aspect-ratio: 540 / 700; }
+.kn-yami { background: linear-gradient(180deg, rgba(9, 7, 22, 0.9), rgba(9, 7, 22, 0.78)); opacity: 0; }
+.kn-sao { background: linear-gradient(180deg, #d9b06a, #8a5a26 55%, #4e2f12); box-shadow: 0 6px 10px rgba(0, 0, 0, 0.45); }
+.kn-noren { perspective: 620px; }
+.kn-nuno { transform-origin: 50% 0; background: linear-gradient(90deg, rgba(0, 0, 0, 0.28), transparent 18%, rgba(255, 255, 255, 0.07) 48%, transparent 80%, rgba(0, 0, 0, 0.3)), linear-gradient(180deg, #17224a, #26376e 72%, #1a2650); box-shadow: 0 12px 16px -6px rgba(0, 0, 0, 0.55); }
+.kn-ji { color: #fff2d2; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.35); }
+.kn-kin { color: #ffdf94; text-shadow: 0 2px 0 #6a2310, 0 0 26px rgba(255, 150, 50, 0.55); }
+.kn-machi .kn-yami { opacity: 1; }
+.kn-machi .kn-kin { text-shadow: 0 2px 0 #6a2310; }
+@media (prefers-reduced-motion: no-preference) {
+  .kn-tsuku .kn-yami { animation: kn-akari 1.7s ease-out both; }
+  .kn-tsuku .kn-nuno { animation: kn-yure 2.6s cubic-bezier(0.3, 0.6, 0.4, 1) both; animation-delay: calc(var(--i) * 0.09s + 0.25s); }
+}
+@keyframes kn-akari { 0% { opacity: 1; } 18% { opacity: 0.45; } 26% { opacity: 0.85; } 44% { opacity: 0.25; } 52% { opacity: 0.5; } 100% { opacity: 0; } }
+@keyframes kn-yure { 0% { transform: rotateX(0); } 24% { transform: rotateX(48deg); } 50% { transform: rotateX(-15deg); } 72% { transform: rotateX(9deg); } 88% { transform: rotateX(-3deg); } 100% { transform: rotateX(0); } }
