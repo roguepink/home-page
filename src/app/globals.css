@@ -348,7 +348,8 @@ html[data-intro] header { opacity: 0 !important; pointer-events: none; }
 }
 /* お正月版は背景が明るいので、落ち着いた金色 */
 html[data-season="oshougatsu"] {
-  --rittai-atsumi: #a87a1e;
-  --rittai-kage: 0 1px 0 #7d5510, 0 2px 0 #fff, 0 4px 6px rgba(120, 80, 20, 0.28);
-  --rittai-men: linear-gradient(180deg, #cf9c32 20%, #996a10 55%, #bb8624 85%);
+  /* 2027-01-01 ノブさん「ありがとうの文も 少し立体感を。全体的に高級な感じに」→ 金の面 + 下へ3段の厚み + 上に細い光 */
+  --rittai-atsumi: #7a4e08;
+  --rittai-kage: 0 0.05em 0 #7a4e08, 0 0.1em 0 #5a3905, 0 0.16em 0.12em rgba(70, 40, 5, 0.38), 0 0.42em 0.7em rgba(120, 78, 18, 0.30);
+  --rittai-men: linear-gradient(180deg, #dcb14a 6%, #b98318 46%, #8f600a 56%, #c59228 100%);
 }

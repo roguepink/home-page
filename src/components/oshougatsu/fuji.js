@@ -8,6 +8,9 @@ const { HEAD, VS, FULL, WORD_VS, BLUR_FS, f, OUTER, INNER, FLOOR, FOCAL, WT, MIR
 export const DURATION = { long: 4.9, short: 2.3 };
 const C = 2600; // 富士山までの距離(ここで 1 = ロゴの線の 1)
 const SHOGEKI = 2.72; // ドーンの時刻
+// 止まったときの向き [横, 縦] と 厚みの倍率(2027-01-01 ノブさん「もう少し 3D 化」→ 少しだけ ななめにして 金の厚みを見せる)
+const MUKI = [-0.26, 0.05], ATSUMI = 1.5;
+const NOBASU = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, ATSUMI, 0, 0, 0, 0, 1];
 
 // ---------------------------------------------------------------- 富士山の形
 const rnd = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
@@ -160,8 +163,11 @@ float kasumi(vec2 p, vec2 c, float w, float h){ vec2 q = abs(p - c) - vec2(w - h
 void main(){
   vec2 p = (gl_FragCoord.xy - uV.xy) / uV.z; float aa = 0.8 / uV.z, sl = (1.0 - uKs) * 260.0;
   float k = min(min(kasumi(p, vec2(-330.0 - sl, 150.0), 190.0, 17.0), kasumi(p, vec2(-420.0 - sl, 112.0), 210.0, 21.0)), min(min(kasumi(p, vec2(340.0 + sl, 60.0), 175.0, 17.0), kasumi(p, vec2(400.0 + sl, 20.0), 215.0, 21.0)), min(kasumi(p, vec2(-390.0 - sl, -96.0), 220.0, 18.0), kasumi(p, vec2(330.0 + sl, 330.0), 130.0, 15.0))));
-  vec3 kc = mix(vec3(0.93, 0.72, 0.33), vec3(0.985, 0.835, 0.50), 0.55 * h21(floor(p / 9.0)) + 0.45 * smoothstep(-20.0, 0.0, k));
-  kc = mix(kc, vec3(0.80, 0.55, 0.20), 1.0 - smoothstep(0.6, 0.6 + aa * 1.6, abs(k + 1.0)));
+  // 金ぱくの雲: 細かい砂子(すなご)・上から下へ ゆるい つや・ふちに 細い線
+  float tsuya = smoothstep(-21.0, -3.0, k);
+  vec3 kc = mix(vec3(0.99, 0.87, 0.56), vec3(0.90, 0.68, 0.30), tsuya * 0.55 + 0.45 * smoothstep(0.4, 0.9, h21(floor(p / 2.2))));
+  kc += vec3(1.0, 0.95, 0.8) * 0.16 * step(0.93, h21(floor(p / 3.1) + 7.0));
+  kc = mix(kc, vec3(0.74, 0.50, 0.16), 1.0 - smoothstep(0.7, 0.7 + aa * 1.6, abs(k + 1.2)));
   float a = (1.0 - smoothstep(-aa, aa, k)) * smoothstep(0.0, 0.25, uKs) * 0.94; o = vec4(kc * a, a);
   float t = uE - ${f(SHOGEKI)}; if (t > 0.0 && t < 0.7) { float r = 1500.0 * (1.0 - exp(-t * 3.4)), d = abs(length(p * vec2(1.0, 1.12)) - r), w = 14.0 + 120.0 * t, g = exp(-pow(d / w, 2.0)) * pow(1.0 - t / 0.7, 1.6) * 0.85; o = o * (1.0 - g) + vec4(vec3(1.0, 0.93, 0.76), 1.0) * g; }
 }`;
@@ -284,7 +290,7 @@ export function stateAt(t, short, lay, W, H) {
   const flash = e < SHOGEKI ? 0 : Math.exp(-ut * 5.2) * 0.5, yure = flash * rs * 76 * (short ? 0.7 : 1), qx = Math.sin(e * 97) * yure, qy = Math.cos(e * 83) * yure;
   const end = short ? DURATION.short + T0 : DURATION.long;
   return {
-    e, s, D: FOCAL, rs, model: mul(rotX(pitch), mul(rotY(yaw2), rotZ(roll))),
+    e, s, D: FOCAL, rs, model: mul(mul(rotX(pitch + MUKI[1] * smooth(b)), mul(rotY(yaw2 + MUKI[0] * smooth(b)), rotZ(roll))), NOBASU),
     cx: (e < SHOGEKI ? lerp(yx, mx, da) : lerp(mx, lay.logo.cx, bm)) + qx * 0.5, cy: (e < SHOGEKI ? lerp(yy, my, a * a) - arc : lerp(my, lay.logo.cy, bm)) + qy * 0.5,
     vx: lay.logo.cx + qx, vy: lay.logo.cy + qy, k: [yaw, kh, dist, hor], asa, sun, umi: 1 - smooth(range(e, 2.75, 3.6)), floor: smooth(range(e, 3.0, 3.9)), ks: out3(range(e, 3.1, 4.3)),
     yama: smooth(range(e, 1.25, 1.8)) * (1 - smooth(range(e, 1.95, 2.5))), atsu: Math.pow(1 - a, 2), light: (1 - out3(range(e, SHOGEKI, end))) * 1.9, flash, bloom: lerp(0.85, 0.02, range(asa, 0.35, 0.95)) + flash * 0.4 + 0.5 * (a > 0 && a < 1 ? 1 - a : 0),
