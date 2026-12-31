@@ -19,6 +19,23 @@ const END = "2027-01-16T00:00:00+09:00";
 const FRONT: Card = { d: "kadomatsu", g: "kinga", m: "本年も どうぞよろしく お願いいたします。", f: "ROGUE PINK", t: "" };
 const BACK: Card = { d: "ume", g: "akeome", m: "", f: "", t: "" };
 
+// 年賀状をつくる ボタン(厚み=下の濃い金・ゆっくり上下・3秒ごとに「ポン」と沈む・光が走る)
+const BTN_CSS = `
+.nbb-wrap{perspective:600px}
+.nbb{position:relative;display:inline-block;border-radius:9999px;background:#7a3f08;padding-bottom:7px;box-shadow:0 14px 22px -10px rgba(40,0,8,.75);transform:rotateX(14deg);transform-origin:50% 100%;animation:nbbFloat 3.2s ease-in-out infinite;-webkit-tap-highlight-color:transparent}
+.nbb-face{position:relative;display:flex;align-items:center;gap:12px;overflow:hidden;border-radius:9999px;padding:16px 16px 16px 30px;font-size:21px;font-weight:800;letter-spacing:.06em;color:#8a0f22;background:linear-gradient(180deg,#fffdf3 0%,#ffeaa6 45%,#f4c24c 100%);box-shadow:inset 0 2px 0 rgba(255,255,255,.95),inset 0 -3px 0 rgba(176,110,20,.45);animation:nbbPush 3.2s ease-in-out infinite}
+.nbb-shine{position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.85) 48%,transparent 60%);background-size:260% 100%;animation:nbbShine 3.2s ease-in-out infinite}
+.nbb-arrow{position:relative;display:flex;height:34px;width:34px;align-items:center;justify-content:center;border-radius:9999px;background:linear-gradient(180deg,#e0303f,#a3122a);color:#fff3c4;font-size:13px;padding-left:2px;box-shadow:0 2px 0 #6b0a18;animation:nbbNudge 1.6s ease-in-out infinite}
+.nbb:hover .nbb-face{background:linear-gradient(180deg,#ffffff 0%,#fff0b8 45%,#f7cb5c 100%)}
+.nbb:active{padding-bottom:2px;margin-top:5px;animation:none}
+.nbb:active .nbb-face{animation:none}
+@keyframes nbbFloat{0%,100%{transform:rotateX(14deg) translateY(0)}50%{transform:rotateX(8deg) translateY(-4px)}}
+@keyframes nbbPush{0%,84%,100%{transform:translateY(0)}89%{transform:translateY(5px)}94%{transform:translateY(-1px)}}
+@keyframes nbbShine{0%,55%{background-position:120% 0}85%,100%{background-position:-30% 0}}
+@keyframes nbbNudge{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
+@media (prefers-reduced-motion:reduce){.nbb,.nbb-face,.nbb-shine,.nbb-arrow{animation:none!important}.nbb{transform:none}}
+`;
+
 export default function NengaCard() {
   const over = useSyncExternalStore(
     () => () => {},
@@ -50,7 +67,7 @@ export default function NengaCard() {
 
   return (
     <section id="nenga" className="mx-auto max-w-3xl px-6 pt-16 sm:pt-24">
-      <style>{NB_CSS}</style>
+      <style>{NB_CSS + BTN_CSS}</style>
       <div ref={box} className="relative overflow-hidden rounded-[26px] bg-[linear-gradient(135deg,#e9c46a,#fff1c2_40%,#c9993a)] p-[3px] shadow-[0_18px_50px_-20px_rgba(150,20,30,0.55)]">
         <div className="relative overflow-hidden rounded-[23px] bg-[radial-gradient(120%_90%_at_20%_10%,#d8323c_0%,#b3132a_55%,#7e0c1f_100%)] text-[#fff6e0]">
           {/* 金の水引と 小さな梅の地紋 */}
@@ -74,34 +91,40 @@ export default function NengaCard() {
 
             {/* 文とボタン */}
             <div className="min-w-0 text-center sm:text-left">
-              <p className="inline-flex items-center gap-2 rounded-full bg-[#fff3c4]/15 px-3 py-1 text-[11px] font-bold tracking-[0.18em] text-[#ffe08a] ring-1 ring-[#ffe08a]/40">
+              <p className="inline-flex items-center gap-2 rounded-full bg-[#fff3c4]/20 px-4 py-1.5 text-[14px] font-bold tracking-[0.14em] text-[#ffeeb0] ring-1 ring-[#ffe08a]/60">
                 2027 ひつじ年 ・ 無料
               </p>
-              <h3 className={`${min.className} mt-3 text-[clamp(25px,7vw,36px)] font-extrabold leading-tight text-[#fff3c4] [text-wrap:balance]`}>
+              <h3 className={`${min.className} mt-3.5 text-[clamp(32px,9.6vw,44px)] font-extrabold leading-[1.22] text-[#fff6d2] [text-shadow:0_2px_0_rgba(90,6,20,0.55)] [text-wrap:balance] sm:text-[40px]`}>
                 <span className="inline-block">花がひらく、</span>
                 <span className="inline-block">動く年賀状</span>
               </h3>
-              <p className={`${maru.className} mt-3 text-[14px] leading-relaxed text-[#ffe9d6]`}>
+              <p className={`${maru.className} mt-4 text-[17px] font-bold leading-[1.75] text-[#fff8ec]`}>
                 <span className="inline-block">その場で つくって、</span>
                 <span className="inline-block">そのまま LINE で送れます。</span>
                 <br />
                 <span className="inline-block">写真も入れられて、</span>
                 <span className="inline-block">お正月の音楽つき。</span>
               </p>
-              <ul className={`${maru.className} mt-4 flex flex-wrap justify-center gap-2 text-[12px] font-bold text-[#7e0c1f] sm:justify-start`}>
+              <ul className={`${maru.className} mt-5 flex flex-wrap justify-center gap-2 text-[14.5px] font-bold sm:justify-start`}>
                 {["デザイン 20種", "ひとこと 43", "お正月の音楽 10曲"].map((t) => (
-                  <li key={t} className="rounded-full bg-[linear-gradient(180deg,#fff6d8,#f1cf7a)] px-3 py-1 shadow-sm">
+                  <li key={t} className="rounded-full bg-[#8f1026] px-3.5 py-1.5 text-[#ffeeb0] ring-1 ring-[#ffe08a]/70">
                     {t}
                   </li>
                 ))}
               </ul>
-              <Link
-                href="/nenga"
-                className={`${maru.className} mt-5 inline-flex items-center gap-2 rounded-full bg-[linear-gradient(180deg,#fff3c4,#e9b949)] px-7 py-3 text-[16px] font-bold text-[#7e0c1f] shadow-[0_6px_0_#8a5a12,0_10px_20px_-6px_rgba(0,0,0,0.5)] transition active:translate-y-[3px] active:shadow-[0_3px_0_#8a5a12]`}
-              >
-                年賀状をつくる
-                <span aria-hidden>→</span>
-              </Link>
+              {/* 2026-12-31 ノブさん「押せるのか分からない。そこだけ 3D で動きを」→ 厚みのある立体のボタン。ときどき押されるように沈み、光が走る */}
+              <div className="nbb-wrap mt-6 flex justify-center sm:justify-start">
+                <Link href="/nenga" className={`${maru.className} nbb`}>
+                  <span className="nbb-face">
+                    <span className="nbb-shine" aria-hidden />
+                    <span className="relative">年賀状をつくる</span>
+                    <span className="nbb-arrow" aria-hidden>
+                      ▶
+                    </span>
+                  </span>
+                </Link>
+              </div>
+              <p className="mt-3 text-center text-[13.5px] font-bold text-[#fff1c8] sm:text-left">タップすると、すぐ つくれます(無料)</p>
             </div>
           </div>
         </div>
