@@ -173,3 +173,12 @@ npx --no-install tsc --noEmit && npx --no-install next build && npx --no-install
 - 届いたページは **検索に出さない**(noindex)。sitemap にも入れない。LINE に出る題名は「〇〇さんから 年賀状が届きました」、絵は `public/nenga/todoita.jpg`
 - 届いた画面(`Todoita`・Nenga.tsx)は 立体の年賀はがき。「ひらく」で くるっと裏返って 絵の面が出る。ぼかしのフィルターは使わない
 - 手元で試すときは `NENGA_MEM=1`(仮の置き場)をつけて `next start`
+
+# フラワーレターの短いリンクと 透けるカード(★ 2027-01-01 ノブさん「フラワーレターも LINE の見え方をシンプルに。ちゃんと作り込んで」)
+
+- 年賀状と同じ仕組み。送るときは 中身(お花・形・色・手紙・名前・写真の番号)を **60日だけ預けて**、短い番号のリンク `/hana/k3x9a2mq` にする(花束の手紙も、お返しの一輪も)。部品は `src/lib/hana-store.ts`、入口は `/api/hana`(よそのサイトからは 403・10分に60通まで)、届いたページは `src/app/hana/[id]/page.tsx`
+- **預けられないときは、今までの長いリンク(# のうしろに中身)で送る。**前に送った長いリンクも そのまま開ける。この予備は消さない
+- 届いたページは **検索に出さない**(noindex・sitemap にも入れない)。LINE に出る題名は「〇〇さんから フラワーレターが届きました」「〇〇さんから 一輪のお花が届きました」、絵は `public/flower-letter/todoita.jpg`・`todoita_rin.jpg`
+- LINE の文は2行(「〇〇さんから フラワーレターです💐」「▼ 押すと ひらきます」)+リンク。「さん」のつけ方は `src/lib/hana-san.ts`
+- **透けるカード**(`public/flower-letter/jibun/butai.html` の `FADE`): ノブさん「薄くすると裏のお花が見えていいけど、文字が見えづらくなる」→ **うすくするのは 紙・リボンだけ。字は うすくしない**(字のうしろに 紙の色の ふちどり `FADE_MOJI`)。元の道具 digital-bouquet の `tools/letter/stage.html` にも同じ直しを入れてある(2つは そろえておく)
+- 手元で試すときは 年賀状と同じ `NENGA_MEM=1`

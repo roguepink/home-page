@@ -9,6 +9,9 @@
 //   ・手紙のカードは、注文の動画を作る道具(digital-bouquet/tools/letter/stage.html)の写し public/flower-letter/jibun/butai.html を
 //     花の動画の上に重ねて、setTime(秒) で動かす。見た目は注文の動画と同じ(手紙の形・色・書体・飾り・札から出る動き)
 //   ・中身は全部 リンクの # の中(h1. + base64url の JSON)。写真だけは 受付係に60日 預ける(年賀状と同じ /nenga-photo)
+//   ・★ 2027-01-01 ノブさん「フラワーレターの方も LINE の送った時の見え方をシンプルに。ちゃんと作り込んで」→ 送るときは 中身を 60日だけ預けて
+//     短い番号のリンク(/hana/k3x9a2mq)にする(src/lib/hana-store.ts・年賀状と同じ)。預けられないときは 今までの長いリンクで送る。
+//     前に送った長いリンクも そのまま開ける。LINE の文は2行、題名は「〇〇さんから フラワーレターが届きました」
 //   ・曲は Flow Music で作った歌なしの曲(注文のときと同じ13曲)。public/flower-letter/jibun/kyoku/。開いただけでは鳴らない
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -17,6 +20,7 @@ import { script } from "@/lib/fonts";
 import { RIN, rinMini } from "@/lib/hana-rin";
 import { Kakomi, KinSen, RinRing, PAPER_GRID } from "@/components/flower-letter/Kazari";
 import { chiisai } from "@/lib/chiisai";
+import { sanKara } from "@/lib/hana-san";
 
 const fZen = Zen_Maru_Gothic({ weight: "700", subsets: ["latin"], display: "swap", preload: false });
 const fKlee = Klee_One({ weight: "600", subsets: ["latin"], display: "swap", preload: false });
@@ -92,15 +96,6 @@ const yori = (f: string) => (f ? (/より$/.test(f.trim()) ? f.trim() : `${f.tri
 // 呼び捨ては直接送る分にはいいけど、今回は会社を通しているので 全てのものに」
 // → こちら(ROGUE PINK)の言葉として出る所(LINE の文・受け取った画面の「とどきました」)は「ゆうたさんから」。
 //   お手紙・カードの中の「〇〇より」は 送る人が自分で書く署名なので そのまま
-/** もう呼び方がついている名前(おばあちゃん・お母さん・ママ・家族一同 など)には「さん」を足さない */
-const KEISHO = /(さん|ちゃん|くん|君|様|さま|先生|せんせい|殿|一同|いちどう|ママ|パパ|みんな|家族|かぞく|ばあば|じいじ|母|父|祖母|祖父|兄|姉|弟|妹|娘|息子|夫|妻)$/;
-/** 「ゆうたより」「ゆうた」→「ゆうたさんから」 */
-const sanKara = (f: string) => {
-  const n = f.trim().replace(/(より|から)$/, "").trim();
-  if (!n) return "";
-  return `${KEISHO.test(n) ? n : `${n}さん`}から`;
-};
-
 const FINALS = ["お誕生日\nおめでとう", "いつも\nありがとう", "ご結婚\nおめでとう", "大好きだよ", "これからも\nよろしくね", "おつかれさまでした"];
 
 // ---------- カードの中身(リンクの # に入る) ----------
@@ -179,6 +174,29 @@ const heOf = (f: string) => {
 };
 
 const encodeCard = (c: Card) => "h1." + b64e(JSON.stringify(c));
+
+// ---------- 短いリンク(2027-01-01) ----------
+// 中身を預けて /hana/<8字> にする。できないときは 今までの長いリンク(# のうしろに中身)を そのまま返す。同じ中身は 1回しか預けない
+const shortMemo = new Map<string, Promise<string>>();
+function shorten(v: "h" | "r", c: Card | Rin, long: string): Promise<string> {
+  const key = JSON.stringify({ v, c });
+  const have = shortMemo.get(key);
+  if (have) return have;
+  const url = (async () => {
+    try {
+      const ctl = new AbortController();
+      const timer = window.setTimeout(() => ctl.abort(), 6000);
+      const r = await fetch("/api/hana", { method: "POST", headers: { "content-type": "application/json" }, body: key, signal: ctl.signal });
+      window.clearTimeout(timer);
+      const j = (await r.json()) as { id?: string | null };
+      if (r.ok && typeof j.id === "string" && /^[a-z0-9]{8}$/.test(j.id)) return `${BASE_URL}/${j.id}`;
+    } catch {}
+    shortMemo.delete(key); // 次に押したとき もう一度ためす
+    return long;
+  })();
+  shortMemo.set(key, url);
+  return url;
+}
 function decodeCard(hash: string): Card | null {
   const h = hash.replace(/^#/, "");
   if (!h.startsWith("h1.")) return null;
@@ -497,8 +515,8 @@ function RinPlayer({ rin, go, onDone, music }: { rin: Rin; go: number; onDone?: 
 // ① LINE のトークにどう届くか(吹き出し+リンクのカード) ② ひらくとどう見えるか(受け取る画面そのもの) → この内容で送る
 /** 見本の中の 受け取る画面の幅(下の送るボタンの分をあけて、縦長のまま入るように) */
 const MIHON_W = "min(100%, max(240px, calc((100svh - 230px) * 9 / 16)))";
-function Mihon({ lineText, children, onBack, onSend, onOther, busy, copied, err }: {
-  lineText: string; children: React.ReactNode; onBack: () => void; onSend: () => void; onOther: () => void;
+function Mihon({ lineText, ogTitle, ogImg, children, onBack, onSend, onOther, busy, copied, err }: {
+  lineText: string; ogTitle: string; ogImg: string; children: React.ReactNode; onBack: () => void; onSend: () => void; onOther: () => void;
   busy?: string; copied?: boolean; err?: string;
 }) {
   useEffect(() => {
@@ -533,20 +551,21 @@ function Mihon({ lineText, children, onBack, onSend, onOther, busy, copied, err 
               <div className="whitespace-pre-wrap break-all rounded-[18px] rounded-tl-[4px] bg-white px-3 py-2 text-[13.5px] leading-relaxed">
                 {lineText}
                 {"\n"}
-                <span className="text-[#2a62c4] underline">{BASE_URL}#…</span>
+                <span className="text-[#2a62c4] underline">{BASE_URL.replace("https://", "")}/…</span>
               </div>
               <div className="mt-1.5 w-[min(100%,236px)] overflow-hidden rounded-[14px] bg-white">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/flower-letter/teaser.jpg" alt="" className="aspect-[1.91/1] w-full object-cover" />
+                <img src={ogImg} alt="" className="aspect-[1.91/1] w-full object-cover" />
                 <div className="px-3 py-2">
-                  <p className="text-[12.5px] font-bold leading-snug">フラワーレターが とどきました</p>
+                  <p className="text-[12.5px] font-bold leading-snug">{ogTitle}</p>
+                  <p className="mt-0.5 text-[10.5px] leading-snug text-[#666]">押すと ひらきます。つぼみが咲いて、お手紙がひらきます。</p>
                   <p className="mt-0.5 text-[10.5px] text-[#8a8a8a]">www.roguepink.com</p>
                 </div>
               </div>
             </div>
           </div>
         </div>
-        <p className="mt-1.5 text-[11.5px] leading-relaxed text-[#cdb8a8]">※ アドレスは、お手紙の中身が入った長いものになります。押すと、下の画面がひらきます。</p>
+        <p className="mt-1.5 text-[11.5px] leading-relaxed text-[#cdb8a8]">※ 押すと、下の画面がひらきます。送ったお手紙は、相手が見られるように 60日だけ預かり、そのあと自動で消えます。</p>
 
         <p className={`mb-2 mt-7 flex items-center gap-2 text-[15px] font-bold text-[#f1d9a0] ${fShippori.className}`}>
           <span aria-hidden className="flex h-6 w-6 items-center justify-center rounded-full border border-[#e2c690]/70 text-[12px]">二</span>
@@ -632,29 +651,31 @@ function RinSheet({ to, first, onClose }: { to: string; first?: string; onClose:
     } catch {}
     return true;
   };
-  const url = () => `${BASE_URL}#${encodeRin(r)}`;
+  const url = () => shorten("r", cleanRin(r), `${BASE_URL}#${encodeRin(r)}`);
   const openMihon = () => {
     if (!ok()) return;
+    void url(); // 見本を見ている間に 短いリンクを作っておく(送るボタンで待たせない)
     stopHear();
     setGo(0); // 上の小さい見本が流れていたら止める(作りなおす・勝手に流れないよう合図も0に)
     setPk((n) => n + 1);
     setMihon(true);
   };
-  const textOf = (u: string) => `${r.f ? `${sanKara(r.f)}\n` : ""}一輪のお花が とどきました。ひらいてみてください。\n${u}`;
-  const sendLine = () => {
-    if (ok()) window.location.assign(`https://line.me/R/share?text=${encodeURIComponent(textOf(url()))}`);
+  // 2027-01-01 LINE の文を2行に(だれから・押してね)+短いリンク
+  const textOf = (u: string) => `${r.f ? `${sanKara(r.f)} ` : ""}一輪のお花です🌷\n▼ 押すと ひらきます\n${u}`;
+  const sendLine = async () => {
+    if (ok()) window.location.assign(`https://line.me/R/share?text=${encodeURIComponent(textOf(await url()))}`);
   };
   const shareOther = async () => {
     if (!ok()) return;
     const nav = navigator as Navigator & { share?: (d: ShareData) => Promise<void> };
     if (nav.share) {
       try {
-        await nav.share({ title: "一輪のお花", text: textOf("").trim(), url: url() });
+        await nav.share({ title: "一輪のお花", text: textOf("").trim(), url: await url() });
       } catch {}
       return;
     }
     try {
-      await navigator.clipboard.writeText(textOf(url()));
+      await navigator.clipboard.writeText(textOf(await url()));
       setCopied(true);
     } catch {
       setErr("コピーできませんでした。「LINE で送る」をお使いください。");
@@ -749,7 +770,7 @@ function RinSheet({ to, first, onClose }: { to: string; first?: string; onClose:
         </section>
       </div>
       {mihon && (
-        <Mihon lineText={textOf("").trim()} onBack={() => setMihon(false)} onSend={sendLine} onOther={shareOther} copied={copied} err={err}>
+        <Mihon lineText={textOf("").trim()} ogTitle={`${r.f ? `${sanKara(r.f)} ` : ""}一輪のお花が届きました`} ogImg="/flower-letter/todoita_rin.jpg" onBack={() => setMihon(false)} onSend={sendLine} onOther={shareOther} copied={copied} err={err}>
           <RinReceive rin={r} mihon />
         </Mihon>
       )}
@@ -759,6 +780,7 @@ function RinSheet({ to, first, onClose }: { to: string; first?: string; onClose:
 
 /** 同じ /hana の中で # だけ消えるので、自分で知らせる(年賀状と同じ) */
 function goMaker(e: React.MouseEvent) {
+  if (window.location.pathname.replace(/\/$/, "") !== "/hana") return; // 番号のページ(/hana/xxxx)からは ふつうに移る
   e.preventDefault();
   window.history.pushState(null, "", "/hana");
   window.dispatchEvent(new HashChangeEvent("hashchange"));
@@ -785,10 +807,11 @@ function RinReceive({ rin, mihon }: { rin: Rin; mihon?: boolean }) {
         {!opened && (
           <div className="absolute inset-0 flex flex-col items-center justify-end bg-gradient-to-t from-black/70 via-black/10 to-transparent px-6 pb-[12%] text-center">
             <p className={`${script.className} text-[30px] leading-none text-[#f1d9a0] drop-shadow-[0_2px_6px_rgba(0,0,0,0.5)]`}>Flower Letter</p>
-            <p className={`mt-2 text-[22px] font-bold leading-snug text-white ${fShippori.className}`}>
+            <p className={`mt-2 text-[clamp(17px,5.6vw,22px)] font-bold leading-snug text-white ${fShippori.className}`}>
               {sanKara(rin.f)}
               {rin.f && <br />}
-              一輪のお花が とどきました
+              {/* 小さい iPhone で「とどきま/した」と半端に折れないように(2027-01-01) */}
+              <span className="inline-block">一輪のお花が</span> <span className="inline-block">とどきました</span>
             </p>
             <p className="mt-2 text-[13px] leading-relaxed text-white/80">
               ひらくと {fl.name}が咲きます
@@ -821,6 +844,7 @@ function RinReceive({ rin, mihon }: { rin: Rin; mihon?: boolean }) {
                 一輪 お返しする
               </button>
             </div>
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- 番号のページからは 読みこみ直して 作る画面へ */}
             <a href="/hana" onClick={goMaker} className="rounded-full bg-[#8e2c48] px-5 py-2.5 text-center text-[14px] font-bold text-white shadow-md ring-1 ring-[#e2c690]/70">
               わたしも フラワーレターを送る(無料)
             </a>
@@ -860,10 +884,11 @@ function Receive({ card, mihon }: { card: Card; mihon?: { photoOf: (i: number) =
         {!opened && (
           <div className="absolute inset-0 flex flex-col items-center justify-end bg-gradient-to-t from-black/70 via-black/10 to-transparent px-6 pb-[12%] text-center">
             <p className={`${script.className} text-[30px] leading-none text-[#f1d9a0] drop-shadow-[0_2px_6px_rgba(0,0,0,0.5)]`}>Flower Letter</p>
-            <p className={`mt-2 text-[22px] font-bold leading-snug text-white ${fShippori.className}`}>
+            <p className={`mt-2 text-[clamp(17px,5.6vw,22px)] font-bold leading-snug text-white ${fShippori.className}`}>
               {sanKara(from)}
               {from && <br />}
-              フラワーレターが とどきました
+              {/* 小さい iPhone で「とどきま/した」と半端に折れないように(2027-01-01) */}
+              <span className="inline-block">フラワーレターが</span> <span className="inline-block">とどきました</span>
             </p>
             <p className="mt-2 text-[13px] text-white/80">♪ ひらくと {fl.name}が咲いて、お手紙がひらきます{card.m ? "(音楽が流れます)" : ""}</p>
             <button type="button" onClick={open} className={`mt-6 rounded-full bg-[linear-gradient(180deg,#9c3352,#6e1f37)] px-14 py-4 text-lg font-bold tracking-[0.3em] text-[#fff6e6] shadow-[0_14px_30px_-10px_rgba(0,0,0,0.7)] ring-2 ring-[#e2c690] ${fShippori.className}`}>
@@ -887,6 +912,7 @@ function Receive({ card, mihon }: { card: Card; mihon?: { photoOf: (i: number) =
               <button type="button" onClick={open} className="rounded-full bg-[#fffdf8]/90 px-4 py-2 text-[13px] font-bold text-[#5e1a2e] ring-1 ring-[#e2c690]/70">
                 もう一度 見る
               </button>
+              {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- 番号のページからは 読みこみ直して 作る画面へ */}
               <a href="/hana" onClick={goMaker} className="rounded-full bg-[#8e2c48] px-4 py-2 text-center text-[13px] font-bold text-white shadow-md ring-1 ring-[#e2c690]/70">
                 わたしも つくる(無料)
               </a>
@@ -1045,6 +1071,8 @@ function Maker() {
     setGo(0); // 上の小さい見本が流れていたら止める(作りなおす・勝手に流れないよう合図も0に)
     setPk((n) => n + 1);
     setMihon(true);
+    // 見本を見ている間に 短いリンクを作っておく(送るボタンで待たせない)。写真があるときは 送るときに 写真を預けてから
+    if (!photos.some(Boolean) && !albumB.length) void makeUrl();
   };
   const ready = () => {
     if (!c.L.some((it) => it.b.trim())) {
@@ -1072,7 +1100,8 @@ function Maker() {
       }
       const a: string[] = [];
       for (const b of albumB) a.push(await up(b));
-      return `${BASE_URL}#${encodeCard(clean({ ...c, L, a }))}`;
+      const full = clean({ ...c, L, a });
+      return await shorten("h", full, `${BASE_URL}#${encodeCard(full)}`);
     } catch {
       setErr("いま 写真を送れませんでした。少し待ってから、もう一度お試しください。");
       return null;
@@ -1081,7 +1110,8 @@ function Maker() {
     }
   };
   const from = c.L.map((x) => x.f).filter(Boolean)[0] ?? "";
-  const shareTextOf = (u: string) => `${from ? `${sanKara(from)}\n` : ""}フラワーレター(動く花束のお手紙)が とどきました。ひらいてみてください。\n${u}`;
+  // 2027-01-01 LINE の文を2行に(だれから・押してね)+短いリンク
+  const shareTextOf = (u: string) => `${from ? `${sanKara(from)} ` : ""}フラワーレターです💐\n▼ 押すと ひらきます\n${u}`;
   const sendLine = async () => {
     if (!ready()) return;
     const u = await makeUrl();
@@ -1307,7 +1337,7 @@ function Maker() {
       </div>
       {rinOpen && <RinSheet to="" first={rinOpen} onClose={closeRin} />}
       {mihon && (
-        <Mihon lineText={shareTextOf("").trim()} onBack={() => setMihon(false)} onSend={sendLine} onOther={shareOther} busy={busy} copied={copied} err={err}>
+        <Mihon lineText={shareTextOf("").trim()} ogTitle={`${from ? `${sanKara(from)} ` : ""}フラワーレターが届きました`} ogImg="/flower-letter/todoita.jpg" onBack={() => setMihon(false)} onSend={sendLine} onOther={shareOther} busy={busy} copied={copied} err={err}>
           <Receive card={c} mihon={{ photoOf: photoOfPreview, album: urls.album }} />
         </Mihon>
       )}
@@ -1326,7 +1356,8 @@ function useMounted() {
   }, []);
   return m;
 }
-export default function Hana() {
+/** saved … 番号のページ(/hana/xxxx)が 預かっていた中身を渡す。ふつうの /hana では 無し */
+export default function Hana({ saved }: { saved?: { v: "h" | "r"; c: { [k: string]: unknown } } }) {
   const mounted = useMounted();
   const [card, setCard] = useState<Card | null>(null);
   const [rin, setRin] = useState<Rin | null>(null);
@@ -1334,14 +1365,19 @@ export default function Hana() {
   useEffect(() => {
     if (!mounted) return;
     const read = () => {
-      setCard(decodeCard(window.location.hash));
-      setRin(decodeRin(window.location.hash));
+      if (saved) {
+        setCard(saved.v === "h" ? clean(saved.c as Partial<Card> & Record<string, unknown>) : null);
+        setRin(saved.v === "r" ? cleanRin(saved.c as Partial<Rin>) : null);
+      } else {
+        setCard(decodeCard(window.location.hash));
+        setRin(decodeRin(window.location.hash));
+      }
       setChecked(true);
     };
     read();
     window.addEventListener("hashchange", read);
     return () => window.removeEventListener("hashchange", read);
-  }, [mounted]);
+  }, [mounted, saved]);
   if (!checked) return <main className="min-h-[100svh] bg-[#fbf6ee]" />;
   if (rin) return <RinReceive rin={rin} />;
   return card ? <Receive card={card} /> : <Maker />;
