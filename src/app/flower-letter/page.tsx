@@ -233,14 +233,14 @@ export default function FlowerLetterPage() {
             >
               LINE で 質問・相談する
             </a>
-            <p className="mt-2 text-xs text-[#8b7570]">お返事に少しお時間をいただくことがあります。</p>
+            <p className="mt-2 text-xs text-[#6b5853]">お返事に少しお時間をいただくことがあります。</p>
           </section>
 
-          <p className="mt-10 text-center text-xs leading-relaxed text-[#8b7570]">
+          <p className="mt-10 text-center text-xs leading-relaxed text-[#6b5853]">
             見本の写真は AI で作った絵です。花の動画も AI で作っています。
           </p>
           <p className="mt-6 text-center text-sm">
-            <Link href="/" className="text-[#8b7570] underline underline-offset-4 hover:text-[#8e2c48]">
+            <Link href="/" className="text-[#6b5853] underline underline-offset-4 hover:text-[#8e2c48]">
               ROGUE PINK のトップへ
             </Link>
           </p>

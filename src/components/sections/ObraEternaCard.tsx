@@ -199,7 +199,7 @@ export default function ObraEternaCard() {
             </span>
           </p>
 
-          <div id="kouji" className="mx-auto mt-9 max-w-[320px] scroll-mt-28">
+          <div id="kouji" className="mx-auto mt-9 max-w-[320px] scroll-mt-28" style={{ ["--muted" as string]: "#cdbf9f" }}>
             <div className="mx-auto flex max-w-[240px] items-center justify-center gap-3" style={{ color: GOLD }} aria-hidden="true">
               <i className="h-px flex-1" style={{ background: `linear-gradient(90deg,transparent,${GOLD},transparent)` }} />✦
               <i className="h-px flex-1" style={{ background: `linear-gradient(90deg,transparent,${GOLD},transparent)` }} />
