@@ -1,0 +1,63 @@
+/* オブラ・エテルナのトップのカード(ObraTopCard)の 立体の見た目。2027-01-01 */
+.ob-tilt { --ox: 0; --oy: 0; }
+.ob-card {
+  position: relative; border-radius: 24px; padding: 4px;
+  background: linear-gradient(135deg, #6a4a1e, #e9c77a 35%, #8a6a2e 60%, #f3dca0 85%, #6a4a1e);
+  /* 下の厚み(金の板の側面)と 影 */
+  box-shadow: 0 2px 0 #c79a4c, 0 9px 0 #5a3d16, 0 11px 0 #2c1d09, 0 34px 50px -12px rgba(0, 0, 0, .6);
+  transform: perspective(1100px) rotateX(calc(var(--oy) * 3deg)) rotateY(calc(var(--ox) * 5deg));
+}
+.ob-in { position: relative; border-radius: 20px; background: #05060d; color: #f4ecd8; }
+
+/* 絵: 4枚を重ねて 奥ほど ゆっくり・手前ほど 大きく動かす。塔だけは 額ぶちの外へ のびる */
+.ob-in { padding-top: 15%; background: radial-gradient(90% 420px at 50% 0, #232a5c 0%, #0c1030 48%, rgba(5, 6, 13, 0) 100%), #05060d; }
+.ob-stage { position: relative; margin: 0 12px; border-radius: 14px; box-shadow: 0 0 0 3px #e9c77a, 0 0 0 4px #6a4a1e, 0 9px 0 3px #5a3d16, 0 20px 26px 4px rgba(0, 0, 0, .6); }
+.ob-pane { position: absolute; left: 0; right: 0; top: 0; bottom: 0; overflow: hidden; border-radius: 14px; }
+.ob-stage img { position: absolute; left: 0; width: 100%; max-width: none; height: auto; }
+.ob-sora { top: 0; transform: translate3d(calc(var(--ox) * -9px), calc(var(--oy) * -9px), 0) scale(1.09); }
+.ob-oku { top: 0; transform: translate3d(calc(var(--ox) * -3px), calc(var(--oy) * -4px), 0) scale(1.03); }
+.ob-tou { top: -15%; transform: translate3d(calc(var(--ox) * 5px), calc(var(--oy) * 3px), 0); filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .45)); }
+.ob-mae { top: 0; transform-origin: 50% 100%; transform: translate3d(calc(var(--ox) * 12px), calc(var(--oy) * 6px), 0) scale(1.07); }
+.ob-glass { position: absolute; left: 0; right: 0; top: 0; bottom: 0; border-radius: 14px; pointer-events: none; box-shadow: inset 0 12px 20px -8px rgba(0, 0, 0, .8), inset 14px 0 18px -12px rgba(0, 0, 0, .6), inset -14px 0 18px -12px rgba(0, 0, 0, .6); }
+
+/* 押せる物は 全部 厚みのある形。押すと 沈む */
+.ob-key {
+  --lip: 7px;
+  position: relative; display: flex; text-decoration: none; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  transition: transform .1s ease-out, box-shadow .1s ease-out;
+}
+.ob-key:active { transform: translateY(5px); --lip: 2px; }
+.ob-key:focus-visible { outline: 3px solid #fff3d0; outline-offset: 4px; }
+
+.ob-shima {
+  align-items: center; justify-content: center; gap: .5rem; max-width: 310px; margin: 28px auto 0; padding: 17px 24px; border-radius: 999px;
+  color: #1a1408; background: linear-gradient(180deg, #fff6da 0%, #f0d089 45%, #c99a4c 100%);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .8), inset 0 -3px 6px rgba(120, 76, 20, .35), 0 var(--lip) 0 #74501f, 0 calc(var(--lip) + 2px) 0 #3a260c, 0 calc(var(--lip) + 12px) 24px rgba(233, 199, 122, .28);
+}
+
+.ob-keys { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 12px; max-width: 540px; margin: 16px auto 0; padding: 0; }
+.ob-keys > li { display: flex; }
+.ob-door {
+  flex: 1; min-width: 0; flex-direction: column; align-items: center; padding: 14px 8px 11px; border-radius: 18px; border: 2px solid #e9c77a; text-align: center; color: #fff8e6;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .26) 0%, rgba(255, 255, 255, .05) 46%, rgba(0, 0, 0, .12) 100%), var(--face);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .45), inset 0 0 0 3px rgba(5, 6, 13, .28), 0 var(--lip) 0 var(--side), 0 calc(var(--lip) + 2px) 0 #c79a4c, 0 calc(var(--lip) + 12px) 18px rgba(0, 0, 0, .65);
+}
+.ob-door svg { display: block; width: 46px; height: 46px; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .45)); }
+.ob-door .en { margin-top: 5px; font-size: 13px; font-style: italic; line-height: 1.1; color: #ffe7ae; }
+.ob-door .ja { flex: 1; display: flex; align-items: center; margin: 5px 0 9px; font-size: clamp(14px, 4vw, 17px); font-weight: 700; line-height: 1.35; text-shadow: 0 1px 2px rgba(0, 0, 0, .55); }
+.ob-door .ja span { display: inline-block; }
+.ob-door .go {
+  display: inline-flex; align-items: center; gap: 5px; padding: 6px 13px; border-radius: 999px; font-size: 13px; font-weight: 700; line-height: 1.2; white-space: nowrap; color: #1a1408;
+  background: linear-gradient(180deg, #fff6da, #e9c77a 60%, #c99a4c); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8), 0 2px 0 rgba(0, 0, 0, .4);
+}
+@media (max-width: 359px) { .ob-door .go { padding: 6px 9px; font-size: 12px; } .ob-door { padding-left: 5px; padding-right: 5px; } }
+@media (hover: hover) { .ob-key:hover { filter: brightness(1.1); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .ob-keys.is-in > li { animation: ob-rise .55s cubic-bezier(.2, 1.5, .4, 1) backwards; }
+  .ob-keys.is-in > li:nth-child(2) { animation-delay: .1s; }
+  .ob-keys.is-in > li:nth-child(3) { animation-delay: .2s; }
+  .ob-keys.is-in > li:nth-child(4) { animation-delay: .3s; }
+}
+@keyframes ob-rise { from { transform: translateY(12px) scale(.94); } to { transform: none; } }
