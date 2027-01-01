@@ -34,7 +34,7 @@ MARU = "'Hiragino Maru Gothic ProN'"; KAKU = "'Hiragino Sans'"; MIN = "'Hiragino
 # slug: (題の行, 一言, 字, 題の色, ふちの色, 画面の写真, 横向きか)
 H = {
  "kinoko":   (["どくキノコ", "大作戦"], "森を きれいに しよう", MARU, "#ffd9f2,#ff6fc8", "#3b0f52", "kinokogame/shots/3.jpg", 1),
- "acorn":    (["GRIT", "TRAIL"], "全10ステージの 山道レース", KAKU, "#fff3d6,#ff9a2e", "#3a1408", "game/shots/3.jpg", 1),
+ "acorn":    (["GRIT", "TRAIL"], "全10ステージの 山道レース", KAKU, "#fff3d6,#ff9a2e", "#3a1408", "game/shots/1.jpg", 1),
  "harisen":  (["ハリセン工場", "パトロール"], "さぼる人を スパーン!", MARU, "#ffffff,#ffe05a", "#a51822", "ijiwarugame/shots/2.jpg", 1),
  "tetorisu": (["TETORISU"], "ブロックの弾で れんさ!", KAKU, "#ffffff,#8ff3ff", "#5a2ba0", "TETORISU/shots/3.jpg", 1),
  "yuusha":   (["ゆうしゃの", "たいれつ"], "走って、飛ぶ 3D シューティング", MARU, "#fffbe0,#ffcf4a", "#41206e", "dorakue/shots/4.jpg", 0),
