@@ -132,7 +132,7 @@ export default function NenmatsuShippitsuCard() {
   return (
     <section id="nenmatsu-shippitsu" className="mx-auto max-w-3xl px-6 pt-16 sm:pt-24">
       <article className="ns-card relative rounded-[28px] p-[2px] shadow-[0_30px_70px_-26px_rgba(10,6,40,0.9)]">
-        <div className="relative overflow-hidden rounded-[26px] bg-[linear-gradient(180deg,#0a0f2e_0%,#151a46_42%,#2b1638_78%,#1a0f24_100%)] text-[#fdf3e3]">
+        <div className="ns-naka relative overflow-hidden rounded-[26px] bg-[linear-gradient(180deg,#0a0f2e_0%,#151a46_42%,#2b1638_78%,#1a0f24_100%)] text-[#fdf3e3]">
           {/* 上の札 */}
           <div className={`${maru.className} relative z-10 flex items-center justify-between px-5 pt-5 text-[11px] font-bold tracking-[0.2em] sm:px-8 sm:pt-7 sm:text-xs`}>
             <span className="rounded-full border border-[#f3cf7c]/60 bg-[#f3cf7c]/10 px-3 py-1 text-[#f6d58a]">年末の 執筆</span>
@@ -222,6 +222,11 @@ export default function NenmatsuShippitsuCard() {
       </article>
 
       <style>{`
+        /* 2027-01-01 ノブさん「読み上げ中の文字が浮き上がってこない」→ お正月版は文字の色をこげ茶にするので、
+           このカードの中だけは いつも 夜の色の文字にそろえる(読み上げの段落・ボタンもこの色を使う) */
+        .ns-naka { --foreground: #fff8ec; --muted: #e6dcef; --pink: #ff8fb8; --pink-light: #f6d58a; --pink-soft: #ffe3b0; --border: rgba(243,207,124,.38); --background: #0b0d26; --background-elevated: #151a46; }
+        .ns-naka [role=button][aria-label$="から読み直す"] { color: #e6dcef; }
+        .ns-naka .bg-pink\/10 { background: rgba(246,213,138,.16) !important; color: #fffdf6 !important; box-shadow: inset 3px 0 0 #f6d58a; }
         .ns-card { background: linear-gradient(150deg,#fff1c9,#c98f34 26%,#ff8fb8 52%,#7a5cff 76%,#f6d58a); }
         .ns-stage { perspective: 900px; perspective-origin: 50% 18%; overflow: hidden; }
         .ns-lamp { position:absolute; left:50%; top:-40px; width:360px; height:300px; transform:translateX(-50%);
