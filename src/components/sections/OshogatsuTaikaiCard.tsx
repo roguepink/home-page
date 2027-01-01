@@ -6,6 +6,7 @@
 //   動くのは 見えたときに1回と、さわったときだけ(2026-12-10「ずっと動き続けてるものは いらない」)。
 //   つなぐ線は ホームページ → ゲーム の一方通行。ゲームの中には ホームページへの道を入れない(2026-12-31 の決まり)。
 //   2027-01-02 かるた早取りを足して4つに。幼稚園児でも 絵と声だけで 遊べる形に。
+//   同じ日の夜、たこ(3Dで前へ飛ぶ)と おもち(30段)を 作り直したので 写真を差しかえ(かるた・たこ・おもち)。
 //   1月15日(小正月)が終わると 自分で消える。ゲーム一覧(/games)には 残る。
 import { useEffect, useRef, useState } from "react";
 import { maru } from "@/lib/fonts";
@@ -16,8 +17,8 @@ const URL = "https://roguepink.github.io/oshogatsu/";
 const END = "2027-01-16T00:00:00+09:00";
 const SHOTS = [
   { src: "/games/oshogatsu/s1.webp", alt: "大きな読み札と 同じ絵の札を さがす、かるたの 立体のゲームの画面", k: "おなじ絵は?", tf: "rotate(-4deg)" },
-  { src: "/games/oshogatsu/s2.webp", alt: "雪の夜の お寺の鐘と、金色に光って「いま!」と出ている 大きなボタンの画面", k: "ひかったら!", tf: "translateY(-8px) scale(1.05)" },
-  { src: "/games/oshogatsu/s3.webp", alt: "王冠と紙ふぶきの 表彰式の画面。1位から4位までの 名前と点数が並んでいる", k: "表彰式", tf: "rotate(4deg)" },
+  { src: "/games/oshogatsu/tako.webp", alt: "富士山へ向かって 飛ぶ たこ。奥から 金色の台にのった なすびや 鷹が 近づいてくる 立体のゲームの画面", k: "空を とぶ!", tf: "translateY(-8px) scale(1.05)" },
+  { src: "/games/oshogatsu/mochi.webp", alt: "雲の上まで 高く積み上がった 鏡もちのタワー。うしろに ひこうきと ロケットが 見える画面", k: "30だん!", tf: "rotate(4deg)" },
 ];
 const GAMES: { id: Who; name: string }[] = [
   { id: "kane", name: "除夜の鐘" },
