@@ -136,7 +136,8 @@ function b64d(str: string) {
   return new TextDecoder().decode(Uint8Array.from(bin, (ch) => ch.charCodeAt(0)));
 }
 // ---------- お返しの一輪(2026-12-28 ノブさん「一輪だけ返す みたいなやつも」) ----------
-// /hana#r1.〜 … 一輪のお花が咲いて、小さなカードが1枚出る。花の動画は Google Flow で作った(つぼみ→満開)
+// /hana#r1.〜 … 一輪のお花が咲いて、小さなカードが1枚出る。つぼみ→満開の動画(10秒)。
+//   2027-01-01 作り直し(ノブさん「カクカクしすぎ。一輪ならではの良さを。お花にこだわりたい」): 絵は Google Flow、動きは Higgsfield。お花を大きく・葉っぱつき
 // 12-28 夜 ノブさん「全部で10本に」。一覧は src/lib/hana-rin.ts(紹介のページと共通)
 // 一輪の曲(Flow Music で作った歌なしの曲・public/flower-letter/jibun/rin/kyoku/)。"" は音楽なし
 const RIN_KYOKU = [
@@ -451,7 +452,7 @@ function RinPlayer({ rin, go, onDone, music }: { rin: Rin; go: number; onDone?: 
       timers.current.push(setTimeout(finish, 400));
     });
     v.addEventListener("ended", finish);
-    timers.current.push(setTimeout(finish, 12000)); // 予備
+    timers.current.push(setTimeout(finish, 15000)); // 予備(動画は10秒。読みこみが おそいときのため 少し長めに)
     if (music && rin.m) {
       const a = new Audio(`${J}rin/kyoku/${rin.m}.m4a`);
       soloPlay(a);
@@ -805,15 +806,16 @@ function RinReceive({ rin, mihon }: { rin: Rin; mihon?: boolean }) {
       <div className={`relative mx-auto ${mihon ? "overflow-hidden rounded-[14px] ring-1 ring-[#e2c690]/40" : ""}`} style={{ width: mihon ? MIHON_W : "min(100vw, calc(100svh * 9 / 16))" }}>
         <RinPlayer rin={rin} go={go} onDone={() => setDone(true)} music />
         {!opened && (
-          <div className="absolute inset-0 flex flex-col items-center justify-end bg-gradient-to-t from-black/70 via-black/10 to-transparent px-6 pb-[12%] text-center">
-            <p className={`${script.className} text-[30px] leading-none text-[#f1d9a0] drop-shadow-[0_2px_6px_rgba(0,0,0,0.5)]`}>Flower Letter</p>
-            <p className={`mt-2 text-[clamp(17px,5.6vw,22px)] font-bold leading-snug text-white ${fShippori.className}`}>
+          // 字のうしろの影: 新しい一輪の絵は 下に葉っぱがあるので、下 半分だけ しっかり暗く(つぼみ には かけない・2027-01-01)
+          <div className="absolute inset-0 flex flex-col items-center justify-end bg-[linear-gradient(to_top,rgba(0,0,0,0.8)_0%,rgba(0,0,0,0.55)_32%,rgba(0,0,0,0)_58%)] px-6 pb-[12%] text-center">
+            <p className={`${script.className} text-[30px] leading-none text-[#f1d9a0] [text-shadow:0_2px_6px_rgba(0,0,0,0.7)]`}>Flower Letter</p>
+            <p className={`mt-2 text-[clamp(17px,5.6vw,22px)] font-bold leading-snug text-white [text-shadow:0_1px_6px_rgba(0,0,0,0.7)] ${fShippori.className}`}>
               {sanKara(rin.f)}
               {rin.f && <br />}
               {/* 小さい iPhone で「とどきま/した」と半端に折れないように(2027-01-01) */}
               <span className="inline-block">一輪のお花が</span> <span className="inline-block">とどきました</span>
             </p>
-            <p className="mt-2 text-[13px] leading-relaxed text-white/80">
+            <p className="mt-2 text-[13px] leading-relaxed text-white/90 [text-shadow:0_1px_5px_rgba(0,0,0,0.8)]">
               ひらくと {fl.name}が咲きます
               {rin.m && (
                 <>

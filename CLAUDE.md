@@ -183,3 +183,11 @@ npx --no-install tsc --noEmit && npx --no-install next build && npx --no-install
 - LINE の文は2行(「〇〇さんから フラワーレターです💐」「▼ 押すと ひらきます」)+リンク。「さん」のつけ方は `src/lib/hana-san.ts`
 - **透けるカード**(`public/flower-letter/jibun/butai.html` の `FADE`): ノブさん「薄くすると裏のお花が見えていいけど、文字が見えづらくなる」→ **うすくするのは 紙・リボンだけ。字は うすくしない**(字のうしろに 紙の色の ふちどり `FADE_MOJI`)。元の道具 digital-bouquet の `tools/letter/stage.html` にも同じ直しを入れてある(2つは そろえておく)
 - 手元で試すときは 年賀状と同じ `NENGA_MEM=1`
+
+# お返しの一輪の動画(★ 2027-01-01 作り直し・ノブさん「カクカクしすぎ。一輪ならではの良さを。お花にこだわりたい」)
+
+- 10本とも作り直した。**絵は Google Flow(つぼみ・満開の2枚)、咲く動きは Higgsfield(Kling 3.0・10秒・音なし)。**お花を大きく・葉っぱつき。背景と花びんは ひかえめ
+- 置き場は今までどおり `public/flower-letter/jibun/rin/<id>.mp4 / .jpg(つぼみ) / _hiraki.jpg(咲いた絵) / _mini.jpg(選ぶ画面)`。720x1280・音なし・1本 約0.4MB
+- 元の絵・作り方・言葉(プロンプト)は `digital-bouquet/samples/rin2/README.md`(非公開)。お花を足すときも 同じ作り方で そろえる
+- 動画は 10秒(前は7秒)。終わると カードが出る(`RinPlayer`)。届いた画面の字のうしろの影は、下に葉っぱがあるので 下半分だけ濃くしてある
+- LINE に出る絵 `public/flower-letter/todoita_rin.jpg` も 新しいピンクのバラに差しかえた
