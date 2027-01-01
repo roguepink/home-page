@@ -1,6 +1,7 @@
 """アプリ・ゲームのアイコン(public/icons/)と表紙(public/hyoushi/)を作る。
 元の絵は Google Flow で作った「4つで1枚」の絵。使い方:
   python scripts/icon3d/tsukuru.py icon 元.jpg slug1 slug2 slug3 slug4   ( - は とばす)
+  python scripts/icon3d/tsukuru.py icon1 元.jpg slug [ふちを切る割合]       (1つだけの絵から。0.08 なら まわりを8%ずつ切って 主役を大きく)
   python scripts/icon3d/tsukuru.py kiru 元.jpg 出す先 slug1 … slug4       (表紙のもと絵を切り出す)
   python scripts/icon3d/tsukuru.py hyoushi もと絵の置き場 [slug …]        (題と 今の画面を のせる)
 """
@@ -19,6 +20,10 @@ def panels(src):
 def icon(src, slugs):
     for a, s in zip(panels(src), slugs):
         if s != "-": a.resize((288, 288), Image.LANCZOS).save(ROOT / f"public/icons/{s}.webp", quality=86, method=6)
+
+def icon1(src, slug, kiri=0.0):
+    im = Image.open(src).convert("RGB"); w, h = im.size; m = int(min(w, h) * float(kiri))
+    im.crop((m, m, w - m, h - m)).resize((288, 288), Image.LANCZOS).save(ROOT / f"public/icons/{slug}.webp", quality=86, method=6)
 
 def kiru(src, out, slugs):
     os.makedirs(out, exist_ok=True)
@@ -44,6 +49,7 @@ H = {
  "nagurare": (["殴られ屋"], "1分間 殴りまくれ!", KAKU, "#fffbe0,#ffd400", "#4b0f6b", "nagurare/shots/4.jpg", 0),
  "hakai":    (["ぜんぶ", "壊せ!"], "部屋ごと こわす 3D", KAKU, "#ffffff,#ffc94a", "#40230a", "hakai/shots/2.jpg", 0),
  "hanetsuki":(["新春 はねつき", "大勝負"], "打ちそこなうと 顔に 墨!", MIN, "#fffbe8,#ffd76a", "#8e0f1a", "hanetsuki/shots/2.jpg", 0),
+ "kimokawa-alien": (["キモかわエイリアン", "飼育日記"], "たまごから育てる 120種の宇宙人", MARU, "#fbffe6,#b8f06a", "#1d0a3d", "kimokawa-alien/shots/4.jpg", 0),
 }
 def uri(p):
     p = pathlib.Path(p); return f"data:image/{'png' if p.suffix=='.png' else 'jpeg'};base64," + base64.b64encode(p.read_bytes()).decode()
@@ -80,5 +86,6 @@ def hyoushi(d, only):
 
 m, a = sys.argv[1], sys.argv[2:]
 if m == "icon": icon(a[0], a[1:])
+elif m == "icon1": icon1(*a)
 elif m == "kiru": kiru(a[0], a[1], a[2:])
 else: hyoushi(a[0], a[1:])
