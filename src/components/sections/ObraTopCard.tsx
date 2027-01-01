@@ -3,9 +3,16 @@
 //   イメージは変えないで、かっこいい感じで」
 // → トップ用の まとまった1枚。見た目(黒・金・お城の絵・Didot と明朝)は ObraEternaCard と同じ。
 //   くわしい中身(工事のようす・いまの段階の思想)は /obra-eterna に まとめてあり、下の4つの札から飛ぶ。
-//   動くのは「着工から」の時間だけ(読んでいる間は ほかは何も動かない、のサイトの決まり)。
+// 2027-01-01 ノブさん「下の4つのボタンが押せるか押せないか分からない。カード自身を少しだけ 3D 化させて、全体的に絵も少し変えてアップデートして」
+// → 絵は 4枚の重ね(public/obra-eterna/castle3-*.svg。scripts/obra-eterna/make_castle_layers.py で作る。手で直さない)。塔は 絵の金の窓から 飛び出す。
+//   傾きは ObraTilt(スクロール・さわったとき だけ動く)。見た目は obraTop.css。
+//   4つは 色ちがいの 厚いボタンに。絵の印と「動画を見る ›」などの札をつけ、押すと沈む。
+//   こちらで足した文:「押すと ひらきます」「動画を見る」「読む・聴く」「曲を聴く」「ぜんぶ見る」
+import type { CSSProperties, ReactNode } from "react";
 import Link from "next/link";
 import { ObraElapsed } from "@/components/sections/ObraKoujiTimer";
+import ObraTilt from "@/components/sections/ObraTilt";
+import "./obraTop.css";
 
 const SHIMA_URL = "https://roguepink.github.io/obra-shima/";
 
@@ -20,13 +27,39 @@ const GOLD_TEXT = {
   color: "transparent",
 } as const;
 
-// カードから飛べる先。ふえたら ここに足す
-const LINKS = [
-  { no: "I", en: "En obras", ja: "工事のようす", href: "/obra-eterna#kouji" },
-  { no: "II", en: "Manifiesto", ja: "いまの段階の思想", href: "/obra-eterna#shisou" },
-  { no: "III", en: "Obertura", ja: "序曲「終わらない工事」", href: "/music#2026-11-25-obra-eterna-obertura" },
-  { no: "IV", en: "Archivo", ja: "オブラ・エテルナのすべて", href: "/obra-eterna" },
+const E = "#ffe7ae"; // 印の線の色
+const line = { fill: "none", stroke: E, strokeWidth: 2.6, strokeLinecap: "round", strokeLinejoin: "round" } as const;
+
+// カードから飛べる先。ふえたら ここに足す(face = ボタンの面の色 / side = 厚みの色 / go = 何ができるか)
+const LINKS: { en: string; ja: string[]; go: string; href: string; face: string; side: string; icon: ReactNode }[] = [
+  {
+    en: "En obras", ja: ["工事の", "ようす"], go: "動画を見る", href: "/obra-eterna#kouji", face: "#9a5a14", side: "#4d2a06",
+    icon: (<><path d="M15 43V9M21 43V9M15 9l3-5 3 5M6 11h37M18 4l23 7M15 17l6 6M21 17l-6 6M15 29l6 6M21 29l-6 6M10 43h16" {...line} /><path d="M37 11v10" {...line} /><rect x="31" y="21" width="12" height="8" rx="1.5" fill={E} /></>),
+  },
+  {
+    en: "Manifiesto", ja: ["いまの段階の", "思想"], go: "読む・聴く", href: "/obra-eterna#shisou", face: "#1c4f9c", side: "#0b2450",
+    icon: (<><path d="M24 13C19 8 12 7 5 8v28c7-1 14 0 19 5 5-5 12-6 19-5V8c-7-1-14 0-19 5ZM24 13v28" {...line} /><path d="M11 16c3 0 5 .5 7 1.5M11 23c3 0 5 .5 7 1.5M37 16c-3 0-5 .5-7 1.5M37 23c-3 0-5 .5-7 1.5" {...line} strokeWidth={2} /></>),
+  },
+  {
+    en: "Obertura", ja: ["序曲", "「終わらない", "工事」"], go: "曲を聴く", href: "/music#2026-11-25-obra-eterna-obertura", face: "#96213f", side: "#480a1b",
+    icon: (<><path d="M17 36V11l22-5v25M17 18l22-5" {...line} /><ellipse cx="12" cy="36" rx="6" ry="4.6" fill={E} /><ellipse cx="34" cy="31" rx="6" ry="4.6" fill={E} /></>),
+  },
+  {
+    en: "Archivo", ja: ["オブラ・", "エテルナの", "すべて"], go: "ぜんぶ見る", href: "/obra-eterna", face: "#17694a", side: "#062f20",
+    icon: (<><path d="M5 43h38M9 43V22h8v21M31 43V22h8v21M17 43V14h14v29M7 22l6-8 6 8M29 22l6-8 6 8M15 14l9-11 9 11" {...line} /><path d="M21 43v-7a3 3 0 0 1 6 0v7Z" fill={E} /><circle cx="24" cy="21" r="2.4" fill={E} /></>),
+  },
 ];
+
+const LAYERS = [
+  { k: "sora", h: 600 },
+  { k: "oku", h: 600 },
+  { k: "tou", h: 690 },
+  { k: "mae", h: 600 },
+];
+const Layer = ({ i }: { i: number }) => (
+  // eslint-disable-next-line @next/next/no-img-element
+  <img className={`ob-${LAYERS[i].k}`} src={`/obra-eterna/castle3-${LAYERS[i].k}.svg`} alt="" width={600} height={LAYERS[i].h} loading="lazy" decoding="async" />
+);
 
 function Rule() {
   return (
@@ -39,34 +72,27 @@ function Rule() {
 
 export default function ObraTopCard() {
   return (
-    <div
-      className="relative overflow-hidden rounded-3xl p-[3px]"
-      style={{
-        background: "linear-gradient(135deg,#6a4a1e,#e9c77a 35%,#8a6a2e 60%,#f3dca0 85%,#6a4a1e)",
-        boxShadow: "0 20px 60px rgba(227,194,122,.22)",
-      }}
-    >
-      <div className="relative overflow-hidden rounded-[21px]" style={{ background: "#05060d", color: "#f4ecd8" }}>
-        {/* お城の絵(上の部分だけ見せて、下は黒に溶かす) */}
-        <div className="relative">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/obra-eterna/castle.svg"
-            alt="雲を突き抜けて空の外まで建ちつづける塔と、そのまわりの不思議な形の建物たち。てっぺんはまだ工事中"
-            width={600}
-            height={600}
-            className="block aspect-[5/4] h-auto w-full object-cover object-top"
-            loading="lazy"
-            decoding="async"
-          />
-          <div
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3"
-            style={{ background: "linear-gradient(180deg,transparent,#05060d)" }}
-            aria-hidden="true"
-          />
+    <ObraTilt>
+    <div className="ob-card">
+      <div className="ob-in">
+        {/* お城の絵(奥から 空・奥の建物・塔・手前。塔だけ 金の窓から 飛び出す) */}
+        <div
+          className="ob-stage aspect-square"
+          role="img"
+          aria-label="夜明けの海の島に建つ、雲を突き抜けた塔と不思議な形の建物たち。塔には明かりがまきつき、てっぺんには星。気球と飛行船が飛んでいる"
+        >
+          <div className="ob-pane">
+            <Layer i={0} />
+            <Layer i={1} />
+          </div>
+          <Layer i={2} />
+          <div className="ob-pane">
+            <Layer i={3} />
+          </div>
+          <div className="ob-glass" />
         </div>
 
-        <div className="relative -mt-10 px-5 pb-7 text-center sm:px-10">
+        <div className="relative mt-9 px-4 pb-8 text-center sm:px-10">
           <p className="text-[11px] tracking-[0.38em]" style={{ fontFamily: DIDOT, color: GOLD, opacity: 0.85 }}>
             — CONSTRUCCIÓN ETERNA —
           </p>
@@ -125,20 +151,13 @@ export default function ObraTopCard() {
             href={SHIMA_URL}
             target="_blank"
             rel="noopener"
-            className="mx-auto mt-7 flex max-w-[300px] items-center justify-center gap-2 rounded-full px-6 py-4 font-bold transition-transform active:scale-95"
-            style={{
-              fontFamily: MINCHO,
-              fontSize: "clamp(17px,4.8vw,20px)",
-              letterSpacing: "0.2em",
-              paddingLeft: "calc(1.5rem + 0.2em)",
-              color: "#1a1408",
-              background: "linear-gradient(180deg,#fff3d0 0%,#e9c77a 50%,#b88a42 100%)",
-              boxShadow: "0 0 28px rgba(233,199,122,.35), inset 0 1px 0 rgba(255,255,255,.6)",
-            }}
+            className="ob-key ob-shima font-bold"
+            style={{ fontFamily: MINCHO, fontSize: "clamp(18px,5vw,21px)", letterSpacing: "0.2em" }}
           >
             <span aria-hidden="true">🏝</span>島に入る
+            <span aria-hidden="true">›</span>
           </a>
-          <p className="mt-2.5 text-[11px] leading-relaxed tracking-[0.1em]" style={{ color: SOFT }}>
+          <p className="mt-6 text-[11px] leading-relaxed tracking-[0.1em]" style={{ color: SOFT }}>
             <span className="inline-block">工事中の島を、自由に歩けます。</span>
             <span className="inline-block">少し重いので Wi-Fi がおすすめ。</span>
           </p>
@@ -148,34 +167,23 @@ export default function ObraTopCard() {
           </div>
 
           {/* ほかのオブラ・エテルナへ */}
-          <ul className="mx-auto mt-6 grid max-w-[520px] grid-cols-2 gap-2.5 text-left">
+          <p className="mt-5 text-[13px] tracking-[0.2em]" style={{ fontFamily: MINCHO, color: "#fff3d0", paddingLeft: "0.2em" }}>
+            押すと ひらきます
+          </p>
+          <ul className="ob-keys">
             {LINKS.map((l) => (
               <li key={l.href}>
-                <Link
-                  href={l.href}
-                  className="group flex h-full flex-col rounded-xl px-3.5 py-3 transition-colors"
-                  style={{ border: "1px solid rgba(227,194,122,.28)", background: "rgba(227,194,122,.04)" }}
-                >
-                  <span className="flex items-baseline gap-2">
-                    <span className="text-[10px] tracking-[0.2em]" style={{ fontFamily: DIDOT, color: GOLD, opacity: 0.75 }}>
-                      {l.no}
-                    </span>
-                    <span className="italic" style={{ fontFamily: DIDOT, fontSize: "clamp(16px,4.6vw,19px)", color: GOLD, lineHeight: 1.1 }}>
-                      {l.en}
-                    </span>
-                  </span>
-                  <span className="mt-1.5 flex items-end justify-between gap-1 text-[12px] leading-snug" style={{ fontFamily: MINCHO, color: "#e6dbc2" }}>
-                    <span>{l.ja}</span>
-                    <span aria-hidden="true" className="shrink-0 transition-transform group-hover:translate-x-0.5" style={{ color: GOLD }}>
-                      →
-                    </span>
-                  </span>
+                <Link href={l.href} className="ob-key ob-door" style={{ "--face": l.face, "--side": l.side } as CSSProperties}>
+                  <svg viewBox="0 0 48 48" aria-hidden="true">{l.icon}</svg>
+                  <span className="en" style={{ fontFamily: DIDOT }} lang="es">{l.en}</span>
+                  <span className="ja" style={{ fontFamily: MINCHO }}><span>{l.ja.map((t) => <span key={t}>{t}</span>)}</span></span>
+                  <span className="go">{l.go}<span aria-hidden="true">›</span></span>
                 </Link>
               </li>
             ))}
           </ul>
 
-          <p className="mt-6 text-sm italic tracking-[0.12em]" style={{ fontFamily: DIDOT, color: GOLD }}>
+          <p className="mt-11 text-sm italic tracking-[0.12em]" style={{ fontFamily: DIDOT, color: GOLD }}>
             Siempre en obras{" "}
             <span className="inline-block text-xs not-italic tracking-[0.15em]" style={{ fontFamily: MINCHO, color: SOFT }}>
               ── いつまでも工事中
@@ -184,5 +192,6 @@ export default function ObraTopCard() {
         </div>
       </div>
     </div>
+    </ObraTilt>
   );
 }
