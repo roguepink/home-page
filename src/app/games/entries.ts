@@ -53,6 +53,8 @@ export type GameEntry = {
 //     写しは置かず https://roguepink.github.io/nagurare/ を直接開く。ここにあるのはカードの絵・アイコン・トップの告知の絵(poster・nobu)だけ
 //   新春 はねつき大勝負 … roguepink/hanetsuki(2026-12-30 追加)。写しは置かず
 //     https://roguepink.github.io/hanetsuki/ を直接開く。ここにあるのはカードの絵とアイコンだけ
+//   キモかわエイリアン 飼育日記 … roguepink/kimokawa-alien(2027-01-01 追加)。写しは置かず
+//     https://roguepink.github.io/kimokawa-alien/ を直接開く。ここにあるのはカードの絵とアイコンだけ
 //   やさしいナンプレ … roguepink/nanpure の一式(main 5b7092d の時点・2026-10-20 追加、12-09 ごほうび(日本一周の絵はがき・季節のイベント・なかまの庭)入りに更新)
 //     ※ 更新は scripts/sync-game-copy.sh nanpure nanpure で一式を置きなおす(遊んだ記録を残すため、リンクには切りかえない)。manifest.webmanifest sw.js アイコン4つも一緒に。向こうは https://roguepink.github.io/nanpure/ でも遊べる
 //
@@ -375,6 +377,27 @@ export const GAME_ENTRIES: GameEntry[] = [
     cover: "/hyoushi/hanetsuki.jpg",
     coverAlt:
       "はねつき大勝負の表紙。富士山の前で、顔に墨の落書きをされた着物の女の子と獅子舞が羽根を打ち合っている",
+  },
+  {
+    // キモかわエイリアン 飼育日記(roguepink/kimokawa-alien)2027-01-01 掲載。写しは置かず github.io を直接開く
+    slug: "kimokawa-alien",
+    published: "2027-01-01",
+    icon: "/icons/kimokawa-alien.webp",
+    eyebrow: "キモかわ宇宙人の 育成ゲーム",
+    // 「飼育日記」の字の間の \u2060 は 見えないつなぎ。スマホの一覧で「飼育日/記」と1字だけ次の行に落ちないようにする(gou.ts と同じやり方)
+    name: "キモかわエイリアン 飼\u2060育\u2060日\u2060記",
+    description:
+      "庭に落ちた隕石のたまごから、ちょっと気持ちわるくて かわいい宇宙人を育てるゲームです。エサをあげて、なでて、ぬめりをふいて、お世話をします。くつしたを食べたり、宇宙語でしゃべったり。宇宙人は120種。黒い服の人に見つからないように、こっそり育てて集めます。",
+    features: [
+      "レベル1から100まで、育てるたびに姿が少しずつ変わる。レベル100で究極体に",
+      "2ひきを合体させると、合体でしか会えない宇宙人が生まれる",
+      "隕石ガチャもミニゲームも、ぜんぶ無料。お金はかからない",
+    ],
+    devices: "スマホ(縦向き)・パソコン",
+    url: "https://roguepink.github.io/kimokawa-alien/",
+    cover: "/hyoushi/kimokawa-alien.jpg",
+    coverAlt:
+      "キモかわエイリアン 飼育日記の表紙。夜の子ども部屋で、目が3つあるピンクの宇宙人がくつしたを食べていて、まわりにクラゲや星の形の宇宙人がいる。窓の外にはUFO",
   },
 ];
 
