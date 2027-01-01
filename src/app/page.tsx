@@ -31,6 +31,7 @@ import WeeklyGou from "@/components/sections/WeeklyGou";
 import HakaiCard from "@/components/sections/HakaiCard";
 import NengaCard from "@/components/sections/NengaCard";
 import HanetsukiCard from "@/components/sections/HanetsukiCard";
+import OshogatsuTaikaiCard from "@/components/sections/OshogatsuTaikaiCard";
 import NanpurePopCard from "@/components/sections/NanpurePopCard";
 import NenmatsuShippitsuCard from "@/components/sections/NenmatsuShippitsuCard";
 import YuushaCard from "@/components/sections/YuushaCard";
@@ -67,6 +68,9 @@ export default function Home() {
         {/* 2026-12-30 ノブさん「カードの一番上に。お正月に遊べるアプリ 作ってみました、の形で、3D を駆使して」→ はねつき大勝負。1月15日がすぎると自分で消える */}
         {/* 2026-12-31 ノブさん「年末ということもあって、いつもの執筆の出し方と違って 3D で大きめに。デザインも一新」→ 執筆「くだらない話が、宝物だ」の大きな1枚。1月15日がすぎると自分で消える */}
         <NenmatsuShippitsuCard />
+        {/* 2027-01-01 ノブさん「お正月用の3つのゲームを ひとまとめにしたアプリを、1つのカードで。ちょっと可愛らしく」→ お正月 ゲーム大会。
+            はねつきの すぐ上(お正月のゲームを 並べる)。1月15日がすぎると自分で消える。ゲーム一覧(/games)には残る */}
+        <OshogatsuTaikaiCard />
         <HanetsukiCard />
         {/* 2026-12-31 ノブさん「羽子板のカードの下に。なんと ナンプレのアプリが ものすごいアップデートをしました、の形で。新しい仕組みを 3D で」→ やさしいナンプレの大型アップデート */}
         <NanpurePopCard />

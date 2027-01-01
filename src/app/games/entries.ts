@@ -57,6 +57,8 @@ export type GameEntry = {
 //     https://roguepink.github.io/hanetsuki/ を直接開く。ここにあるのはカードの絵とアイコンだけ
 //   キモかわエイリアン 飼育日記 … roguepink/kimokawa-alien(2027-01-01 追加)。写しは置かず
 //     https://roguepink.github.io/kimokawa-alien/ を直接開く。ここにあるのはカードの絵とアイコンだけ
+//   お正月 ゲーム大会 … roguepink/oshogatsu(2027-01-01 追加)。写しは置かず
+//     https://roguepink.github.io/oshogatsu/ を直接開く。ここにあるのはカードの絵とアイコンだけ(トップのカードは OshogatsuTaikaiCard)
 //   やさしいナンプレ … roguepink/nanpure の一式(main 5b7092d の時点・2026-10-20 追加、12-09 ごほうび(日本一周の絵はがき・季節のイベント・なかまの庭)入りに更新)
 //     ※ 更新は scripts/sync-game-copy.sh nanpure nanpure で一式を置きなおす(遊んだ記録を残すため、リンクには切りかえない)。manifest.webmanifest sw.js アイコン4つも一緒に。向こうは https://roguepink.github.io/nanpure/ でも遊べる
 //
@@ -380,6 +382,26 @@ export const GAME_ENTRIES: GameEntry[] = [
     cover: "/hyoushi/hanetsuki.jpg",
     coverAlt:
       "はねつき大勝負の表紙。富士山の前で、顔に墨の落書きをされた着物の女の子と獅子舞が羽根を打ち合っている",
+  },
+  {
+    // お正月 ゲーム大会(roguepink/oshogatsu)2027-01-01 掲載。写しは置かず github.io を直接開く
+    slug: "oshogatsu",
+    published: "2027-01-01",
+    icon: "/icons/oshogatsu.webp",
+    eyebrow: "みんなで 点数しょうぶ",
+    name: "お正月 ゲーム大会",
+    description:
+      "除夜の鐘・初夢だこ・鏡もちタワー。かんたんな3つのゲームで、家族や友だちと点数を競えます。名前を入れて、スマホ1台を順番に回すだけ。順位と「お年玉ポイント」は自動で計算して、さいごは表彰式です。",
+    features: [
+      "2人から8人まで。ゲームごとに1人ずつ順番に遊ぶ",
+      "さいごのゲームはポイント2倍で、逆転のチャンス",
+      "結果は画像で送れる。ひとりで れんしゅうもできる",
+    ],
+    devices: "スマホ(縦向き)・パソコン",
+    url: "https://roguepink.github.io/oshogatsu/",
+    cover: "/hyoushi/oshogatsu.jpg",
+    coverAlt:
+      "お正月 ゲーム大会の表紙。初日の出と富士山の前に、にっこり顔の鏡もち・お寺の鐘・たこが並んでいる",
   },
   {
     // キモかわエイリアン 飼育日記(roguepink/kimokawa-alien)2027-01-01 掲載。写しは置かず github.io を直接開く
