@@ -22,6 +22,9 @@ const iro = (k: number) => {
   return `rgb(${c(255, 110)},${c(46, 8)},${c(136, 62)})`;
 };
 const BEAM = [-34, -19, -7, 8, 21, 35];
+// 床の線(奥の1点へ 集まる たての線と、手前ほど 間が広い よこの線)。立体の計算を使わず 線で描くので、どの端末でも同じ形
+const YUKA_TATE = Array.from({ length: 17 }, (_, i) => i - 8);
+const YUKA_YOKO = [1, 6, 14, 26, 42, 63, 88];
 
 export default function ThemeSongCard() {
   const [open, setOpen] = useState(false);
@@ -111,7 +114,14 @@ export default function ThemeSongCard() {
                 <span key={d} style={{ transform: `rotate(${d}deg)`, animationDelay: `${i * 0.07}s` }} />
               ))}
             </div>
-            <div aria-hidden className="ts-floorbox"><div className="ts-floor" /></div>
+            <svg aria-hidden className="ts-floor" viewBox="0 0 400 100" preserveAspectRatio="none">
+              {YUKA_TATE.map((i) => (
+                <line key={`t${i}`} x1={200 + i * 13} y1={0} x2={200 + i * 74} y2={100} />
+              ))}
+              {YUKA_YOKO.map((y) => (
+                <line key={`y${y}`} x1={0} y1={y} x2={400} y2={y} />
+              ))}
+            </svg>
             <div aria-hidden className="ts-glow" />
             {/* 題字の形は ここに1回だけ書き、12枚で使いまわす */}
             <svg aria-hidden width="0" height="0" className="absolute">
@@ -120,20 +130,17 @@ export default function ThemeSongCard() {
                 <path d={TS_L2} transform="translate(289 2086) scale(1.5)" />
               </symbol>
             </svg>
-            {/* ドンと出る動き(うすさ・大きさ)は 外の箱で。中の題字に うすさを かけると、厚みが つぶれて 平らになる */}
+            {/* 厚みは「奥行き」を使わず、1枚ずつ 少しずらして重ねて出す(iPhone のしくみで 奥行きの重ねが 平らに写ることがあったため)。向きが変わると ずらす方向も変わる */}
             <div aria-hidden className="ts-pop">
             <div className="ts-title">
               {Array.from({ length: MAI }, (_, i) => {
                 const k = MAI - 1 - i; // 奥から順に描く(0 = いちばん手前)
                 return (
-                  <svg
-                    key={k}
-                    viewBox="0 0 4100 2130"
-                    className="ts-l"
-                    style={{ transform: `translateZ(${-k * 4}px)`, color: k === 0 ? "#fff" : iro(k) }}
-                  >
-                    <use href="#ts-ji" xlinkHref="#ts-ji" fill="currentColor" stroke={k === 0 ? "none" : "currentColor"} strokeWidth={k === 0 ? 0 : 30} strokeLinejoin="round" />
-                  </svg>
+                  <div key={k} className="ts-l" style={{ transform: `translate(calc(var(--tx) * ${(-2.5 * k).toFixed(1)}px), calc(${(0.75 * k).toFixed(2)}px + var(--ty) * ${(-1.4 * k).toFixed(1)}px))`, color: k === 0 ? "#fff" : iro(k) }}>
+                    <svg viewBox="0 0 4100 2130">
+                      <use href="#ts-ji" xlinkHref="#ts-ji" fill="currentColor" stroke={k === 0 ? "none" : "currentColor"} strokeWidth={k === 0 ? 0 : 30} strokeLinejoin="round" />
+                    </svg>
+                  </div>
                 );
               })}
             </div>
@@ -229,25 +236,23 @@ export default function ThemeSongCard() {
         @media (max-width: 380px) { .ts-plate { margin: 0 24px; gap: 7px; font-size: 8.5px; letter-spacing: .1em; } .ts-plate-mid { letter-spacing: .12em; } }
 
         .ts-stage { --tx: -0.5; --ty: 0; position: relative; height: clamp(200px, 62vw, 340px); touch-action: pan-y; }
-        .ts-pop { position: absolute; inset: 0; perspective: 640px; perspective-origin: 50% 40%; opacity: 0; }
+        .ts-pop { position: absolute; inset: 0; opacity: 0; }
         .ts-beams { position: absolute; inset: 0; overflow: hidden; }
         .ts-beams span { position: absolute; left: 50%; top: -18%; width: 3px; height: 150%; margin-left: -1.5px; transform-origin: 50% 0; opacity: 0;
           background: linear-gradient(180deg, rgba(255,255,255,.9), rgba(255,143,196,.5) 45%, transparent 88%); }
         .is-in .ts-beams span { animation: ts-beam 1.5s cubic-bezier(.2,.8,.2,1) both; }
         @keyframes ts-beam { 0% { opacity: 0; height: 0; } 35% { opacity: .95; } 100% { opacity: .6; height: 150%; } }
-        .ts-floorbox { position: absolute; left: 0; right: 0; bottom: 0; height: 26%; overflow: hidden; }
-        .ts-floor { position: absolute; left: -100%; width: 300%; top: 0; height: 260%; transform-origin: 50% 0; transform: perspective(200px) rotateX(70deg);
-          background-image: linear-gradient(rgba(255,46,136,.8) 2px, transparent 2px), linear-gradient(90deg, rgba(255,46,136,.8) 2px, transparent 2px);
-          background-size: 44px 44px; background-position: 50% 0; opacity: .62;
-          -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 26%); mask-image: linear-gradient(180deg, transparent 0%, #000 26%); }
+        .ts-floor { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 26%; overflow: hidden;
+          -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,.35) 0%, #000 60%); mask-image: linear-gradient(180deg, rgba(0,0,0,.35) 0%, #000 60%); }
+        .ts-floor line { stroke: #ff2e88; stroke-width: 1.4; stroke-opacity: .7; vector-effect: non-scaling-stroke; }
         .ts-glow { position: absolute; left: 6%; right: 6%; top: 8%; bottom: 22%; border-radius: 50%;
           background: radial-gradient(closest-side, rgba(255,46,136,.5), rgba(255,46,136,.14) 58%, transparent 74%); }
         .ts-title { position: absolute; left: 50%; top: 42%; width: min(80%, 390px); aspect-ratio: 4100 / 2130; margin-left: calc(min(80%, 390px) / -2);
-          transform-style: preserve-3d; -webkit-transform-style: preserve-3d;
-          transform: translateY(-50%) rotateX(calc(9deg + var(--ty) * -14deg)) rotateY(calc(var(--tx) * 30deg)); }
+          transform: perspective(640px) translateY(-50%) rotateX(calc(7deg + var(--ty) * -10deg)) rotateY(calc(var(--tx) * 22deg)); }
         .is-in .ts-pop { opacity: 1; animation: ts-don .7s cubic-bezier(.2,1.5,.35,1) both; }
-        @keyframes ts-don { 0% { opacity: 0; scale: 2.3; } 55% { opacity: 1; scale: .94; } 100% { opacity: 1; scale: 1; } }
-        .ts-l { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+        @keyframes ts-don { 0% { opacity: 0; transform: scale(2.3); } 55% { opacity: 1; transform: scale(.94); } 100% { opacity: 1; transform: scale(1); } }
+        .ts-l { position: absolute; inset: 0; }
+        .ts-l svg { display: block; width: 100%; height: 100%; overflow: visible; }
 
         .ts-first { display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 12px; font-weight: 900; letter-spacing: .3em; color: #ff5fa5; text-shadow: 0 0 12px rgba(255,46,136,.6); white-space: nowrap; }
         .ts-first-line { display: block; height: 1px; width: 34px; background: linear-gradient(90deg, transparent, #ff2e88); }
