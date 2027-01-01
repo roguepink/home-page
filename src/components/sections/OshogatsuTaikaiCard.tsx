@@ -14,7 +14,7 @@ import "./oshogatsuTaikai.css";
 const URL = "https://roguepink.github.io/oshogatsu/";
 const END = "2027-01-16T00:00:00+09:00";
 const SHOTS = [
-  { src: "/games/oshogatsu/s1.webp", alt: "「ひまり さんの番 スマホを わたしてね」と出ている、順番の画面", k: "順番に 回す", tf: "rotate(-4deg)" },
+  { src: "/games/oshogatsu/s1.webp", alt: "「パパ さんの番 スマホを わたしてね」と出ている、順番の画面", k: "順番に 回す", tf: "rotate(-4deg)" },
   { src: "/games/oshogatsu/s2.webp", alt: "雪の夜の お寺で、光の輪に合わせて 鐘をつく 立体のゲームの画面", k: "3つの ゲーム", tf: "translateY(-8px) scale(1.05)" },
   { src: "/games/oshogatsu/s3.webp", alt: "王冠と紙ふぶきの 表彰式の画面。1位から4位までの 名前と点数が並んでいる", k: "さいごは 表彰式", tf: "rotate(4deg)" },
 ];
