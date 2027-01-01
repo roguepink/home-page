@@ -22,8 +22,10 @@ const SHOTS = [
   { src: "/nanpure-update/pop-play.webp", alt: "盤の中に きらきら光る 宝さがしのマスがある、遊んでいる画面", k: "光る 宝さがし", tf: "translateY(-10px) scale(1.06)" },
   { src: "/nanpure-update/pop-niwa.webp", alt: "花や生きものが ふえていく、なかまの庭の画面", k: "なかまの 庭", tf: "rotateY(-16deg)" },
 ];
-// 5つの 新しい しかけ。n = 立体の動きの番号(字幕と同じ)。oni = 絵文字のかわりに 鬼の絵
+// 6つの 新しい しかけ。n = 立体の動きの番号(字幕と同じ)。oni = 絵文字のかわりに 鬼の絵
 const NEWS = [
+  // 2027-01-01 星座めぐりを いちばん上に足した(n: 0 = 立体の動きには出てこない)
+  { n: 0, icon: "⭐", bg: "#1d2466", lip: "#e3b94f", t: "星座めぐり", s: ["1回クリアで 星が3つ。", "お話つきの 88星座"], tag: "いちばん 新しい" },
   { n: 2, icon: "✨", bg: "#fff1b8", lip: "#f2cf55", t: "宝さがしマス", s: ["光るマスで", "たねが もらえる"] },
   { n: 3, icon: "🌱", bg: "#c9f5e2", lip: "#6fd9aa", t: "なかまの庭", s: ["花を 育てて", "生きもの 22種"] },
   { n: 1, icon: "🎨", bg: "#ffd6e2", lip: "#f592b0", t: "見た目を 一新", s: ["ぷっくり 立体の", "ボタンが はねる"] },
@@ -255,12 +257,12 @@ export default function NanpurePopCard() {
             </h2>
             <p className={`${maru.className} mx-auto mt-4 max-w-[30em] text-[15px] font-bold leading-loose text-[#3b3f8f] max-[359px]:text-[14px] sm:text-base`}>
               <span className="inline-block">遊ぶたびに 楽しみが ふえる、</span>
-              <span className="inline-block">5つの 新しい しかけ。</span>
+              <span className="inline-block">6つの 新しい しかけ。</span>
             </p>
 
             <ul className="mx-auto mt-6 grid max-w-[520px] grid-cols-2 gap-3 text-left max-[359px]:gap-2 sm:gap-4">
               {NEWS.map((x) => {
-                const lit = step === x.n;
+                const lit = x.n > 0 && step === x.n;
                 return (
                   <li
                     key={x.t}
@@ -268,11 +270,13 @@ export default function NanpurePopCard() {
                     style={{ boxShadow: lit ? `0 5px 0 ${x.lip}, 0 0 0 3px ${x.lip}, 0 12px 22px -10px rgba(35,39,126,.4)` : "0 5px 0 #e6e1fb, 0 10px 20px -12px rgba(35,39,126,.35)" }}
                   >
                     <span aria-hidden className={`grid shrink-0 place-items-center rounded-[14px] text-[24px] ${x.tag ? "h-14 w-14" : "h-11 w-11"}`} style={{ background: x.bg, boxShadow: `0 4px 0 ${x.lip}` }}>
-                      {x.tag ? near ? <Koma i={1} className="h-12 w-12" /> : null : x.icon}
+                      {x.icon ? x.icon : near ? <Koma i={1} className="h-12 w-12" /> : null}
                     </span>
-                    <span aria-hidden className={`${pop.className} absolute right-2.5 top-2.5 grid h-5 w-5 place-items-center rounded-full text-[11px] text-white`} style={{ background: CAP[x.n].c }}>
-                      {x.n}
-                    </span>
+                    {x.n > 0 && (
+                      <span aria-hidden className={`${pop.className} absolute right-2.5 top-2.5 grid h-5 w-5 place-items-center rounded-full text-[11px] text-white`} style={{ background: CAP[x.n].c }}>
+                        {x.n}
+                      </span>
+                    )}
                     <div className="min-w-0">
                       {x.tag && <span className={`${maru.className} mb-1 block w-fit rounded-full bg-[#ff5c8a] px-2.5 py-0.5 text-[12px] font-bold text-white`}>{x.tag}</span>}
                       <p className={`${maru.className} ${x.tag ? "" : "mt-2.5"} whitespace-nowrap text-[16px] font-bold leading-snug text-[#23277e] max-[359px]:text-[14.5px]`}>{x.t}</p>
