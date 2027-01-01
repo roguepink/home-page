@@ -270,7 +270,9 @@ const PAGE_BG: Partial<Record<DesignId, string>> = {
 const URA_BG: Record<string, string> = { dark: "linear-gradient(150deg,#3a2230,#1c1226)", light: "linear-gradient(150deg,#d8364c,#a51c33)" };
 function Todoita({ card, dark, song, small, onOpen }: { card: Card; dark: boolean; song: boolean; small: boolean; onOpen: (wait: number) => void }) {
   const [go, setGo] = useState(false);
-  const to = card.t || "あなたへ";
+  // 宛名を書かなかったときの はがきの字。2027-01-01 ノブさん「あなたへ は違和感。目上の人もいるので」
+  // → だれに送っても失礼にならない「謹賀新年」に(「賀正」「迎春」など2字のものは 目上の人には使わない決まりなので 選ばない)
+  const to = card.t || "謹賀新年";
   // はがきの幅を 232 としたときの 字の大きさ。長い名前は 小さくして 1行に入れる(宛名は 高さ 200・差出人は 150 まで)
   const toSize = Math.min(30, 196 / (Math.max(Array.from(to).length, 1) * 1.12));
   const fromLen = Array.from(card.f).length;
