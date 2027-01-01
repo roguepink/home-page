@@ -52,7 +52,7 @@ H = {
  "hakai":    (["ぜんぶ", "壊せ!"], "部屋ごと こわす 3D", KAKU, "#ffffff,#ffc94a", "#40230a", "hakai/shots/2.jpg", 0),
  "hanetsuki":(["新春 はねつき", "大勝負"], "打ちそこなうと 顔に 墨!", MIN, "#fffbe8,#ffd76a", "#8e0f1a", "hanetsuki/shots/2.jpg", 0),
  "kimokawa-alien": (["キモかわエイリアン", "飼育日記"], "たまごから育てる 120種の宇宙人", MARU, "#fbffe6,#b8f06a", "#1d0a3d", "kimokawa-alien/shots/4.jpg", 0),
- "oshogatsu": (["お正月", "ゲーム大会"], "3つのゲームで 点数しょうぶ", MARU, "#fffdf0,#ffd76a", "#0f4a3a", "oshogatsu/shots/4.jpg", 0),
+ "oshogatsu": (["お正月", "ゲーム大会"], "4つのゲームで 点数しょうぶ", MARU, "#fffdf0,#ffd76a", "#0f4a3a", ["oshogatsu/shots/1.jpg", "oshogatsu/shots/4.jpg"], 0),
 }
 # アプリ(ゲームの画面はのせない。絵は 大きいアイコンから作る)
 A = {
@@ -103,7 +103,7 @@ def hyoushi(d, only, line=None):
             if (only and s not in only) or not art.exists(): continue
             n = max(len(x) if not x.isascii() else len(x) * .68 for x in dai)
             size = min((132 if yoko else 116) - (20 if line and yoko else 0), int(640 / n))
-            shots = [f"{d}/n_play.png", f"{d}/n_seiza.png"] if shot == "NANPURE" else [WORK / shot] if shot else []
+            shots = [f"{d}/n_play.png", f"{d}/n_seiza.png"] if shot == "NANPURE" else [WORK / x for x in shot] if isinstance(shot, list) else [WORK / shot] if shot else []
             pics = "".join(f'<img class="s {"y" if yoko else "t"}" style="--i:{i}" src="{uri(x)}">' for i, x in enumerate(shots))
             c1, c2 = iro.split(",")
             pg.set_content(f"""<style>*{{margin:0;box-sizing:border-box}}body{{width:1280px;height:{T}px;overflow:hidden;position:relative;font-family:{font},sans-serif}}
