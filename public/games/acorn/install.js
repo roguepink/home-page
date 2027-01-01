@@ -139,7 +139,7 @@
       '<div class="ig-badges">' + badges + '</div>' +
       '<div class="ig-btns"><button id="igInstall" class="ig-btn ig-main" type="button">' + esc(C.installLabel || (EN ? '📲 Install' : '📲 インストール')) + '</button>' +
       '<button id="igPlay" class="ig-btn ig-sub" type="button">' + esc(C.playLabel || (EN ? '▶ Play now' : '▶ このまま遊ぶ')) + '</button></div>' +
-      '<p class="ig-note">' + (EN ? 'Install it to open it from your home screen in one tap, even offline (free, a few MB).' : 'インストールすると、ホーム画面から すぐ開けて、電波がなくても使えます(無料・数MB)') + '</p>' +
+      '<p class="ig-note">' + (EN ? 'Install it to open it from your home screen in one tap, even offline (free, a few MB).' : 'インストールすると、ホーム画面から すぐ開けて、' + (C.offline || '電波がなくても使えます') + '(無料・' + (C.size || '数MB') + ')') + '</p>' +
       (shots ? '<div class="ig-shots">' + shots + '</div>' : '') +
       (C.desc ? '<p class="ig-desc">' + esc(C.desc) + '</p>' : '') +
       (pts ? '<ul class="ig-points">' + pts + '</ul>' : '') +
