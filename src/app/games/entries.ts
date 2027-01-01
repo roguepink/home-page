@@ -14,11 +14,10 @@ export type GameEntry = {
   devices: string;
   /** ゲーム本体のアドレス。public/games/<slug>/ に置いてある */
   url: string;
-  /** カードの絵(ゲームのタイトル画面を撮ったもの) */
+  /** 表紙(public/hyoushi/)。立体の絵に、題と、今のゲームの画面をのせたもの(2027-01-01 に全部作り直し) */
   cover: string;
   coverAlt: string;
-  /** 一覧に出すアイコン。ゲームに付いているものを使う。
-   *  ⚠ キノコ・ゆうしゃ・ジャンケンには無かったので、こちらで描いた仮のもの(icon.svg) */
+  /** 一覧に出すアイコン(public/icons/)。2027-01-01 ノブさんの指示で、1本ずつ違う立体の絵に全部作り直した */
   icon: string;
   /** 作り込み中で 中に入れないとき、「あそぶ」の代わりに出す言葉 */
   junbi?: string;
@@ -70,7 +69,7 @@ export const GAME_ENTRIES: GameEntry[] = [
   {
     slug: "kinoko",
     published: "2026-10-03",
-    icon: "/games/kinoko/icon.svg",
+    icon: "/icons/kinoko.webp",
     eyebrow: "森の おそうじアクション",
     name: "どくキノコ大作戦",
     description:
@@ -82,14 +81,14 @@ export const GAME_ENTRIES: GameEntry[] = [
     ],
     devices: "パソコン・スマホ",
     url: "/games/kinoko/index.html",
-    cover: "/games/kinoko/cover.jpg",
+    cover: "/hyoushi/kinoko.jpg",
     coverAlt:
-      "どくキノコ大作戦のタイトル画面。森の中に、赤やむらさきのキノコがはえている",
+      "どくキノコ大作戦の表紙。うさぎとりすを連れた子どもが、水でっぽうで王冠をかぶった むらさきの大きなキノコを撃っている",
   },
   {
     slug: "acorn",
     published: "2026-10-03",
-    icon: "/games/acorn/icons/icon-192.png",
+    icon: "/icons/acorn.webp",
     eyebrow: "オフロードの バイクレース",
     name: "GRIT TRAIL",
     subName: "グリット・トレイル",
@@ -103,14 +102,14 @@ export const GAME_ENTRIES: GameEntry[] = [
     ],
     devices: "パソコン・スマホ(横向き)",
     url: "/games/acorn/index.html",
-    cover: "/games/acorn/cover.jpg",
+    cover: "/hyoushi/acorn.jpg",
     coverAlt:
-      "GRIT TRAILのタイトル画面。赤土の谷で、赤いオフロードバイクが火の輪の横で宙返りしている",
+      "GRIT TRAILの表紙。赤い谷で、赤いオフロードバイクが火の輪をくぐってジャンプしている",
   },
   {
     slug: "harisen",
     published: "2026-10-04",
-    icon: "/games/harisen/icons/icon-192.png",
+    icon: "/icons/harisen.webp",
     eyebrow: "工場の パトロールアクション",
     name: "ハリセン工場パトロール",
     description:
@@ -122,14 +121,14 @@ export const GAME_ENTRIES: GameEntry[] = [
     ],
     devices: "パソコン・スマホ(横向き)",
     url: "/games/harisen/index.html",
-    cover: "/games/harisen/cover.jpg",
+    cover: "/hyoushi/harisen.jpg",
     coverAlt:
-      "ハリセン工場パトロールのタイトル画面。マスク姿の、まじめな人・わるい人・おばさんの顔が並んでいる",
+      "ハリセン工場パトロールの表紙。白い帽子とマスクの工場の人が大きなハリセンをかまえ、まわりをキャベツが飛んでいる",
   },
   {
     slug: "tetorisu",
     published: "2026-10-06",
-    icon: "/games/tetorisu/icons/icon-192.png",
+    icon: "/icons/tetorisu.webp",
     eyebrow: "横スクロールの シューティング",
     name: "TETORISU",
     subName: "テトリス",
@@ -142,14 +141,14 @@ export const GAME_ENTRIES: GameEntry[] = [
     ],
     devices: "パソコン・スマホ(横向き)",
     url: "/games/tetorisu/index.html",
-    cover: "/games/tetorisu/cover.jpg",
+    cover: "/hyoushi/tetorisu.jpg",
     coverAlt:
-      "TETORISUのタイトル画面。カラフルなブロックの文字のまわりに、赤や青や緑のぷよのような敵が浮かんでいる",
+      "TETORISUの表紙。わたあめのような雲の空で、ブロックでできた飛行機が、ぷよのような敵に弾を撃っている",
   },
   {
     slug: "yuusha",
     published: "2026-12-30",
-    icon: "/games/yuusha/icon-192.png",
+    icon: "/icons/yuusha.webp",
     eyebrow: JUNBI ? "ただいま 作り込み中です" : "走って、飛ぶ 3D シューティング",
     junbi: JUNBI ? "作り込み中(まだ 遊べません)" : undefined,
     name: "ゆうしゃの たいれつ",
@@ -162,14 +161,14 @@ export const GAME_ENTRIES: GameEntry[] = [
     ],
     devices: "パソコン・スマホ(縦向き)",
     url: "/games/yuusha/index.html",
-    cover: "/games/yuusha/cover.jpg",
+    cover: "/hyoushi/yuusha.jpg",
     coverAlt:
-      "ゆうしゃの たいれつの絵。夕焼けの雲の上を、勇者・戦士・魔法使い・僧侶が、魔王の城へ向かって飛んでいく",
+      "ゆうしゃの たいれつの表紙。夕焼けの雲の上を、勇者・戦士・魔法使い・僧侶が、魔王の城へ向かって飛んでいく",
   },
   {
     slug: "janken",
     published: "2026-10-13",
-    icon: "/games/janken/icon.svg",
+    icon: "/icons/janken.webp",
     eyebrow: "リングの上の じゃんけん対決",
     name: "たたいて かぶって ジャンケンポン!",
     description:
@@ -181,33 +180,33 @@ export const GAME_ENTRIES: GameEntry[] = [
     ],
     devices: "パソコン・スマホ(縦向き)",
     url: "/games/janken/index.html",
-    cover: "/games/janken/cover.jpg",
+    cover: "/hyoushi/janken.jpg",
     coverAlt:
-      "たたいて かぶって ジャンケンポン!の画面。まん中にタイトル画面、左に満員の会場とリング、右にフライパンで大魔王をたたいた場面",
+      "たたいて かぶって ジャンケンポン!の表紙。リングの上で、ヘルメットの男の子が大きなピコピコハンマーをふり上げ、覆面のレスラーが頭を下げている",
   },
   {
     slug: "nanpure",
     published: "2026-10-20",
-    icon: "/games/nanpure/icon-192.png",
+    icon: "/icons/nanpure.webp",
     eyebrow: "ねこと いっしょの 数字パズル",
     name: "やさしいナンプレ",
     description:
       "たて・よこ・太い線の四角に、1〜9の数字を1つずつ入れていく、定番のナンプレ(数独)です。スマホに慣れていない方でも、説明なしですぐ遊べるように作りました。大きなボタンを押すだけで始まり、ステージ1はとても簡単。少しずつ難しくなっていきます。",
     features: [
       "まちがえても赤く出てすぐ消えるだけ。こまったら、ヒントが理由つきで1マス教えてくれる",
-      "ステージに終わりはなく、同じ問題は二度と出ない。数字の並びは、左右や点対称のきれいな形",
-      "ねこが応援してくれて、3面クリアするごとに動物の「なかま」がふえる",
+      "1面とくごとに日本一周の旅が進む。そのあとは、世界遺産をめぐる旅へ",
+      "「星座めぐり」では、1回クリアで星が3つ。88の星座が、お話つきで夜空にそろっていく",
     ],
     devices: "スマホ・タブレット・パソコン",
     url: "/games/nanpure/index.html",
-    cover: "/games/nanpure/cover.jpg",
+    cover: "/hyoushi/nanpure.jpg",
     coverAlt:
-      "やさしいナンプレの画面。まん中にねこのいるタイトル画面、左にヒントで数字が入った盤面、右に星2つのクリア画面",
+      "やさしいナンプレの表紙。星座がかがやく夜空で、茶トラの子ねこが1・2・3と書かれた大きなサイコロを抱えている。左下に盤面と星座めぐりの画面",
   },
   {
     slug: "sokai",
     published: "2026-10-22",
-    icon: "/games/sokai/icon-192.png",
+    icon: "/icons/sokai.webp",
     eyebrow: "3Dの ゾンビ無双アクション",
     name: "爽快ゾンビ無双",
     description:
@@ -219,14 +218,14 @@ export const GAME_ENTRIES: GameEntry[] = [
     ],
     devices: "スマホ(横向き)・パソコン",
     url: "https://roguepink.github.io/sokai/",
-    cover: "/games/sokai/cover.jpg",
+    cover: "/hyoushi/sokai.jpg",
     coverAlt:
-      "爽快ゾンビ無双のタイトル画面。夕暮れの町で、爆発の光の中にゾンビの群れと倒れたゾンビが見える",
+      "爽快ゾンビ無双の表紙。夜の町で、赤いマフラーの主人公が光る剣をふり、白い巨大ロボといっしょにゾンビの群れを吹き飛ばしている",
   },
   {
     slug: "domino",
     published: "2026-10-27",
-    icon: "/games/domino/icon-192.png",
+    icon: "/icons/domino.webp",
     eyebrow: "ドミノの にげきりアクション",
     name: "ドミノ ラッシュ",
     description:
@@ -238,14 +237,14 @@ export const GAME_ENTRIES: GameEntry[] = [
     ],
     devices: "スマホ(縦向き)・パソコン",
     url: "https://roguepink.github.io/domino/",
-    cover: "/games/domino/cover.jpg",
+    cover: "/hyoushi/domino.jpg",
     coverAlt:
-      "ドミノ ラッシュの画面。まん中にカラフルなドミノの文字のタイトル画面、左にうしろからドミノの波が迫る場面、右に虹色のドミノの列を空から見たリプレイ",
+      "ドミノ ラッシュの表紙。うしろから倒れてくるピンクのドミノの波から、白いドミノがあわてて逃げている",
   },
   {
     slug: "obaa",
     published: "2026-10-28",
-    icon: "/games/obaa/icon-192.png",
+    icon: "/icons/obaa.webp",
     eyebrow: "おばあの こらしめアクション",
     name: "最強おばあ 〜杖でこらしめ道中〜",
     description:
@@ -257,14 +256,14 @@ export const GAME_ENTRIES: GameEntry[] = [
     ],
     devices: "スマホ(縦向き)・パソコン",
     url: "https://roguepink.github.io/obaa/",
-    cover: "/games/obaa/cover.jpg",
+    cover: "/hyoushi/obaa.jpg",
     coverAlt:
-      "最強おばあの画面3枚。雪の温泉街でボスにみかんを投げる場面、竜宮城で必殺技のお説教ビームを出す場面、宇宙で100面のボス「悪の大黒幕」と戦う場面",
+      "最強おばあの表紙。雪の温泉街で、金色の髪をおだんごにしたおばあが杖をふり、みかんが飛んで、宇宙人とサングラスの男がにげていく",
   },
   {
     slug: "musou",
     published: "2026-11-10",
-    icon: "/games/musou/icon-192.png",
+    icon: "/icons/musou.webp",
     eyebrow: "合戦の 大軍なぎ倒しアクション",
     name: "侍無双",
     description:
@@ -276,14 +275,14 @@ export const GAME_ENTRIES: GameEntry[] = [
     ],
     devices: "スマホ(縦向き)・パソコン",
     url: "https://roguepink.github.io/musou/",
-    cover: "/games/musou/cover.jpg",
+    cover: "/hyoushi/musou.jpg",
     coverAlt:
-      "侍無双の画面3枚。夕暮れの桜街道に敵の大軍が押し寄せる場面、大将の鬼武者が突進してくる場面、霧の竹林で武器の門が並ぶ場面",
+      "侍無双の表紙。夕焼けの戦場で、赤い鬼の顔の大将が刀をふり上げ、うしろに侍の軍勢がひかえている",
   },
   {
     slug: "daruma",
     published: "2026-11-14",
-    icon: "/games/daruma/icon-192.png",
+    icon: "/icons/daruma.webp",
     eyebrow: "スリル満点の だるま落とし",
     name: "こっち見ないで!だるま落とし",
     description:
@@ -295,14 +294,14 @@ export const GAME_ENTRIES: GameEntry[] = [
     ],
     devices: "スマホ(縦向き)・パソコン",
     url: "https://roguepink.github.io/daruma/",
-    cover: "/games/daruma/cover.jpg",
+    cover: "/hyoushi/daruma.jpg",
     coverAlt:
-      "だるま落としの画面3枚。赤い「ころんだ」の字が出てだるまさんがこっちを向いた場面、つんつんされて怒った顔で振り向いた場面、ゴールデンだるまの顔がパンパンにふくらんだ場面",
+      "だるま落としの表紙。積み木の上で赤いだるまが横目でにらみ、木づちが積み木を打ちぬいている。うしろに金色のだるま",
   },
   {
     slug: "heppoko",
     published: "2026-11-15",
-    icon: "/games/heppoko/icon-192.png",
+    icon: "/icons/heppoko.webp",
     eyebrow: "お金の力で 大魔王に挑む 小さなRPG",
     name: "勇者へっぽこの小さな冒険",
     description:
@@ -314,14 +313,14 @@ export const GAME_ENTRIES: GameEntry[] = [
     ],
     devices: "スマホ(縦向き)・パソコン",
     url: "https://roguepink.github.io/heppoko/",
-    cover: "/games/heppoko/cover.jpg",
+    cover: "/hyoushi/heppoko.jpg",
     coverAlt:
-      "勇者へっぽこの小さな冒険の画面3枚。王冠と伝説の剣を装備したへっぽこ、ガウン姿の大魔王との戦い、竜のような本物のモンスターに変身した大魔王との戦い",
+      "勇者へっぽこの小さな冒険の表紙。王冠をかぶり太陽光パネルを背負ったへっぽこが金貨の山で喜び、お城から大魔王がのぞいている",
   },
   {
     slug: "nagurare",
     published: "2026-11-18",
-    icon: "/games/nagurare/icon-192.png",
+    icon: "/icons/nagurare.webp",
     eyebrow: "1分間 殴りまくる ストレス解消ゲーム",
     name: "殴られ屋",
     description:
@@ -333,15 +332,15 @@ export const GAME_ENTRIES: GameEntry[] = [
     ],
     devices: "スマホ(縦向き)・パソコン",
     url: "https://roguepink.github.io/nagurare/",
-    cover: "/games/nagurare/cover.jpg",
+    cover: "/hyoushi/nagurare.jpg",
     coverAlt:
-      "殴られ屋の画面3枚。ラーメン屋の店長にグローブが当たった場面、工場のおばさんに連打している場面、画面いっぱいのおばさんの顔がたんこぶだらけになった場面",
+      "殴られ屋の表紙。たんこぶだらけの強欲な会長の顔に赤いグローブが当たり、お札が舞っている",
   },
   {
     // ぜんぶ壊せ!(roguepink/hakai)2026-12-22 作り直し版を掲載。three.js 同梱でファイルが多いので、写しは置かず github.io を直接開く
     slug: "hakai",
     published: "2026-12-22",
-    icon: "/games/hakai/icon-192.png",
+    icon: "/icons/hakai.webp",
     eyebrow: "部屋ごと こわす 3D破壊ゲーム",
     name: "ぜんぶ壊せ!",
     description:
@@ -353,15 +352,15 @@ export const GAME_ENTRIES: GameEntry[] = [
     ],
     devices: "スマホ(縦向き)・パソコン",
     url: "https://roguepink.github.io/hakai/",
-    cover: "/games/hakai/cover.jpg",
+    cover: "/hyoushi/hakai.jpg",
     coverAlt:
-      "ぜんぶ壊せ!の画面3枚。宮殿の金の像がくずれて「パーフェクト!」と出た場面、金の延べ棒が積まれた宝物庫、ライブハウスの楽屋",
+      "ぜんぶ壊せ!の表紙。金の宮殿で、シャンデリアと壁と赤い車がばらばらに壊れて飛び散っている",
   },
   {
     // 新春 はねつき大勝負(roguepink/hanetsuki)2026-12-30 掲載。写しは置かず github.io を直接開く
     slug: "hanetsuki",
     published: "2026-12-30",
-    icon: "/games/hanetsuki/icon-192.png",
+    icon: "/icons/hanetsuki.webp",
     eyebrow: "お正月の 対戦はねつき",
     name: "新春 はねつき大勝負",
     description:
@@ -373,9 +372,9 @@ export const GAME_ENTRIES: GameEntry[] = [
     ],
     devices: "スマホ(縦向き)・パソコン",
     url: "https://roguepink.github.io/hanetsuki/",
-    cover: "/games/hanetsuki/cover.jpg",
+    cover: "/hyoushi/hanetsuki.jpg",
     coverAlt:
-      "はねつき大勝負の画面3枚。獅子舞と羽根を打ち合う場面、獅子舞の顔に墨の落書きが入った場面、ふたりで対戦している場面",
+      "はねつき大勝負の表紙。富士山の前で、顔に墨の落書きをされた着物の女の子と獅子舞が羽根を打ち合っている",
   },
 ];
 

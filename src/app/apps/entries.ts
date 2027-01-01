@@ -7,7 +7,7 @@ export type AppEntry = {
   /** 3つまで。多いと読まれない */
   features: string[];
   url: string;
-  /** 一覧に出すアイコン。⚠ 今はこちらで描いた仮のもの(public/apps/)。アプリ本物のアイコンが来たら差し替える */
+  /** 一覧に出すアイコン。(public/icons/)。2027-01-01 ノブさんの指示で、1本ずつ違う立体の絵に全部作り直した */
   icon: string;
   /** ホームページに載せた日(YYYY-MM-DD)。一覧はこの日付の新しい順に自動で並ぶ(src/lib/newest.ts) */
   published: string;
@@ -25,7 +25,7 @@ export const APP_ENTRIES: AppEntry[] = [
   {
     slug: "kinnsyu",
     published: "2026-08-27",
-    icon: "/apps/kinshu.svg",
+    icon: "/icons/kinnsyu.webp",
     eyebrow: "お酒を「やめる」",
     name: "禁酒トラッカー",
     description:
@@ -40,7 +40,7 @@ export const APP_ENTRIES: AppEntry[] = [
   {
     slug: "sesshu",
     published: "2026-08-27",
-    icon: "/apps/sesshu.svg",
+    icon: "/icons/sesshu.webp",
     eyebrow: "お酒を「減らす」",
     name: "節酒サポート",
     description:
@@ -55,7 +55,7 @@ export const APP_ENTRIES: AppEntry[] = [
   {
     slug: "kinnenn",
     published: "2026-08-27",
-    icon: "/apps/kinen.svg",
+    icon: "/icons/kinnenn.webp",
     eyebrow: "たばこを「やめる」",
     name: "禁煙トラッカー",
     description:
@@ -70,7 +70,7 @@ export const APP_ENTRIES: AppEntry[] = [
   {
     slug: "dangyanburu",
     published: "2026-08-30",
-    icon: "/apps/dangamble.svg",
+    icon: "/icons/dangyanburu.webp",
     eyebrow: "ギャンブルを「やめる」",
     name: "ギャンブル断ちトラッカー",
     description:
@@ -94,7 +94,7 @@ export const TOOL_ENTRIES: AppEntry[] = [
   {
     slug: "resize",
     published: "2026-10-13",
-    icon: "/apps/resize.svg",
+    icon: "/icons/resize.webp",
     eyebrow: "写真・動画を「軽くする」",
     name: "写真・動画リサイズ",
     description:
@@ -109,7 +109,7 @@ export const TOOL_ENTRIES: AppEntry[] = [
   {
     slug: "rupe",
     published: "2026-10-21",
-    icon: "/apps/rupe.svg",
+    icon: "/icons/rupe.webp",
     eyebrow: "小さい字を「大きく見る」",
     name: "やさしいルーペ",
     description:
@@ -124,7 +124,7 @@ export const TOOL_ENTRIES: AppEntry[] = [
   {
     slug: "itto",
     published: "2026-10-23",
-    icon: "/apps/itto.png",
+    icon: "/icons/itto.webp",
     eyebrow: "ろうそくを「ながめる」",
     name: "一灯",
     description:
@@ -139,7 +139,7 @@ export const TOOL_ENTRIES: AppEntry[] = [
   {
     slug: "onecandle",
     published: "2026-10-24",
-    icon: "/apps/onecandle.png",
+    icon: "/icons/onecandle.webp",
     eyebrow: "キャンドルを「ながめる」",
     name: "one candle",
     description:
@@ -154,7 +154,7 @@ export const TOOL_ENTRIES: AppEntry[] = [
   {
     slug: "hitokube",
     published: "2026-10-25",
-    icon: "/apps/hitokube.png",
+    icon: "/icons/hitokube.webp",
     eyebrow: "焚き火を「ながめる」",
     name: "ひとくべ",
     description:
@@ -169,7 +169,7 @@ export const TOOL_ENTRIES: AppEntry[] = [
   {
     slug: "oheya3d",
     published: "2026-10-28",
-    icon: "/apps/oheya3d.png",
+    icon: "/icons/oheya3d.webp",
     eyebrow: "部屋を「3Dで見る」",
     name: "おへや3D",
     description:
@@ -184,7 +184,7 @@ export const TOOL_ENTRIES: AppEntry[] = [
   {
     slug: "shizuka-camera",
     published: "2026-11-09",
-    icon: "/apps/shizuka.png",
+    icon: "/icons/shizuka-camera.webp",
     eyebrow: "音を立てずに「撮る」",
     name: "しずかカメラ",
     description:
@@ -199,7 +199,7 @@ export const TOOL_ENTRIES: AppEntry[] = [
   {
     slug: "yomiage",
     published: "2026-11-13",
-    icon: "/apps/yomiage.png",
+    icon: "/icons/yomiage.webp",
     eyebrow: "文章を「耳で聞く」",
     name: "よみあげ",
     description:
@@ -214,7 +214,7 @@ export const TOOL_ENTRIES: AppEntry[] = [
   {
     slug: "manaboki",
     published: "2026-11-19",
-    icon: "/apps/manaboki.png",
+    icon: "/icons/manaboki.webp",
     eyebrow: "簿記3級を「スキマ時間で学ぶ」",
     name: "まなぼき 簿記3級",
     description:
