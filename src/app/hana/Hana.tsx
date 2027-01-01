@@ -752,7 +752,7 @@ function RinSheet({ to, first, onClose }: { to: string; first?: string; onClose:
               {r.m === "" ? "✓ " : ""}音楽なし
             </button>
           </div>
-          <p className="mt-2 text-[12px] text-[#9a8a80]">押すと少し聞けます。もう一度押すと止まります。</p>
+          <p className="mt-2 text-[12px] text-[#75665c]">押すと少し聞けます。もう一度押すと止まります。</p>
         </section>
 
         <section className="mt-5 grid gap-2 relative rounded-[18px] bg-[#fffdf8] px-3.5 pb-5 pt-4 shadow-[0_18px_36px_-28px_rgba(60,30,20,0.55),0_0_0_1px_rgba(176,141,74,0.28)]">
@@ -765,7 +765,7 @@ function RinSheet({ to, first, onClose }: { to: string; first?: string; onClose:
           <button type="button" onClick={openMihon} className="w-full rounded-full bg-[#8e2c48] px-6 py-4 text-[17px] font-bold text-white shadow-[0_12px_26px_-10px_rgba(94,26,46,0.9)] ring-2 ring-[#e2c690]/70">
             できあがりを見る(見本)
           </button>
-          <p className="text-center text-[12px] text-[#9a8a80]">受け取る人に届く形を見てから、LINE で送れます。</p>
+          <p className="text-center text-[12px] text-[#75665c]">受け取る人に届く形を見てから、LINE で送れます。</p>
           {err && !mihon && <p className="text-center text-[13px] font-bold text-[#c8283f]">{err}</p>}
         </section>
       </div>
@@ -1200,7 +1200,7 @@ function Maker() {
               </button>
             ))}
           </div>
-          <p className="mt-2 text-[12px] text-[#9a8a80]">お花を選ぶと、そのお花に合う色と書体が はじめから選ばれます。</p>
+          <p className="mt-2 text-[12px] text-[#75665c]">お花を選ぶと、そのお花に合う色と書体が はじめから選ばれます。</p>
         </section>
 
         <section className="mt-5 relative rounded-[18px] bg-[#fffdf8] px-3.5 pb-5 pt-4 shadow-[0_18px_36px_-28px_rgba(60,30,20,0.55),0_0_0_1px_rgba(176,141,74,0.28)]">
@@ -1226,19 +1226,19 @@ function Maker() {
           <button type="button" onClick={() => set({ m: "" })} className={chip(c.m === "")}>
             音楽なし
           </button>
-          <p className="mt-2 text-[12px] text-[#9a8a80]">歌のない曲です。▶ で試しに聞けます。受け取った人が「ひらく」を押すと流れます。</p>
+          <p className="mt-2 text-[12px] text-[#75665c]">歌のない曲です。▶ で試しに聞けます。受け取った人が「ひらく」を押すと流れます。</p>
         </section>
 
         <section className="mt-5 relative rounded-[18px] bg-[#fffdf8] px-3.5 pb-5 pt-4 shadow-[0_18px_36px_-28px_rgba(60,30,20,0.55),0_0_0_1px_rgba(176,141,74,0.28)]">
           <H2 n="④">お手紙(5通まで)</H2>
-          <p className="mb-3 text-[12px] leading-relaxed text-[#8a7a70]">1通ずつ カードになって、花束から出てきます。家族みんなの分を1通ずつ書けます。改行したところで、カードでも改行されます。</p>
+          <p className="mb-3 text-[12px] leading-relaxed text-[#6b5c53]">1通ずつ カードになって、花束から出てきます。家族みんなの分を1通ずつ書けます。改行したところで、カードでも改行されます。</p>
           <div className="grid gap-4">
             {c.L.map((it, i) => (
               <div key={i} className="rounded-xl bg-[#fbf6ee] p-4 ring-1 ring-[#b08d4a]/25">
                 <div className="mb-2 flex items-center justify-between">
                   <span className="text-[13px] font-bold text-[#b0894a]">{i + 1}通め</span>
                   {c.L.length > 1 && (
-                    <button type="button" onClick={() => removeLetter(i)} className="text-[12px] text-[#9a8a80] underline">
+                    <button type="button" onClick={() => removeLetter(i)} className="text-[12px] text-[#75665c] underline">
                       この手紙を消す
                     </button>
                   )}
@@ -1251,7 +1251,7 @@ function Maker() {
                     <>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={urls.letters[i]} alt="" className="h-14 w-14 rounded-lg object-cover" />
-                      <button type="button" onClick={() => setPhotos((o) => o.map((b, j) => (j === i ? null : b)))} className="text-[12px] text-[#9a8a80] underline">
+                      <button type="button" onClick={() => setPhotos((o) => o.map((b, j) => (j === i ? null : b)))} className="text-[12px] text-[#75665c] underline">
                         写真を外す
                       </button>
                     </>
@@ -1291,7 +1291,7 @@ function Maker() {
 
         <section className="mt-5 relative rounded-[18px] bg-[#fffdf8] px-3.5 pb-5 pt-4 shadow-[0_18px_36px_-28px_rgba(60,30,20,0.55),0_0_0_1px_rgba(176,141,74,0.28)]">
           <H2 n="⑥">最後の写真(5枚まで・なくても大丈夫)</H2>
-          <p className="mb-2 text-[12px] text-[#8a7a70]">お手紙のあとに、写真が1枚ずつ そっと置かれていきます。</p>
+          <p className="mb-2 text-[12px] text-[#6b5c53]">お手紙のあとに、写真が1枚ずつ そっと置かれていきます。</p>
           <div className="flex flex-wrap gap-2">
             {urls.album.map((u, i) => (
               <button key={u} type="button" onClick={() => setAlbumB((o) => o.filter((_, j) => j !== i))} className="relative" aria-label="写真を外す">
@@ -1306,16 +1306,16 @@ function Maker() {
               </button>
             )}
           </div>
-          <p className="mt-2 text-[12px] text-[#9a8a80]">写真は、受け取った人が見られるように60日だけ預かり、そのあと自動で消えます。</p>
+          <p className="mt-2 text-[12px] text-[#75665c]">写真は、受け取った人が見られるように60日だけ預かり、そのあと自動で消えます。</p>
         </section>
 
         <section className="mt-10 grid gap-2">
           <button type="button" onClick={openMihon} className="w-full rounded-full bg-[#8e2c48] px-6 py-4 text-[17px] font-bold text-white shadow-[0_12px_26px_-10px_rgba(94,26,46,0.9)] ring-2 ring-[#e2c690]/70">
             できあがりを見る(見本)
           </button>
-          <p className="text-center text-[12px] text-[#9a8a80]">受け取る人に届く形を見てから、LINE で送れます。</p>
+          <p className="text-center text-[12px] text-[#75665c]">受け取る人に届く形を見てから、LINE で送れます。</p>
           {err && !mihon && <p className="text-center text-[13px] font-bold text-[#c8283f]">{err}</p>}
-          <p className="text-center text-[12px] leading-relaxed text-[#9a8a80]">
+          <p className="text-center text-[12px] leading-relaxed text-[#75665c]">
             {fl.name}・{KATACHI.find((k) => k.id === c.k)?.name}・{c.m ? kyokuName(c.m) : "音楽なし"}
           </p>
         </section>

@@ -68,7 +68,7 @@ export default function NewWritingNote() {
         <span className="min-w-0">
           <span className="block whitespace-nowrap text-xs font-black tracking-[0.06em] text-[#d14d85] sm:text-[13px]">
             執筆を {count}書きました
-            <span className="ml-1.5 font-medium text-[#e07aa6]">{shortDate(latest.date)}</span>
+            <span className="ml-1.5 font-medium text-[#b8336e]">{shortDate(latest.date)}</span>
           </span>
         </span>
       </div>
@@ -88,12 +88,12 @@ export default function NewWritingNote() {
                     {e.title}
                   </span>
                   {nobu && (
-                    <span className="mt-0.5 block text-[10px] font-bold tracking-[0.08em] text-[#e07aa6] sm:text-[11px]">
+                    <span className="mt-0.5 block text-[10px] font-bold tracking-[0.08em] text-[#b8336e] sm:text-[11px]">
                       🎙 ノブの声で聞けます
                     </span>
                   )}
                 </span>
-                <span className="shrink-0 rounded-full bg-[#ff7eb0] px-2.5 py-1 text-[11px] font-black text-white transition-colors group-hover:bg-[#ff5c9a] sm:px-3 sm:text-xs">
+                <span className="shrink-0 rounded-full bg-[#d63a7d] px-2.5 py-1 text-[11px] font-black text-white transition-colors group-hover:bg-[#ff5c9a] sm:px-3 sm:text-xs">
                   よむ →
                 </span>
               </a>

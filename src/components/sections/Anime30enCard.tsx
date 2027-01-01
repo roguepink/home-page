@@ -214,7 +214,7 @@ export default function Anime30enCard() {
         className="a30-breathe pointer-events-none absolute -inset-3 -z-10 rounded-[34px] shadow-[-10px_-10px_46px_6px_rgba(125,200,255,0.45),10px_10px_46px_6px_rgba(255,140,190,0.4)]"
       />
 
-      <article className="anime30-card relative overflow-hidden rounded-[26px] bg-[#fff9fc] text-[#26304f] shadow-[0_0_0_3px_#ffffff,0_0_0_6px_rgba(120,190,255,0.85),0_30px_80px_-28px_rgba(255,120,180,0.7)]">
+      <article style={{ ["--muted" as string]: "#5b6a8c" }} className="anime30-card relative overflow-hidden rounded-[26px] bg-[#fff9fc] text-[#26304f] shadow-[0_0_0_3px_#ffffff,0_0_0_6px_rgba(120,190,255,0.85),0_30px_80px_-28px_rgba(255,120,180,0.7)]">
         {/* 上の帯 */}
         <div className="a30-band relative flex items-center justify-center gap-2 overflow-hidden whitespace-nowrap bg-gradient-to-r from-[#5db7ff] via-[#ff7ab8] to-[#5db7ff] px-3 py-2.5 text-center text-[11px] font-black tracking-[0.1em] text-white min-[360px]:text-xs min-[360px]:tracking-[0.16em] sm:text-sm sm:tracking-[0.22em]">
           <span className="a30-newbadge rounded-full bg-[#ffe066] px-2 py-0.5 text-[10px] tracking-[0.2em] text-[#7a4a00] sm:text-xs">

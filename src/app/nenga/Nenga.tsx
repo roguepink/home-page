@@ -361,7 +361,7 @@ function Todoita({ card, dark, song, small, onOpen }: { card: Card; dark: boolea
         </button>
       </div>
       {song && (
-        <p className="nh-moji mt-4 text-[12px]" style={{ animationDelay: "1.3s", color: dark ? "#c9bfa8" : "#8a7a70" }}>
+        <p className="nh-moji mt-4 text-[12px]" style={{ animationDelay: "1.3s", color: dark ? "#c9bfa8" : "#6b5c53" }}>
           ♪ ひらくと お正月の音楽が流れます
         </p>
       )}
@@ -454,7 +454,7 @@ function Receive({ card, preview }: { card: Card; preview?: { photo?: string } }
             >
               わたしも 動く年賀状をつくる(無料)
             </a>
-            <p className={`text-center text-xs ${dark ? "text-[#c9bfa8]" : "text-[#8a7a70]"}`}>フラワーレター 年賀状 / ROGUE PINK</p>
+            <p className={`text-center text-xs ${dark ? "text-[#c9bfa8]" : "text-[#6b5c53]"}`}>フラワーレター 年賀状 / ROGUE PINK</p>
               </>
             )}
           </div>
@@ -657,7 +657,7 @@ function DesignPicker({ cur, card, photo, onPick, onLuck }: { cur: DesignId; car
   return (
     <div>
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-[15px] font-bold text-[#7a1f33]">① デザイン <span className="text-[12px] font-normal text-[#9a8a80]">(20こ)</span></h2>
+        <h2 className="text-[15px] font-bold text-[#7a1f33]">① デザイン <span className="text-[12px] font-normal text-[#75665c]">(20こ)</span></h2>
         <button type="button" onClick={() => setGrid((g) => !g)} className="rounded-full px-3 py-1.5 text-[12px] text-[#7a1f33] ring-1 ring-[#7a1f33]/30">
           {grid ? "くるくる回して見る" : "ならべて見る"}
         </button>
@@ -782,12 +782,12 @@ function MihonSheet({ card, photo, mode, text, busy, err, done, onSend, onClose 
               </div>
             </div>
           </div>
-          <p className="mt-1.5 text-[11px] text-[#9a8a80]">※ 見え方は だいたいです(スマホによって 少しちがいます)。</p>
-          <p className="mt-0.5 text-[11px] text-[#9a8a80]">※ 送った年賀状は、相手が見られるように 60日だけ預かり、そのあと自動で消えます。</p>
+          <p className="mt-1.5 text-[11px] text-[#75665c]">※ 見え方は だいたいです(スマホによって 少しちがいます)。</p>
+          <p className="mt-0.5 text-[11px] text-[#75665c]">※ 送った年賀状は、相手が見られるように 60日だけ預かり、そのあと自動で消えます。</p>
         </section>
         <section>
           <h3 className="text-[14px] font-bold text-[#4a3832]">② 相手が リンクをひらくと こう 見えます</h3>
-          <p className="mt-0.5 text-[12px] text-[#8a7a70]">「ひらく」を押して、たしかめてみてください{card.b ? "(音楽も流れます)" : ""}。</p>
+          <p className="mt-0.5 text-[12px] text-[#6b5c53]">「ひらく」を押して、たしかめてみてください{card.b ? "(音楽も流れます)" : ""}。</p>
           <div className="mt-2 overflow-hidden rounded-2xl shadow-[0_0_0_1px_rgba(200,40,63,0.15)]">
             <Receive card={card} preview={{ photo }} />
           </div>
@@ -799,7 +799,7 @@ function MihonSheet({ card, photo, mode, text, busy, err, done, onSend, onClose 
           {done ? (
             <p className="mb-2 text-center text-[13px] font-bold text-[#2e7d32]">✓ {mode === "line" ? "LINE をひらきました" : "送る準備ができました"}。ほかの人にも送るときは「なおす」で 相手の名前を かえてください。</p>
           ) : (
-            <p className="mb-2 text-center text-[12px] text-[#8a7a70]">この見本のとおりに とどきます。よければ 送ってください。</p>
+            <p className="mb-2 text-center text-[12px] text-[#6b5c53]">この見本のとおりに とどきます。よければ 送ってください。</p>
           )}
           <div className="grid grid-cols-[auto_1fr] gap-2">
             <button type="button" onClick={requestClose} className="rounded-full px-5 py-3.5 text-[15px] font-bold text-[#7a1f33] ring-1 ring-[#c8283f]/50">
@@ -1085,7 +1085,7 @@ function Maker() {
           {/* 選ぶ・書く */}
           <section className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6">
             <DesignPicker cur={c.d} card={c} photo={photo} onPick={pickDesign} onLuck={(t) => setLuck({ t, k: Date.now() })} />
-            <p className="-mt-4 text-[12px] text-[#8a7a70]">{design.note}</p>
+            <p className="-mt-4 text-[12px] text-[#6b5c53]">{design.note}</p>
 
             {design.photo && (
               <div id="nb-photo" className="rounded-2xl bg-white p-4 ring-1 ring-[#e0d2c4]">
@@ -1098,13 +1098,13 @@ function Maker() {
                   <label className="mt-3 block">
                     <span className="text-[13px] font-bold text-[#4a3832]">写真の上下の位置</span>
                     <input type="range" min={0} max={100} value={photoY} onChange={(e) => setPhotoY(Number(e.target.value))} className="mt-1 w-full accent-[#c8283f]" />
-                    <span className="flex justify-between text-[11px] text-[#9a8a80]">
+                    <span className="flex justify-between text-[11px] text-[#75665c]">
                       <span>上のほう</span>
                       <span>下のほう</span>
                     </span>
                   </label>
                 )}
-                <p className="mt-2 text-[12px] leading-relaxed text-[#8a7a70]">
+                <p className="mt-2 text-[12px] leading-relaxed text-[#6b5c53]">
                   横長の写真がきれいに入ります。送るときに、写真は 受け取った人が見られるように60日だけ預かり、そのあと自動で消えます。
                 </p>
               </div>
@@ -1116,7 +1116,7 @@ function Maker() {
                 {design.greets.map((g) => (
                   <button key={g} type="button" onClick={() => set({ g })} className={chip(c.g === g)}>
                     {GREETS[g].label}
-                    <span className={`ml-1.5 text-[11px] font-normal ${c.g === g ? "text-white/85" : "text-[#9a8a80]"}`}>{GREETS[g].note}</span>
+                    <span className={`ml-1.5 text-[11px] font-normal ${c.g === g ? "text-white/85" : "text-[#75665c]"}`}>{GREETS[g].note}</span>
                   </button>
                 ))}
               </div>
@@ -1124,7 +1124,7 @@ function Maker() {
 
             <div>
               <h2 className="text-[15px] font-bold text-[#7a1f33]">③ ひとこと</h2>
-              <p className="mt-1 text-[12px] text-[#8a7a70]">送る相手を えらぶと、合うひとこと・あいさつに かわります。</p>
+              <p className="mt-1 text-[12px] text-[#6b5c53]">送る相手を えらぶと、合うひとこと・あいさつに かわります。</p>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {MESSAGE_GROUPS.map((g, i) => (
                   <button key={g.name} type="button" onClick={() => pickGroup(i)} className={`rounded-full px-3 py-1.5 text-[13px] ring-1 ${group === i ? "bg-[#7a1f33] font-bold text-white ring-[#7a1f33]" : "bg-white text-[#5a4a44] ring-[#d8c8b8]"}`}>
@@ -1147,7 +1147,7 @@ function Maker() {
                 {free && (
                   <label className="block">
                     <textarea value={c.m} onChange={(e) => set({ m: e.target.value })} rows={3} maxLength={MAX_M} placeholder="例)昨年は大変お世話になりました。" className={inputCls} />
-                    <span className="mt-1 block text-right text-[11px] text-[#9a8a80]">
+                    <span className="mt-1 block text-right text-[11px] text-[#75665c]">
                       {Array.from(c.m).length}/{MAX_M}字 ・「去年」は「昨年」がおすすめです
                     </span>
                   </label>
@@ -1157,7 +1157,7 @@ function Maker() {
 
             <div id="nb-bgm">
               <h2 className="text-[15px] font-bold text-[#7a1f33]">④ お正月の音楽</h2>
-              <p className="mt-1 text-[12px] text-[#8a7a70]">受け取った人が「ひらく」を押すと流れます。押すと試しに聞けます(もう一度押すと止まります)。歌のない曲です。</p>
+              <p className="mt-1 text-[12px] text-[#6b5c53]">受け取った人が「ひらく」を押すと流れます。押すと試しに聞けます(もう一度押すと止まります)。歌のない曲です。</p>
               <div className="mt-2 grid gap-1.5 sm:grid-cols-2">
                 {BGMS.map((m) => {
                   const on = c.b === m.n;
@@ -1169,7 +1169,7 @@ function Maker() {
                       </span>
                       <span className="min-w-0">
                         <span className={`block text-[14px] ${on ? "font-bold text-[#7a1f33]" : "text-[#4a3832]"}`}>{m.name}</span>
-                        <span className="block text-[11px] leading-snug text-[#9a8a80]">{m.note}</span>
+                        <span className="block text-[11px] leading-snug text-[#75665c]">{m.note}</span>
                       </span>
                     </button>
                   );
@@ -1188,7 +1188,7 @@ function Maker() {
               </label>
               <label className="block">
                 <span className="text-[13px] font-bold text-[#4a3832]">
-                  送る相手 <span className="font-normal text-[#9a8a80]">(なくても大丈夫・1人ずつ変えて送れます)</span>
+                  送る相手 <span className="font-normal text-[#75665c]">(なくても大丈夫・1人ずつ変えて送れます)</span>
                 </span>
                 <input value={c.t} onChange={(e) => set({ t: e.target.value })} maxLength={MAX_T} placeholder="例)山田さま ・ ゆきちゃん" className={`${inputCls} mt-1`} />
               </label>
@@ -1199,7 +1199,7 @@ function Maker() {
               <button type="button" onClick={() => openMihon("line")} disabled={!!busy} className="w-full rounded-full bg-[#06c755] px-6 py-4 text-lg font-bold text-white shadow-md disabled:opacity-60">
                 {busy || "LINE で送る"}
               </button>
-              <p className="mt-1.5 text-center text-[12px] text-[#8a7a70]">押すと、送る前に 見本が出ます</p>
+              <p className="mt-1.5 text-center text-[12px] text-[#6b5c53]">押すと、送る前に 見本が出ます</p>
               <div className="mt-3 grid grid-cols-2 gap-2">
                 <button type="button" onClick={() => (setPngNote(""), save())} disabled={!!busy} className="rounded-full px-3 py-3 text-[14px] font-bold text-[#7a1f33] ring-1 ring-[#c8283f]/50">
                   はがきの画像にする
@@ -1208,7 +1208,7 @@ function Maker() {
                   {copied ? "✓ コピーしました" : "ほかの方法で送る"}
                 </button>
               </div>
-              <p className="mt-3 text-[12px] leading-relaxed text-[#8a7a70]">
+              <p className="mt-3 text-[12px] leading-relaxed text-[#6b5c53]">
                 送った相手がリンクをひらくと、花が咲いて ひつじが出てくる年賀状が見られます。「はがきの画像にする」は、画像のまま LINE で送ったり、印刷したりできます。書いた言葉はリンクの中にだけ入り、どこにも保存されません。
               </p>
             </div>

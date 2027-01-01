@@ -263,7 +263,7 @@ export default function FlowerLetterCard() {
                 </Link>
               </div>
 
-              <p className="mt-4 text-xs text-[#8b7570]">送る前に、届く形を見本で確かめられます</p>
+              <p className="mt-4 text-xs text-[#6b5853]">送る前に、届く形を見本で確かめられます</p>
             </div>
           </div>
         </div>
