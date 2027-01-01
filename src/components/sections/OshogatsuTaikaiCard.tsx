@@ -5,6 +5,7 @@
 //   カードは 明るい色の1枚(ほかの暗いカードと 並んでも 目に入るように)。絵は アプリの中と同じ 鏡もち・鐘・たこ。
 //   動くのは 見えたときに1回と、さわったときだけ(2026-12-10「ずっと動き続けてるものは いらない」)。
 //   つなぐ線は ホームページ → ゲーム の一方通行。ゲームの中には ホームページへの道を入れない(2026-12-31 の決まり)。
+//   2027-01-02 かるた早取りを足して4つに。幼稚園児でも 絵と声だけで 遊べる形に。
 //   1月15日(小正月)が終わると 自分で消える。ゲーム一覧(/games)には 残る。
 import { useEffect, useRef, useState } from "react";
 import { maru } from "@/lib/fonts";
@@ -14,17 +15,18 @@ import "./oshogatsuTaikai.css";
 const URL = "https://roguepink.github.io/oshogatsu/";
 const END = "2027-01-16T00:00:00+09:00";
 const SHOTS = [
-  { src: "/games/oshogatsu/s1.webp", alt: "「パパ さんの番 スマホを わたしてね」と出ている、順番の画面", k: "順番に 回す", tf: "rotate(-4deg)" },
-  { src: "/games/oshogatsu/s2.webp", alt: "雪の夜の お寺で、光の輪に合わせて 鐘をつく 立体のゲームの画面", k: "3つの ゲーム", tf: "translateY(-8px) scale(1.05)" },
-  { src: "/games/oshogatsu/s3.webp", alt: "王冠と紙ふぶきの 表彰式の画面。1位から4位までの 名前と点数が並んでいる", k: "さいごは 表彰式", tf: "rotate(4deg)" },
+  { src: "/games/oshogatsu/s1.webp", alt: "大きな読み札と 同じ絵の札を さがす、かるたの 立体のゲームの画面", k: "おなじ絵は?", tf: "rotate(-4deg)" },
+  { src: "/games/oshogatsu/s2.webp", alt: "雪の夜の お寺の鐘と、金色に光って「いま!」と出ている 大きなボタンの画面", k: "ひかったら!", tf: "translateY(-8px) scale(1.05)" },
+  { src: "/games/oshogatsu/s3.webp", alt: "王冠と紙ふぶきの 表彰式の画面。1位から4位までの 名前と点数が並んでいる", k: "表彰式", tf: "rotate(4deg)" },
 ];
 const GAMES: { id: Who; name: string }[] = [
   { id: "kane", name: "除夜の鐘" },
   { id: "tako", name: "初夢だこ" },
   { id: "mochi", name: "鏡もちタワー" },
+  { id: "karuta", name: "かるた早取り" },
 ];
-type Who = "kane" | "mochi" | "tako";
-const KOE: Record<Who, string> = { kane: "ゴーン", mochi: "ぷにっ", tako: "ひゅ〜" };
+type Who = "kane" | "mochi" | "tako" | "karuta";
+const KOE: Record<Who, string> = { kane: "ゴーン", mochi: "ぷにっ", tako: "ひゅ〜", karuta: "はいっ!" };
 
 /** にっこり顔(目・口・ほっぺ) */
 function Kao({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
@@ -77,7 +79,18 @@ function Tako() {
     </svg>
   );
 }
-const E: Record<Who, () => React.ReactElement> = { kane: Kane, mochi: Mochi, tako: Tako };
+function Karuta() {
+  return (
+    <svg viewBox="0 0 100 110" aria-hidden>
+      <rect x="10" y="22" width="50" height="70" rx="8" transform="rotate(-10 35 57)" fill="#fffaf0" stroke="#2f7d5c" strokeWidth="5" />
+      <rect x="36" y="20" width="54" height="76" rx="8" transform="rotate(8 63 58)" fill="#fffaf0" stroke="#d8392b" strokeWidth="5" />
+      <circle cx="62" cy="62" r="18" fill="#f7941d" />
+      <path d="M63 45q9-10 18-4-7 9-18 4z" fill="#2f7d5c" />
+      <Kao x={62} y={61} s={0.95} />
+    </svg>
+  );
+}
+const E: Record<Who, () => React.ReactElement> = { kane: Kane, mochi: Mochi, tako: Tako, karuta: Karuta };
 
 export default function OshogatsuTaikaiCard() {
   const over = useAida(END, "2100-01-01T00:00:00+09:00");
@@ -172,7 +185,7 @@ export default function OshogatsuTaikaiCard() {
             })}
           </ul>
           <p className="mt-5 px-5 text-[14px] font-medium leading-loose sm:text-base">
-            <span className="inline-block">かんたんな 3つのゲームで、</span>
+            <span className="inline-block">絵と 声で わかる 4つのゲームで、</span>
             <span className="inline-block">みんなで 点数しょうぶ。</span>
             <br />
             <span className="inline-block">スマホ1台を 順番に 回すだけ。</span>
