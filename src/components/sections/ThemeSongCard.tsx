@@ -187,12 +187,20 @@ export default function ThemeSongCard() {
                     decoding="async"
                     className="block h-auto w-full"
                   />
-                  <span className="absolute inset-x-0 bottom-[5%] flex justify-center">
-                    <span className="ts-play transition-transform group-hover:scale-105 group-active:translate-y-[2px]">
-                      <svg viewBox="0 0 24 24" className="h-6 w-6 fill-white" aria-hidden>
-                        <path d="M8 5v14l11-7z" />
-                      </svg>
-                      MV を見る
+                  {/* 押しボタン: 台(くぼみ)の上に 厚みのある ふた。押すと しずむ。厚みは 影を重ねて出す(ぼかしのフィルターは使わない) */}
+                  <span className="ts-btn-wrap">
+                    <span className="ts-btn">
+                      <span className="ts-btn-top">
+                        <span className="ts-btn-icon" aria-hidden>
+                          <svg viewBox="0 0 24 24">
+                            <path d="M8.5 5.2v13.6a.6.6 0 0 0 .92.5l10.4-6.8a.6.6 0 0 0 0-1L9.42 4.7a.6.6 0 0 0-.92.5z" />
+                          </svg>
+                        </span>
+                        <span className="ts-btn-txt">
+                          <span className="ts-btn-main">MV を見る</span>
+                          <span className="ts-btn-sub">{THEME_SONG.NAGASA}・音が出ます</span>
+                        </span>
+                      </span>
                     </span>
                   </span>
                 </button>
@@ -201,12 +209,15 @@ export default function ThemeSongCard() {
 
             <ul className="ts-spec" aria-label="この動画について">
               <li>{THEME_SONG.HI} 公開</li>
-              <li>{THEME_SONG.NAGASA}</li>
-              <li>音が出ます</li>
+              <li>たて長の動画</li>
             </ul>
-            <Link href="/music" className="mt-5 inline-block text-[13px] font-bold text-[#ff8fc4] underline decoration-[#ff8fc4]/50 underline-offset-4">
-              ほかの歌も聴く(歌のページへ)
-            </Link>
+            {/* ほかの歌へ: ひかえめに。主役は「MV を見る」(ノブさん 2027-01-01) */}
+            <div className="mt-5">
+              <Link href="/music" className="ts-sub2">
+                ほかの歌も聴く
+                <span aria-hidden className="ts-sub2-ya">›</span>
+              </Link>
+            </div>
           </div>
         </div>
       </div>
@@ -259,14 +270,48 @@ export default function ThemeSongCard() {
         .ts-first-line:last-child { transform: scaleX(-1); }
         .ts-em { background: linear-gradient(transparent 62%, rgba(255,46,136,.85) 62%); padding: 0 .08em; }
         .ts-screen { box-shadow: 0 0 0 1px #000, 0 0 0 4px #2b2d38, 0 0 0 5px #5d6270, 0 0 34px -4px rgba(255,46,136,.6), 0 24px 44px -22px #000; }
-        .ts-play { display: inline-flex; align-items: center; gap: 8px; padding: 13px 26px 13px 20px; border-radius: 999px; font-size: 16px; font-weight: 900; letter-spacing: .06em; color: #fff;
-          background: linear-gradient(180deg,#ff5fa5,#ff2e88 52%,#c80f62); box-shadow: 0 0 0 2px #fff, 0 0 0 5px rgba(0,0,0,.55), 0 5px 0 5px #7a0a45, 0 16px 30px -8px rgba(0,0,0,.8); }
+        .ts-screen::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 34%; pointer-events: none;
+          background: linear-gradient(180deg, transparent, rgba(8,4,10,.82) 62%, rgba(8,4,10,.94)); }
+        .ts-btn-wrap { position: absolute; left: 0; right: 0; bottom: 5.5%; z-index: 1; display: flex; justify-content: center; padding: 0 7%; }
+        /* 台(黒い くぼみ)。ふたの下に 見える */
+        .ts-btn { display: block; width: 100%; max-width: 320px; padding: 5px 5px 17px; border-radius: 999px;
+          background: linear-gradient(180deg, #050306, #1b1017);
+          box-shadow: 0 0 0 1px #6b7080, 0 0 0 3px #23242d, inset 0 3px 6px #000, 0 0 26px -2px rgba(255,46,136,.75), 0 18px 26px -12px #000; }
+        /* ふた。下に 厚み(こい赤むらさき)を 9px。押すと 7px しずんで 厚みが 2px になる */
+        .ts-btn-top { position: relative; display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 66px; padding: 9px 28px 9px 11px; border-radius: 999px; color: #fff;
+          background: linear-gradient(180deg, #ff9cc9 0%, #ff4a99 30%, #ff2e88 56%, #d3116a 100%);
+          box-shadow: inset 0 2px 0 rgba(255,255,255,.75), inset 0 -3px 0 rgba(120,0,60,.45), inset 0 0 0 1px rgba(255,255,255,.28),
+            0 3px 0 #cf1470, 0 6px 0 #a90f5b, 0 9px 0 #830b46, 0 11px 0 #5e0630, 0 15px 14px -2px rgba(0,0,0,.8);
+          transition: transform .09s ease-out, box-shadow .09s ease-out; }
+        .ts-btn-top::before { content: ""; position: absolute; left: 14px; right: 14px; top: 4px; height: 42%; border-radius: 999px; pointer-events: none;
+          background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,0)); }
+        .ts-screen:hover .ts-btn-top { transform: translateY(-1px); }
+        .ts-screen:active .ts-btn-top { transform: translateY(9px);
+          box-shadow: inset 0 2px 0 rgba(255,255,255,.55), inset 0 -2px 0 rgba(120,0,60,.45), inset 0 0 0 1px rgba(255,255,255,.2), 0 2px 0 #5e0630, 0 3px 4px rgba(0,0,0,.7); }
+        .ts-screen:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+        /* 再生のしるし: 白い もり上がった 丸に ピンクの三角 */
+        .ts-btn-icon { position: relative; flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%;
+          background: linear-gradient(180deg, #fff, #ffe3f0 60%, #f5b9d4);
+          box-shadow: inset 0 2px 0 #fff, inset 0 -3px 0 rgba(190,40,110,.35), 0 2px 0 #a50d55, 0 4px 6px rgba(70,0,35,.55); }
+        .ts-btn-icon svg { width: 26px; height: 26px; margin-left: 2px; fill: #e0157a; }
+        .ts-btn-txt { position: relative; display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15; text-align: left; }
+        .ts-btn-main { font-size: clamp(17px, 5.2vw, 21px); font-weight: 900; letter-spacing: .06em; white-space: nowrap; text-shadow: 0 2px 0 rgba(140,0,70,.75); }
+        .ts-btn-sub { margin-top: 3px; font-size: 10.5px; font-weight: 800; letter-spacing: .08em; white-space: nowrap; color: rgba(255,255,255,.92); text-shadow: 0 1px 0 rgba(140,0,70,.7); }
+        @media (max-width: 350px) { .ts-btn-top { gap: 9px; min-height: 58px; padding-right: 18px; } .ts-btn-icon { width: 40px; height: 40px; } .ts-btn-icon svg { width: 22px; height: 22px; } }
+        /* ほかの歌へ: 細いふちどりだけ。少しだけ 押せると分かる形 */
+        .ts-sub2 { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: 999px; font-size: 12.5px; font-weight: 800; letter-spacing: .06em; color: #cdb4c2; white-space: nowrap;
+          border: 1px solid rgba(255,143,196,.34); background: rgba(255,255,255,.035); box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 2px 0 rgba(0,0,0,.45);
+          transition: transform .09s ease-out; }
+        .ts-sub2:active { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255,255,255,.05); }
+        .ts-sub2:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+        .ts-sub2-ya { font-size: 16px; line-height: 1; color: #ff8fc4; }
         .ts-spec { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 18px; list-style: none; padding: 0; }
         .ts-spec li { padding: 5px 11px; border-radius: 6px; font-size: 10.5px; font-weight: 900; letter-spacing: .14em; color: #c9ccd8;
           background: linear-gradient(180deg,#2b2d38,#191a21); box-shadow: inset 0 1px 0 rgba(255,255,255,.12), inset 0 0 0 1px rgba(0,0,0,.6); }
         @media (prefers-reduced-motion: reduce) {
           .ts-pop { opacity: 1; } .is-in .ts-pop { animation: none; }
           .ts-beams span { opacity: .6; } .is-in .ts-beams span { animation: none; }
+          .ts-btn-top, .ts-sub2 { transition: none; }
         }
       `}</style>
     </section>
