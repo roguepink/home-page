@@ -23,6 +23,8 @@ export type GameEntry = {
   junbi?: string;
   /** ホームページに載せた日(YYYY-MM-DD)。一覧はこの日付の新しい順に自動で並ぶ(src/lib/newest.ts) */
   published: string;
+  /** 並べるときだけ使う日付(大きく作り直したものを上に出すとき)。ふだんは書かない */
+  narabi?: string;
 };
 
 // ★ ゲーム本体は、別のリポジトリで作っている(2026-10-03 ノブさんの依頼で載せた)
@@ -90,6 +92,7 @@ export const GAME_ENTRIES: GameEntry[] = [
   {
     slug: "acorn",
     published: "2026-10-03",
+    narabi: "2026-12-29", // 2027-01-01 リアルな3Dに作り直した。ノブさん「最近作ったやつの次ぐらいに」
     icon: "/icons/acorn.webp",
     eyebrow: "オフロードの バイクレース",
     name: "GRIT TRAIL",
