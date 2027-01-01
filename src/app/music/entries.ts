@@ -21,6 +21,15 @@ export type MusicEntry = {
 // 新しい曲は、どこに足しても大丈夫。画面では日付の新しい順に自動で並ぶ(page.tsx)
 export const MUSIC_ENTRIES: MusicEntry[] = [
   {
+    slug: "2027-01-01-nandemoari",
+    date: "2027-01-01",
+    title: "なんでもあり!",
+    // ⚠ 文章はまだ無い。ノブさんの言葉が入るまで空のまま(このホームページのテーマソング・2027年 最初の MV。トップのカードは ThemeSongCard)
+    youtubeId: "6YS87-xbVY4",
+    // 縦長の枠。YouTube の表紙は横長なので、押す前の絵は MV の題名の場面(縦長)を出す
+    posterUrl: "/theme-song/poster.webp",
+  },
+  {
     slug: "2026-12-26-30en-oomisoka",
     date: "2026-12-26",
     title: "30円の先生 主題歌 大みそか版",

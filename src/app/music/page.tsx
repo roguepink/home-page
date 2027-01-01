@@ -175,6 +175,7 @@ export default function MusicPage() {
                             id={entry.youtubeId}
                             label="YOUTUBE"
                             vertical={!entry.youtubeWide}
+                            poster={entry.posterUrl}
                           />
                         </div>
                       )}

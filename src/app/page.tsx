@@ -22,6 +22,7 @@ import FlowerLetterCard from "@/components/sections/FlowerLetterCard";
 import Ep06Card from "@/components/sections/Ep06Card";
 import NenmatsuCard from "@/components/sections/NenmatsuCard";
 import OshougatsuCard from "@/components/sections/OshougatsuCard";
+import ThemeSongCard from "@/components/sections/ThemeSongCard";
 import Anime30enCard from "@/components/sections/Anime30enCard";
 import HanabiCard from "@/components/sections/HanabiCard";
 import ObraTopCard from "@/components/sections/ObraTopCard";
@@ -57,6 +58,9 @@ export default function Home() {
         <KonyaIzakayaCard />
         {/* お正月版: キャラクターが 1画面まるごとで ごあいさつ(2026-12-27 ノブさん「今回はメインで挨拶までさせたい」) */}
         <SgGoaisatsu />
+        {/* 2027-01-01 ノブさん「ご挨拶の下・すごろくの上に、本年最初の MV・このホームページのテーマソングのカードを。ここだけは お正月モードと違う がっちりした形で。
+            お正月モードが終わってからも しばらく置いておく」→ テーマソング「なんでもあり!」。期限は無い(中身は src/lib/theme-song.ts) */}
+        <ThemeSongCard />
         {/* 2027-01-01 ノブさん「お正月のすごろくのカードを ホームページの一番上に」→ 30円の先生 お正月すごろく(特別編)。ごあいさつのすぐ下・カードの一番上。
             1月いっぱいで自分で消える(src/lib/anime30en-oshougatsu.ts) */}
         <OshougatsuCard />
