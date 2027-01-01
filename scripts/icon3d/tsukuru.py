@@ -52,6 +52,7 @@ H = {
  "hakai":    (["ぜんぶ", "壊せ!"], "部屋ごと こわす 3D", KAKU, "#ffffff,#ffc94a", "#40230a", "hakai/shots/2.jpg", 0),
  "hanetsuki":(["新春 はねつき", "大勝負"], "打ちそこなうと 顔に 墨!", MIN, "#fffbe8,#ffd76a", "#8e0f1a", "hanetsuki/shots/2.jpg", 0),
  "kimokawa-alien": (["キモかわエイリアン", "飼育日記"], "たまごから育てる 120種の宇宙人", MARU, "#fbffe6,#b8f06a", "#1d0a3d", "kimokawa-alien/shots/4.jpg", 0),
+ "oshogatsu": (["お正月", "ゲーム大会"], "3つのゲームで 点数しょうぶ", MARU, "#fffdf0,#ffd76a", "#0f4a3a", "oshogatsu/shots/4.jpg", 0),
 }
 # アプリ(ゲームの画面はのせない。絵は 大きいアイコンから作る)
 A = {

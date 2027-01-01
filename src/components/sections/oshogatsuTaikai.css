@@ -1,0 +1,57 @@
+/* お正月 ゲーム大会 のカード(OshogatsuTaikaiCard)。ぼかしのフィルターは使わない(iPhone で黒い四角になる) */
+.ogt-waku {
+  background-color: #d8392b;
+  background-image:
+    linear-gradient(45deg, #a92419 25%, transparent 25%, transparent 75%, #a92419 75%),
+    linear-gradient(45deg, #a92419 25%, transparent 25%, transparent 75%, #a92419 75%);
+  background-size: 14px 14px;
+  background-position: 0 0, 7px 7px;
+}
+.ogt-kami {
+  background-color: #fff6e6;
+  background-image: radial-gradient(#f3dcc0 1.6px, transparent 1.8px);
+  background-size: 18px 18px;
+}
+.ogt-e { box-shadow: 0 6px 0 #ecd2ae; }
+.ogt-dai { text-shadow: 0 2px 0 #fff, 0 5px 0 #f3d9b5; }
+.ogt-maru { display: grid; place-items: end center; width: 30px; height: 30px; flex: none; border-radius: 50%; background: #ffe1dc; overflow: hidden; }
+.ogt-maru svg { height: 26px; width: auto; display: block; }
+
+/* 3つの キャラクター。場所は 絵の四角に対する 割合 */
+.ogt-c { position: absolute; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ogt-c > span { display: block; transform-origin: 50% 100%; }
+.ogt-c svg { display: block; width: 100%; height: auto; }
+.ogt-kane { left: 6.1%; top: 33%; width: 27.8%; }
+.ogt-mochi { left: 30.6%; top: 32.2%; width: 38.9%; }
+.ogt-tako { left: 68.6%; top: 7.6%; width: 25%; }
+.ogt-tako > span { transform-origin: 50% 30%; }
+
+/* 見えたときに 1回だけ、順番に ぴょこん */
+.ogt-e .ogt-c > span { opacity: 0; }
+.ogt-mieta .ogt-c > span { opacity: 1; animation: ogt-deru 0.6s cubic-bezier(0.2, 1.5, 0.4, 1) both; }
+.ogt-mieta .ogt-mochi > span { animation-delay: 0.12s; }
+.ogt-mieta .ogt-tako > span { animation-delay: 0.26s; }
+@keyframes ogt-deru { from { opacity: 0; transform: translateY(26%) scale(0.7); } to { opacity: 1; transform: none; } }
+/* さわったとき */
+.ogt-mieta .ogt-c > span.ogt-haneru { animation: ogt-haneru 0.55s ease-out both; }
+@keyframes ogt-haneru {
+  0% { transform: none; }
+  25% { transform: scale(1.12, 0.84); }
+  55% { transform: translateY(-9%) scale(0.94, 1.08); }
+  80% { transform: scale(1.04, 0.97); }
+  100% { transform: none; }
+}
+.ogt-koe {
+  position: absolute; left: 50%; top: -17%; transform: translateX(-50%); white-space: nowrap; pointer-events: none;
+  font-style: normal; font-weight: 700; font-size: 13px; color: #a92419; background: #fffaf0; border: 2px solid #f0c9b6; border-radius: 999px; padding: 1px 10px;
+  animation: ogt-koe 0.9s ease-out both;
+}
+.ogt-kane .ogt-koe { top: -22%; }
+.ogt-tako .ogt-koe { top: 52%; }
+@keyframes ogt-koe { 0% { opacity: 0; transform: translate(-50%, 40%); } 20% { opacity: 1; transform: translate(-50%, 0); } 75% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -50%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ogt-mieta .ogt-c > span, .ogt-mieta .ogt-c > span.ogt-haneru, .ogt-koe { animation: none; }
+  .ogt-e .ogt-c > span { opacity: 1; }
+  .ogt-koe { display: none; }
+}
