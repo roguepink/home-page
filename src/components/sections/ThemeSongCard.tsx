@@ -10,6 +10,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import YouTubeEmbed from "@/components/YouTubeEmbed";
+import { announcePlay } from "@/lib/mediaBus";
 import { THEME_SONG } from "@/lib/theme-song";
 import { TS_L1, TS_L2 } from "./themeSongTitle";
 
@@ -25,10 +26,31 @@ const BEAM = [-34, -19, -7, 8, 21, 35];
 // 床の線(奥の1点へ 集まる たての線と、手前ほど 間が広い よこの線)。立体の計算を使わず 線で描くので、どの端末でも同じ形
 const YUKA_TATE = Array.from({ length: 17 }, (_, i) => i - 8);
 const YUKA_YOKO = [1, 6, 14, 26, 42, 63, 88];
+// 題字の下の 立体の三角(再生ボタン)。2027-01-02 ノブさん「題字のところにも、普通に押せる 3D の三角を。動きのある形で。
+//   全体を押せるようにすると 音が流れてしまうので、三角だけ」→ 押せるのは 三角のまわりだけ。流すのは いつもの動画(下の枠)
+const SANKAKU = "M30 17 L30 83 Q30 92 38 87.5 L90 56 Q98 50 90 44 L38 12.5 Q30 8 30 17 Z";
+const SANKAKU_ATSUMI = 12; // 三角の厚み(重ねる枚数)
 
 export default function ThemeSongCard() {
   const [open, setOpen] = useState(false);
+  const [kai, setKai] = useState(0); // 上の三角を押した回数(動画が閉じていたら はじめから流しなおす)
   const ref = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLDivElement>(null);
+
+  const play = () => {
+    announcePlay("theme-song-card"); // ほかの音(BGM など)を止める
+    setOpen(true);
+  };
+  // 上の三角: いつもの動画を流して、動画の所まで 画面を動かす。もう流れているときは 動かすだけ(はじめに もどさない)
+  const playFromTop = () => {
+    if (!videoRef.current?.querySelector("iframe")) {
+      play();
+      setKai((n) => n + 1);
+    }
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    requestAnimationFrame(() => requestAnimationFrame(() =>
+      videoRef.current?.scrollIntoView({ block: "center", behavior: calm ? "auto" : "smooth" })));
+  };
 
   useEffect(() => {
     const el = ref.current;
@@ -63,6 +85,7 @@ export default function ThemeSongCard() {
     const io = new IntersectionObserver((es) => {
       const e = es[es.length - 1];
       seen = e.isIntersecting;
+      el.classList.toggle("is-mi", seen); // 見えている間だけ 三角を動かす
       if (!seen) { cancelAnimationFrame(raf); raf = 0; return; }
       if (!greeted && e.intersectionRatio >= 0.35) {
         greeted = true; // はじめて見えたとき: ドンと出て、右から ふだんの向きへ 1回だけ 向きなおる
@@ -108,7 +131,8 @@ export default function ThemeSongCard() {
           </div>
 
           {/* 舞台: 光の筋・ネオンの床・立体の題字 */}
-          <div ref={ref} className="ts-stage" role="img" aria-label="立体の題字「なんでもあり!」">
+          <div ref={ref} className="ts-stage">
+            <div className="absolute inset-0" role="img" aria-label="立体の題字「なんでもあり!」">
             <div aria-hidden className="ts-beams">
               {BEAM.map((d, i) => (
                 <span key={d} style={{ transform: `rotate(${d}deg)`, animationDelay: `${i * 0.07}s` }} />
@@ -145,6 +169,31 @@ export default function ThemeSongCard() {
               })}
             </div>
             </div>
+            </div>
+            {/* 立体の三角の再生ボタン。押せるのは この三角のまわりだけ */}
+            <button type="button" onClick={playFromTop} className="ts-san" aria-label="テーマソング「なんでもあり!」の MV を再生する(音が出ます)">
+              <span aria-hidden className="ts-san-kage" />
+              <span aria-hidden className="ts-san-wa" />
+              <span aria-hidden className="ts-san-yure">
+                <svg viewBox="0 0 124 116">
+                  <defs>
+                    <linearGradient id="ts-san-g" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stopColor="#ffa6cf" />
+                      <stop offset=".42" stopColor="#ff3d92" />
+                      <stop offset="1" stopColor="#d90f6c" />
+                    </linearGradient>
+                  </defs>
+                  {Array.from({ length: SANKAKU_ATSUMI }, (_, i) => {
+                    const k = SANKAKU_ATSUMI - i; // 奥から順に
+                    return <path key={k} d={SANKAKU} transform={`translate(${(k * 0.5).toFixed(1)} ${(k * 1.15).toFixed(2)})`} fill={iro(k + 1)} stroke={iro(k + 1)} strokeWidth="7" strokeLinejoin="round" />;
+                  })}
+                  <g className="ts-san-men">
+                    <path d={SANKAKU} fill="url(#ts-san-g)" stroke="#fff" strokeWidth="7" strokeLinejoin="round" />
+                    <path d="M38 21 L38 47 Q58 45 76 45 Z" fill="#fff" fillOpacity=".38" />
+                  </g>
+                </svg>
+              </span>
+            </button>
           </div>
 
           <div className="relative px-4 pb-7 text-center sm:px-9">
@@ -167,13 +216,13 @@ export default function ThemeSongCard() {
               <span className="inline-block">{THEME_SONG.NAGASA}の ミュージックビデオです。</span>
             </p>
 
-            <div className="mt-6">
+            <div ref={videoRef} className="mt-6">
               {open ? (
-                <YouTubeEmbed id={THEME_SONG.VIDEO} vertical autoPlay poster={THEME_SONG.POSTER} busKey="theme-song-card" />
+                <YouTubeEmbed id={THEME_SONG.VIDEO} vertical autoPlay poster={THEME_SONG.POSTER} restartKey={kai} busKey="theme-song-card" />
               ) : (
                 <button
                   type="button"
-                  onClick={() => setOpen(true)}
+                  onClick={play}
                   aria-label="テーマソング「なんでもあり!」の MV を見る(音が出ます)"
                   className="ts-screen group relative mx-auto block w-full max-w-[380px] cursor-pointer overflow-hidden rounded-[14px]"
                 >
@@ -246,24 +295,38 @@ export default function ThemeSongCard() {
         .ts-plate-mid { color: #ff5fa5; text-shadow: 0 0 10px rgba(255,46,136,.7), 0 -1px 0 rgba(0,0,0,.8); letter-spacing: .2em; }
         @media (max-width: 380px) { .ts-plate { margin: 0 24px; gap: 7px; font-size: 8.5px; letter-spacing: .1em; } .ts-plate-mid { letter-spacing: .12em; } }
 
-        .ts-stage { --tx: -0.5; --ty: 0; position: relative; height: clamp(200px, 62vw, 340px); touch-action: pan-y; }
+        .ts-stage { --tx: -0.5; --ty: 0; --h0: clamp(200px, 62vw, 340px); position: relative; height: calc(var(--h0) + 74px); touch-action: pan-y; }
         .ts-pop { position: absolute; inset: 0; opacity: 0; }
         .ts-beams { position: absolute; inset: 0; overflow: hidden; }
         .ts-beams span { position: absolute; left: 50%; top: -18%; width: 3px; height: 150%; margin-left: -1.5px; transform-origin: 50% 0; opacity: 0;
           background: linear-gradient(180deg, rgba(255,255,255,.9), rgba(255,143,196,.5) 45%, transparent 88%); }
         .is-in .ts-beams span { animation: ts-beam 1.5s cubic-bezier(.2,.8,.2,1) both; }
         @keyframes ts-beam { 0% { opacity: 0; height: 0; } 35% { opacity: .95; } 100% { opacity: .6; height: 150%; } }
-        .ts-floor { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 26%; overflow: hidden;
+        .ts-floor { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: calc(var(--h0) * .26 + 30px); overflow: hidden;
           -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,.35) 0%, #000 60%); mask-image: linear-gradient(180deg, rgba(0,0,0,.35) 0%, #000 60%); }
         .ts-floor line { stroke: #ff2e88; stroke-width: 1.4; stroke-opacity: .7; vector-effect: non-scaling-stroke; }
-        .ts-glow { position: absolute; left: 6%; right: 6%; top: 8%; bottom: 22%; border-radius: 50%;
+        .ts-glow { position: absolute; left: 6%; right: 6%; top: 6%; height: calc(var(--h0) * .7); border-radius: 50%;
           background: radial-gradient(closest-side, rgba(255,46,136,.5), rgba(255,46,136,.14) 58%, transparent 74%); }
-        .ts-title { position: absolute; left: 50%; top: 42%; width: min(80%, 390px); aspect-ratio: 4100 / 2130; margin-left: calc(min(80%, 390px) / -2);
+        .ts-title { position: absolute; left: 50%; top: calc(var(--h0) * .42); width: min(80%, 390px); aspect-ratio: 4100 / 2130; margin-left: calc(min(80%, 390px) / -2);
           transform: perspective(640px) translateY(-50%) rotateX(calc(7deg + var(--ty) * -10deg)) rotateY(calc(var(--tx) * 22deg)); }
         .is-in .ts-pop { opacity: 1; animation: ts-don .7s cubic-bezier(.2,1.5,.35,1) both; }
         @keyframes ts-don { 0% { opacity: 0; transform: scale(2.3); } 55% { opacity: 1; transform: scale(.94); } 100% { opacity: 1; transform: scale(1); } }
         .ts-l { position: absolute; inset: 0; }
         .ts-l svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+        /* 立体の三角の再生ボタン。動かすのは transform と opacity だけ(軽い) */
+        .ts-san { position: absolute; z-index: 2; left: 50%; bottom: 8px; width: 124px; height: 116px; margin-left: -62px; padding: 0; border: 0; background: none; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+        .ts-san-kage { position: absolute; left: 20px; right: 16px; bottom: -2px; height: 20px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.85), transparent); }
+        .ts-san-wa { position: absolute; left: 8px; top: 4px; width: 108px; height: 108px; border-radius: 50%; border: 2px solid #ff8fc4; opacity: 0; }
+        .ts-san-yure, .ts-san-yure svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; }
+        .ts-san-men { transition: transform .09s ease-out; }
+        .ts-san:active .ts-san-men { transform: translate(5px, 11.5px); }
+        .ts-san:focus-visible { outline: 3px solid #fff; outline-offset: 2px; border-radius: 18px; }
+        .is-mi .ts-san-yure { animation: ts-yure 2.8s ease-in-out infinite; }
+        .is-mi .ts-san-wa { animation: ts-wa 2.8s ease-out infinite; }
+        .ts-san:active .ts-san-yure { animation-play-state: paused; }
+        @keyframes ts-yure { 0%, 100% { transform: perspective(360px) rotateY(-24deg) translateY(0); } 50% { transform: perspective(360px) rotateY(24deg) translateY(-6px) scale(1.06); } }
+        @keyframes ts-wa { 0% { opacity: .9; transform: scale(.62); } 70%, 100% { opacity: 0; transform: scale(1.22); } }
 
         .ts-first { display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 12px; font-weight: 900; letter-spacing: .3em; color: #ff5fa5; text-shadow: 0 0 12px rgba(255,46,136,.6); white-space: nowrap; }
         .ts-first-line { display: block; height: 1px; width: 34px; background: linear-gradient(90deg, transparent, #ff2e88); }
@@ -311,7 +374,8 @@ export default function ThemeSongCard() {
         @media (prefers-reduced-motion: reduce) {
           .ts-pop { opacity: 1; } .is-in .ts-pop { animation: none; }
           .ts-beams span { opacity: .6; } .is-in .ts-beams span { animation: none; }
-          .ts-btn-top, .ts-sub2 { transition: none; }
+          .is-mi .ts-san-yure, .is-mi .ts-san-wa { animation: none; }
+          .ts-btn-top, .ts-sub2, .ts-san-men { transition: none; }
         }
       `}</style>
     </section>
